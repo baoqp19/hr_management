@@ -5,7 +5,7 @@ import { getSheetConfig } from '../config/sheets.config.js';
 export function createRecruitmentHandler(module, dependencies = {}) {
   return async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store');
-    res.setHeader('Vary', 'Authorization');
+    res.setHeader('Vary', 'Authorization, Cookie');
     if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({ code: 'METHOD_NOT_ALLOWED' }); }
     const env = dependencies.env || process.env;
     try {

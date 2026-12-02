@@ -1,4 +1,5 @@
 import { OAuth2Client } from 'google-auth-library';
+import { readSessionCookie, assertSameOrigin } from './session-cookie.js';
 let oauthClient;
 let oauthClientId;
 export class HttpError extends Error {
@@ -22,7 +23,17 @@ export function tokenVerificationError(error) {
 export async function requireUser(req, env = process.env, verify) {
   if (!env.GOOGLE_CLIENT_ID || !allowedEmails(env).length) throw new HttpError(503, 'ACCESS_NOT_CONFIGURED');
   const match = /^Bearer (\S+)$/.exec(req.headers.authorization || '');
-  if (!match) throw new HttpError(401, 'SIGN_IN_REQUIRED');
+  if (!match) {
+    if (req.headers.authorization) throw new HttpError(401, 'INVALID_ID_TOKEN');
+    let session;
+    try {
+      session = readSessionCookie(req, env);
+      if (session && !['GET', 'HEAD'].includes(req.method || 'GET')) assertSameOrigin(req);
+    } catch (error) { throw new HttpError(error.status || 401, error.code || 'INVALID_ID_TOKEN'); }
+    if (!session) throw new HttpError(401, 'SIGN_IN_REQUIRED');
+    if (!allowedEmails(env).includes(session.email.toLowerCase())) throw new HttpError(403, 'ACCESS_DENIED');
+    return session;
+  }
   let payload;
   try {
     if (verify) payload = await verify(match[1], env.GOOGLE_CLIENT_ID);
@@ -37,5 +48,5 @@ export async function requireUser(req, env = process.env, verify) {
     }
   } catch (error) { throw tokenVerificationError(error); }
   if (!payload?.email_verified || !allowedEmails(env).includes(payload.email?.toLowerCase())) throw new HttpError(403, 'ACCESS_DENIED');
-  return { email: payload.email };
+  return { email: payload.email, ...(Number.isFinite(payload.exp) ? { expiresAt: payload.exp * 1000 } : {}) };
 }

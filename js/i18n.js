@@ -1,6 +1,8 @@
 import { appConfig } from '../config/app.config.js';
 import { vi } from './locales/vi.js';
 const authenticationErrors = {
+  SESSION_NOT_CONFIGURED: '服务器登录会话尚未配置，请联系管理员',
+  INVALID_ORIGIN: '请求来源无效，请从应用页面重试',
   TASKS_NOT_CONFIGURED: '共享任务数据库尚未配置，请联系管理员',
   TASKS_PERMISSION_DENIED: '服务器没有 Firebase 数据库访问权限，请联系管理员',
   TASKS_UNAVAILABLE: '暂时无法连接任务数据库，更改尚未保存，请重试',

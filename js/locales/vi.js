@@ -1,5 +1,10 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '正在恢复登录状态…': 'Đang khôi phục phiên đăng nhập…',
+  '正在退出登录…': 'Đang đăng xuất…',
+  '无法确认服务器已退出登录，请检查网络后重试': 'Chưa xác nhận được đăng xuất trên máy chủ. Hãy kiểm tra mạng rồi thử lại.',
+  '服务器登录会话尚未配置，请联系管理员': 'Chưa cấu hình phiên đăng nhập trên máy chủ. Vui lòng liên hệ quản trị viên.',
+  '请求来源无效，请从应用页面重试': 'Nguồn yêu cầu không hợp lệ. Hãy thử lại từ trang ứng dụng.',
   '团队任务': 'Nhiệm vụ nhóm', '登录以管理团队任务': 'Đăng nhập để quản lý nhiệm vụ nhóm',
   '共享团队工作区': 'Không gian làm việc chung',
   '管理员尚未配置共享任务数据库，请完成 Firebase 连接。': 'Chưa cấu hình dữ liệu nhiệm vụ dùng chung. Quản trị viên cần kết nối Firebase.',

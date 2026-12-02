@@ -1,4 +1,4 @@
-import { setToken, verifySession } from './api.js';
+import { setSessionAuthenticated, verifySession, getSession, endSession } from './api.js';
 import { toast, escapeHtml as e, icon } from './utils.js';
 import { getLocale, localize, zh } from './i18n.js';
 import { taskConnectionStrip } from './task-connection.js';
@@ -12,9 +12,15 @@ let authenticating = false;
 let email = '';
 let generation = 0;
 let feedback = null;
+let signingOut = false;
+let authRequest;
+let logoutRequest;
+const logoutKey = 'vnhr.session.logoutPending';
+function logoutPending() { try { return globalThis.sessionStorage?.getItem(logoutKey) === '1'; } catch { return false; } }
+function markLogoutPending(value) { try { if (value) globalThis.sessionStorage?.setItem(logoutKey, '1'); else globalThis.sessionStorage?.removeItem(logoutKey); } catch { /* Server cookie remains authoritative. */ } }
 export function configureAuth(config, login, logout) { runtime = config; onLogin = login; onLogout = logout; }
 export const isSignedIn = () => signedIn;
-export const isSigningIn = () => authenticating;
+export const isSigningIn = () => authenticating || signingOut;
 export function refreshAuthUI() {
   const name = document.querySelector('#profile-name');
   if (name) {
@@ -25,13 +31,14 @@ export function refreshAuthUI() {
   }
   const role = document.querySelector('#profile-role');
   if (role) {
-    role.textContent = runtime?.mode === 'demo' ? '示例工作区' : authenticating ? '正在验证登录，请稍候…' : signedIn ? '已通过服务端授权' : '尚未登录';
+    role.textContent = runtime?.mode === 'demo' ? '示例工作区' : signingOut ? '正在退出登录…' : authenticating ? '正在验证登录，请稍候…' : signedIn ? '已通过服务端授权' : '尚未登录';
     localize(role);
   }
   const account = document.querySelector('#account-action');
   if (account) {
     account.hidden = runtime?.mode !== 'live';
-    const label = authenticating ? '取消登录' : signedIn ? '退出登录' : '登录';
+    const label = signingOut ? '正在退出登录…' : authenticating ? '取消登录' : signedIn ? '退出登录' : '登录';
+    account.disabled = signingOut;
     account.innerHTML = `${icon(authenticating || signedIn ? 'box-arrow-right' : 'person-circle')} <span>${label}</span>`;
     account.setAttribute('aria-label', label);
     localize(account);
@@ -60,46 +67,84 @@ async function loadGoogle() {
   });
   await scriptPromise;
 }
-export function signOut(reason = 'manual') {
+export async function signOut(reason = 'manual') {
   const hadSession = signedIn;
   const wasAuthenticating = authenticating;
+  if (signingOut) return logoutRequest;
   generation++;
-  signedIn = false; authenticating = false; email = ''; setToken(null); clearTimeout(expiryTimer);
+  authRequest?.abort();
+  signedIn = false; authenticating = false; email = ''; setSessionAuthenticated(false); clearTimeout(expiryTimer);
   window.google?.accounts?.id?.disableAutoSelect();
   if (!hadSession && !wasAuthenticating) return;
+  signingOut = true; markLogoutPending(true);
   const message = reason === 'manual' ? (hadSession ? '已成功退出登录' : '已取消登录') : (zh.errors[reason] || zh.errors.SESSION_EXPIRED);
-  feedback = { tone: reason === 'manual' ? 'success' : 'error', message };
+  feedback = { tone: reason === 'manual' ? 'pending' : 'error', message: reason === 'manual' ? '正在退出登录…' : message };
   window.bootstrap.Modal.getInstance(document.querySelector('#settings-modal'))?.hide();
   onLogout?.();
   authChanged();
-  toast(message);
+  if (reason !== 'manual') toast(message);
+  try {
+    logoutRequest = endSession();
+    await logoutRequest;
+    markLogoutPending(false);
+    feedback = { tone: reason === 'manual' ? 'success' : 'error', message };
+    if (reason === 'manual') toast(message);
+  } catch {
+    feedback = { tone: 'error', message: '无法确认服务器已退出登录，请检查网络后重试' };
+    toast(feedback.message);
+  } finally { signingOut = false; authChanged(); }
+}
+function applySession(session) {
+  setSessionAuthenticated(true); signedIn = true; authenticating = false; email = session.email; feedback = null;
+  clearTimeout(expiryTimer);
+  expiryTimer = setTimeout(() => signOut('SESSION_EXPIRED'), session.expiresAt - Date.now());
+  authChanged(); onLogin?.();
+}
+export async function restoreSession() {
+  if (runtime?.mode !== 'live' || !runtime.accessConfigured || signedIn || authenticating || signingOut) return false;
+  const attempt = ++generation;
+  authenticating = true;
+  feedback = { tone: 'pending', message: '正在恢复登录状态…' };
+  authRequest = new AbortController();
+  authChanged();
+  try {
+    if (logoutPending()) {
+      await endSession(authRequest.signal);
+      if (attempt !== generation) return false;
+      markLogoutPending(false); feedback = null;
+      return false;
+    }
+    const session = await getSession(authRequest.signal);
+    if (attempt !== generation) return false;
+    applySession(session);
+    return true;
+  } catch (error) {
+    if (attempt !== generation) return false;
+    setSessionAuthenticated(false);
+    feedback = error.code === 'SIGN_IN_REQUIRED' ? null : { tone: 'error', message: logoutPending() ? '无法确认服务器已退出登录，请检查网络后重试' : zh.errors[error.code] || zh.errors.NETWORK };
+    return false;
+  } finally {
+    if (attempt === generation) { authenticating = false; authChanged(); }
+  }
 }
 async function acceptCredential(response) {
-  if (signedIn || authenticating) return;
+  if (signedIn || authenticating || signingOut) return;
   const attempt = ++generation;
   authenticating = true;
   feedback = { tone: 'pending', message: '正在验证登录，请稍候…' };
   authChanged();
+  authRequest = new AbortController();
   try {
-    const encoded = response.credential.split('.')[1].replaceAll('-', '+').replaceAll('_', '/');
-    const payload = JSON.parse(atob(encoded));
-    const expiresAt = Number(payload.exp) * 1000;
-    if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) throw { code: 'INVALID_ID_TOKEN' };
-    // The decoded payload only schedules expiry. The server verifies identity and access.
-    const session = await verifySession(response.credential);
+    if (typeof response?.credential !== 'string' || !response.credential) throw { code: 'INVALID_ID_TOKEN' };
+    const session = await verifySession(response.credential, authRequest.signal);
     if (attempt !== generation) return;
-    if (expiresAt <= Date.now()) throw { code: 'SESSION_EXPIRED' };
-    setToken(response.credential); signedIn = true; authenticating = false; email = session.email;
-    feedback = null;
-    clearTimeout(expiryTimer);
-    expiryTimer = setTimeout(() => signOut('SESSION_EXPIRED'), expiresAt - Date.now());
+    markLogoutPending(false);
     window.bootstrap.Modal.getInstance(document.querySelector('#settings-modal'))?.hide();
-    authChanged();
-    onLogin?.();
+    applySession(session);
     toast('登录成功');
   } catch (error) {
     if (attempt !== generation) return;
-    authenticating = false; signedIn = false; email = ''; setToken(null);
+    authenticating = false; signedIn = false; email = ''; setSessionAuthenticated(false);
     feedback = { tone: 'error', message: zh.errors[error?.code] || zh.errors.INVALID_ID_TOKEN };
     authChanged();
     toast(feedback.message);
@@ -107,10 +152,10 @@ async function acceptCredential(response) {
 }
 export async function renderGoogleButton(targetId) {
   const target = document.getElementById(targetId);
-  if (!target || signedIn || authenticating || runtime?.mode !== 'live' || !runtime.clientId || !runtime.accessConfigured) return;
+  if (!target || signedIn || authenticating || signingOut || runtime?.mode !== 'live' || !runtime.clientId || !runtime.accessConfigured) return;
   try {
     await loadGoogle();
-    if (!target.isConnected || signedIn || authenticating) return;
+    if (!target.isConnected || signedIn || authenticating || signingOut) return;
     const buttonGeneration = generation;
     window.google.accounts.id.initialize({ client_id: runtime.clientId, auto_select: false, callback: response => {
       if (target.isConnected && buttonGeneration === generation) return acceptCredential(response);

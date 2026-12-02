@@ -33,7 +33,7 @@ export function applyDatabaseEvent(current, event, value) {
 export function createTaskStreamHandler(dependencies = {}) {
   return async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store, no-transform');
-    res.setHeader('Vary', 'Authorization');
+    res.setHeader('Vary', 'Authorization, Cookie');
     if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({ code: 'METHOD_NOT_ALLOWED' }); }
     const controller = new AbortController();
     let rotation = false;

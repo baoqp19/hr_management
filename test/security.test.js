@@ -16,20 +16,20 @@ test('server auth fails closed for missing configuration, token, invalid token a
   assert.deepEqual(await requireUser({ headers: { authorization: 'Bearer token' } }, env, async () => ({ email: 'approved@example.com', email_verified: true })), { email: 'approved@example.com' });
 });
 function response() { return { headers: {}, statusCode: null, body: null, setHeader(key, value) { this.headers[key] = value; }, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } }; }
-test('session endpoint requires authorization, rejects mutations and returns only verified email', async () => {
+test('session endpoint requires authorization, rejects unsupported methods and returns only verified identity', async () => {
   const handler = createSessionHandler({ env });
   const unauthorized = response();
   await handler({ method: 'GET', headers: {} }, unauthorized);
   assert.equal(unauthorized.statusCode, 401);
   const mutation = response();
-  await handler({ method: 'POST', headers: {} }, mutation);
+  await handler({ method: 'PATCH', headers: {} }, mutation);
   assert.equal(mutation.statusCode, 405);
   const verified = createSessionHandler({ env, requireUser: async () => ({ email: 'approved@example.com', private: 'never expose' }) });
   const success = response();
   await verified({ method: 'GET', headers: {} }, success);
   assert.deepEqual(success.body, { email: 'approved@example.com' });
   assert.equal(success.headers['Cache-Control'], 'private, no-store');
-  assert.equal(success.headers.Vary, 'Authorization');
+  assert.equal(success.headers.Vary, 'Authorization, Cookie');
   const failed = createSessionHandler({ env, requireUser: async () => { throw new Error('PRIVATE_DETAILS'); } });
   const failure = response();
   await failed({ method: 'GET', headers: {} }, failure);

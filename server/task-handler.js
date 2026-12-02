@@ -41,7 +41,7 @@ async function jsonBody(req) {
 export function createTaskHandler(dependencies = {}) {
   return async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store');
-    res.setHeader('Vary', 'Authorization');
+    res.setHeader('Vary', 'Authorization, Cookie');
     if (!['GET', 'POST', 'PUT', 'DELETE'].includes(req.method)) { res.setHeader('Allow', 'GET, POST, PUT, DELETE'); return res.status(405).json({ code: 'METHOD_NOT_ALLOWED' }); }
     try {
       const database = await authorizeTasks(req, dependencies);

@@ -32,7 +32,7 @@ Nhiệm vụ được lưu bền trong **Firebase Realtime Database**. Khi thêm
 2. Thêm email service account đang dùng trong biến `GOOGLE_SERVICE_ACCOUNT_EMAIL` của ứng dụng.
 3. Cấp role **Firebase Realtime Database Admin** (`roles/firebasedatabase.admin`), rồi Save. Role này cần thiết cho API máy chủ đọc/ghi database.
 
-Ứng dụng dùng lại `GOOGLE_SERVICE_ACCOUNT_EMAIL` và `GOOGLE_PRIVATE_KEY` đang đọc Google Sheets. Khóa riêng chỉ đặt trong biến môi trường máy chủ. Tài khoản người xem vẫn phải có trong `ALLOWED_EMAILS`; mỗi thao tác đọc, ghi và mở kết nối realtime đều xác thực Google ID token và whitelist.
+Ứng dụng dùng lại `GOOGLE_SERVICE_ACCOUNT_EMAIL` và `GOOGLE_PRIVATE_KEY` đang đọc Google Sheets. Khóa riêng chỉ đặt trong biến môi trường máy chủ. Tài khoản người xem vẫn phải có trong `ALLOWED_EMAILS`. Máy chủ xác minh Google ID token khi thiết lập phiên; mỗi thao tác đọc, ghi và mở kết nối realtime kiểm tra cookie phiên có chữ ký (hoặc Google ID token) và whitelist. Tải lại trang sẽ khôi phục phiên còn hạn.
 
 ## 3. Cấu hình hosting
 

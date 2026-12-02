@@ -3,18 +3,25 @@ export class ApiError extends Error {
   constructor(code, status = 0) { super(code); this.code = code; this.status = status; }
 }
 let token = null;
-export const setToken = value => { token = value; };
-export const hasToken = () => Boolean(token);
-export async function verifySession(credential) {
-  const session = await fetchJson('/api/session', { Authorization: `Bearer ${credential}` });
-  if (typeof session?.email !== 'string' || !session.email) throw new ApiError('INVALID_RESPONSE');
+let cookieSession = false;
+export const setToken = value => { token = value; cookieSession = false; };
+export const setSessionAuthenticated = value => { token = null; cookieSession = Boolean(value); };
+export const hasToken = () => Boolean(token || cookieSession);
+const authHeaders = () => token ? { Authorization: `Bearer ${token}` } : {};
+function validSession(session) {
+  if (typeof session?.email !== 'string' || !session.email || !Number.isFinite(session.expiresAt) || session.expiresAt <= Date.now()) throw new ApiError('INVALID_RESPONSE');
   return session;
 }
+export async function verifySession(credential, signal) {
+  return validSession(await fetchJson('/api/session', { Authorization: `Bearer ${credential}`, 'X-VNHR-Request': '1' }, { method: 'POST', signal }));
+}
+export async function getSession(signal) { return validSession(await fetchJson('/api/session', {}, { signal })); }
+export async function endSession(signal) { return fetchJson('/api/session', { 'X-VNHR-Request': '1' }, { method: 'DELETE', signal }); }
 async function fetchJson(url, headers = {}, options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), appConfig.requestTimeoutMs);
   try {
-    const response = await fetch(url, { ...options, headers, signal: controller.signal, cache: 'no-store', credentials: 'same-origin' });
+    const response = await fetch(url, { ...options, headers, signal: options.signal ? AbortSignal.any([controller.signal, options.signal]) : controller.signal, cache: 'no-store', credentials: 'same-origin' });
     let body;
     try { body = await response.json(); }
     catch { throw new ApiError(response.ok ? 'INVALID_RESPONSE' : 'NETWORK', response.status); }
@@ -45,17 +52,17 @@ export function validateResponse(data, module) {
   return data;
 }
 export async function fetchRecruitment(module) {
-  if (!token) throw new ApiError('SIGN_IN_REQUIRED', 401);
-  return validateResponse(await fetchJson(`/api/${module}`, { Authorization: `Bearer ${token}` }), module);
+  if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  return validateResponse(await fetchJson(`/api/${module}`, authHeaders()), module);
 }
 export async function mutateTask(method, task) {
-  if (!token) throw new ApiError('SIGN_IN_REQUIRED', 401);
-  return fetchJson('/api/tasks', { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, { method, body: JSON.stringify(task) });
+  if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  return fetchJson('/api/tasks', { ...authHeaders(), 'Content-Type': 'application/json', 'X-VNHR-Request': '1' }, { method, body: JSON.stringify(task) });
 }
 export async function openTaskStream(signal) {
-  if (!token) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
   let response;
-  try { response = await fetch('/api/tasks-stream', { headers: { Authorization: `Bearer ${token}`, Accept: 'text/event-stream' }, signal, cache: 'no-store', credentials: 'same-origin' }); }
+  try { response = await fetch('/api/tasks-stream', { headers: { ...authHeaders(), Accept: 'text/event-stream' }, signal, cache: 'no-store', credentials: 'same-origin' }); }
   catch (error) { if (signal.aborted) throw error; throw new ApiError('NETWORK'); }
   if (!response.ok) {
     let code = 'TASKS_UNAVAILABLE';

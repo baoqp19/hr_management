@@ -12,7 +12,7 @@ import { renderBasicModule, renderModules } from './modules.js';
 import { renderAnalytics, mountAnalyticsCharts } from './analytics.js';
 import { destroyCharts } from './charts.js';
 import { bindRecruitmentFilters, syncLabel } from './recruitment-ui.js';
-import { configureAuth, isSignedIn, isSigningIn, loginWall, renderGoogleButton, settingsContent, signOut, refreshAuthUI } from './auth.js';
+import { configureAuth, isSignedIn, isSigningIn, loginWall, renderGoogleButton, settingsContent, signOut, refreshAuthUI, restoreSession } from './auth.js';
 import { toast, icon } from './utils.js';
 import { getLocale, setLocale, localize, labels, languageStorageKey } from './i18n.js';
 let runtime;
@@ -134,9 +134,14 @@ async function start() {
     const module = event.target.closest('[data-refresh]')?.dataset.refresh;
     if (module && ['demo', 'live'].includes(runtime.mode)) sync.refresh(module);
   });
-  window.addEventListener('online', () => { if (runtime.mode === 'live' && isSignedIn()) { sync.refreshAll(); stopTaskSync(false); startTaskSync(); } });
+  window.addEventListener('online', async () => {
+    if (runtime.mode !== 'live') return;
+    if (!isSignedIn()) { await restoreSession(); return; }
+    sync.refreshAll(); stopTaskSync(false); startTaskSync();
+  });
   window.addEventListener('pagehide', () => { sync.stop(); stopTaskSync(false); });
   window.addEventListener('pageshow', event => { if (event.persisted && (runtime.mode === 'demo' || isSignedIn())) { sync.start(); startTaskSync(); } });
+  if (runtime.mode === 'live') await restoreSession();
   if (getStorageError()) toast(getStorageError());
   if (!window.Chart) toast('图表资源加载失败，请运行 npm install 后刷新页面');
 }

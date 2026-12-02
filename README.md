@@ -29,7 +29,7 @@ Không có ảnh tham chiếu trong tệp yêu cầu nhận được; giao diệ
 
 ## Bật nhiệm vụ realtime
 
-Làm theo [hướng dẫn Firebase từng bước](docs/FIREBASE_SETUP.md): tạo **Realtime Database** ở Locked mode, cấp service account role `roles/firebasedatabase.admin`, thêm `TASKS_DATABASE_URL` vào hosting rồi redeploy. Database dùng lại service account hiện có; token và khóa riêng chỉ nằm ở server. Rules mặc định từ chối truy cập trực tiếp từ trình duyệt, còn API kiểm tra Google ID token và `ALLOWED_EMAILS` cho mỗi thao tác.
+Làm theo [hướng dẫn Firebase từng bước](docs/FIREBASE_SETUP.md): tạo **Realtime Database** ở Locked mode, cấp service account role `roles/firebasedatabase.admin`, thêm `TASKS_DATABASE_URL` vào hosting rồi redeploy. Database dùng lại service account hiện có; khóa riêng chỉ nằm ở server. Rules mặc định từ chối truy cập trực tiếp từ trình duyệt. API xác minh Google ID token khi đăng nhập; mỗi thao tác tiếp theo xác minh chữ ký, hạn dùng của phiên máy chủ và `ALLOWED_EMAILS`.
 
 Chỉ báo **Đã kết nối thời gian thực** sau khi nhận được snapshot Firebase. Khi mất mạng, giao diện giữ dữ liệu gần nhất, báo đang kết nối lại và chặn ghi cho đến khi kết nối phục hồi. Khi đóng web, dữ liệu đã lưu vẫn tồn tại trên Firebase. Đăng xuất xóa nhiệm vụ live trong bộ nhớ trang, dừng kết nối và bỏ các kết quả trả về muộn. Các trang nhiệm vụ, dashboard và phân tích dùng cùng danh sách đồng bộ.
 
@@ -74,7 +74,7 @@ Trên PowerShell dùng `Copy-Item .env.example .env.local`. `DATA_MODE=demo` cho
 Hai ID có thể giống nhau với tên tab khác nhau, hoặc là hai file riêng. Frontend chỉ nhận client ID, chế độ dữ liệu và trạng thái cấu hình truy cập từ `/api/config`; không nhận khóa riêng hoặc ID Sheets.
 
 6. Ánh xạ nguồn nằm tại `config/sheets.config.js`. Cấu hình hiện tại đã được đối chiếu với hai nguồn đang cấu hình: DL gồm ngày, tuần, biên chế, tại chức, nhu cầu trong tuần, tuyển mới mỗi ngày; IDL dùng cột `BU` và tỷ lệ đạt có định dạng phần trăm. Khi thay nguồn, cần kiểm tra lại cấu trúc và định nghĩa nghiệp vụ trước khi đổi ánh xạ hay thêm công thức.
-7. Bật `DATA_MODE=live`, khởi động lại/redeploy. Chọn DL/IDL, đăng nhập Google. Mỗi GET `/api/dl` và `/api/idl` xác minh chữ ký, hạn dùng, audience của ID token Google, email đã xác minh và email có trong whitelist trước khi đọc Sheets. Mọi phương thức ghi bị từ chối.
+7. Bật `DATA_MODE=live`, khởi động lại/redeploy. Chọn DL/IDL, đăng nhập Google. Máy chủ xác minh chữ ký, hạn dùng, audience của ID token Google và email đã xác minh khi thiết lập phiên. Mỗi GET `/api/dl` và `/api/idl` xác minh phiên máy chủ hoặc Google ID token, đồng thời kiểm tra whitelist trước khi đọc Sheets. Các endpoint tuyển dụng từ chối mọi phương thức ghi.
 
 ### Hợp đồng ánh xạ hiện tại
 
@@ -112,9 +112,11 @@ Chọn **简体中文 / Tiếng Việt** trên thanh đầu trang để đổi n
 
 Nhãn dùng chung và bộ chuyển ngôn ngữ nằm trong `js/i18n.js`; bản dịch tiếng Việt nằm trong `js/locales/vi.js`. Ngày, số, nhãn biểu đồ, thông báo, biểu mẫu và tiêu đề CSV theo ngôn ngữ đã chọn. Tên công việc/nội dung người dùng nhập, tên người phụ trách, tên nhóm và giá trị gốc từ Google Sheets được giữ nguyên; chuyển ngôn ngữ chỉ đổi phần giao diện. Nội dung mẫu bằng tiếng Trung cũng được giữ như nội dung dữ liệu. Các thuộc tính `data-user-content`, `data-source-content` và `data-no-translate` bảo vệ những vùng này khỏi xử lý bản dịch. Kiểm thử DOM dùng LinkeDOM chỉ trong môi trường phát triển, không được đưa vào frontend.
 
-Các trạng thái đồng bộ: 正在同步, 同步成功, 同步失败, 数据可能已过期. Không xóa số liệu gần nhất khi Google/API bị gián đoạn. Giữ dữ liệu chỉ trong RAM của trang, không có dữ liệu thật lưu bền trên trình duyệt. Token hết hạn cần đăng nhập lại; không có refresh token lưu ở frontend.
+Các trạng thái đồng bộ: 正在同步, 同步成功, 同步失败, 数据可能已过期. Không xóa số liệu gần nhất khi Google/API bị gián đoạn. Dữ liệu live chỉ giữ trong RAM của trang. Phiên đăng nhập dùng cookie HttpOnly; không có Google ID token hoặc refresh token lưu ở LocalStorage hay SessionStorage.
 
-Đăng nhập được xác nhận qua `GET /api/session` trước khi hiển thị thành công và bắt đầu tải dữ liệu. Tài khoản hiện trong thanh bên và phần cài đặt. Nút đăng nhập/đăng xuất nằm trên thanh đầu trang; trong lúc xác thực có thể hủy đăng nhập. Đăng xuất xóa token, dữ liệu tuyển dụng và nhiệm vụ live trong bộ nhớ, dừng đồng bộ; thông báo thành công được hiển thị. Phiên hết hạn có thông báo riêng yêu cầu đăng nhập lại. Các trạng thái này hỗ trợ cả tiếng Việt và tiếng Trung.
+Đăng nhập được xác nhận qua `POST /api/session` trước khi hiển thị thành công và bắt đầu tải dữ liệu. Máy chủ tạo cookie phiên có chữ ký, `HttpOnly`, `SameSite=Strict` và `Secure` trên HTTPS (tên cookie `__Host-vnhr_session`). Phiên không vượt quá hạn Google ID token đã xác minh và tối đa một giờ. Khi F5 hoặc mở lại trang, frontend gọi `GET /api/session` để khôi phục email, thời hạn và kết nối dữ liệu; không cần đăng nhập lại khi phiên còn hạn. Máy chủ kiểm tra whitelist trên từng yêu cầu. Các thao tác ghi dùng cookie phải có header `X-VNHR-Request: 1` và origin khớp với ứng dụng.
+
+Cookie được ký bằng khóa suy ra từ `GOOGLE_PRIVATE_KEY` đã có. Có thể đặt riêng `SESSION_SECRET` từ 32 ký tự ngẫu nhiên trở lên để tách khóa phiên; không cần thêm biến này nếu đã có khóa service account. Đổi khóa ký hoặc OAuth Client ID làm các phiên cũ mất hiệu lực. Tài khoản hiện trong thanh bên và phần cài đặt. Khi đăng xuất, frontend dừng đồng bộ, xóa dữ liệu live trong RAM và gọi `DELETE /api/session` để xóa cookie; chỉ báo thành công khi máy chủ xác nhận. Nếu mất mạng, SessionStorage chỉ lưu cờ `vnhr.session.logoutPending` (không chứa thông tin đăng nhập), để lần mở lại tiếp tục xóa phiên trước khi thử khôi phục. Phiên hết hạn có thông báo riêng yêu cầu đăng nhập lại. Các trạng thái này hỗ trợ cả tiếng Việt và tiếng Trung.
 
 ## Kiểm tra và build
 
@@ -132,7 +134,7 @@ Kiểm thử tập trung vào mapper, null/0, tổng hợp không cộng trùng,
 2. Import vào Vercel, Framework Preset **Other**, Build Command `npm run build`, Output Directory `public` (đã có trong `vercel.json`).
 3. Thiết lập Environment Variables riêng cho Preview/Production. Để `DATA_MODE=demo` trong bản demo; bật `live` khi OAuth origins, whitelist, service account và mapping đã sẵn sàng.
 4. Deploy hoặc chạy `npx vercel` / `npx vercel --prod` khi đã đăng nhập Vercel và chọn đúng project.
-5. Với môi trường live, kiểm tra tài khoản được cấp quyền đọc được dữ liệu, tài khoản ngoài whitelist nhận 403 và request không token nhận 401. API đặt `Cache-Control: private, no-store`.
+5. Với môi trường live, kiểm tra tài khoản được cấp quyền đọc được dữ liệu, tài khoản ngoài whitelist nhận 403 và request không token/cookie phiên nhận 401. Thử F5 vẫn giữ đăng nhập; đăng xuất xong F5 không khôi phục lại tài khoản. API đặt `Cache-Control: private, no-store`.
 
 Đã thử đọc hai nguồn Google Sheets thật và đối chiếu ánh xạ, không ghi vào bảng nguồn. Đăng nhập Google trong trình duyệt và triển khai Vercel vẫn cần được xác minh riêng. Không triển khai dữ liệu nhân sự thật ra công khai trước khi xác minh đầy đủ phân quyền.
 
