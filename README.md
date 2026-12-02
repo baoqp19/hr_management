@@ -35,7 +35,7 @@ Không có ảnh tham chiếu trong tệp yêu cầu nhận được; giao diệ
 npm run dev:local
 ```
 
-Mở `http://localhost:3000`; thêm origin này trong Google OAuth Client để đăng nhập. API vẫn xác minh token và whitelist phía server. Máy chủ chỉ lắng nghe loopback, chỉ phục vụ frontend và ba endpoint đã khai báo; không phục vụ `.env`, file khóa hoặc mã server. Giữ `npm run dev` cho frontend demo trên cổng 4173.
+Mở `http://localhost:3000`; thêm origin này trong Google OAuth Client để đăng nhập. API vẫn xác minh token và whitelist phía server. Máy chủ chỉ lắng nghe loopback, chỉ phục vụ frontend và các endpoint đã khai báo; không phục vụ `.env`, file khóa hoặc mã server. Giữ `npm run dev` cho frontend demo trên cổng 4173.
 
 Để kiểm thử bằng môi trường Vercel CLI:
 
@@ -107,6 +107,8 @@ Chọn **简体中文 / Tiếng Việt** trên thanh đầu trang để đổi n
 Nhãn dùng chung và bộ chuyển ngôn ngữ nằm trong `js/i18n.js`; bản dịch tiếng Việt nằm trong `js/locales/vi.js`. Ngày, số, nhãn biểu đồ, thông báo, biểu mẫu và tiêu đề CSV theo ngôn ngữ đã chọn. Tên công việc/nội dung người dùng nhập, tên người phụ trách, tên nhóm và giá trị gốc từ Google Sheets được giữ nguyên; chuyển ngôn ngữ chỉ đổi phần giao diện. Nội dung mẫu bằng tiếng Trung cũng được giữ như nội dung dữ liệu. Các thuộc tính `data-user-content`, `data-source-content` và `data-no-translate` bảo vệ những vùng này khỏi xử lý bản dịch. Kiểm thử DOM dùng LinkeDOM chỉ trong môi trường phát triển, không được đưa vào frontend.
 
 Các trạng thái đồng bộ: 正在同步, 同步成功, 同步失败, 数据可能已过期. Không xóa số liệu gần nhất khi Google/API bị gián đoạn. Giữ dữ liệu chỉ trong RAM của trang, không có dữ liệu thật lưu bền trên trình duyệt. Token hết hạn cần đăng nhập lại; không có refresh token lưu ở frontend.
+
+Đăng nhập được xác nhận qua `GET /api/session` trước khi hiển thị thành công và bắt đầu tải dữ liệu. Tài khoản hiện trong thanh bên và phần cài đặt. Nút đăng nhập/đăng xuất nằm trên thanh đầu trang; trong lúc xác thực có thể hủy đăng nhập. Đăng xuất xóa token, dữ liệu tuyển dụng trong bộ nhớ và dừng đồng bộ; thông báo thành công được hiển thị. Phiên hết hạn có thông báo riêng yêu cầu đăng nhập lại. Các trạng thái này hỗ trợ cả tiếng Việt và tiếng Trung.
 
 ## Kiểm tra và build
 

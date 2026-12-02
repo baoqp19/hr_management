@@ -10,6 +10,13 @@
 .filters .form-select { font-size: 14px; }
 .language-switcher { display: flex; align-items: center; gap: 7px; color: #708199; flex-shrink: 0; }
 .language-switcher .form-select { width: 122px; min-height: 36px; padding: 6px 28px 6px 10px; font-size: 14px; }
+.account-button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-height: 36px; }
+.account-button[hidden], .auth-feedback[hidden] { display: none; }
+.account-email, .profile strong { overflow-wrap: anywhere; }
+.auth-feedback { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; padding: 10px 14px; margin: 12px 0; color: #285a95; background: #edf4fd; font-size: 14px; }
+.auth-feedback.success { color: #176541; background: #eaf7ef; }
+.auth-feedback.error { color: #a02936; background: #fff0f1; }
+.setting-section .auth-feedback { justify-content: flex-start; }
 html[lang="vi-VN"] .kpi-top { align-items: flex-start; }
 html[lang="vi-VN"] .kpi-top > span:first-child { line-height: 1.5; }
 html[lang="vi-VN"] .six-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -36,6 +43,8 @@ html[lang="vi-VN"] .profile strong { overflow-wrap: anywhere; }
   .language-switcher > .bi { display: none; }
   .language-switcher .form-select { width: 105px; font-size: 13px; }
   .header-avatar { display: none; }
+  .account-button span { display: none; }
+  .account-button { justify-content: center; width: 36px; padding: 6px; }
   html[lang="vi-VN"] .six-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html[lang="vi-VN"] .chart-legend { flex-wrap: wrap; justify-content: flex-end; }
 }

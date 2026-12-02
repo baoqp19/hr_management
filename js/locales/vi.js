@@ -1,5 +1,9 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '登录': 'Đăng nhập', '登录成功': 'Đăng nhập thành công',
+  '已成功退出登录': 'Đăng xuất thành công',
+  '正在验证登录，请稍候…': 'Đang xác thực đăng nhập, vui lòng chờ…',
+  '取消登录': 'Hủy đăng nhập', '已取消登录': 'Đã hủy đăng nhập',
   '暂时无法连接 Google 验证服务，请稍后重试': 'Tạm thời không kết nối được dịch vụ xác minh Google. Vui lòng thử lại sau',
   '登录配置不匹配，请刷新页面后重新登录': 'Cấu hình đăng nhập không khớp. Hãy tải lại trang rồi đăng nhập lại',
   '登录凭证尚未生效，请检查电脑日期和时间': 'Thông tin đăng nhập chưa có hiệu lực. Hãy kiểm tra ngày giờ trên máy',

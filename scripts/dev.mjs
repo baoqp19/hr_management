@@ -5,6 +5,7 @@ const withApi = process.argv.includes('--api');
 const port = withApi ? 3000 : 4173;
 const apiHandlers = withApi ? {
   '/api/config': (await import('../api/config.js')).default,
+  '/api/session': (await import('../api/session.js')).default,
   '/api/dl': (await import('../api/dl.js')).default,
   '/api/idl': (await import('../api/idl.js')).default,
 } : {};

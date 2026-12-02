@@ -5,6 +5,11 @@ export class ApiError extends Error {
 let token = null;
 export const setToken = value => { token = value; };
 export const hasToken = () => Boolean(token);
+export async function verifySession(credential) {
+  const session = await fetchJson('/api/session', { Authorization: `Bearer ${credential}` });
+  if (typeof session?.email !== 'string' || !session.email) throw new ApiError('INVALID_RESPONSE');
+  return session;
+}
 async function fetchJson(url, headers = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), appConfig.requestTimeoutMs);

@@ -1,5 +1,5 @@
 import { appConfig } from '../config/app.config.js';
-import { getRuntimeConfig, setToken } from './api.js';
+import { getRuntimeConfig } from './api.js';
 import { SyncController } from './sync.js';
 import { loadTasks, getTasks, taskStats, getStorageError } from './task-store.js';
 import { initNavigation, getPage, navigate } from './navigation.js';
@@ -11,7 +11,7 @@ import { renderBasicModule, renderModules } from './modules.js';
 import { renderAnalytics, mountAnalyticsCharts } from './analytics.js';
 import { destroyCharts } from './charts.js';
 import { bindRecruitmentFilters, syncLabel } from './recruitment-ui.js';
-import { configureAuth, isSignedIn, loginWall, renderGoogleButton, settingsContent, signOut } from './auth.js';
+import { configureAuth, isSignedIn, isSigningIn, loginWall, renderGoogleButton, settingsContent, signOut, refreshAuthUI } from './auth.js';
 import { toast, icon } from './utils.js';
 import { getLocale, setLocale, localize, labels, languageStorageKey } from './i18n.js';
 let runtime;
@@ -39,12 +39,15 @@ function render() {
   if (page === 'analytics') mountAnalyticsCharts();
   localize(view);
 }
-function showSettings() {
+function renderSettings(showLogin = true) {
   document.querySelector('#settings-content').innerHTML = settingsContent(sync);
-  document.querySelector('#sign-out')?.addEventListener('click', () => { signOut(); showSettings(); });
+  document.querySelector('#sign-out')?.addEventListener('click', () => signOut());
   localize(document.querySelector('#settings-content'));
+  if (showLogin) renderGoogleButton('google-settings-login');
+}
+function showSettings() {
+  renderSettings();
   window.bootstrap.Modal.getOrCreateInstance(document.querySelector('#settings-modal')).show();
-  renderGoogleButton('google-settings-login');
 }
 async function start() {
   const refreshLanguage = () => {
@@ -54,6 +57,7 @@ async function start() {
     document.querySelector('#breadcrumb-title').textContent = labels.pages[getPage()];
     document.title = `${labels.pages[getPage()]} · VN-HR工作台`;
     localize(document);
+    if (runtime) refreshAuthUI();
   };
   refreshLanguage();
   document.querySelector('#language-select').addEventListener('change', event => setLocale(event.target.value));
@@ -69,20 +73,22 @@ async function start() {
   sync = new SyncController({ mode: runtime.mode });
   if (runtime.mode === 'unavailable') for (const module of ['dl', 'idl']) { sync.entries[module].status = 'error'; sync.entries[module].error = 'NETWORK'; }
   configureAuth(runtime, () => { render(); localize(document); sync.start(); }, () => { sync.clear(); render(); localize(document); });
+  window.addEventListener('auth-changed', () => {
+    render();
+    renderSettings(document.querySelector('#settings-modal').classList.contains('show'));
+    refreshAuthUI();
+  });
   document.querySelector('#footer-mode').textContent = runtime.mode === 'demo' ? 'DEMO · 示例数据 / 本地存储' : runtime.mode === 'live' ? 'GOOGLE SHEETS · 只读连接' : '数据连接不可用';
-  document.querySelector('#profile-role').textContent = runtime.mode === 'demo' ? '示例工作区' : '尚未登录';
+  refreshAuthUI();
   sync.addEventListener('change', event => {
     const { module, status } = event.detail;
     if (status === 'loading') {
       document.querySelectorAll(`[data-sync-label="${module}"]`).forEach(element => { element.outerHTML = syncLabel(module, sync); });
       document.querySelectorAll(`[data-refresh="${module}"]`).forEach(button => { button.disabled = true; button.classList.add('spin'); });
     } else if (getPage() === 'dashboard' || getPage() === module) render();
-    if (status === 'success' && runtime.mode === 'live') document.querySelector('#profile-role').textContent = '已通过服务端授权';
-    localize(document.querySelector('#profile-role'));
   });
   sync.addEventListener('auth-expired', event => {
-    setToken(null); signOut();
-    toast(labels.errors[event.detail?.code] || labels.errors.SESSION_EXPIRED);
+    signOut(event.detail?.code || 'SESSION_EXPIRED');
   });
   initNavigation(render);
   refreshLanguage();
@@ -95,6 +101,10 @@ async function start() {
     if (action === 'export-tasks') exportTasks();
     if (action === 'export-all') exportTasks(getTasks());
     if (action === 'settings') showSettings();
+    if (action === 'account') {
+      if (isSignedIn() || isSigningIn()) signOut();
+      else showSettings();
+    }
     const module = event.target.closest('[data-refresh]')?.dataset.refresh;
     if (module && ['demo', 'live'].includes(runtime.mode)) sync.refresh(module);
   });
