@@ -15,8 +15,10 @@ export function sourceSummary(records = []) {
   return totals.length === 1 ? totals[0] : rows.length === 1 ? rows[0] : null;
 }
 export function groupSnapshots(records = []) { return latestSnapshots(records).filter(row => !row.isTotal); }
-export function timeSeries(records, type, field) {
-  const rows = records.filter(row => row.rowType === type);
+export function timeSeries(records, type, field, { snapshotFallback = false } = {}) {
+  let rows = records.filter(row => row.rowType === type);
+  // A dated snapshot can supply its explicit daily value without inventing rows or totals.
+  if (!rows.length && type === 'daily' && snapshotFallback) rows = records.filter(row => row.rowType === 'snapshot' && row.date);
   const labels = [...new Set(rows.map(row => row.date || row.week).filter(Boolean))].sort();
   return { labels, values: labels.map(label => {
     const items = rows.filter(row => (row.date || row.week) === label);

@@ -34,7 +34,7 @@ export class SyncController extends EventTarget {
         if (generation !== this.generation) return;
         entry.status = error.status === 401 ? 'auth' : entry.data ? 'stale' : 'error';
         entry.error = error.code || 'NETWORK'; entry.failures += 1;
-        if (error.status === 401) this.dispatchEvent(new Event('auth-expired'));
+        if (error.status === 401) this.dispatchEvent(new CustomEvent('auth-expired', { detail: { code: entry.error } }));
       } finally {
         if (generation === this.generation) {
           this.inflight.delete(module);

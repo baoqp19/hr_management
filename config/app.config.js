@@ -1,3 +1,4 @@
+
 // Public UI settings only. Never put secrets or spreadsheet credentials here.
 export const appConfig = Object.freeze({
   locale: 'zh-CN',
@@ -7,3 +8,4 @@ export const appConfig = Object.freeze({
   staleAfterMs: 2 * 60_000,
   requestTimeoutMs: 20_000,
 });
+

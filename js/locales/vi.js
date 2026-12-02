@@ -1,5 +1,8 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '暂时无法连接 Google 验证服务，请稍后重试': 'Tạm thời không kết nối được dịch vụ xác minh Google. Vui lòng thử lại sau',
+  '登录配置不匹配，请刷新页面后重新登录': 'Cấu hình đăng nhập không khớp. Hãy tải lại trang rồi đăng nhập lại',
+  '登录凭证尚未生效，请检查电脑日期和时间': 'Thông tin đăng nhập chưa có hiệu lực. Hãy kiểm tra ngày giờ trên máy',
   '工作总览': 'Tổng quan công việc', 'DL 招募': 'Tuyển dụng DL', 'IDL 招募': 'Tuyển dụng IDL',
   '培训管理': 'Quản lý đào tạo', '员工关系': 'Quan hệ nhân viên', '工作任务': 'Quản lý nhiệm vụ',
   '职能模块': 'Module chức năng', '工作分析': 'Phân tích công việc', '招募管理': 'Quản lý tuyển dụng', '人事运营': 'Vận hành nhân sự',

@@ -1,10 +1,10 @@
 // SERVER ONLY. Adjust names after reviewing the actual source and business definitions.
 
 const fields = {
-  group: { type: 'text', column: ['组别', 'Nhóm', 'Group'] },
+  group: { type: 'text', column: ['组别', 'Nhóm', 'Group', 'BU'] },
   date: { type: 'date', column: ['日期', 'Ngày', 'Date'] },
   week: { type: 'text', column: ['周次', 'Tuần', 'Week'] },
-  rowType: { type: 'text', column: ['数据类型', 'Loại dòng', 'Row type'] },
+  rowType: { type: 'text', optional: true, column: ['数据类型', 'Loại dòng', 'Row type'] },
   budget: { type: 'number', column: ['编制', 'Biên chế', 'Budget'] },
   active: { type: 'number', column: ['在职', 'Tại chức', 'Active'] },
   demand: { type: 'number', column: ['招聘需求', '本周招聘需求', 'Nhu cầu tuyển dụng', 'Demand'] },
@@ -28,13 +28,21 @@ const base = {
 export function getSheetConfig(module, env = process.env) {
   if (!['dl', 'idl'].includes(module)) throw new Error('Unknown recruitment module');
   const prefix = module.toUpperCase();
+  const moduleFields = module === 'dl'
+    ? ['group', 'date', 'week', 'rowType', 'budget', 'active', 'demand', 'newHires']
+    : ['group', 'date', 'rowType', 'budget', 'active', 'demand', 'hired', 'pending', 'achievement'];
   return {
     ...base,
+    // Verified IDL achievement cells use Google Sheets PERCENT formatting.
+    // UNFORMATTED_VALUE returns those cells as fractions (0.8 means 80%).
+    percentScale: module === 'idl' ? 'fraction' : base.percentScale,
     spreadsheetId: env[`${prefix}_SPREADSHEET_ID`],
     sheetName: env[`${prefix}_SHEET_NAME`] || prefix,
     range: env[`${prefix}_SHEET_RANGE`] || 'A1:Z2000',
-    // Override fields per module here if DL/IDL use different headers.
-    fields: { ...fields },
+    // The configured DL source has one module-wide scope and no group column.
+    // This is a scope label only; source values are never summed or calculated.
+    defaultGroup: module === 'dl' ? 'DL' : null,
+    fields: Object.fromEntries(moduleFields.map(name => [name, { ...fields[name], ...(module === 'idl' && name === 'date' ? { optional: true } : {}) }])),
   };
 }
 

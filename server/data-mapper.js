@@ -52,10 +52,12 @@ export function mapSheet(values, config) {
     if (matches.length > 1) throw new Error('AMBIGUOUS_COLUMN_MAPPING');
     indexes[field] = matches[0] ?? -1;
   }
-  if (indexes.group < 0) throw new Error('MISSING_GROUP_COLUMN');
+  if (indexes.group < 0 && !clean(config.defaultGroup)) throw new Error('MISSING_GROUP_COLUMN');
   if (!Object.entries(config.fields).some(([field, spec]) => ['number', 'percent'].includes(spec.type) && indexes[field] >= 0)) throw new Error('MISSING_METRIC_COLUMNS');
   const warnings = new Set();
-  for (const [field, index] of Object.entries(indexes)) if (index < 0) warnings.add(`UNMAPPED_${field}`);
+  for (const [field, index] of Object.entries(indexes)) {
+    if (index < 0 && !config.fields[field].optional && !(field === 'group' && clean(config.defaultGroup))) warnings.add(`UNMAPPED_${field}`);
+  }
   const records = [];
   for (const row of values.slice(config.headerRow || 1)) {
     if (!row?.some(cell => clean(cell))) continue;
@@ -67,6 +69,7 @@ export function mapSheet(values, config) {
           : spec.type === 'date' ? parseDate(raw, config) : clean(raw) || null;
       if (clean(raw) && record[field] === null) warnings.add(`INVALID_${field}`);
     }
+    if (indexes.group < 0) record.group = clean(config.defaultGroup);
     if (!record.group) { warnings.add('ROW_WITHOUT_GROUP'); continue; }
     record.isTotal = config.totalLabels.map(normalize).includes(normalize(record.group));
     const rawType = normalize(record.rowType);

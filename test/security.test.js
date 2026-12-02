@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { requireUser } from '../server/auth.js';
+import { requireUser, tokenVerificationError } from '../server/auth.js';
 import { createRecruitmentHandler } from '../server/recruitment-handler.js';
 import { validateTask } from '../js/task-store.js';
 import { csvCell, escapeHtml } from '../js/utils.js';
@@ -15,6 +15,22 @@ test('server auth fails closed for missing configuration, token, invalid token a
   assert.deepEqual(await requireUser({ headers: { authorization: 'Bearer token' } }, env, async () => ({ email: 'approved@example.com', email_verified: true })), { email: 'approved@example.com' });
 });
 function response() { return { headers: {}, statusCode: null, body: null, setHeader(key, value) { this.headers[key] = value; }, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } }; }
+test('certificate network failures return 503 and are not reported as session expiry', async () => {
+  const network = Object.assign(new Error('Failed to retrieve verification certificates: PRIVATE_TOKEN'), { code: 'EACCES' });
+  await assert.rejects(requireUser({ headers: { authorization: 'Bearer test-token' } }, env, async () => { throw network; }), { status: 503, code: 'AUTH_VERIFICATION_UNAVAILABLE' });
+  const handler = createRecruitmentHandler('dl', { env, requireUser: async () => { throw tokenVerificationError(network); }, readSheet: async () => assert.fail('Must not read without authentication') });
+  const res = response();
+  await handler({ method: 'GET', headers: {} }, res);
+  assert.equal(res.statusCode, 503);
+  assert.deepEqual(res.body, { code: 'AUTH_VERIFICATION_UNAVAILABLE' });
+  assert.equal(JSON.stringify(res.body).includes('PRIVATE_TOKEN'), false);
+});
+test('distinguishes actual expiry, clock, audience and invalid-token errors', () => {
+  assert.equal(tokenVerificationError(new Error('Token used too late, private payload')).code, 'SESSION_EXPIRED');
+  assert.equal(tokenVerificationError(new Error('Token used too early, private payload')).code, 'TOKEN_NOT_YET_VALID');
+  assert.equal(tokenVerificationError(new Error('Wrong recipient, payload audience != requiredAudience')).code, 'TOKEN_AUDIENCE_MISMATCH');
+  assert.equal(tokenVerificationError(new Error('Invalid token signature: private JWT')).code, 'INVALID_ID_TOKEN');
+});
 test('API rejects mutations and unauthorized reads before reaching Google', async () => {
   let reads = 0;
   const handler = createRecruitmentHandler('dl', { env, readSheet: async () => { reads++; return []; } });

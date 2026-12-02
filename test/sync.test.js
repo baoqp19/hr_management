@@ -49,3 +49,26 @@ test('live mode without login does not issue source or demo requests', async () 
   await sync.refreshAll();
   assert.equal(sync.get('dl').status, 'auth');
 });
+test('verification-service outage does not end the session and permits retry', async () => {
+  let outage = true;
+  let expired = 0;
+  const data = { source: 'google-sheets', records: [] };
+  const sync = new SyncController({ mode: 'live', authenticated: () => true, fetcher: async () => {
+    if (outage) throw Object.assign(new Error('unavailable'), { status: 503, code: 'AUTH_VERIFICATION_UNAVAILABLE' });
+    return data;
+  } });
+  sync.addEventListener('auth-expired', () => expired++);
+  await sync.refresh('dl');
+  assert.equal(sync.get('dl').status, 'error');
+  assert.equal(expired, 0);
+  outage = false;
+  await sync.refresh('dl');
+  assert.equal(sync.get('dl').data, data);
+});
+test('invalid session carries the specific authentication error to the UI', async () => {
+  const sync = new SyncController({ mode: 'live', authenticated: () => true, fetcher: async () => { throw Object.assign(new Error('invalid'), { status: 401, code: 'TOKEN_AUDIENCE_MISMATCH' }); } });
+  let code;
+  sync.addEventListener('auth-expired', event => { code = event.detail.code; });
+  await sync.refresh('idl');
+  assert.equal(code, 'TOKEN_AUDIENCE_MISMATCH');
+});

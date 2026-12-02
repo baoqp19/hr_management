@@ -1,5 +1,11 @@
 import { appConfig } from '../config/app.config.js';
 import { vi } from './locales/vi.js';
+const authenticationErrors = {
+  AUTH_VERIFICATION_UNAVAILABLE: '暂时无法连接 Google 验证服务，请稍后重试',
+  INVALID_ID_TOKEN: '登录凭证无效，请重新登录',
+  TOKEN_AUDIENCE_MISMATCH: '登录配置不匹配，请刷新页面后重新登录',
+  TOKEN_NOT_YET_VALID: '登录凭证尚未生效，请检查电脑日期和时间',
+};
 export const languageStorageKey = 'vnhr.ui.locale';
 export function resolveLocale(value) { return ['zh-CN', 'vi-VN'].includes(value) ? value : appConfig.locale; }
 let locale = appConfig.locale;
@@ -27,7 +33,7 @@ export const zh = {
   priorities: { high: '高', medium: '中', low: '低' },
   metrics: { budget: '编制', active: '在职', demand: '招聘需求', newHires: '每日新招聘人数', hired: '已招聘', pending: '待招聘', achievement: '达成率' },
   sync: { idle: '尚未同步', loading: '正在同步', success: '同步成功', error: '同步失败', stale: '数据可能已过期', auth: '请先登录' },
-  errors: { SIGN_IN_REQUIRED: '请登录后查看数据', SESSION_EXPIRED: '登录已过期，请重新登录', ACCESS_DENIED: '此账号未获访问授权', ACCESS_NOT_CONFIGURED: '访问权限尚未配置', SHEETS_NOT_CONFIGURED: 'Google Sheets 尚未配置', SOURCE_READ_FAILED: '无法读取数据，请检查连接与列映射', LIVE_MODE_DISABLED: '服务器尚未启用真实数据', TIMEOUT: '请求超时，请稍后重试', NETWORK: '网络连接失败，请稍后重试', INVALID_RESPONSE: '服务器返回的数据格式无效' },
+  errors: { ...authenticationErrors, SIGN_IN_REQUIRED: '请登录后查看数据', SESSION_EXPIRED: '登录已过期，请重新登录', ACCESS_DENIED: '此账号未获访问授权', ACCESS_NOT_CONFIGURED: '访问权限尚未配置', SHEETS_NOT_CONFIGURED: 'Google Sheets 尚未配置', SOURCE_READ_FAILED: '无法读取数据，请检查连接与列映射', LIVE_MODE_DISABLED: '服务器尚未启用真实数据', TIMEOUT: '请求超时，请稍后重试', NETWORK: '网络连接失败，请稍后重试', INVALID_RESPONSE: '服务器返回的数据格式无效' },
 };
 export const labels = new Proxy(zh, {
   get(target, key) {

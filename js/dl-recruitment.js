@@ -11,7 +11,7 @@ export function renderDL(sync) {
 export function mountDLCharts(sync) {
   const { records } = recruitmentContext('dl', sync);
   const groups = groupSnapshots(records);
-  const daily = timeSeries(records, 'daily', 'newHires');
+  const daily = timeSeries(records, 'daily', 'newHires', { snapshotFallback: true });
   const weekly = timeSeries(records, 'weekly', 'demand');
   chart('dl-headcount', 'bar', groups.map(row => row.group), [barSet('编制', groups.map(row => row.budget)), barSet('在职', groups.map(row => row.active), colors.green)]);
   chart('dl-daily', 'line', daily.labels, [lineSet('新招聘人数', daily.values)]);

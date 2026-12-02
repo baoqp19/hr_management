@@ -80,7 +80,10 @@ async function start() {
     if (status === 'success' && runtime.mode === 'live') document.querySelector('#profile-role').textContent = '已通过服务端授权';
     localize(document.querySelector('#profile-role'));
   });
-  sync.addEventListener('auth-expired', () => { setToken(null); signOut(); toast('登录已过期，请重新登录'); });
+  sync.addEventListener('auth-expired', event => {
+    setToken(null); signOut();
+    toast(labels.errors[event.detail?.code] || labels.errors.SESSION_EXPIRED);
+  });
   initNavigation(render);
   refreshLanguage();
   if (runtime.mode === 'demo') sync.start();

@@ -29,6 +29,16 @@ Không có ảnh tham chiếu trong tệp yêu cầu nhận được; giao diệ
 
 ## Chạy toàn bộ API bằng Vercel CLI
 
+Để chạy frontend và chính các API của dự án trên máy mà không cần Vercel CLI, sau khi điền `.env` hoặc `.env.local`, dùng:
+
+```sh
+npm run dev:local
+```
+
+Mở `http://localhost:3000`; thêm origin này trong Google OAuth Client để đăng nhập. API vẫn xác minh token và whitelist phía server. Máy chủ chỉ lắng nghe loopback, chỉ phục vụ frontend và ba endpoint đã khai báo; không phục vụ `.env`, file khóa hoặc mã server. Giữ `npm run dev` cho frontend demo trên cổng 4173.
+
+Để kiểm thử bằng môi trường Vercel CLI:
+
 ```sh
 cp .env.example .env.local
 npx vercel dev
@@ -57,7 +67,7 @@ Trên PowerShell dùng `Copy-Item .env.example .env.local`. `DATA_MODE=demo` cho
 
 Hai ID có thể giống nhau với tên tab khác nhau, hoặc là hai file riêng. Frontend chỉ nhận client ID, chế độ dữ liệu và trạng thái cấu hình truy cập từ `/api/config`; không nhận khóa riêng hoặc ID Sheets.
 
-6. Đọc và điều chỉnh `config/sheets.config.js` sau khi phân tích file thực tế. Xác nhận định nghĩa nhu cầu, đợi tuyển, tỷ lệ đạt, cách tổng hợp và ngày chốt dữ liệu với người phụ trách nghiệp vụ. Cấu hình hiện tại là hợp đồng tích hợp ban đầu, **chưa được xác minh với nguồn thật**.
+6. Ánh xạ nguồn nằm tại `config/sheets.config.js`. Cấu hình hiện tại đã được đối chiếu với hai nguồn đang cấu hình: DL gồm ngày, tuần, biên chế, tại chức, nhu cầu trong tuần, tuyển mới mỗi ngày; IDL dùng cột `BU` và tỷ lệ đạt có định dạng phần trăm. Khi thay nguồn, cần kiểm tra lại cấu trúc và định nghĩa nghiệp vụ trước khi đổi ánh xạ hay thêm công thức.
 7. Bật `DATA_MODE=live`, khởi động lại/redeploy. Chọn DL/IDL, đăng nhập Google. Mỗi GET `/api/dl` và `/api/idl` xác minh chữ ký, hạn dùng, audience của ID token Google, email đã xác minh và email có trong whitelist trước khi đọc Sheets. Mọi phương thức ghi bị từ chối.
 
 ### Hợp đồng ánh xạ hiện tại
@@ -66,7 +76,7 @@ Hai ID có thể giống nhau với tên tab khác nhau, hoặc là hai file ri�
 
 | Trường | Alias Trung mặc định | Kiểu |
 | --- | --- | --- |
-| `group` | 组别 | Chuỗi, bắt buộc |
+| `group` | 组别 hoặc BU | Chuỗi; IDL bắt buộc, DL có nhãn phạm vi mặc định |
 | `date` | 日期 | Ngày |
 | `week` | 周次 | Chuỗi tùy chọn |
 | `rowType` | 数据类型 | `snapshot` / `daily` / `weekly` hoặc 汇总 / 每日 / 每周 |
@@ -79,11 +89,13 @@ Hai ID có thể giống nhau với tên tab khác nhau, hoặc là hai file ri�
 | `achievement` | 达成率 | Tỷ lệ |
 
 - Thiếu `rowType` được xem là `snapshot`; cột loại dòng có giá trị lạ sẽ bị bỏ qua và báo cảnh báo. Dòng trắng được bỏ qua. Cột ngoài danh sách không được trả về frontend. Thiếu cột nhóm, thiếu toàn bộ chỉ số hoặc trùng alias bị từ chối.
+- Riêng nguồn DL hiện tại không có cột nhóm: cấu hình `defaultGroup: 'DL'` chỉ gắn nhãn phạm vi module, không tạo số liệu hoặc cộng các ngày. Nếu nguồn có cột nhóm thì dùng giá trị nguồn; ô nhóm trống không được tự điền. IDL nhận `BU` làm alias cho nhóm và vẫn yêu cầu cột này.
+- IDL dùng `percentScale: 'fraction'` vì đã kiểm tra định dạng ô nguồn là `PERCENT`; số API trả về `0.8` hiển thị 80%. Không tự tính tỷ lệ từ số đã tuyển/nhu cầu. Các cột không áp dụng cho module và cột loại dòng tùy chọn không tạo cảnh báo thiếu trường.
 - Ô trống/không hợp lệ là `null` và hiển thị `—`, không thay bằng 0. Số 0 hợp lệ vẫn giữ nguyên.
 - Số đọc bằng `UNFORMATTED_VALUE`; ngày serial Sheets được đổi sang ISO. Chuỗi ngày hỗ trợ ISO và DMY/MDY theo `dateOrder`. Với sheet khác định dạng, điều chỉnh mapper có kiểm thử trước.
 - Tỷ lệ có `%` được chia 100. Số trần theo `percentScale`: `percent` nghĩa là `80` → 80%; `fraction` nghĩa là `0.8` → 80%. **Sheets thường lưu ô định dạng phần trăm dưới dạng fraction**; hãy xác nhận và chuyển sang `fraction` nếu phù hợp. Không đoán tỷ lệ dựa trên giá trị.
 - Dòng tổng nhận diện bằng `totalLabels`. KPI lấy dòng tổng duy nhất tại ngày snapshot mới nhất trong phạm vi lọc; nếu chỉ có một dòng thì dùng dòng đó. Nếu nhiều dòng mà không có tổng duy nhất, KPI hiển thị `—`. Không cộng lặp, không lấy tổng của nhiều ngày và không tự suy ra tỷ lệ hay nhu cầu.
-- Biểu đồ so sánh nhóm bỏ dòng tổng; biểu đồ ngày/tuần dùng đúng các dòng `daily`/`weekly`. Mỗi mốc thời gian cần một dòng tổng rõ ràng hoặc một dòng duy nhất; nếu mơ hồ thì để trống điểm. Nguồn không có dữ liệu ngày/tuần thì biểu đồ tương ứng hiển thị trạng thái trống.
+- Biểu đồ so sánh nhóm bỏ dòng tổng; biểu đồ ngày/tuần dùng đúng các dòng `daily`/`weekly`. Riêng DL có thể lấy trực tiếp trường tuyển mới từ snapshot có ngày khi không có dòng `daily`, không cộng hoặc nhân bản dữ liệu. Mỗi mốc thời gian cần một dòng tổng rõ ràng hoặc một dòng duy nhất; nếu mơ hồ thì để trống điểm. Không tự cộng nhu cầu tuần lặp lại ở các ngày; nếu chưa có dòng `weekly` rõ ràng thì biểu đồ tuần giữ trạng thái trống.
 - Nếu nguồn thật có dạng bảng chéo, ô gộp, nhiều bảng trong một tab hoặc cấu trúc khác, cần phân tích và cập nhật adapter trước; không coi mapping mẫu là đã phù hợp mọi sheet.
 
 ## Cấu hình giao diện và đồng bộ
@@ -114,7 +126,7 @@ Kiểm thử tập trung vào mapper, null/0, tổng hợp không cộng trùng,
 4. Deploy hoặc chạy `npx vercel` / `npx vercel --prod` khi đã đăng nhập Vercel và chọn đúng project.
 5. Với môi trường live, kiểm tra tài khoản được cấp quyền đọc được dữ liệu, tài khoản ngoài whitelist nhận 403 và request không token nhận 401. API đặt `Cache-Control: private, no-store`.
 
-Chưa triển khai Vercel từ workspace này và chưa kiểm thử Google Sheets thật vì chưa có URL Sheets, credentials hay Vercel project. Không triển khai dữ liệu nhân sự thật ra công khai trước khi xác minh đầy đủ phân quyền.
+Đã thử đọc hai nguồn Google Sheets thật và đối chiếu ánh xạ, không ghi vào bảng nguồn. Đăng nhập Google trong trình duyệt và triển khai Vercel vẫn cần được xác minh riêng. Không triển khai dữ liệu nhân sự thật ra công khai trước khi xác minh đầy đủ phân quyền.
 
 ## Cấu trúc
 
