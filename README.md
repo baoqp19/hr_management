@@ -1,6 +1,6 @@
 # VN-HR工作台
 
-WebApp quản lý công việc phòng nhân sự, hỗ trợ tiếng Trung giản thể và tiếng Việt. HTML5, CSS3, Bootstrap 5, Bootstrap Icons, JavaScript ES modules và Chart.js; API dùng Vercel Functions và Google Sheets API chỉ đọc. Không cần database hay máy chủ riêng.
+WebApp quản lý công việc phòng nhân sự, hỗ trợ tiếng Trung giản thể và tiếng Việt. HTML5, CSS3, Bootstrap 5, Bootstrap Icons, JavaScript ES modules và Chart.js; API dùng Vercel Functions, nhiệm vụ dùng Firebase Realtime Database và tuyển dụng đọc Google Sheets.
 
 ## Chạy thử trên máy
 
@@ -19,13 +19,19 @@ Có thể mở `index.html` bằng VS Code Live Server sau `npm install` (cần 
 
 - Điều hướng không tải lại trang: tổng quan, DL/IDL, đào tạo, quan hệ nhân viên, nhiệm vụ, module, phân tích.
 - CRUD nhiệm vụ bằng Bootstrap Modal; hoàn thành, tiến độ 0–100%, tìm theo tên/người phụ trách, lọc chức năng/trạng thái/ưu tiên, CSV UTF-8 BOM tương thích Excel và chống công thức chèn trong ô.
-- Nhiệm vụ mẫu lưu tại `vnhr.demo.tasks.v1` trong LocalStorage. Không nhập dữ liệu nhân sự nhạy cảm. Cài đặt menu dùng khóa `vnhr.ui.*`; không lưu token hoặc dữ liệu tuyển dụng vào LocalStorage.
+- Nhiệm vụ live lưu trên Firebase Realtime Database và đồng bộ bằng sự kiện đẩy giữa các máy. Các thao tác dùng kiểm tra phiên bản để tránh ghi đè khi nhiều người cùng sửa. Chế độ demo vẫn lưu tại `vnhr.demo.tasks.v1` trong LocalStorage; bản live không tự quay lại dữ liệu mẫu khi lỗi mạng. Có chức năng xuất/nhập nhiệm vụ cũ, giữ nguyên bản gốc trong trình duyệt. Cài đặt menu dùng khóa `vnhr.ui.*`; không lưu token, nhiệm vụ live hoặc dữ liệu tuyển dụng vào LocalStorage.
 - Dashboard và phân tích tính từ cùng một kho nhiệm vụ. Đào tạo/quan hệ nhân viên chỉ có giao diện và bảng mẫu trong giai đoạn một.
 - Dashboard tổng quan DL/IDL dùng chính dữ liệu đồng bộ của từng module. Các trang DL/IDL có KPI, biểu đồ, bảng và lọc ngày/nhóm.
 - DL có biểu đồ biên chế/tại chức, tuyển mới theo ngày, nhu cầu theo tuần. IDL có so sánh biên chế/tại chức, nhu cầu/đã tuyển, tỷ lệ đạt và tiến độ.
 - Đồng bộ mặc định 60 giây, nút làm mới, chống yêu cầu trùng trong mỗi module; thất bại tăng thời gian chờ đến tối đa 5 phút. Dữ liệu thành công gần nhất được giữ trong bộ nhớ phiên; lỗi lần đầu hiển thị trạng thái chưa có dữ liệu. Đăng xuất xóa dữ liệu tuyển dụng trong bộ nhớ và bỏ kết quả của yêu cầu còn đang chạy.
 
 Không có ảnh tham chiếu trong tệp yêu cầu nhận được; giao diện hiện tại dựa trên mô tả sidebar navy, header trắng và nền nội dung xanh nhạt.
+
+## Bật nhiệm vụ realtime
+
+Làm theo [hướng dẫn Firebase từng bước](docs/FIREBASE_SETUP.md): tạo **Realtime Database** ở Locked mode, cấp service account role `roles/firebasedatabase.admin`, thêm `TASKS_DATABASE_URL` vào hosting rồi redeploy. Database dùng lại service account hiện có; token và khóa riêng chỉ nằm ở server. Rules mặc định từ chối truy cập trực tiếp từ trình duyệt, còn API kiểm tra Google ID token và `ALLOWED_EMAILS` cho mỗi thao tác.
+
+Chỉ báo **Đã kết nối thời gian thực** sau khi nhận được snapshot Firebase. Khi mất mạng, giao diện giữ dữ liệu gần nhất, báo đang kết nối lại và chặn ghi cho đến khi kết nối phục hồi. Khi đóng web, dữ liệu đã lưu vẫn tồn tại trên Firebase. Đăng xuất xóa nhiệm vụ live trong bộ nhớ trang, dừng kết nối và bỏ các kết quả trả về muộn. Các trang nhiệm vụ, dashboard và phân tích dùng cùng danh sách đồng bộ.
 
 ## Chạy toàn bộ API bằng Vercel CLI
 
@@ -108,7 +114,7 @@ Nhãn dùng chung và bộ chuyển ngôn ngữ nằm trong `js/i18n.js`; bản 
 
 Các trạng thái đồng bộ: 正在同步, 同步成功, 同步失败, 数据可能已过期. Không xóa số liệu gần nhất khi Google/API bị gián đoạn. Giữ dữ liệu chỉ trong RAM của trang, không có dữ liệu thật lưu bền trên trình duyệt. Token hết hạn cần đăng nhập lại; không có refresh token lưu ở frontend.
 
-Đăng nhập được xác nhận qua `GET /api/session` trước khi hiển thị thành công và bắt đầu tải dữ liệu. Tài khoản hiện trong thanh bên và phần cài đặt. Nút đăng nhập/đăng xuất nằm trên thanh đầu trang; trong lúc xác thực có thể hủy đăng nhập. Đăng xuất xóa token, dữ liệu tuyển dụng trong bộ nhớ và dừng đồng bộ; thông báo thành công được hiển thị. Phiên hết hạn có thông báo riêng yêu cầu đăng nhập lại. Các trạng thái này hỗ trợ cả tiếng Việt và tiếng Trung.
+Đăng nhập được xác nhận qua `GET /api/session` trước khi hiển thị thành công và bắt đầu tải dữ liệu. Tài khoản hiện trong thanh bên và phần cài đặt. Nút đăng nhập/đăng xuất nằm trên thanh đầu trang; trong lúc xác thực có thể hủy đăng nhập. Đăng xuất xóa token, dữ liệu tuyển dụng và nhiệm vụ live trong bộ nhớ, dừng đồng bộ; thông báo thành công được hiển thị. Phiên hết hạn có thông báo riêng yêu cầu đăng nhập lại. Các trạng thái này hỗ trợ cả tiếng Việt và tiếng Trung.
 
 ## Kiểm tra và build
 
@@ -137,8 +143,9 @@ index.html
 css/                  giao diện và responsive
 js/                   navigation, dashboard, tasks, charts, sync, api, auth
 data/mock-data.js     dữ liệu mẫu tách biệt
-api/                  Vercel Functions: config, dl, idl
-server/               Google Sheets chỉ đọc, mapper, xác thực
+api/                  Vercel Functions: config, session, dl, idl, tasks, tasks-stream
+server/               Google Sheets chỉ đọc, Firebase, mapper, xác thực
+docs/FIREBASE_SETUP.md cấu hình và kiểm tra nhiệm vụ realtime
 config/               cấu hình app công khai và Sheets chỉ dành server
 assets/images/        logo SVG
 assets/vendor/        thư viện tạo khi npm install (ignored)

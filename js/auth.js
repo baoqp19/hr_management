@@ -1,6 +1,7 @@
 import { setToken, verifySession } from './api.js';
 import { toast, escapeHtml as e, icon } from './utils.js';
 import { getLocale, localize, zh } from './i18n.js';
+import { taskConnectionStrip } from './task-connection.js';
 let runtime;
 let onLogin;
 let onLogout;
@@ -117,8 +118,8 @@ export async function renderGoogleButton(targetId) {
     window.google.accounts.id.renderButton(target, { theme: 'outline', size: 'large', text: 'signin_with', locale: getLocale() === 'vi-VN' ? 'vi' : 'zh_CN' });
   } catch (error) { if (target.isConnected) { target.textContent = error.message; localize(target); } }
 }
-export function loginWall() {
-  return `<section class="login-wall">${icon('shield-lock')}<h2>登录以查看招聘数据</h2><p>${runtime?.accessConfigured ? '请使用已获授权的 Google 账号登录。访问权限由服务器逐次验证。' : '管理员尚未完成 Google 登录与账号白名单配置。配置完成后即可安全读取招聘数据。'}</p>${authFeedback()}<div id="google-login"></div><button class="btn btn-light mt-3" data-action="settings">查看连接设置</button></section>`;
+export function loginWall(purpose = 'recruitment') {
+  return `<section class="login-wall">${icon('shield-lock')}<h2>${purpose === 'tasks' ? '登录以管理团队任务' : '登录以查看招聘数据'}</h2><p>${runtime?.accessConfigured ? '请使用已获授权的 Google 账号登录。访问权限由服务器逐次验证。' : '管理员尚未完成 Google 登录与账号白名单配置。配置完成后即可安全读取招聘数据。'}</p>${authFeedback()}<div id="google-login"></div><button class="btn btn-light mt-3" data-action="settings">查看连接设置</button></section>`;
 }
 function authFeedback() {
   return `<div data-auth-feedback class="auth-feedback ${feedback?.tone || ''}" role="${feedback?.tone === 'error' ? 'alert' : 'status'}"${feedback ? '' : ' hidden'}>${feedback ? e(feedback.message) : ''}</div>`;
@@ -132,5 +133,5 @@ export function settingsContent(sync) {
   return `<section class="setting-section"><div class="setting-label">DATA CONNECTION</div><h3>${demo ? '示例工作区' : runtime?.mode === 'live' ? 'Google Sheets · 只读连接' : '连接状态不可用'}</h3><p>${demo ? '当前展示明确标记的示例数据。管理员配置服务器环境变量与列映射后，再启用真实数据模式。' : '只有服务器白名单中的 Google 账号可读取数据；Google Sheets 无需公开共享。'}</p><div class="info-note">自动同步间隔：${Math.round(sync.interval / 1000)} 秒<br>时区：越南时间（UTC+7）<br>招聘数据仅保留在当前页面内存中。</div></section>
     <section class="setting-section"><h3>账户与访问</h3>${account}</section>
     <section class="setting-section"><h3>管理员配置</h3><p>请按照项目 README 配置服务端变量、Spreadsheet ID、工作表名称及列映射。DL 与 IDL 可使用同一文件的不同工作表，也可分别连接两个文件。</p></section>
-    <section class="setting-section"><h3>本地任务</h3><p>任务为阶段一示例功能，仅保存于当前浏览器。建议定期导出 CSV；请勿录入敏感人事信息。</p></section>`;
+    <section class="setting-section"><h3>团队任务</h3>${taskConnectionStrip()}<p>共享任务保存在 Firebase，关闭网页后仍会保留；其他在线成员会自动收到更改。示例模式仍使用浏览器本地数据。</p></section>`;
 }

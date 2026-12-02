@@ -1,6 +1,13 @@
 import { appConfig } from '../config/app.config.js';
 import { vi } from './locales/vi.js';
 const authenticationErrors = {
+  TASKS_NOT_CONFIGURED: '共享任务数据库尚未配置，请联系管理员',
+  TASKS_PERMISSION_DENIED: '服务器没有 Firebase 数据库访问权限，请联系管理员',
+  TASKS_UNAVAILABLE: '暂时无法连接任务数据库，更改尚未保存，请重试',
+  INVALID_TASK: '任务内容无效，请检查后重试',
+  INVALID_TASK_DATA: '任务数据格式无效，请联系管理员',
+  TASK_CONFLICT: '此任务已被其他成员修改，请重新打开任务后再保存',
+  TASK_NOT_FOUND: '此任务已被删除，请刷新任务列表',
   AUTH_VERIFICATION_UNAVAILABLE: '暂时无法连接 Google 验证服务，请稍后重试',
   INVALID_ID_TOKEN: '登录凭证无效，请重新登录',
   TOKEN_AUDIENCE_MISMATCH: '登录配置不匹配，请刷新页面后重新登录',

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parseHTML } from 'linkedom';
 import { getLocale, setLocale, resolveLocale, labels, zh, t, translateText, localize, languageStorageKey } from '../js/i18n.js';
-import { loadTasks, getTasks } from '../js/task-store.js';
+import { loadTasks, getTasks, configureTasks } from '../js/task-store.js';
+import { taskConnectionStrip } from '../js/task-connection.js';
 import { number, dateLabel } from '../js/utils.js';
 import { renderDashboard } from '../js/dashboard.js';
 import { renderTasks } from '../js/tasks.js';
@@ -97,5 +98,18 @@ test('language changes still work when browser storage is unavailable', () => {
   assert.doesNotThrow(() => setLocale('vi-VN'));
   assert.equal(getLocale(), 'vi-VN');
   globalThis.localStorage = previous;
+  setLocale('zh-CN');
+});
+
+test('shared task setup, login and legacy import messages are translated', () => {
+  setLocale('vi-VN');
+  configureTasks({ mode: 'live', tasksConfigured: false });
+  configureAuth({ mode: 'live', accessConfigured: true });
+  const doc = documentFor(taskConnectionStrip() + settingsContent(sync) + loginWall('tasks'));
+  localize(doc);
+  assert.equal(/\p{Script=Han}/u.test(doc.body.textContent), false);
+  assert.match(doc.body.textContent, /Firebase/);
+  assert.match(doc.body.textContent, /Đăng nhập để quản lý nhiệm vụ nhóm/);
+  configureTasks({ mode: 'demo' });
   setLocale('zh-CN');
 });

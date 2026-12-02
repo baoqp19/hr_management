@@ -1,4 +1,5 @@
 import { getTasks, taskStats, isOverdue } from './task-store.js';
+import { taskConnectionStrip } from './task-connection.js';
 import { heading, icon, kpi, number, percent, escapeHtml as e } from './utils.js';
 import { taskTable, taskRows } from './task-table.js';
 import { sourceSummary } from './recruitment-data.js';
@@ -13,7 +14,7 @@ function previewTasks() {
 export function workModeStrip(sync) {
   const demo = sync.mode === 'demo';
   const unavailable = !['demo', 'live'].includes(sync.mode);
-  return `<div class="mode-strip ${unavailable ? 'error' : demo ? '' : 'live'}"><span>${icon(unavailable ? 'exclamation-circle' : demo ? 'info-circle' : 'shield-check')}${unavailable ? '无法确认服务器数据模式，招聘数据暂不可用。请检查连接后刷新页面。' : demo ? '示例工作区 · 招聘、培训及员工关系数据仅用于演示，任务保存在当前浏览器。' : '真实数据模式 · 招聘数据来自只读 Google Sheets；任务、培训及员工关系仍为本地示例。'}</span><button data-action="settings">${demo ? '了解数据连接' : '连接设置'}</button></div>`;
+  return `<div class="mode-strip ${unavailable ? 'error' : demo ? '' : 'live'}"><span>${icon(unavailable ? 'exclamation-circle' : demo ? 'info-circle' : 'shield-check')}${unavailable ? '无法确认服务器数据模式，招聘数据暂不可用。请检查连接后刷新页面。' : demo ? '示例工作区 · 招聘、培训及员工关系数据仅用于演示，任务保存在当前浏览器。' : '真实数据模式 · 招聘数据来自只读 Google Sheets；团队任务需连接共享数据库，培训及员工关系为示例。'}</span><button data-action="settings">${demo ? '了解数据连接' : '连接设置'}</button></div>${demo ? '' : taskConnectionStrip()}`;
 }
 function recruitmentCard(module, sync) {
   const state = sync.get(module);

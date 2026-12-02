@@ -1,7 +1,8 @@
 import { appConfig } from '../config/app.config.js';
 import { getRuntimeConfig } from './api.js';
 import { SyncController } from './sync.js';
-import { loadTasks, getTasks, taskStats, getStorageError } from './task-store.js';
+import { configureTasks, startTaskSync, stopTaskSync, getTasks, taskStats, getStorageError, taskWriteError, importLegacyTasks, legacyTasks } from './task-store.js';
+import { taskConnectionStrip } from './task-connection.js';
 import { initNavigation, getPage, navigate } from './navigation.js';
 import { renderDashboard, mountDashboardCharts } from './dashboard.js';
 import { renderTasks, bindTaskFilters, initTaskActions, openTask, exportTasks, setTaskFilters } from './tasks.js';
@@ -27,8 +28,8 @@ function render() {
   destroyCharts();
   const page = getPage();
   const view = document.querySelector('#app-view');
-  if (['dl', 'idl'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
-    view.innerHTML = loginWall(); localize(view); renderGoogleButton('google-login'); return;
+  if (['dl', 'idl', 'tasks'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
+    view.innerHTML = loginWall(page === 'tasks' ? 'tasks' : 'recruitment'); localize(view); renderGoogleButton('google-login'); return;
   }
   const renders = { dashboard: () => renderDashboard(sync), tasks: renderTasks, dl: () => renderDL(sync), idl: () => renderIDL(sync), training: () => renderBasicModule('training'), relations: () => renderBasicModule('relations'), modules: renderModules, analytics: renderAnalytics };
   view.innerHTML = renders[page]();
@@ -38,6 +39,11 @@ function render() {
   if (page === 'idl') { mountIDLCharts(sync); bindRecruitmentFilters('idl', render); }
   if (page === 'analytics') mountAnalyticsCharts();
   localize(view);
+  updateTaskControls();
+}
+function updateTaskControls() {
+  const blocked = Boolean(taskWriteError());
+  document.querySelectorAll('[data-action="new-task"], [data-edit-task], [data-complete-task], [data-delete-task]').forEach(button => { button.disabled = blocked; });
 }
 function renderSettings(showLogin = true) {
   document.querySelector('#settings-content').innerHTML = settingsContent(sync);
@@ -67,12 +73,18 @@ async function start() {
     refreshLanguage();
   });
   window.addEventListener('storage', event => { if (event.key === languageStorageKey) setLocale(event.newValue); });
-  loadTasks(); updateTaskCounts(); initTaskActions();
+  initTaskActions();
   try { runtime = await getRuntimeConfig(); }
   catch { runtime = { mode: 'unavailable', accessConfigured: false }; }
+  configureTasks(runtime); updateTaskCounts();
   sync = new SyncController({ mode: runtime.mode });
   if (runtime.mode === 'unavailable') for (const module of ['dl', 'idl']) { sync.entries[module].status = 'error'; sync.entries[module].error = 'NETWORK'; }
-  configureAuth(runtime, () => { render(); localize(document); sync.start(); }, () => { sync.clear(); render(); localize(document); });
+  configureAuth(runtime, () => { render(); localize(document); sync.start(); startTaskSync(); }, () => {
+    stopTaskSync(); sync.clear();
+    for (const id of ['task-modal', 'confirm-modal']) window.bootstrap.Modal.getInstance(document.getElementById(id))?.hide();
+    document.querySelector('#task-form').reset();
+    render(); localize(document);
+  });
   window.addEventListener('auth-changed', () => {
     render();
     renderSettings(document.querySelector('#settings-modal').classList.contains('show'));
@@ -94,23 +106,37 @@ async function start() {
   refreshLanguage();
   if (runtime.mode === 'demo') sync.start();
   window.addEventListener('tasks-changed', () => { updateTaskCounts(); render(); localize(document.querySelector('#due-notification')); });
+  window.addEventListener('tasks-status-changed', () => {
+    document.querySelectorAll('[data-task-connection]').forEach(element => { element.outerHTML = taskConnectionStrip(); });
+    updateTaskControls();
+    localize(document);
+  });
+  window.addEventListener('tasks-auth-expired', event => signOut(event.detail?.code || 'SESSION_EXPIRED'));
   document.querySelector('#due-notification').addEventListener('click', () => { setTaskFilters({ status: 'overdue' }); navigate('tasks'); });
-  document.addEventListener('click', event => {
+  document.addEventListener('click', async event => {
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (action === 'new-task') openTask();
     if (action === 'export-tasks') exportTasks();
     if (action === 'export-all') exportTasks(getTasks());
+    if (action === 'export-legacy-tasks') exportTasks(legacyTasks());
     if (action === 'settings') showSettings();
     if (action === 'account') {
       if (isSignedIn() || isSigningIn()) signOut();
       else showSettings();
     }
+    if (action === 'import-tasks') {
+      const button = event.target.closest('button');
+      button.disabled = true;
+      try { const count = await importLegacyTasks(); toast(`已导入 ${count} 项任务`); }
+      catch (error) { toast(error.message); }
+      finally { window.dispatchEvent(new CustomEvent('tasks-status-changed')); }
+    }
     const module = event.target.closest('[data-refresh]')?.dataset.refresh;
     if (module && ['demo', 'live'].includes(runtime.mode)) sync.refresh(module);
   });
-  window.addEventListener('online', () => { if (runtime.mode === 'live' && isSignedIn()) sync.refreshAll(); });
-  window.addEventListener('pagehide', () => sync.stop());
-  window.addEventListener('pageshow', event => { if (event.persisted && (runtime.mode === 'demo' || isSignedIn())) sync.start(); });
+  window.addEventListener('online', () => { if (runtime.mode === 'live' && isSignedIn()) { sync.refreshAll(); stopTaskSync(false); startTaskSync(); } });
+  window.addEventListener('pagehide', () => { sync.stop(); stopTaskSync(false); });
+  window.addEventListener('pageshow', event => { if (event.persisted && (runtime.mode === 'demo' || isSignedIn())) { sync.start(); startTaskSync(); } });
   if (getStorageError()) toast(getStorageError());
   if (!window.Chart) toast('图表资源加载失败，请运行 npm install 后刷新页面');
 }

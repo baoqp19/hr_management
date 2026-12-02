@@ -10,11 +10,11 @@ export async function verifySession(credential) {
   if (typeof session?.email !== 'string' || !session.email) throw new ApiError('INVALID_RESPONSE');
   return session;
 }
-async function fetchJson(url, headers = {}) {
+async function fetchJson(url, headers = {}, options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), appConfig.requestTimeoutMs);
   try {
-    const response = await fetch(url, { headers, signal: controller.signal, cache: 'no-store', credentials: 'same-origin' });
+    const response = await fetch(url, { ...options, headers, signal: controller.signal, cache: 'no-store', credentials: 'same-origin' });
     let body;
     try { body = await response.json(); }
     catch { throw new ApiError(response.ok ? 'INVALID_RESPONSE' : 'NETWORK', response.status); }
@@ -47,4 +47,21 @@ export function validateResponse(data, module) {
 export async function fetchRecruitment(module) {
   if (!token) throw new ApiError('SIGN_IN_REQUIRED', 401);
   return validateResponse(await fetchJson(`/api/${module}`, { Authorization: `Bearer ${token}` }), module);
+}
+export async function mutateTask(method, task) {
+  if (!token) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  return fetchJson('/api/tasks', { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, { method, body: JSON.stringify(task) });
+}
+export async function openTaskStream(signal) {
+  if (!token) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  let response;
+  try { response = await fetch('/api/tasks-stream', { headers: { Authorization: `Bearer ${token}`, Accept: 'text/event-stream' }, signal, cache: 'no-store', credentials: 'same-origin' }); }
+  catch (error) { if (signal.aborted) throw error; throw new ApiError('NETWORK'); }
+  if (!response.ok) {
+    let code = 'TASKS_UNAVAILABLE';
+    try { code = (await response.json()).code || code; } catch { /* Keep sanitized fallback. */ }
+    throw new ApiError(code, response.status);
+  }
+  if (!response.headers.get('content-type')?.includes('text/event-stream')) throw new ApiError('INVALID_RESPONSE');
+  return response.body;
 }

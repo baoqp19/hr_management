@@ -6,6 +6,8 @@ const port = withApi ? 3000 : 4173;
 const apiHandlers = withApi ? {
   '/api/config': (await import('../api/config.js')).default,
   '/api/session': (await import('../api/session.js')).default,
+  '/api/tasks': (await import('../api/tasks.js')).default,
+  '/api/tasks-stream': (await import('../api/tasks-stream.js')).default,
   '/api/dl': (await import('../api/dl.js')).default,
   '/api/idl': (await import('../api/idl.js')).default,
 } : {};
