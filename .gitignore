@@ -1,0 +1,11 @@
+node_modules/
+.npm-cache/
+public/
+assets/vendor/
+.env
+.env.*
+!.env.example
+.vercel/
+coverage/
+*.log
+test-results/

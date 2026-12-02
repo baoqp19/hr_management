@@ -1,0 +1,32 @@
+import { getLocale, t } from './i18n.js';
+const charts = new Map();
+export const colors = { blue: '#518ef8', green: '#48b79a', orange: '#f0bb64', purple: '#9b86df', grey: '#e7edf6' };
+export function destroyCharts() { charts.forEach(chart => chart.destroy()); charts.clear(); }
+export function chart(id, type, labels, datasets, options = {}) {
+  const canvas = document.getElementById(id);
+  if (!canvas || !window.Chart) return;
+  charts.get(id)?.destroy();
+  window.Chart.defaults.font.family = 'Inter, Segoe UI, Microsoft YaHei, sans-serif';
+  window.Chart.defaults.font.size = 11;
+  window.Chart.defaults.color = '#99a6b8';
+  const doughnut = type === 'doughnut';
+  const { plugins, scales, ...rest } = options;
+  const instance = new window.Chart(canvas, {
+    type,
+    data: { labels, datasets },
+    options: {
+      locale: getLocale(),
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: '#243c5b', padding: 11, cornerRadius: 6 }, ...plugins },
+      ...(doughnut ? { cutout: '80%', borderWidth: 0 } : { scales: { x: { grid: { display: false }, border: { display: false }, ticks: { maxRotation: 0 } }, y: { beginAtZero: true, grid: { color: '#f0f3f8', drawTicks: false }, border: { display: false }, ticks: { padding: 10, precision: 0 } }, ...scales } }),
+      ...rest,
+    },
+  });
+  charts.set(id, instance);
+  return instance;
+}
+export function barSet(label, data, color = colors.blue) { return { label: t(label), data, backgroundColor: color, borderRadius: 4, maxBarThickness: 26, categoryPercentage: .55, barPercentage: .8 }; }
+export function lineSet(label, data, color = colors.blue) { return { label: t(label), data, borderColor: color, backgroundColor: `${color}13`, pointBackgroundColor: color, pointRadius: 3, tension: .3, fill: true, borderWidth: 2, spanGaps: false }; }
+export function donut(id, labels, values, palette = [colors.blue, colors.green, colors.grey]) {
+  return chart(id, 'doughnut', labels.map(label => t(label)), [{ data: values.some(value => value > 0) ? values : values.map(() => null), backgroundColor: palette, borderWidth: 0, hoverOffset: 2 }]);
+}

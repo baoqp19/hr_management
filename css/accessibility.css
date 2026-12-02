@@ -1,0 +1,41 @@
+/* Keep task-critical text readable while reserving small type for secondary metadata. */
+.table { font-size: 14px; }
+.table thead th { font-size: 14px; color: #728198; }
+.owner-cell, .priority-label, .table .tag { font-size: 14px; }
+.progress-cell { font-size: 13px; }
+.kpi-top { color: #6f8097; }
+.page-heading p { color: #73839b; }
+.form-label { font-size: 14px; }
+.tab-button { font-size: 14px; }
+.filters .form-select { font-size: 14px; }
+.language-switcher { display: flex; align-items: center; gap: 7px; color: #708199; flex-shrink: 0; }
+.language-switcher .form-select { width: 122px; min-height: 36px; padding: 6px 28px 6px 10px; font-size: 14px; }
+html[lang="vi-VN"] .kpi-top { align-items: flex-start; }
+html[lang="vi-VN"] .kpi-top > span:first-child { line-height: 1.5; }
+html[lang="vi-VN"] .six-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html[lang="vi-VN"] .module-data { gap: 16px; }
+html[lang="vi-VN"] .module-card-top { align-items: flex-start; }
+html[lang="vi-VN"] .module-data > div { min-width: 0; }
+html[lang="vi-VN"] .completion-legend { gap: 15px; flex-wrap: wrap; }
+html[lang="vi-VN"] .completion-legend > div { white-space: normal; text-align: center; }
+html[lang="vi-VN"] .completion-center span { max-width: 100px; text-align: center; line-height: 1.4; }
+html[lang="vi-VN"] .nav-item { line-height: 1.5; }
+html[lang="vi-VN"] .workspace-label > div { min-width: 0; }
+html[lang="vi-VN"] .profile > div { min-width: 0; }
+html[lang="vi-VN"] .profile strong { overflow-wrap: anywhere; }
+@media (max-width: 1250px) {
+  .header-right time { display: none; }
+}
+@media (max-width: 767px) {
+  .table thead th, .owner-cell, .priority-label, .table .tag { font-size: 14px; }
+  .tab-button { font-size: 14px; }
+  .header-left { min-width: 0; }
+  .header-right { gap: 4px; flex-shrink: 0; }
+  .breadcrumb-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .language-switcher { gap: 0; }
+  .language-switcher > .bi { display: none; }
+  .language-switcher .form-select { width: 105px; font-size: 13px; }
+  .header-avatar { display: none; }
+  html[lang="vi-VN"] .six-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[lang="vi-VN"] .chart-legend { flex-wrap: wrap; justify-content: flex-end; }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "vn-hr-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VN-HR工作台 — vanilla JavaScript HR dashboard",
+  "scripts": {
+    "postinstall": "node scripts/vendor.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:full": "vercel dev",
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "bootstrap": "5.3.3",
+    "bootstrap-icons": "1.11.3",
+    "chart.js": "4.4.7",
+    "google-auth-library": "9.15.1"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "linkedom": "^0.18.15"
+  }
+}

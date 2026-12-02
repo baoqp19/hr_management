@@ -1,0 +1,136 @@
+# VN-HR工作台
+
+WebApp quản lý công việc phòng nhân sự, hỗ trợ tiếng Trung giản thể và tiếng Việt. HTML5, CSS3, Bootstrap 5, Bootstrap Icons, JavaScript ES modules và Chart.js; API dùng Vercel Functions và Google Sheets API chỉ đọc. Không cần database hay máy chủ riêng.
+
+## Chạy thử trên máy
+
+Yêu cầu Node.js 22 trở lên.
+
+```sh
+npm install
+npm run dev
+```
+
+Mở **http://127.0.0.1:4173**. Trên Windows PowerShell nếu `npm.ps1` bị chặn, dùng `npm.cmd install` và `npm.cmd run dev`.
+
+Có thể mở `index.html` bằng VS Code Live Server sau `npm install` (cần HTTP, không mở bằng `file://`). Các thư viện được sao chép vào `assets/vendor/` khi cài đặt, nên giao diện mẫu không cần CDN. Khi `/api/config` trả 404 trên localhost, frontend bật chế độ mẫu và ghi nhãn rõ. Lỗi mạng hay cấu hình API trên môi trường triển khai không tự chuyển sang số liệu mẫu.
+
+## Phạm vi đã triển khai
+
+- Điều hướng không tải lại trang: tổng quan, DL/IDL, đào tạo, quan hệ nhân viên, nhiệm vụ, module, phân tích.
+- CRUD nhiệm vụ bằng Bootstrap Modal; hoàn thành, tiến độ 0–100%, tìm theo tên/người phụ trách, lọc chức năng/trạng thái/ưu tiên, CSV UTF-8 BOM tương thích Excel và chống công thức chèn trong ô.
+- Nhiệm vụ mẫu lưu tại `vnhr.demo.tasks.v1` trong LocalStorage. Không nhập dữ liệu nhân sự nhạy cảm. Cài đặt menu dùng khóa `vnhr.ui.*`; không lưu token hoặc dữ liệu tuyển dụng vào LocalStorage.
+- Dashboard và phân tích tính từ cùng một kho nhiệm vụ. Đào tạo/quan hệ nhân viên chỉ có giao diện và bảng mẫu trong giai đoạn một.
+- Dashboard tổng quan DL/IDL dùng chính dữ liệu đồng bộ của từng module. Các trang DL/IDL có KPI, biểu đồ, bảng và lọc ngày/nhóm.
+- DL có biểu đồ biên chế/tại chức, tuyển mới theo ngày, nhu cầu theo tuần. IDL có so sánh biên chế/tại chức, nhu cầu/đã tuyển, tỷ lệ đạt và tiến độ.
+- Đồng bộ mặc định 60 giây, nút làm mới, chống yêu cầu trùng trong mỗi module; thất bại tăng thời gian chờ đến tối đa 5 phút. Dữ liệu thành công gần nhất được giữ trong bộ nhớ phiên; lỗi lần đầu hiển thị trạng thái chưa có dữ liệu. Đăng xuất xóa dữ liệu tuyển dụng trong bộ nhớ và bỏ kết quả của yêu cầu còn đang chạy.
+
+Không có ảnh tham chiếu trong tệp yêu cầu nhận được; giao diện hiện tại dựa trên mô tả sidebar navy, header trắng và nền nội dung xanh nhạt.
+
+## Chạy toàn bộ API bằng Vercel CLI
+
+```sh
+cp .env.example .env.local
+npx vercel dev
+```
+
+Trên PowerShell dùng `Copy-Item .env.example .env.local`. `DATA_MODE=demo` cho chế độ mẫu. Chuyển sang `live` **sau khi hoàn tất** các bước Google bên dưới. Không có nút frontend để bỏ qua xác thực hoặc tự chuyển dữ liệu thật sang dữ liệu giả.
+
+## Kết nối Google Sheets thật
+
+1. Tạo/chọn Google Cloud project, bật **Google Sheets API**.
+2. Tạo service account và khóa JSON. Chỉ lấy `client_email` và `private_key` để đưa vào biến môi trường phía server; không chép file JSON vào dự án.
+3. Trong Google Sheets, Share riêng cho email service account với quyền **Viewer**. Không cần công khai file. Scope ứng dụng là `https://www.googleapis.com/auth/spreadsheets.readonly`.
+4. Cấu hình Google Auth Platform (OAuth consent screen), tạo OAuth client loại **Web application**. Thêm Authorized JavaScript origins cho URL localhost của Vercel CLI và URL Vercel chính thức. Nếu app ở Testing, thêm tài khoản thử nghiệm cần thiết. Việc cấp quyền đọc Sheets cho service account và đăng nhập người xem là hai phần độc lập.
+5. Thiết lập các biến server:
+
+| Biến | Ý nghĩa |
+| --- | --- |
+| `DATA_MODE` | `demo` hoặc `live` |
+| `GOOGLE_CLIENT_ID` | OAuth Web client ID; giá trị công khai, không phải secret |
+| `ALLOWED_EMAILS` | Danh sách email Google được phép đọc, phân cách dấu phẩy |
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Email service account đã được Share Viewer |
+| `GOOGLE_PRIVATE_KEY` | PEM private key; chấp nhận `\n` hoặc xuống dòng thật |
+| `DL_SPREADSHEET_ID`, `IDL_SPREADSHEET_ID` | Phần ID giữa `/d/` và `/edit` trong URL Sheets |
+| `DL_SHEET_NAME`, `IDL_SHEET_NAME` | Tên tab, phân biệt với tên file |
+| `DL_SHEET_RANGE`, `IDL_SHEET_RANGE` | Phạm vi trong tab, ví dụ `A1:Z2000` |
+
+Hai ID có thể giống nhau với tên tab khác nhau, hoặc là hai file riêng. Frontend chỉ nhận client ID, chế độ dữ liệu và trạng thái cấu hình truy cập từ `/api/config`; không nhận khóa riêng hoặc ID Sheets.
+
+6. Đọc và điều chỉnh `config/sheets.config.js` sau khi phân tích file thực tế. Xác nhận định nghĩa nhu cầu, đợi tuyển, tỷ lệ đạt, cách tổng hợp và ngày chốt dữ liệu với người phụ trách nghiệp vụ. Cấu hình hiện tại là hợp đồng tích hợp ban đầu, **chưa được xác minh với nguồn thật**.
+7. Bật `DATA_MODE=live`, khởi động lại/redeploy. Chọn DL/IDL, đăng nhập Google. Mỗi GET `/api/dl` và `/api/idl` xác minh chữ ký, hạn dùng, audience của ID token Google, email đã xác minh và email có trong whitelist trước khi đọc Sheets. Mọi phương thức ghi bị từ chối.
+
+### Hợp đồng ánh xạ hiện tại
+
+`headerRow` là dòng tiêu đề **tương đối với phạm vi trả về**, bắt đầu từ 1. Ví dụ phạm vi `A5:Z2000` và `headerRow: 1` nghĩa là dòng tiêu đề ở hàng 5 của bảng gốc. Cột được tìm theo tên đã normalize/trim, không phụ thuộc thứ tự. Alias Trung/Việt/Anh được khai báo một nơi; có thể override riêng từng module trong `getSheetConfig`.
+
+| Trường | Alias Trung mặc định | Kiểu |
+| --- | --- | --- |
+| `group` | 组别 | Chuỗi, bắt buộc |
+| `date` | 日期 | Ngày |
+| `week` | 周次 | Chuỗi tùy chọn |
+| `rowType` | 数据类型 | `snapshot` / `daily` / `weekly` hoặc 汇总 / 每日 / 每周 |
+| `budget` | 编制 | Số |
+| `active` | 在职 | Số |
+| `demand` | 招聘需求 hoặc 本周招聘需求 | Số |
+| `newHires` | 每日新招聘人数 | Số |
+| `hired` | 已招聘 | Số |
+| `pending` | 待招聘 | Số |
+| `achievement` | 达成率 | Tỷ lệ |
+
+- Thiếu `rowType` được xem là `snapshot`; cột loại dòng có giá trị lạ sẽ bị bỏ qua và báo cảnh báo. Dòng trắng được bỏ qua. Cột ngoài danh sách không được trả về frontend. Thiếu cột nhóm, thiếu toàn bộ chỉ số hoặc trùng alias bị từ chối.
+- Ô trống/không hợp lệ là `null` và hiển thị `—`, không thay bằng 0. Số 0 hợp lệ vẫn giữ nguyên.
+- Số đọc bằng `UNFORMATTED_VALUE`; ngày serial Sheets được đổi sang ISO. Chuỗi ngày hỗ trợ ISO và DMY/MDY theo `dateOrder`. Với sheet khác định dạng, điều chỉnh mapper có kiểm thử trước.
+- Tỷ lệ có `%` được chia 100. Số trần theo `percentScale`: `percent` nghĩa là `80` → 80%; `fraction` nghĩa là `0.8` → 80%. **Sheets thường lưu ô định dạng phần trăm dưới dạng fraction**; hãy xác nhận và chuyển sang `fraction` nếu phù hợp. Không đoán tỷ lệ dựa trên giá trị.
+- Dòng tổng nhận diện bằng `totalLabels`. KPI lấy dòng tổng duy nhất tại ngày snapshot mới nhất trong phạm vi lọc; nếu chỉ có một dòng thì dùng dòng đó. Nếu nhiều dòng mà không có tổng duy nhất, KPI hiển thị `—`. Không cộng lặp, không lấy tổng của nhiều ngày và không tự suy ra tỷ lệ hay nhu cầu.
+- Biểu đồ so sánh nhóm bỏ dòng tổng; biểu đồ ngày/tuần dùng đúng các dòng `daily`/`weekly`. Mỗi mốc thời gian cần một dòng tổng rõ ràng hoặc một dòng duy nhất; nếu mơ hồ thì để trống điểm. Nguồn không có dữ liệu ngày/tuần thì biểu đồ tương ứng hiển thị trạng thái trống.
+- Nếu nguồn thật có dạng bảng chéo, ô gộp, nhiều bảng trong một tab hoặc cấu trúc khác, cần phân tích và cập nhật adapter trước; không coi mapping mẫu là đã phù hợp mọi sheet.
+
+## Cấu hình giao diện và đồng bộ
+
+`config/app.config.js`: locale mặc định `zh-CN`, múi giờ Việt Nam UTC+7, `syncIntervalMs=60000`, `staleAfterMs=120000`, `retryMaxMs=300000`, timeout 20 giây.
+
+Chọn **简体中文 / Tiếng Việt** trên thanh đầu trang để đổi ngôn ngữ ngay, không tải lại trang. Lựa chọn được lưu trong LocalStorage tại `vnhr.ui.locale` và áp dụng lại khi mở ứng dụng; các tab đang mở cùng trình duyệt cũng nhận thay đổi. Khi trình duyệt không cho lưu, vẫn chuyển được ngôn ngữ trong phiên hiện tại. Biểu mẫu đang nhập, bộ lọc và dữ liệu nhiệm vụ không bị đặt lại.
+
+Nhãn dùng chung và bộ chuyển ngôn ngữ nằm trong `js/i18n.js`; bản dịch tiếng Việt nằm trong `js/locales/vi.js`. Ngày, số, nhãn biểu đồ, thông báo, biểu mẫu và tiêu đề CSV theo ngôn ngữ đã chọn. Tên công việc/nội dung người dùng nhập, tên người phụ trách, tên nhóm và giá trị gốc từ Google Sheets được giữ nguyên; chuyển ngôn ngữ chỉ đổi phần giao diện. Nội dung mẫu bằng tiếng Trung cũng được giữ như nội dung dữ liệu. Các thuộc tính `data-user-content`, `data-source-content` và `data-no-translate` bảo vệ những vùng này khỏi xử lý bản dịch. Kiểm thử DOM dùng LinkeDOM chỉ trong môi trường phát triển, không được đưa vào frontend.
+
+Các trạng thái đồng bộ: 正在同步, 同步成功, 同步失败, 数据可能已过期. Không xóa số liệu gần nhất khi Google/API bị gián đoạn. Giữ dữ liệu chỉ trong RAM của trang, không có dữ liệu thật lưu bền trên trình duyệt. Token hết hạn cần đăng nhập lại; không có refresh token lưu ở frontend.
+
+## Kiểm tra và build
+
+```sh
+npm run check
+npm test
+npm run build
+```
+
+Kiểm thử tập trung vào mapper, null/0, tổng hợp không cộng trùng, đồng bộ/lỗi/cạnh tranh yêu cầu, phân quyền server, ngăn rò rỉ lỗi, vòng đời và lưu trữ nhiệm vụ, CSV. Build sao chép **chỉ frontend** vào `public/`, không đưa `server/`, cấu hình Sheets hoặc `.env` vào thư mục public. Các endpoint server được Vercel build riêng từ `api/`.
+
+## Triển khai Vercel
+
+1. Đưa repo lên GitHub sau khi kiểm tra `.gitignore`. Không commit `.env*` hay private key; `.env.example` chỉ chứa tên biến trống.
+2. Import vào Vercel, Framework Preset **Other**, Build Command `npm run build`, Output Directory `public` (đã có trong `vercel.json`).
+3. Thiết lập Environment Variables riêng cho Preview/Production. Để `DATA_MODE=demo` trong bản demo; bật `live` khi OAuth origins, whitelist, service account và mapping đã sẵn sàng.
+4. Deploy hoặc chạy `npx vercel` / `npx vercel --prod` khi đã đăng nhập Vercel và chọn đúng project.
+5. Với môi trường live, kiểm tra tài khoản được cấp quyền đọc được dữ liệu, tài khoản ngoài whitelist nhận 403 và request không token nhận 401. API đặt `Cache-Control: private, no-store`.
+
+Chưa triển khai Vercel từ workspace này và chưa kiểm thử Google Sheets thật vì chưa có URL Sheets, credentials hay Vercel project. Không triển khai dữ liệu nhân sự thật ra công khai trước khi xác minh đầy đủ phân quyền.
+
+## Cấu trúc
+
+```text
+index.html
+css/                  giao diện và responsive
+js/                   navigation, dashboard, tasks, charts, sync, api, auth
+data/mock-data.js     dữ liệu mẫu tách biệt
+api/                  Vercel Functions: config, dl, idl
+server/               Google Sheets chỉ đọc, mapper, xác thực
+config/               cấu hình app công khai và Sheets chỉ dành server
+assets/images/        logo SVG
+assets/vendor/        thư viện tạo khi npm install (ignored)
+scripts/              dev server, vendor, build, syntax check
+test/                 kiểm thử Node.js
+public/               frontend build (ignored)
+```
+
+Tài liệu gốc: [Google Sheets values.get](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get), [Sheets scopes](https://developers.google.com/workspace/sheets/api/scopes), [Google Identity token verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token), [Vercel Node.js Functions](https://vercel.com/docs/functions/runtimes/node-js).
