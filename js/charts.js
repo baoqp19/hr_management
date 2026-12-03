@@ -10,10 +10,11 @@ export function chart(id, type, labels, datasets, options = {}) {
   window.Chart.defaults.font.size = 11;
   window.Chart.defaults.color = '#99a6b8';
   const doughnut = type === 'doughnut';
-  const { plugins, scales, ...rest } = options;
+  const { plugins, scales, inlinePlugins = [], ...rest } = options;
   const instance = new window.Chart(canvas, {
     type,
     data: { labels, datasets },
+    plugins: inlinePlugins,
     options: {
       locale: getLocale(),
       responsive: true, maintainAspectRatio: false, animation: false,

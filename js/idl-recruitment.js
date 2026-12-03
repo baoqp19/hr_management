@@ -4,6 +4,7 @@ import { kpi, number, percent } from './utils.js';
 import { groupSnapshots } from './recruitment-data.js';
 import { chart, barSet, lineSet, colors } from './charts.js';
 import { t } from './i18n.js';
+import { valueLabels } from './chart-value-labels.js';
 export function renderIDL(sync) {
   const { records, summary } = recruitmentContext('idl', sync);
   if (sync.get('idl').data?.layout === 'idl-detail') return renderIDLDetails(sync, records, summary);
@@ -33,6 +34,8 @@ export function mountIDLCharts(sync, { enteredAt } = {}) {
       pointBackgroundColor: '#fff', pointBorderWidth: 2, borderWidth: 3,
     },
   ], {
+    inlinePlugins: [valueLabels],
+    layout: { padding: { top: 24 } },
     animation: pageChartAnimation(enteredAt),
     interaction: { mode: 'index', intersect: false },
     scales: {
