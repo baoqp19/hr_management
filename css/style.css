@@ -1335,6 +1335,41 @@ main {
   margin:0
 }
 
+.recruitment-data-panel > .panel-head { padding:20px 23px; background:linear-gradient(115deg,#fff,#f4f8ff); border-bottom:1px solid #e5edf8; flex-wrap:wrap }
+.recruitment-source-badge { display:inline-flex; align-items:center; gap:7px; padding:7px 11px; border:1px solid #dbe9fb; border-radius:10px; color:#3475b9; background:#edf5ff; font-size:13px }
+.recruitment-source-badge .bi { color:#2783df; font-size:15px }
+.recruitment-detail-scroll { max-height:620px }
+.table.recruitment-detail-table { font-size:14px; font-variant-numeric:tabular-nums }
+.table.idl-detail-table { min-width:1640px }
+.table.recruitment-detail-table thead th { position:sticky; top:0; z-index:2; background:#edf5ff; color:#365578; font-size:14px; font-weight:600; padding:15px 18px; border-bottom:1px solid #d7e6f8 }
+.recruitment-column-label { display:inline-flex; align-items:center; gap:8px }
+.recruitment-column-label > .bi { display:grid; place-items:center; width:28px; height:28px; border-radius:8px; color:#267fd9; background:#e0edff; font-size:15px }
+.recruitment-column-processing .bi { color:#7b60cb; background:#ece6fc }
+.recruitment-column-hired .bi,.recruitment-column-active .bi { color:#16866b; background:#ddf3e9 }
+.recruitment-column-pending .bi,.recruitment-column-demand .bi { color:#ab7212; background:#fff0ce }
+.table.recruitment-detail-table tbody td { padding:14px 18px; border-color:#eaf0f9; background:#fff; color:#3e5573 }
+.table.recruitment-detail-table tbody tr:nth-child(even) td { background:#f9fbff }
+.table.recruitment-detail-table tbody tr:hover td { background:#f0f6ff }
+.table.recruitment-detail-table tr > :first-child { position:sticky; left:0; z-index:1; box-shadow:1px 0 #e4edf8 }
+.table.recruitment-detail-table thead tr > :first-child { z-index:3 }
+.table.recruitment-detail-table .recruitment-number-cell { text-align:center }
+.recruitment-group-badge { display:inline-flex; align-items:center; min-width:52px; justify-content:center; padding:5px 10px; border:1px solid #d7e6fc; border-radius:8px; background:#eaf3ff; color:#236fc3; font-weight:650 }
+.recruitment-grade-badge { display:inline-block; padding:4px 9px; border-radius:7px; background:#f0ecfb; color:#7962b2; font-size:13px }
+.recruitment-metric { display:inline-block; min-width:38px; padding:5px 9px; border-radius:8px; background:#edf4ff; color:#2674c7; font-weight:650 }
+.recruitment-metric.metric-processing { color:#785ac5; background:#f0eafb }
+.recruitment-metric.metric-hired,.recruitment-metric.metric-active { color:#14836a; background:#e5f6ef }
+.recruitment-metric.metric-pending,.recruitment-metric.metric-demand { color:#a97014; background:#fff4dc }
+.recruitment-metric.is-missing { color:#8392a8; background:#f2f5f9; font-weight:400 }
+.recruitment-achievement { display:flex; flex-direction:column; gap:7px; min-width:110px; color:#237bd4; font-size:14px }
+.recruitment-achievement-track { display:block; height:6px; border-radius:8px; overflow:hidden; background:#e2ecfb }
+.recruitment-achievement-track > span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#65a7f0,#2886e7) }
+.table.recruitment-detail-table tbody .summary-row td { background:#edf5ff; border-top:1px solid #cfe0f7; font-weight:650 }
+.recruitment-data-panel .data-caption { background:#fafcff; color:#72849e; line-height:1.6 }
+@media(max-width:767px) {
+  .recruitment-data-panel > .panel-head { padding:16px }
+  .table.recruitment-detail-table thead th,.table.recruitment-detail-table tbody td { padding:12px 14px }
+}
+
 .staffing-section { margin-top:30px; margin-bottom:26px }
 .staffing-section-heading { align-items:flex-start; flex-wrap:wrap; gap:16px }
 .staffing-section-heading h2 { display:flex; align-items:center; gap:10px; margin:0 }

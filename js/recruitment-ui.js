@@ -35,15 +35,28 @@ export function chartPanel(id, title, subtitle, legend = '') {
 export function chartEmpty(id, hasData) {
   if (!hasData) { const box = document.querySelector(`[data-chart-box="${id}"]`); if (box) box.innerHTML = empty('当前筛选下没有源数据'); }
 }
+const tableSymbols = { group:'buildings', date:'calendar3', rowType:'layers', department:'diagram-3', section:'grid', position:'person-badge', grade:'award', budget:'diagram-3', active:'people', demand:'person-plus', processing:'hourglass-split', hired:'person-check', pending:'people', achievement:'bullseye', requisition:'file-earmark-text', startDate:'calendar3', newHires:'person-plus' };
+const tableHead = () => `<div class="panel-head"><h2>${iconBadge('table')}数据明细</h2><span class="recruitment-source-badge">${icon('shield-check')}<span>源表提供的数值</span></span></div>`;
+const tableColumn = (field, label) => `<th scope="col" class="recruitment-column-${field}"><span class="recruitment-column-label">${icon(tableSymbols[field] || 'hash')}<span>${e(label)}</span></span></th>`;
+function tableValue(field, value) {
+  const provided = typeof value === 'number' && Number.isFinite(value);
+  if (field === 'achievement' && provided) {
+    const width = Math.max(0, Math.min(100, value * 100));
+    return `<div class="recruitment-achievement"><strong>${percent(value)}</strong><span class="recruitment-achievement-track" aria-hidden="true"><span style="width:${width}%"></span></span></div>`;
+  }
+  return `<span class="recruitment-metric ${provided ? `metric-${field}` : 'is-missing'}">${field === 'achievement' ? percent(value) : number(value)}</span>`;
+}
 export function recruitmentTable(records, fields) {
-  return `<section class="panel"><div class="panel-head"><h2>数据明细</h2><span class="tag grey">源表提供的数值</span></div><div class="table-responsive mt-3"><table class="table"><caption class="visually-hidden">招聘数据明细</caption><thead><tr><th scope="col">组别</th><th scope="col">日期</th><th scope="col">数据类型</th>${fields.map(field => `<th scope="col">${labels.metrics[field]}</th>`).join('')}</tr></thead><tbody>${records.length ? records.map(row => `<tr class="${row.isTotal ? 'summary-row' : ''}"><td data-source-content>${e(row.group)}</td><td>${dateLabel(row.date)}</td><td>${{ snapshot: '汇总快照', daily: '每日数据', weekly: '每周数据' }[row.rowType]}</td>${fields.map(field => `<td>${field === 'achievement' ? percent(row[field]) : number(row[field])}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${fields.length + 3}" class="text-center py-5 text-secondary">暂无数据</td></tr>`}</tbody></table></div><p class="data-caption">“—” 表示源数据缺失或无效。合计优先使用源表汇总行，不重复累加；指标公式待源表确认。</p></section>`;
+  return `<section class="panel recruitment-data-panel">${tableHead()}<div class="table-responsive recruitment-detail-scroll"><table class="table recruitment-detail-table"><caption class="visually-hidden">招聘数据明细</caption><thead><tr>${tableColumn('group', '组别')}${tableColumn('date', '日期')}${tableColumn('rowType', '数据类型')}${fields.map(field => tableColumn(field, labels.metrics[field])).join('')}</tr></thead><tbody>${records.length ? records.map(row => `<tr class="${row.isTotal ? 'summary-row' : ''}"><td data-source-content><span class="recruitment-group-badge">${e(row.group)}</span></td><td>${dateLabel(row.date)}</td><td>${{ snapshot: '汇总快照', daily: '每日数据', weekly: '每周数据' }[row.rowType]}</td>${fields.map(field => `<td class="recruitment-number-cell">${tableValue(field, row[field])}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${fields.length + 3}" class="text-center py-5 text-secondary">暂无数据</td></tr>`}</tbody></table></div><p class="data-caption">“—” 表示源数据缺失或无效。合计优先使用源表汇总行，不重复累加；指标公式待源表确认。</p></section>`;
 }
 export function idlDetailTable(records) {
   const columns = [['group', 'BU'], ['department', '部门'], ['section', '课别'], ['position', '岗位'], ['grade', '职级'], ['demand', '招募需求'], ['processing', '流程中'], ['hired', '已入职'], ['pending', '待招募'], ['achievement', '招募达成率'], ['requisition', '增补单号'], ['startDate', '开始日期']];
   const numeric = new Set(['demand', 'processing', 'hired', 'pending']);
-  return `<section class="panel"><div class="panel-head"><h2>数据明细</h2><span class="tag grey">源表提供的数值</span></div><div class="table-responsive mt-3"><table class="table"><caption class="visually-hidden">招聘数据明细</caption><thead><tr>${columns.map(([, label]) => `<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${records.length ? records.map(row => `<tr class="${row.isTotal || row.isSubtotal ? 'summary-row' : ''}">${columns.map(([field]) => {
-    if (field === 'group' && (row.isTotal || row.isSubtotal)) return `<td><span data-source-content>${e(row.group)}</span> · <span>${row.isTotal ? '合计' : '小计'}</span></td>`;
-    return `<td${!numeric.has(field) && !['achievement', 'startDate'].includes(field) ? ' data-source-content' : ''}>${numeric.has(field) ? number(row[field]) : field === 'achievement' ? percent(row[field]) : field === 'startDate' ? dateLabel(row[field]) : e(row[field] || '—')}</td>`;
+  return `<section class="panel recruitment-data-panel">${tableHead()}<div class="table-responsive recruitment-detail-scroll"><table class="table recruitment-detail-table idl-detail-table"><caption class="visually-hidden">招聘数据明细</caption><thead><tr>${columns.map(([field, label]) => tableColumn(field, label)).join('')}</tr></thead><tbody>${records.length ? records.map(row => `<tr class="${row.isTotal || row.isSubtotal ? 'summary-row' : ''}">${columns.map(([field]) => {
+    if (field === 'group' && (row.isTotal || row.isSubtotal)) return `<td><span class="recruitment-group-badge" data-source-content>${e(row.group)}</span> · <span>${row.isTotal ? '合计' : '小计'}</span></td>`;
+    if (numeric.has(field) || field === 'achievement') return `<td class="recruitment-number-cell">${tableValue(field, row[field])}</td>`;
+    if (field === 'group' || field === 'grade') return `<td data-source-content><span class="${field === 'group' ? 'recruitment-group-badge' : 'recruitment-grade-badge'}">${e(row[field] || '—')}</span></td>`;
+    return `<td${field !== 'startDate' ? ' data-source-content' : ''}>${field === 'startDate' ? dateLabel(row[field]) : e(row[field] || '—')}</td>`;
   }).join('')}</tr>`).join('') : `<tr><td colspan="12" class="text-center py-5 text-secondary">暂无数据</td></tr>`}</tbody></table></div><p class="data-caption">汇总使用源表小计与合计，不重复累加明细；日期筛选使用开始日期。</p></section>`;
 }
 export function mappingNotice(module, sync) {
