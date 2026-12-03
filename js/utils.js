@@ -24,8 +24,12 @@ export function toast(message) {
   window.bootstrap.Toast.getOrCreateInstance(document.querySelector('#app-toast'), { delay: 3500 }).show();
 }
 export function icon(name) { return `<i class="bi bi-${name}" aria-hidden="true"></i>`; }
-export function kpi({ label, value, unit = '', icon: name, color = '', meta = '' }) {
-  return `<article class="kpi-card"><div class="kpi-top"><span>${escapeHtml(label)}</span><span class="kpi-icon ${color}">${icon(name)}</span></div><div class="kpi-value">${escapeHtml(value)}${unit ? `<small>${escapeHtml(unit)}</small>` : ''}</div><div class="kpi-meta">${meta}</div></article>`;
+export function animatedNumber(value, { format = 'number', text = format === 'percent' ? percent(value) : number(value) } = {}) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return escapeHtml(text);
+  return `<span class="counter-number" data-count-value="${value}" data-count-format="${format}" data-no-translate aria-label="${escapeHtml(text)}"><span data-counter-display aria-hidden="true">${escapeHtml(text)}</span></span>`;
+}
+export function kpi({ label, value, countValue = value, countFormat = 'number', unit = '', icon: name, color = '', meta = '' }) {
+  return `<article class="kpi-card"><div class="kpi-top"><span>${escapeHtml(label)}</span><span class="kpi-icon ${color}">${icon(name)}</span></div><div class="kpi-value">${animatedNumber(countValue, { format: countFormat, text: typeof value === 'number' ? number(value) : String(value ?? '') })}${unit ? `<small>${escapeHtml(unit)}</small>` : ''}</div><div class="kpi-meta">${meta}</div></article>`;
 }
 export function heading(title, subtitle, actions = '') {
   return `<div class="page-heading"><div><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p></div><div class="heading-actions">${actions}</div></div>`;

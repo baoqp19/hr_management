@@ -732,7 +732,7 @@ main {
   line-height:1.4
 }
 
-.completion-center span {
+.completion-center > span {
   color:#97a2b3;
   font-size:12px
 }
@@ -1500,11 +1500,56 @@ main {
   }
 }
 
+.counter-number {
+  display:inline-grid;
+  font-variant-numeric:tabular-nums
+}
+
+.counter-number::after {
+  content:attr(aria-label);
+  visibility:hidden;
+  grid-area:1 / 1
+}
+
+.counter-number > [data-counter-display] {
+  grid-area:1 / 1
+}
+
+.motion-view .page-reveal {
+  animation:page-reveal 560ms cubic-bezier(.22,1,.36,1) var(--page-enter-delay,0ms) backwards
+}
+
+.dashboard-view .kpi-card,
+.recruitment-view .kpi-card,
+.dashboard-view .module-card {
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease
+}
+
+@media(hover:hover) and (pointer:fine) {
+  .dashboard-view .kpi-card:hover,
+  .recruitment-view .kpi-card:hover,
+  .dashboard-view .module-card:hover {
+    transform:translateY(-3px);
+    box-shadow:0 10px 24px rgb(36 60 91 / 8%)
+  }
+}
+
+@keyframes page-reveal {
+  from { opacity:0; transform:translateY(18px) }
+  to { opacity:1; transform:translateY(0) }
+}
+
 @media(prefers-reduced-motion:reduce) {
   *,*:before,*:after {
     animation:none!important;
     transition:none!important;
     scroll-behavior:auto!important
+  }
+
+  .dashboard-view .kpi-card:hover,
+  .recruitment-view .kpi-card:hover,
+  .dashboard-view .module-card:hover {
+    transform:none
   }
 }
 

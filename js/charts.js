@@ -27,6 +27,6 @@ export function chart(id, type, labels, datasets, options = {}) {
 }
 export function barSet(label, data, color = colors.blue) { return { label: t(label), data, backgroundColor: color, borderRadius: 4, maxBarThickness: 26, categoryPercentage: .55, barPercentage: .8 }; }
 export function lineSet(label, data, color = colors.blue) { return { label: t(label), data, borderColor: color, backgroundColor: `${color}13`, pointBackgroundColor: color, pointRadius: 3, tension: .3, fill: true, borderWidth: 2, spanGaps: false }; }
-export function donut(id, labels, values, palette = [colors.blue, colors.green, colors.grey]) {
-  return chart(id, 'doughnut', labels.map(label => t(label)), [{ data: values.some(value => value > 0) ? values : values.map(() => null), backgroundColor: palette, borderWidth: 0, hoverOffset: 2 }]);
+export function donut(id, labels, values, palette = [colors.blue, colors.green, colors.grey], options = {}) {
+  return chart(id, 'doughnut', labels.map(label => t(label)), [{ data: values.some(value => value > 0) ? values : values.map(() => null), backgroundColor: palette, borderWidth: 0, hoverOffset: 2 }], options);
 }

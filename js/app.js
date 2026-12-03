@@ -5,6 +5,7 @@ import { configureTasks, startTaskSync, stopTaskSync, getTasks, taskStats, getSt
 import { taskConnectionStrip } from './task-connection.js';
 import { initNavigation, getPage, navigate } from './navigation.js';
 import { renderDashboard, mountDashboardCharts } from './dashboard.js';
+import { mountPageMotion, stopPageMotion } from './page-motion.js';
 import { renderTasks, bindTaskFilters, initTaskActions, openTask, exportTasks, setTaskFilters } from './tasks.js';
 import { renderDL, mountDLCharts } from './dl-recruitment.js';
 import { renderIDL, mountIDLCharts } from './idl-recruitment.js';
@@ -17,27 +18,36 @@ import { toast, icon } from './utils.js';
 import { getLocale, setLocale, localize, labels, languageStorageKey } from './i18n.js';
 let runtime;
 let sync;
+let pageEnteredAt;
 function updateTaskCounts() {
   const stats = taskStats();
   document.querySelector('#nav-task-count').textContent = stats.total;
   document.querySelector('#notification-dot').hidden = stats.overdue === 0;
   document.querySelector('#due-notification').setAttribute('aria-label', `查看 ${stats.overdue} 项逾期任务`);
 }
-function render() {
+function render({ enter = false } = {}) {
   if (!sync) return;
+  stopPageMotion();
   destroyCharts();
   const page = getPage();
   const view = document.querySelector('#app-view');
+  view.classList.toggle('dashboard-view', page === 'dashboard');
+  view.classList.toggle('recruitment-view', ['dl', 'idl'].includes(page));
+  view.classList.toggle('motion-view', ['dashboard', 'dl', 'idl'].includes(page));
+  if (enter) pageEnteredAt = performance.now();
   if (['dl', 'idl', 'tasks'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
     view.innerHTML = loginWall(page === 'tasks' ? 'tasks' : 'recruitment'); localize(view); renderPinForm('pin-login'); return;
   }
   const renders = { dashboard: () => renderDashboard(sync), tasks: renderTasks, dl: () => renderDL(sync), idl: () => renderIDL(sync), training: () => renderBasicModule('training'), relations: () => renderBasicModule('relations'), modules: renderModules, analytics: renderAnalytics };
   view.innerHTML = renders[page]();
-  if (page === 'dashboard') mountDashboardCharts();
+  if (page === 'dashboard') {
+    mountDashboardCharts({ enteredAt: pageEnteredAt });
+  }
   if (page === 'tasks') bindTaskFilters();
-  if (page === 'dl') { mountDLCharts(sync); bindRecruitmentFilters('dl', render); }
-  if (page === 'idl') { mountIDLCharts(sync); bindRecruitmentFilters('idl', render); }
+  if (page === 'dl') { mountDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('dl', render); }
+  if (page === 'idl') { mountIDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('idl', render); }
   if (page === 'analytics') mountAnalyticsCharts();
+  if (['dashboard', 'dl', 'idl'].includes(page)) mountPageMotion(pageEnteredAt);
   localize(view);
   updateTaskControls();
 }
@@ -102,7 +112,7 @@ async function start() {
   sync.addEventListener('auth-expired', event => {
     signOut(event.detail?.code || 'SESSION_EXPIRED');
   });
-  initNavigation(render);
+  initNavigation(() => render({ enter: true }));
   refreshLanguage();
   if (runtime.mode === 'demo') sync.start();
   window.addEventListener('tasks-changed', () => { updateTaskCounts(); render(); localize(document.querySelector('#due-notification')); });
