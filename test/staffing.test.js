@@ -16,6 +16,21 @@ const remote = data => ({ ...data, revision: 'revision-1', updatedAt: '2026-12-0
 const response = () => ({ headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } });
 const request = (method, body) => ({ method, headers: { 'content-type': 'application/json' }, body });
 
+// LinkeDOM does not implement native dialog methods; exercise the lifecycle events
+// here while the browser supplies focus trapping and Escape behavior in production.
+function enableDialogs(document, DOMEvent) {
+  const createElement = document.createElement.bind(document);
+  document.createElement = (name, ...args) => {
+    const element = createElement(name, ...args);
+    if (name === 'dialog') {
+      Object.defineProperty(element, 'open', { get:()=>element.hasAttribute('open') });
+      element.showModal = () => element.setAttribute('open', '');
+      element.close = () => { if (element.open) { element.removeAttribute('open'); element.dispatchEvent(new DOMEvent('close')); } };
+    }
+    return element;
+  };
+}
+
 test('staffing reference retains supplied totals and monthly ratios without summing mismatched source rows', () => {
   assert.equal(staffingHistory.length, 11);
   assert.deepEqual(staffingHistory.at(-1).groups.bu1, { cnBudget:136, cnAssigned:140, cnTravel:1, vnBudget:203, vnActive:213, ratio:1.52 });
@@ -85,6 +100,7 @@ test('monthly editor defaults to December, preserves blanks and updates the tabl
   const originalStorage = globalThis.localStorage;
   const values = new Map();
   const { document, Event: DOMEvent } = parseHTML('<html><body></body></html>').window;
+  enableDialogs(document, DOMEvent);
   globalThis.document = document;
   globalThis.localStorage = { getItem:key => values.get(key) ?? null, setItem:(key, value) => values.set(key, value) };
   try {
@@ -92,6 +108,8 @@ test('monthly editor defaults to December, preserves blanks and updates the tabl
     document.body.innerHTML = renderStaffing();
     bindStaffing(); await staffingStore.load();
     document.querySelector('[data-staffing-new]').click();
+    assert.equal(document.querySelector('#staffing-modal').open, true);
+    assert.equal(document.querySelector('#staffing-section [data-staffing-form]'), null);
     assert.equal(document.querySelector('[name="periodType"]'), null);
     const month = document.querySelector('[name="periodDate"]');
     assert.equal(month.type, 'month'); assert.match(month.value, /^20\d{2}-12$/);
@@ -136,6 +154,52 @@ test('staffing writes persist across clients and reject stale revisions or condi
   assert.deepEqual(writes.sort(),[200,409]);
 });
 
+test('staffing modal survives refreshes and failed saves, blocks dismissal while saving and clears on logout', async () => {
+  const originalDocument = globalThis.document;
+  const original = {fetchPeriods:staffingStore.fetchPeriods, savePeriod:staffingStore.savePeriod, authenticated:staffingStore.authenticated};
+  const {document, Event:DOMEvent} = parseHTML('<html><body></body></html>').window;
+  enableDialogs(document, DOMEvent); globalThis.document=document;
+  let finish, rejectSave;
+  Object.assign(staffingStore, {
+    authenticated:()=>true, fetchPeriods:async()=>[],
+    savePeriod:period=>new Promise((resolve,reject)=>{finish=()=>resolve(remote(period)); rejectSave=()=>reject(new Error('Network unavailable'));}),
+  });
+  try {
+    configureStaffing({mode:'live'}); document.body.innerHTML=renderStaffing(); bindStaffing(); await staffingStore.load();
+    document.querySelector('[data-staffing-new]').click();
+    const modal=document.querySelector('#staffing-modal');
+    const form=modal.querySelector('form');
+    const field=form.querySelector('[name="bu1.cnBudget"]'); field.value='456'; field.dispatchEvent(new DOMEvent('input',{bubbles:true}));
+    await staffingStore.load({refresh:true});
+    assert.equal(modal.querySelector('form'),form);
+    assert.equal(field.value,'456');
+    assert.equal(document.querySelectorAll('#staffing-modal').length,1);
+    form.dispatchEvent(new DOMEvent('submit',{bubbles:true,cancelable:true}));
+    assert.equal(staffingStore.status,'saving');
+    assert.equal(field.disabled,true);
+    assert.equal(modal.querySelector('[data-staffing-cancel]').disabled,true);
+    const escape=new DOMEvent('cancel',{cancelable:true}); modal.dispatchEvent(escape);
+    assert.equal(escape.defaultPrevented,true); assert.equal(modal.open,true);
+    rejectSave(); await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(modal.open,true);
+    assert.equal(modal.querySelector('form'),form);
+    assert.equal(field.disabled,false); assert.equal(field.value,'456');
+    assert.equal(modal.querySelector('.staffing-editor-error').hidden,false);
+    form.dispatchEvent(new DOMEvent('submit',{bubbles:true,cancelable:true}));
+    finish(); await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(modal.open,false); assert.equal(modal.querySelector('form'),null);
+    document.querySelector('[data-staffing-new]').click();
+    modal.querySelector('[data-staffing-cancel]').click();
+    assert.equal(modal.open,false); assert.equal(modal.querySelector('form'),null);
+    document.querySelector('[data-staffing-edit]').click();
+    clearStaffing();
+    assert.equal(modal.open,false); assert.equal(modal.textContent,'');
+  } finally {
+    document.body.innerHTML=''; clearStaffing(); Object.assign(staffingStore,original);
+    if (originalDocument === undefined) delete globalThis.document; else globalThis.document=originalDocument;
+  }
+});
+
 test('live historical months are editable and saved overrides reload into the same column without changing the reference', async () => {
   const originalDocument = globalThis.document;
   const original = { fetchPeriods:staffingStore.fetchPeriods, savePeriod:staffingStore.savePeriod, authenticated:staffingStore.authenticated, storage:staffingStore.storage };
@@ -154,6 +218,7 @@ test('live historical months are editable and saved overrides reload into the sa
     assert.ok(result.statusCode < 300, JSON.stringify(result.body)); return result.body;
   };
   const {document, Event:DOMEvent} = parseHTML('<html><body></body></html>').window;
+  enableDialogs(document, DOMEvent);
   globalThis.document = document;
   Object.assign(staffingStore, {
     authenticated:()=>true,

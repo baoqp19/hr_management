@@ -1420,10 +1420,18 @@ main {
 .staffing-table .is-current { box-shadow:inset 2px 0 #72a7ed,inset -2px 0 #72a7ed; background:#edf5ff }
 .table.staffing-table thead .is-current { background:#1b60af }
 .staffing-table .staffing-ratio .is-current { background:#ffeabb }
-.staffing-editor { border:1px solid #d9e7fa; border-radius:16px; padding:22px; background:#fff; margin:18px 0; box-shadow:var(--card-shadow) }
+.staffing-modal { width:min(1180px,calc(100% - 32px)); max-width:none; max-height:calc(100dvh - 40px); margin:auto; padding:0; border:1px solid #d9e7fa; border-radius:18px; background:#fff; color:var(--text); overflow:hidden; box-shadow:0 24px 80px rgb(17 40 77 / 22%) }
+.staffing-modal::backdrop { background:rgb(16 34 61 / 48%); backdrop-filter:blur(3px) }
+body:has(.staffing-modal[open]) { overflow:hidden }
+.staffing-editor { display:flex; flex-direction:column; max-height:calc(100dvh - 42px); margin:0; background:#fff }
+.staffing-editor-body { min-height:0; overflow-y:auto; padding:20px 24px }
 .staffing-editor-heading,.staffing-editor-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
-.staffing-editor-heading h3 { margin:0 }
-.staffing-period-fields { display:flex; flex-wrap:wrap; gap:16px; margin:18px 0 12px }
+.staffing-editor-heading { flex-shrink:0; padding:18px 24px; border-bottom:1px solid var(--border); background:#f7faff }
+.staffing-editor-heading h2 { display:flex; align-items:center; gap:10px; margin:0; font-size:20px }
+.staffing-editor-heading .btn-close { flex-shrink:0; margin-left:auto }
+.staffing-editor-footer { flex-shrink:0; padding:16px 24px; border-top:1px solid var(--border); background:#fafcff }
+.staffing-editor-footer > div { display:flex; gap:10px; margin-left:auto }
+.staffing-period-fields { display:flex; flex-wrap:wrap; gap:16px; margin:0 0 12px }
 .staffing-editor label { display:flex; flex-direction:column; gap:6px; color:#60738e; font-size:14px }
 .staffing-period-fields label { min-width:190px }
 .staffing-entry-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin:16px 0 }
@@ -1438,7 +1446,10 @@ main {
   .staffing-actions > label { flex:1 }
   .staffing-actions .form-select { max-width:none; width:100% }
   .staffing-entry-grid { grid-template-columns:1fr }
-  .staffing-editor { padding:16px }
+  .staffing-modal { width:calc(100% - 20px); max-height:calc(100dvh - 20px); border-radius:14px }
+  .staffing-editor { max-height:calc(100dvh - 22px) }
+  .staffing-editor-heading,.staffing-editor-body,.staffing-editor-footer { padding:16px }
+  .staffing-editor-heading h2 { font-size:18px }
 }
 
 .summary-row td {
