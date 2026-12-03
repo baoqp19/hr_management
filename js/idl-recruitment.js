@@ -1,6 +1,6 @@
 import { pageChartAnimation } from './page-motion.js';
 import { recruitmentContext, recruitmentHeading, filterBar, chartPanel, recruitmentTable, idlDetailTable, mappingNotice, chartEmpty } from './recruitment-ui.js';
-import { kpi, number, percent } from './utils.js';
+import { kpi, number, percent, iconBadge, escapeHtml as e, empty } from './utils.js';
 import { groupSnapshots } from './recruitment-data.js';
 import { chart, barSet, lineSet, colors } from './charts.js';
 import { t } from './i18n.js';
@@ -14,9 +14,13 @@ export function renderIDL(sync) {
   ].map(([label, field, icon, color]) => kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: '源表提供 · 无推算' })).join('')}</div>${idlRecruitmentChart()}${recruitmentTable(records, ['budget', 'active', 'demand', 'hired', 'pending', 'achievement'])}${renderStaffing()}`;
 }
 function renderIDLDetails(sync, records, summary) {
-  return recruitmentHeading('idl', sync) + filterBar('idl', sync) + mappingNotice('idl', sync) + `<div class="kpi-grid">${[
+  return recruitmentHeading('idl', sync) + filterBar('idl', sync) + mappingNotice('idl', sync) + `<div class="kpi-grid idl-summary-grid">${[
     ['招募需求', 'demand', 'person-plus', 'orange'], ['流程中', 'processing', 'hourglass-split', 'purple'], ['已入职', 'hired', 'person-check', 'green'], ['待招募', 'pending', 'people', ''], ['招募达成率', 'achievement', 'bullseye', ''],
-  ].map(([label, field, icon, color]) => kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: '源表提供 · 无推算' })).join('')}</div>${idlRecruitmentChart()}${idlDetailTable(records)}${renderStaffing()}`;
+  ].map(([label, field, icon, color]) => kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: '源表提供 · 无推算' })).join('')}${openPositions(records)}</div>${idlRecruitmentChart()}${idlDetailTable(records)}${renderStaffing()}`;
+}
+function openPositions(records) {
+  const positions = records.filter(row => row.isDetail && !row.isTotal && !row.isSubtotal && typeof row.position === 'string' && row.position.trim() && typeof row.pending === 'number' && Number.isFinite(row.pending) && row.pending > 0);
+  return `<section class="panel idl-open-positions" aria-labelledby="idl-open-positions-title"><div class="panel-head"><h2 id="idl-open-positions-title">${iconBadge('briefcase')}<span>${t('在招岗位')}</span></h2><span class="idl-open-count">${t('{count} 项招聘需求', { count: number(positions.length) })}</span></div><div class="idl-open-positions-body">${positions.length ? `<ul class="idl-open-position-list">${positions.map(row => `<li class="idl-open-position"><div class="idl-open-position-info"><strong data-source-content>${e(row.position)}</strong><span data-source-content>${e([row.group, row.department, row.section, row.grade, row.requisition].filter(Boolean).join(' · '))}</span></div><div class="idl-open-position-count"><strong>${number(row.pending)}</strong><span>${t('待招募')}</span></div></li>`).join('')}</ul>` : empty('当前筛选下暂无待招募岗位')}</div></section>`;
 }
 function idlRecruitmentChart() {
   const legend = '<div class="chart-legend"><span><b class="legend-dot"></b>招募需求</span><span><b class="legend-dot green"></b>已入职</span><span><b class="legend-line red"></b>招募达成率</span></div>';

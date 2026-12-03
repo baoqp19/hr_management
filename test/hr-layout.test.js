@@ -103,6 +103,45 @@ test('IDL details never invent a total, reuse labels across BU blocks or replace
   assert.equal(mapSheet([headers, values[1], differentPosition], config).records[1].grade, '4级');
 });
 
+test('IDL open positions use only named detail requests with explicit remaining vacancies and follow current filters', () => {
+  const mapped = mapSheet(values, config);
+  const closed = mapped.records[0];
+  const open = mapped.records[1];
+  const otherBU = mapped.records[3];
+  open.position = '<img src=x onerror=alert(1)>';
+  const records = [...mapped.records,
+    {...closed, position:'Missing vacancy count', pending:null},
+    {...closed, position:'Unknown vacancy count', pending:'3'},
+    {...closed, position:'', pending:5},
+    {...closed, position:'Negative vacancy count', pending:-1},
+    {...mapped.records[2], position:'Subtotal must not appear', pending:10},
+  ];
+  const render = records => {
+    const sync={mode:'live',interval:60000,get:()=>({status:'success', data:{...mapped,records}})};
+    return parseHTML(`<html><body>${renderIDL(sync)}</body></html>`).document.querySelector('.idl-open-positions');
+  };
+  const panel=render(records);
+  assert.equal(panel.querySelectorAll('.idl-open-position').length,2);
+  assert.equal(panel.querySelectorAll('img').length,0);
+  assert.match(panel.textContent, /<img src=x onerror=alert\(1\)>/);
+  assert.match(panel.textContent, /Specialist/);
+  assert.equal(panel.querySelector('.idl-open-position-count strong').textContent,'1');
+  assert.equal(render(filterRecords(records,{group:'BU3'})).querySelectorAll('.idl-open-position').length,1);
+  const dateFiltered=render(filterRecords(records,{from:'2026-07-01',to:'2026-07-31'}));
+  assert.match(dateFiltered.textContent,/Specialist/);
+  assert.doesNotMatch(dateFiltered.textContent,/REQ-2/);
+  const emptyPanel=render([closed,{...otherBU,pending:0}]);
+  assert.equal(emptyPanel.querySelectorAll('.idl-open-position').length,0);
+  assert.ok(emptyPanel.querySelector('.empty-state'));
+  setLocale('vi-VN');
+  try {
+    localize(panel);
+    assert.match(panel.textContent,/Vị trí đang tuyển/);
+    assert.match(panel.textContent,/Còn cần tuyển/);
+    assert.match(panel.textContent,/2 yêu cầu đang tuyển/);
+  } finally { setLocale('zh-CN'); }
+});
+
 test('detail API data and bilingual table expose all source columns without HTML injection', () => {
   const mapped = mapSheet(values, config);
   mapped.records[0].position = '<img src=x onerror=alert(1)>';

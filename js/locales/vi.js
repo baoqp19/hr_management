@@ -1,5 +1,7 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '在招岗位': 'Vị trí đang tuyển', '{count} 项招聘需求': '{count} yêu cầu đang tuyển',
+  '当前筛选下暂无待招募岗位': 'Không có vị trí còn cần tuyển trong bộ lọc hiện tại',
   '{year}年{month}月': 'Tháng {month}/{year}',
   '{month}月': 'Tháng {month}', '周边': 'Nhóm phụ trợ', '正在加载…': 'Đang tải…',
   '(目标 1:{target})': '(Mục tiêu 1:{target})', '周数据 · {date}': 'Tuần · {date}',

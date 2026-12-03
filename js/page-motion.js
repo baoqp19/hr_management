@@ -51,7 +51,7 @@ export function mountPageMotion(enteredAt) {
   stopPageMotion();
   if (reducedMotion()) return;
   const elapsed = entryElapsed(enteredAt);
-  const elements = document.querySelectorAll('#app-view > :not(.kpi-grid):not(.chart-row):not(.module-grid):not(.recruitment-chart-grid), #app-view > .kpi-grid > .kpi-card, #app-view > .chart-row > .panel, #app-view > .module-grid > .module-card, #app-view > .recruitment-chart-grid > .panel');
+  const elements = document.querySelectorAll('#app-view > :not(.kpi-grid):not(.chart-row):not(.module-grid):not(.recruitment-chart-grid), #app-view > .kpi-grid > .kpi-card, #app-view > .kpi-grid > .idl-open-positions, #app-view > .chart-row > .panel, #app-view > .module-grid > .module-card, #app-view > .recruitment-chart-grid > .panel');
   elements.forEach((element, index) => {
     const delay = Math.min(index * 45, 540) - elapsed;
     // Resume an entry in progress when data arrives; later updates stay still.
