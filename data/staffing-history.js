@@ -1,3 +1,4 @@
+
 // Transcribed from the user's reference. Keep supplied totals and ratios as given.
 export const staffingReferenceYear = 2026;
 export const staffingGroups = [
@@ -6,6 +7,8 @@ export const staffingGroups = [
   { id: 'bu3', name: 'BU3', target: 1.4 },
   { id: 'peripheral', name: '周边', target: 1.4 },
 ];
+
+
 export const staffingFields = ['cnBudget', 'cnAssigned', 'cnTravel', 'vnBudget', 'vnActive'];
 const history = {
   overall: [
