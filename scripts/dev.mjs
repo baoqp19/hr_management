@@ -10,6 +10,7 @@ const apiHandlers = withApi ? {
   '/api/tasks-stream': (await import('../api/tasks-stream.js')).default,
   '/api/dl': (await import('../api/dl.js')).default,
   '/api/idl': (await import('../api/idl.js')).default,
+  '/api/staffing': (await import('../api/staffing.js')).default,
 } : {};
 const root = resolve('.');
 const allowed = ['/index.html', '/css/', '/js/', '/data/', '/assets/', '/config/app.config.js'];

@@ -6,6 +6,7 @@ import { taskConnectionStrip } from './task-connection.js';
 import { initNavigation, getPage, navigate } from './navigation.js';
 import { renderDashboard, mountDashboardCharts } from './dashboard.js';
 import { mountPageMotion, stopPageMotion } from './page-motion.js';
+import { configureStaffing, clearStaffing, bindStaffing } from './staffing-ui.js';
 import { renderTasks, bindTaskFilters, initTaskActions, openTask, exportTasks, setTaskFilters } from './tasks.js';
 import { renderDL, mountDLCharts } from './dl-recruitment.js';
 import { renderIDL, mountIDLCharts } from './idl-recruitment.js';
@@ -45,7 +46,7 @@ function render({ enter = false } = {}) {
   }
   if (page === 'tasks') bindTaskFilters();
   if (page === 'dl') { mountDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('dl', render); }
-  if (page === 'idl') { mountIDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('idl', render); }
+  if (page === 'idl') { mountIDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('idl', render); bindStaffing(); }
   if (page === 'analytics') mountAnalyticsCharts();
   if (['dashboard', 'dl', 'idl'].includes(page)) mountPageMotion(pageEnteredAt);
   localize(view);
@@ -87,10 +88,11 @@ async function start() {
   try { runtime = await getRuntimeConfig(); }
   catch { runtime = { mode: 'unavailable', accessConfigured: false }; }
   configureTasks(runtime); updateTaskCounts();
+  configureStaffing(runtime);
   sync = new SyncController({ mode: runtime.mode });
   if (runtime.mode === 'unavailable') for (const module of ['dl', 'idl']) { sync.entries[module].status = 'error'; sync.entries[module].error = 'NETWORK'; }
   configureAuth(runtime, () => { render(); localize(document); sync.start(); startTaskSync(); }, () => {
-    stopTaskSync(); sync.clear();
+    stopTaskSync(); clearStaffing(); sync.clear();
     for (const id of ['task-modal', 'confirm-modal']) window.bootstrap.Modal.getInstance(document.getElementById(id))?.hide();
     document.querySelector('#task-form').reset();
     render(); localize(document);

@@ -1,4 +1,5 @@
 import { appConfig } from '../config/app.config.js';
+import { validateStaffingPeriod } from './staffing-model.js';
 export class ApiError extends Error {
   constructor(code, status = 0) { super(code); this.code = code; this.status = status; }
 }
@@ -56,6 +57,19 @@ export async function fetchRecruitment(module) {
 export async function mutateTask(method, task) {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
   return fetchJson('/api/tasks', { ...authHeaders(), 'Content-Type': 'application/json', 'X-VNHR-Request': '1' }, { method, body: JSON.stringify(task) });
+}
+export async function fetchStaffingPeriods() {
+  if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  const result = await fetchJson('/api/staffing');
+  if (!Array.isArray(result.periods)) throw new ApiError('INVALID_RESPONSE');
+  try { return result.periods.map(period => validateStaffingPeriod(period, { remote: true })); }
+  catch { throw new ApiError('INVALID_RESPONSE'); }
+}
+export async function saveStaffingPeriod(period) {
+  if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  const result = await fetchJson('/api/staffing', { 'Content-Type': 'application/json', 'X-VNHR-Request': '1' }, { method: 'PUT', body: JSON.stringify(period) });
+  try { return validateStaffingPeriod(result.period, { remote: true }); }
+  catch { throw new ApiError('INVALID_RESPONSE'); }
 }
 export async function openTaskStream(signal) {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);

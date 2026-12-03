@@ -1,6 +1,6 @@
 import { getLocale, t } from './i18n.js';
 const charts = new Map();
-export const colors = { blue: '#518ef8', green: '#48b79a', orange: '#f0bb64', purple: '#9b86df', grey: '#e7edf6' };
+export const colors = { blue: '#368cf0', green: '#24ac91', orange: '#edac30', purple: '#9173dc', grey: '#e3ecf8' };
 export function destroyCharts() { charts.forEach(chart => chart.destroy()); charts.clear(); }
 export function chart(id, type, labels, datasets, options = {}) {
   const canvas = document.getElementById(id);
@@ -8,7 +8,7 @@ export function chart(id, type, labels, datasets, options = {}) {
   charts.get(id)?.destroy();
   window.Chart.defaults.font.family = 'Inter, Segoe UI, Microsoft YaHei, sans-serif';
   window.Chart.defaults.font.size = 11;
-  window.Chart.defaults.color = '#99a6b8';
+  window.Chart.defaults.color = '#71839a';
   const doughnut = type === 'doughnut';
   const { plugins, scales, inlinePlugins = [], ...rest } = options;
   const instance = new window.Chart(canvas, {

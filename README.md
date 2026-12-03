@@ -83,6 +83,12 @@ IDL tự nhận cấu trúc chi tiết có cột `招募需求`: BU, 部门, 课
 
 File Excel cục bộ dùng để đối chiếu định dạng. Đồng bộ thật vẫn đọc tab IDL trong Google Sheets theo cấu hình hiện tại; khi tab đó dùng định dạng chi tiết này, API và giao diện tự nhận diện. Nguồn DL và định dạng IDL bảng phẳng cũ vẫn được hỗ trợ.
 
+### Biên chế Trung – Việt trong IDL
+
+Bảng biên chế giữ số liệu tháng 1–11 từ ảnh, gồm tổng 越南立铠 và BU1, BU3, 周边; tháng 12 để trống cho nhập tay. Ba thẻ bộ phận phía trên tính **中干满编率 = 派驻 ÷ 编制 × 100%** và **越干满编率 = 在职 ÷ 编制 × 100%** theo tháng được chọn. Tỷ lệ vượt 100% giữ nguyên; thiếu số hoặc mẫu số bằng 0 hiện `—`. Tỷ lệ Trung–Việt lịch sử giữ nguyên từ ảnh; tháng nhập mới tính 越干在职 ÷ 中干派驻.
+
+Chọn tháng 12 rồi **Sửa số liệu kỳ này**, hoặc **Thêm kỳ số liệu** để nhập tháng mới. Bản live lưu chung bằng API `/api/staffing` tại Firebase `/vnhr/staffingPeriods`, dùng cấu hình và phiên mật khẩu hiện có; không ghi vào Google Sheets. Nút làm mới tải lại dữ liệu đã lưu và kiểm tra phiên bản ngăn ghi đè khi hai người cùng sửa. Bản demo lưu riêng tại LocalStorage `vnhr.demo.staffing.v1`. Dòng tổng nhập riêng, không tự cộng lại các số liệu lịch sử trong ảnh.
+
 ### Ánh xạ bảng phẳng
 
 `headerRow` là dòng tiêu đề **tương đối với phạm vi trả về**, bắt đầu từ 1. Ví dụ phạm vi `A5:Z2000` và `headerRow: 1` nghĩa là dòng tiêu đề ở hàng 5 của bảng gốc. Cột được tìm theo tên đã normalize/trim, không phụ thuộc thứ tự. Alias Trung/Việt/Anh được khai báo một nơi; có thể override riêng từng module trong `getSheetConfig`.
