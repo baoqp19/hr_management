@@ -42,6 +42,11 @@ export function parseDate(value, config = {}) {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d ? date.toISOString().slice(0, 10) : null;
 }
 export function mapSheet(values, config) {
+  const headers = values?.[(config.headerRow || 1) - 1]?.map(normalize) || [];
+  if (config.detailFields && headers.includes(normalize('招募需求'))) return mapIDLDetails(values, config, headers);
+  return mapFlatSheet(values, config);
+}
+function mapFlatSheet(values, config) {
   if (!Array.isArray(values) || !values.length) return { records: [], warnings: ['EMPTY_SHEET'] };
   const headers = values[(config.headerRow || 1) - 1]?.map(normalize) || [];
   if (!headers.length) throw new Error('INVALID_HEADER_ROW');
@@ -78,4 +83,49 @@ export function mapSheet(values, config) {
     records.push(record);
   }
   return { records, warnings: [...warnings] };
+}
+
+function mapIDLDetails(values, config, headers) {
+  const detailConfig = { ...config, headerRow: 1, fields: config.detailFields, defaultGroup: null };
+  const index = field => headers.findIndex(header => {
+    const column = detailConfig.fields[field].column;
+    return (Array.isArray(column) ? column : [column]).map(normalize).includes(header);
+  });
+  const groupIndex = index('group');
+  // Run schema validation even when the sheet has no data rows.
+  const schema = mapFlatSheet([values[(config.headerRow || 1) - 1]], detailConfig);
+  const warnings = new Set(schema.warnings);
+  const records = [];
+  const hierarchy = ['group', 'department', 'section', 'position', 'grade'];
+  const inherited = {};
+  for (const source of values.slice(config.headerRow || 1)) {
+    if (!source?.some(cell => clean(cell))) { for (const field of hierarchy) delete inherited[field]; continue; }
+    const row = [...source];
+    const label = clean(row[groupIndex]);
+    const isSubtotal = ['小计', 'Subtotal'].map(normalize).includes(normalize(label));
+    const isTotal = config.totalLabels.map(normalize).includes(normalize(label));
+    if (isSubtotal) {
+      if (!inherited.group) { warnings.add('ROW_WITHOUT_GROUP'); continue; }
+      row[groupIndex] = inherited.group;
+    } else if (!isTotal) {
+      for (const [level, field] of hierarchy.entries()) {
+        const column = index(field);
+        if (column < 0) continue;
+        const value = clean(row[column]);
+        if (value) {
+          // A new parent cannot inherit labels from the preceding department/BU.
+          // Position and grade can merge independently across multiple requests.
+          if (level < 3 && inherited[field] !== value) for (const child of hierarchy.slice(level + 1)) delete inherited[child];
+          inherited[field] = value;
+        } else if (inherited[field]) row[column] = inherited[field];
+      }
+    }
+    const startIndex = index('startDate');
+    if (startIndex >= 0 && /^\d{4}\/\/\d{1,2}\/\d{1,2}$/.test(clean(row[startIndex]))) row[startIndex] = clean(row[startIndex]).replace('//', '/');
+    const mapped = mapFlatSheet([values[(config.headerRow || 1) - 1], row], detailConfig);
+    for (const warning of mapped.warnings) warnings.add(warning);
+    if (mapped.records[0]) records.push({ ...mapped.records[0], date: null, isSubtotal, isDetail: !isSubtotal && !isTotal });
+    if (isSubtotal || isTotal) for (const field of hierarchy) delete inherited[field];
+  }
+  return { layout: 'idl-detail', records, warnings: [...warnings] };
 }

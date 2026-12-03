@@ -76,7 +76,13 @@ Hai ID có thể giống nhau với tên tab khác nhau, hoặc là hai file ri�
 6. Ánh xạ nguồn nằm tại `config/sheets.config.js`. Cấu hình hiện tại đã được đối chiếu với hai nguồn đang cấu hình: DL gồm ngày, tuần, biên chế, tại chức, nhu cầu trong tuần, tuyển mới mỗi ngày; IDL dùng cột `BU` và tỷ lệ đạt có định dạng phần trăm. Khi thay nguồn, cần kiểm tra lại cấu trúc và định nghĩa nghiệp vụ trước khi đổi ánh xạ hay thêm công thức.
 7. Bật `DATA_MODE=live`, khởi động lại/redeploy. Chọn DL/IDL, đăng nhập Google. Máy chủ xác minh chữ ký, hạn dùng, audience của ID token Google và email đã xác minh khi thiết lập phiên. Mỗi GET `/api/dl` và `/api/idl` xác minh phiên máy chủ hoặc Google ID token, đồng thời kiểm tra whitelist trước khi đọc Sheets. Các endpoint tuyển dụng từ chối mọi phương thức ghi.
 
-### Hợp đồng ánh xạ hiện tại
+### Định dạng IDL chi tiết theo HR.xlsx
+
+IDL tự nhận cấu trúc chi tiết có cột `招募需求`: BU, 部门, 课别, 岗位, 职级, 招募需求, 流程中, 已入职, 待招募, 招募达成率, 增补单号, 开始日期. Nhãn ô gộp được nối tiếp trong cùng BU/bộ phận; không điền số cho ô chỉ số trống. Dòng `小计` gắn với BU phía trên; `合计` là tổng nguồn. KPI dùng tổng nguồn, biểu đồ BU dùng các dòng cộng theo BU, bảng giữ nguyên chi tiết và dòng tổng; không cộng lặp hay tính lại tỷ lệ. `已入职` là **đã nhận việc**, không phải số đang tại chức. Ngày bắt đầu của yêu cầu không được coi là ngày snapshot mới nhất; bộ lọc ngày áp dụng theo ngày bắt đầu, không tự tổng hợp những dòng chi tiết được lọc.
+
+File Excel cục bộ dùng để đối chiếu định dạng. Đồng bộ thật vẫn đọc tab IDL trong Google Sheets theo cấu hình hiện tại; khi tab đó dùng định dạng chi tiết này, API và giao diện tự nhận diện. Nguồn DL và định dạng IDL bảng phẳng cũ vẫn được hỗ trợ.
+
+### Ánh xạ bảng phẳng
 
 `headerRow` là dòng tiêu đề **tương đối với phạm vi trả về**, bắt đầu từ 1. Ví dụ phạm vi `A5:Z2000` và `headerRow: 1` nghĩa là dòng tiêu đề ở hàng 5 của bảng gốc. Cột được tìm theo tên đã normalize/trim, không phụ thuộc thứ tự. Alias Trung/Việt/Anh được khai báo một nơi; có thể override riêng từng module trong `getSheetConfig`.
 

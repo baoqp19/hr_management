@@ -1,5 +1,11 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '部门': 'Bộ phận', '课别': 'Đơn vị', '岗位': 'Vị trí', '职级': 'Cấp bậc',
+  '招募需求': 'Nhu cầu tuyển dụng', '流程中': 'Đang xử lý', '已入职': 'Đã nhận việc', '待招募': 'Còn cần tuyển',
+  '招募达成率': 'Tỷ lệ hoàn thành tuyển dụng', '增补单号': 'Mã phiếu bổ sung', '开始日期': 'Ngày bắt đầu',
+  '合计': 'Tổng cộng', '小计': 'Cộng theo BU', '招募需求与已入职': 'Nhu cầu tuyển dụng và số đã nhận việc',
+  '流程中与待招募': 'Đang xử lý và còn cần tuyển',
+  '汇总使用源表小计与合计，不重复累加明细；日期筛选使用开始日期。': 'Dùng dòng cộng theo BU và tổng cộng từ nguồn, không cộng trùng chi tiết; lọc ngày theo ngày bắt đầu.',
   '正在恢复登录状态…': 'Đang khôi phục phiên đăng nhập…',
   '正在退出登录…': 'Đang đăng xuất…',
   '无法确认服务器已退出登录，请检查网络后重试': 'Chưa xác nhận được đăng xuất trên máy chủ. Hãy kiểm tra mạng rồi thử lại.',

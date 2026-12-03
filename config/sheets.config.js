@@ -14,6 +14,22 @@ const fields = {
   achievement: { type: 'percent', column: ['达成率', 'Tỷ lệ đạt', 'Achievement'] },
 };
 
+// HR.xlsx, first worksheet: requisitions with merged BU/department cells.
+const idlDetailFields = {
+  group: fields.group,
+  department: { type: 'text', column: ['部门'], optional: true },
+  section: { type: 'text', column: ['课别'], optional: true },
+  position: { type: 'text', column: ['岗位'], optional: true },
+  grade: { type: 'text', column: ['职级'], optional: true },
+  demand: { type: 'number', column: ['招募需求'] },
+  processing: { type: 'number', column: ['流程中'] },
+  hired: { type: 'number', column: ['已入职'] },
+  pending: { type: 'number', column: ['待招募'] },
+  achievement: { type: 'percent', column: ['招募达成率'] },
+  requisition: { type: 'text', column: ['增补单号'], optional: true },
+  startDate: { type: 'date', column: ['开始日期'], optional: true },
+};
+
 
 const base = {
   headerRow: 1, // Relative to the first row returned by the configured range.
@@ -42,6 +58,7 @@ export function getSheetConfig(module, env = process.env) {
     // The configured DL source has one module-wide scope and no group column.
     // This is a scope label only; source values are never summed or calculated.
     defaultGroup: module === 'dl' ? 'DL' : null,
+    detailFields: module === 'idl' ? idlDetailFields : null,
     fields: Object.fromEntries(moduleFields.map(name => [name, { ...fields[name], ...(module === 'idl' && name === 'date' ? { optional: true } : {}) }])),
   };
 }

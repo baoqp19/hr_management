@@ -1,0 +1,84 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseHTML } from 'linkedom';
+import { mapSheet } from '../server/data-mapper.js';
+import { getSheetConfig } from '../config/sheets.config.js';
+import { sourceSummary, groupSnapshots, filterRecords } from '../js/recruitment-data.js';
+import { validateResponse } from '../js/api.js';
+import { renderIDL } from '../js/idl-recruitment.js';
+import { setLocale, localize } from '../js/i18n.js';
+
+const headers = ['BU', '部门', '课别', '岗位', '职级', '招募需求', '流程中', '已入职', '待招募', '招募达成率', '增补单号', '开始日期'];
+const values = [headers,
+  ['BU1', '品质', '品保', 'Engineer', '4级', 8, 0, 8, 0, 1, 'REQ-1', 46139],
+  ['', '', '', '', '', 2, 1, 0, 1, .5, 'REQ-2', '2026//6/12'],
+  ['小计', '', '', '', '', 10, 1, 8, 1, .9],
+  ['BU3', '运营', '仓储', 'Specialist', '5级', 4, 0, 2, 2, .5, 'REQ-3', '2026/7/10'],
+  ['小计', '', '', '', '', 4, 0, 2, 2, .5],
+  ['合计', '', '', '', '', 14, 1, 10, 3, .79],
+];
+const config = getSheetConfig('idl', {});
+
+test('IDL detail layout keeps merged labels, source subtotals and supplied completion rates', () => {
+  const mapped = mapSheet(values, config);
+  assert.equal(mapped.layout, 'idl-detail');
+  assert.deepEqual(mapped.warnings, []);
+  assert.equal(mapped.records.length, 6);
+  const second = mapped.records[1];
+  assert.equal(second.group, 'BU1');
+  assert.equal(second.department, '品质');
+  assert.equal(second.position, 'Engineer');
+  assert.equal(second.processing, 1);
+  assert.equal(second.hired, 0);
+  assert.equal(second.startDate, '2026-06-12');
+  assert.equal(second.isDetail, true);
+  assert.equal(sourceSummary(mapped.records).demand, 14);
+  assert.equal(sourceSummary(mapped.records).achievement, .79);
+  assert.deepEqual(groupSnapshots(mapped.records).map(row => [row.group, row.demand]), [['BU1', 10], ['BU3', 4]]);
+  assert.equal(sourceSummary(filterRecords(mapped.records, { group: 'BU1' })).demand, 10);
+  assert.deepEqual(filterRecords(mapped.records, { from: '2026-06-01', to: '2026-06-30' }).map(row => row.requisition), ['REQ-2']);
+  // Requisition start dates do not trim the overall report to the latest request.
+  assert.equal(sourceSummary(mapped.records).hired, 10);
+});
+
+test('IDL details never invent a total, reuse labels across BU blocks or replace missing metrics with zero', () => {
+  const mapped = mapSheet([headers, values[1], ['BU3', '', '', '', '', '', 0, '', 0, ''], ['小计', '', '', '', '', 0, 0, 0, 0, 0]], config);
+  assert.equal(mapped.records[1].department, null);
+  assert.equal(mapped.records[1].position, null);
+  assert.equal(mapped.records[1].demand, null);
+  assert.equal(mapped.records[1].processing, 0);
+  assert.equal(mapped.records[1].achievement, null);
+  assert.equal(sourceSummary(mapped.records), null);
+  assert.equal(sourceSummary(mapSheet(values.slice(0, 3), config).records), null);
+  const noGroup = mapSheet([headers, ['', '', '', 'Engineer', '', 1, 0, 0, 1, 0]], config);
+  assert.equal(noGroup.records.length, 0);
+  assert.ok(noGroup.warnings.includes('ROW_WITHOUT_GROUP'));
+  assert.throws(() => mapSheet([[...headers, '招募需求']], config), /AMBIGUOUS/);
+  const differentPosition = [...values[2]];
+  differentPosition[3] = 'Other engineer';
+  assert.equal(mapSheet([headers, values[1], differentPosition], config).records[1].grade, '4级');
+});
+
+test('detail API data and bilingual table expose all source columns without HTML injection', () => {
+  const mapped = mapSheet(values, config);
+  mapped.records[0].position = '<img src=x onerror=alert(1)>';
+  const data = { ...mapped, module: 'idl', source: 'google-sheets', syncedAt: new Date().toISOString() };
+  assert.equal(validateResponse(data, 'idl'), data);
+  assert.throws(() => validateResponse({ ...data, records: [{ ...mapped.records[0], processing: '1' }] }, 'idl'));
+  const sync = { mode: 'live', interval: 60000, get: () => ({ status: 'success', data }) };
+  const doc = parseHTML(`<html><body>${renderIDL(sync)}</body></html>`).document;
+  assert.equal(doc.querySelectorAll('thead th').length, 12);
+  assert.equal(doc.querySelectorAll('tbody tr').length, 6);
+  assert.equal(doc.querySelectorAll('img').length, 0);
+  assert.match(doc.body.textContent, /流程中/);
+  setLocale('vi-VN');
+  try {
+    localize(doc);
+    assert.match(doc.body.textContent, /Đã nhận việc/);
+    const walker = doc.createTreeWalker(doc, 4);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.parentElement?.closest('[data-source-content]')) assert.equal(/\p{Script=Han}/u.test(node.nodeValue), false, node.nodeValue);
+    }
+  } finally { setLocale('zh-CN'); }
+});
