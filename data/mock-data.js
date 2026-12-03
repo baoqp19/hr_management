@@ -1,5 +1,6 @@
 import { dateOffset, today } from '../js/utils.js';
 
+
 export function createMockTasks() {
 
   const rows = [
@@ -18,6 +19,7 @@ export function createMockTasks() {
   ];
   return rows.map(([title, category, owner, due, priority, progress, status], i) => ({ id: `sample-${i + 1}`, title, category, owner, dueDate: dateOffset(due), priority, progress, status, createdAt: dateOffset(-10), completedAt: status === 'done' ? dateOffset(due) : null }));
 }
+
 
 export function mockRecruitment(module) {
   const date = today();

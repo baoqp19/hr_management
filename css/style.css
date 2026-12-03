@@ -1064,12 +1064,14 @@ main {
   font-weight:400
 }
 
+
 .owner-cell {
   display:flex;
   align-items:center;
   gap:7px;
   font-size:12px
 }
+
 
 .owner-cell .avatar {
   width:25px;
@@ -1353,13 +1355,13 @@ main {
 .staffing-table-wrap { margin-top:18px; max-height:720px }
 .staffing-table { min-width:1450px; margin:0; font-variant-numeric:tabular-nums }
 .staffing-table th,.staffing-table td { text-align:center; vertical-align:middle; padding:10px 12px; border:1px solid #e0e8f4; white-space:nowrap }
-.staffing-table thead th { position:sticky; top:0; z-index:2; background:#327ccf; color:#fff; font-weight:600 }
+.table.staffing-table thead th { --bs-table-color:#fff; position:sticky; top:0; z-index:2; background:#327ccf; color:#fff; font-size:14px; font-weight:600 }
 .staffing-table .staffing-bu { position:sticky; left:0; z-index:1; background:#f3f7ff; min-width:96px; font-size:15px; color:var(--text) }
 .staffing-table .staffing-group-start > * { border-top:2px solid #bfd2ec }
 .staffing-table .staffing-ratio > * { background:#fff5d7; font-weight:700; color:#72581e }
 .staffing-table .staffing-ratio small { font-weight:400 }
 .staffing-table .is-current { box-shadow:inset 2px 0 #72a7ed,inset -2px 0 #72a7ed; background:#edf5ff }
-.staffing-table thead .is-current { background:#1b60af }
+.table.staffing-table thead .is-current { background:#1b60af }
 .staffing-table .staffing-ratio .is-current { background:#ffeabb }
 .staffing-editor { border:1px solid #d9e7fa; border-radius:16px; padding:22px; background:#fff; margin:18px 0; box-shadow:var(--card-shadow) }
 .staffing-editor-heading,.staffing-editor-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
