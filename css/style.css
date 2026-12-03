@@ -1237,6 +1237,29 @@ main {
   padding-top:10px
 }
 
+.recruitment-chart-grid.idl-chart-grid {
+  grid-template-columns:minmax(0,1fr)
+}
+
+.idl-chart-grid .chart-box {
+  height:330px
+}
+
+.idl-chart-grid .panel-head,
+.idl-chart-grid .chart-legend {
+  flex-wrap:wrap
+}
+
+.legend-line.red {
+  display:inline-block;
+  width:18px;
+  height:3px;
+  background:#dc5b59;
+  border-radius:2px;
+  margin-right:6px;
+  vertical-align:middle
+}
+
 .data-caption {
   font-size:12px;
   color:#8d9db3;

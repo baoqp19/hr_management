@@ -5,7 +5,8 @@ import { mapSheet } from '../server/data-mapper.js';
 import { getSheetConfig } from '../config/sheets.config.js';
 import { sourceSummary, groupSnapshots, filterRecords } from '../js/recruitment-data.js';
 import { validateResponse } from '../js/api.js';
-import { renderIDL } from '../js/idl-recruitment.js';
+import { renderIDL, mountIDLCharts } from '../js/idl-recruitment.js';
+import { destroyCharts } from '../js/charts.js';
 import { setLocale, localize } from '../js/i18n.js';
 
 const headers = ['BU', '部门', '课别', '岗位', '职级', '招募需求', '流程中', '已入职', '待招募', '招募达成率', '增补单号', '开始日期'];
@@ -18,6 +19,49 @@ const values = [headers,
   ['合计', '', '', '', '', 14, 1, 10, 3, .79],
 ];
 const config = getSheetConfig('idl', {});
+
+test('IDL combines demand and hires with the supplied achievement percentage on a separate axis', () => {
+  const previousDocument = globalThis.document;
+  const previousWindow = globalThis.window;
+  let chartConfig;
+  globalThis.window = { Chart: class {
+    static defaults = { font: {} };
+    constructor(canvas, options) { chartConfig = options; }
+    destroy() {}
+  } };
+  try {
+    for (const layout of ['idl-detail', undefined]) {
+      const data = { ...mapSheet(values, config), layout };
+      const sync = { mode: 'live', interval: 60000, get: () => ({ status: 'success', data }) };
+      globalThis.document = parseHTML(`<html><body>${renderIDL(sync)}</body></html>`).document;
+      assert.equal(document.querySelectorAll('canvas').length, 1);
+      assert.equal(document.querySelector('#idl-demand, #idl-rate, #idl-progress'), null);
+      mountIDLCharts(sync);
+      const [demand, hires, achievement] = chartConfig.data.datasets;
+      assert.deepEqual(demand.data, [10, 4]);
+      assert.deepEqual(hires.data, [8, 2]);
+      // Source rate is 90%, even though 8 hires / 10 demand would give 80%.
+      assert.deepEqual(achievement.data, [90, 50]);
+      assert.equal(achievement.label, '招募达成率');
+      assert.equal(achievement.type, 'line');
+      assert.equal(achievement.yAxisID, 'achievement');
+      assert.equal(achievement.spanGaps, false);
+      assert.equal(chartConfig.options.scales.achievement.position, 'right');
+      assert.equal(chartConfig.options.scales.achievement.ticks.callback(90), '90%');
+      assert.equal(chartConfig.options.plugins.tooltip.callbacks.label({ dataset: achievement, parsed: { y: 90 } }), '招募达成率: 90%');
+      const snapshots = data.records.filter(row => !row.isDetail && !row.isTotal);
+      snapshots[0].achievement = null;
+      snapshots[1].achievement = 0;
+      mountIDLCharts(sync);
+      assert.deepEqual(chartConfig.data.datasets[2].data, [null, 0]);
+      assert.equal(document.querySelectorAll('tbody tr').length, 6);
+    }
+  } finally {
+    destroyCharts();
+    if (previousDocument === undefined) delete globalThis.document; else globalThis.document = previousDocument;
+    if (previousWindow === undefined) delete globalThis.window; else globalThis.window = previousWindow;
+  }
+});
 
 test('IDL detail layout keeps merged labels, source subtotals and supplied completion rates', () => {
   const mapped = mapSheet(values, config);
