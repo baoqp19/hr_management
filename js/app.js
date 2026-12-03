@@ -12,7 +12,7 @@ import { renderBasicModule, renderModules } from './modules.js';
 import { renderAnalytics, mountAnalyticsCharts } from './analytics.js';
 import { destroyCharts } from './charts.js';
 import { bindRecruitmentFilters, syncLabel } from './recruitment-ui.js';
-import { configureAuth, isSignedIn, isSigningIn, loginWall, renderGoogleButton, settingsContent, signOut, refreshAuthUI, restoreSession } from './auth.js';
+import { configureAuth, isSignedIn, isSigningIn, loginWall, renderPinForm, settingsContent, signOut, refreshAuthUI, restoreSession } from './auth.js';
 import { toast, icon } from './utils.js';
 import { getLocale, setLocale, localize, labels, languageStorageKey } from './i18n.js';
 let runtime;
@@ -29,7 +29,7 @@ function render() {
   const page = getPage();
   const view = document.querySelector('#app-view');
   if (['dl', 'idl', 'tasks'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
-    view.innerHTML = loginWall(page === 'tasks' ? 'tasks' : 'recruitment'); localize(view); renderGoogleButton('google-login'); return;
+    view.innerHTML = loginWall(page === 'tasks' ? 'tasks' : 'recruitment'); localize(view); renderPinForm('pin-login'); return;
   }
   const renders = { dashboard: () => renderDashboard(sync), tasks: renderTasks, dl: () => renderDL(sync), idl: () => renderIDL(sync), training: () => renderBasicModule('training'), relations: () => renderBasicModule('relations'), modules: renderModules, analytics: renderAnalytics };
   view.innerHTML = renders[page]();
@@ -49,7 +49,7 @@ function renderSettings(showLogin = true) {
   document.querySelector('#settings-content').innerHTML = settingsContent(sync);
   document.querySelector('#sign-out')?.addEventListener('click', () => signOut());
   localize(document.querySelector('#settings-content'));
-  if (showLogin) renderGoogleButton('google-settings-login');
+  if (showLogin) renderPinForm('pin-settings-login');
 }
 function showSettings() {
   renderSettings();

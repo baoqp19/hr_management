@@ -1464,10 +1464,24 @@ main {
   max-width:500px
 }
 
-#google-login {
+#pin-login {
   display:flex;
   justify-content:center;
   margin-top:20px
+}
+
+.pin-form {
+  width:100%;
+  max-width:320px;
+  margin:16px auto;
+  text-align:left
+}
+
+.pin-form input {
+  font-size:18px;
+  margin-bottom:16px;
+  text-align:center;
+  letter-spacing:.15em
 }
 
 .sr-chart-summary {

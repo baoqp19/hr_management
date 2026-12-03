@@ -1,19 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { requireUser, tokenVerificationError } from '../server/auth.js';
+import { requireUser, HttpError } from '../server/auth.js';
+import { createSessionCookie } from '../server/session-cookie.js';
 import { createRecruitmentHandler } from '../server/recruitment-handler.js';
 import { createSessionHandler } from '../server/session-handler.js';
 import { validateTask } from '../js/task-store.js';
 import { csvCell, escapeHtml } from '../js/utils.js';
 import { validateResponse } from '../js/api.js';
-const env = { DATA_MODE: 'live', GOOGLE_CLIENT_ID: 'example-client', ALLOWED_EMAILS: 'approved@example.com' };
-test('server auth fails closed for missing configuration, token, invalid token and disallowed account', async () => {
+const env = { DATA_MODE: 'live', ACCESS_PIN: '48261937', SESSION_SECRET: 'test-only-secret-with-at-least-thirty-two-characters' };
+test('server auth fails closed for missing configuration, missing cookies and former Google tokens', async () => {
   await assert.rejects(requireUser({ headers: {} }, {}), { status: 503 });
   await assert.rejects(requireUser({ headers: {} }, env), { status: 401 });
-  await assert.rejects(requireUser({ headers: { authorization: 'Bearer token' } }, env, async () => { throw new Error(); }), { status: 401 });
-  await assert.rejects(requireUser({ headers: { authorization: 'Bearer token' } }, env, async () => ({ email: 'other@example.com', email_verified: true })), { status: 403 });
-  await assert.rejects(requireUser({ headers: { authorization: 'Bearer token' } }, env, async () => ({ email: 'approved@example.com', email_verified: false })), { status: 403 });
-  assert.deepEqual(await requireUser({ headers: { authorization: 'Bearer token' } }, env, async () => ({ email: 'approved@example.com', email_verified: true })), { email: 'approved@example.com' });
+  await assert.rejects(requireUser({ headers: { authorization: 'Bearer token' } }, env), { status: 401 });
+  const headers = { host: 'app.example.com' };
+  const session = createSessionCookie({ headers }, {}, env);
+  assert.equal((await requireUser({ headers: { ...headers, cookie: session.header.split(';')[0] } }, env)).authenticated, true);
 });
 function response() { return { headers: {}, statusCode: null, body: null, setHeader(key, value) { this.headers[key] = value; }, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } }; }
 test('session endpoint requires authorization, rejects unsupported methods and returns only verified identity', async () => {
@@ -24,33 +25,25 @@ test('session endpoint requires authorization, rejects unsupported methods and r
   const mutation = response();
   await handler({ method: 'PATCH', headers: {} }, mutation);
   assert.equal(mutation.statusCode, 405);
-  const verified = createSessionHandler({ env, requireUser: async () => ({ email: 'approved@example.com', private: 'never expose' }) });
+  const verified = createSessionHandler({ env, requireUser: async () => ({ authenticated: true, expiresAt: 1800000000000, private: 'never expose' }) });
   const success = response();
   await verified({ method: 'GET', headers: {} }, success);
-  assert.deepEqual(success.body, { email: 'approved@example.com' });
+  assert.deepEqual(success.body, { authenticated: true, expiresAt: 1800000000000 });
   assert.equal(success.headers['Cache-Control'], 'private, no-store');
   assert.equal(success.headers.Vary, 'Authorization, Cookie');
   const failed = createSessionHandler({ env, requireUser: async () => { throw new Error('PRIVATE_DETAILS'); } });
   const failure = response();
   await failed({ method: 'GET', headers: {} }, failure);
   assert.equal(failure.statusCode, 503);
-  assert.deepEqual(failure.body, { code: 'AUTH_VERIFICATION_UNAVAILABLE' });
+  assert.deepEqual(failure.body, { code: 'AUTH_UNAVAILABLE' });
 });
-test('certificate network failures return 503 and are not reported as session expiry', async () => {
-  const network = Object.assign(new Error('Failed to retrieve verification certificates: PRIVATE_TOKEN'), { code: 'EACCES' });
-  await assert.rejects(requireUser({ headers: { authorization: 'Bearer test-token' } }, env, async () => { throw network; }), { status: 503, code: 'AUTH_VERIFICATION_UNAVAILABLE' });
-  const handler = createRecruitmentHandler('dl', { env, requireUser: async () => { throw tokenVerificationError(network); }, readSheet: async () => assert.fail('Must not read without authentication') });
+test('authentication failures cannot read recruitment data or expose private error details', async () => {
+  const handler = createRecruitmentHandler('dl', { env, requireUser: async () => { throw new HttpError(401, 'INVALID_SESSION'); }, readSheet: async () => assert.fail('Must not read without authentication') });
   const res = response();
   await handler({ method: 'GET', headers: {} }, res);
-  assert.equal(res.statusCode, 503);
-  assert.deepEqual(res.body, { code: 'AUTH_VERIFICATION_UNAVAILABLE' });
+  assert.equal(res.statusCode, 401);
+  assert.deepEqual(res.body, { code: 'INVALID_SESSION' });
   assert.equal(JSON.stringify(res.body).includes('PRIVATE_TOKEN'), false);
-});
-test('distinguishes actual expiry, clock, audience and invalid-token errors', () => {
-  assert.equal(tokenVerificationError(new Error('Token used too late, private payload')).code, 'SESSION_EXPIRED');
-  assert.equal(tokenVerificationError(new Error('Token used too early, private payload')).code, 'TOKEN_NOT_YET_VALID');
-  assert.equal(tokenVerificationError(new Error('Wrong recipient, payload audience != requiredAudience')).code, 'TOKEN_AUDIENCE_MISMATCH');
-  assert.equal(tokenVerificationError(new Error('Invalid token signature: private JWT')).code, 'INVALID_ID_TOKEN');
 });
 test('API rejects mutations and unauthorized reads before reaching Google', async () => {
   let reads = 0;

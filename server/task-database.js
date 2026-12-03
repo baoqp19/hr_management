@@ -15,7 +15,7 @@ export function tasksConfigured(env = process.env) {
   try { taskDatabaseUrl(env); return Boolean(env.GOOGLE_SERVICE_ACCOUNT_EMAIL && env.GOOGLE_PRIVATE_KEY); }
   catch { return false; }
 }
-async function accessToken(env) {
+export async function databaseAccessToken(env) {
   if (!env.GOOGLE_SERVICE_ACCOUNT_EMAIL || !env.GOOGLE_PRIVATE_KEY) throw new HttpError(503, 'TASKS_NOT_CONFIGURED');
   const identity = `${env.GOOGLE_SERVICE_ACCOUNT_EMAIL}:${env.GOOGLE_PRIVATE_KEY}`;
   if (!clientPromise || clientIdentity !== identity) {
@@ -32,7 +32,7 @@ async function accessToken(env) {
 }
 export function createTaskDatabase(env = process.env, dependencies = {}) {
   const origin = taskDatabaseUrl(env);
-  const getToken = dependencies.accessToken || (() => accessToken(env));
+  const getToken = dependencies.accessToken || (() => databaseAccessToken(env));
   const request = dependencies.fetch || fetch;
   async function call(id = '', options = {}) {
     if (id && !validTaskId(id)) throw new HttpError(400, 'INVALID_TASK');

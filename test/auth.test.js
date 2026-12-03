@@ -1,29 +1,25 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
-import { configureAuth, isSignedIn, isSigningIn, renderGoogleButton, signOut, settingsContent, loginWall, refreshAuthUI, restoreSession } from '../js/auth.js';
+import { configureAuth, isSignedIn, isSigningIn, renderPinForm, unlockWithPin, signOut, settingsContent, loginWall, refreshAuthUI, restoreSession } from '../js/auth.js';
 import { hasToken, setSessionAuthenticated } from '../js/api.js';
 import { setLocale, localize } from '../js/i18n.js';
 
 const originalFetch = globalThis.fetch;
-let notifications, logins, logouts, callback;
+let notifications, logins, logouts;
 function setup() {
-  globalThis.document = parseHTML('<html><body><strong id="profile-name"></strong><small id="profile-role"></small><button id="account-action"></button><div id="google-login"></div><div id="settings-modal"></div><div id="app-toast"><span id="toast-message"></span></div></body></html>').document;
+  globalThis.document = parseHTML('<html><body><strong id="profile-name"></strong><small id="profile-role"></small><button id="account-action"></button><div id="pin-login"></div><div id="settings-modal"></div><div id="app-toast"><span id="toast-message"></span></div></body></html>').document;
   globalThis.window = new EventTarget();
   notifications = []; logins = 0; logouts = 0;
   window.bootstrap = {
     Modal: { getInstance: () => ({ hide() {} }) },
     Toast: { getOrCreateInstance: () => ({ show() { notifications.push(document.querySelector('#toast-message').textContent); } }) },
   };
-  window.google = { accounts: { id: { initialize(options) { callback = options.callback; }, renderButton() {}, disableAutoSelect() {} } } };
-  configureAuth({ mode: 'live', clientId: 'test-client', accessConfigured: true }, () => logins++, () => logouts++);
+  configureAuth({ mode: 'live', pinLength: 8, accessConfigured: true }, () => logins++, () => logouts++);
   setLocale('vi-VN');
   refreshAuthUI();
 }
-function credential(expires = Date.now() + 60000) {
-  return { credential: `test.${Buffer.from(JSON.stringify({ exp: Math.floor(expires / 1000), email: 'unverified@example.com' })).toString('base64url')}.signature` };
-}
-function reply(body, status = 200) { return { ok: status === 200, status, json: async () => typeof body.email === 'string' ? { expiresAt: Date.now() + 60000, ...body } : body }; }
+function reply(body, status = 200) { return { ok: status === 200, status, json: async () => body.authenticated ? { expiresAt: Date.now() + 60000, ...body } : body }; }
 function mockFetch(handler) {
   globalThis.fetch = (url, options) => options.method === 'DELETE' ? Promise.resolve(reply({ signedOut: true })) : handler(url, options);
 }
@@ -35,26 +31,28 @@ afterEach(async () => {
   delete globalThis.sessionStorage;
 });
 
-test('login waits for server authorization, displays verified email and logout notifies once', async () => {
+test('PIN login waits for server authorization and logout notifies once', async () => {
   setup();
   let resolve;
   mockFetch((url, options) => {
     assert.equal(url, '/api/session');
     assert.equal(options.method, 'POST');
-    assert.match(options.headers.Authorization, /^Bearer /);
+    assert.equal(options.headers.Authorization, undefined);
+    assert.equal(JSON.parse(options.body).pin, '48261937');
+    assert.equal(options.headers['Content-Type'], 'application/json');
     return new Promise(done => { resolve = done; });
   });
-  await renderGoogleButton('google-login');
-  const pending = callback(credential());
+  renderPinForm('pin-login');
+  const pending = unlockWithPin('48261937');
   assert.equal(isSignedIn(), false); assert.equal(hasToken(), false);
   assert.equal(isSigningIn(), true); assert.equal(logins, 0);
   assert.match(document.querySelector('#profile-role').textContent, /Đang xác thực/);
-  resolve(reply({ email: 'approved@example.com' }));
+  resolve(reply({ authenticated: true }));
   await pending;
   assert.equal(isSignedIn(), true); assert.equal(hasToken(), true); assert.equal(logins, 1);
-  assert.equal(document.querySelector('#profile-name').textContent, 'approved@example.com');
+  assert.equal(document.querySelector('#profile-name').textContent, 'Đội ngũ nhân sự');
   assert.deepEqual(notifications, ['Đăng nhập thành công']);
-  assert.match(settingsContent({ interval: 60000 }), /approved@example.com/);
+  assert.equal(settingsContent({ interval: 60000 }).includes('Google 账号'), false);
   await signOut();
   assert.equal(isSignedIn(), false); assert.equal(hasToken(), false); assert.equal(logouts, 1);
   assert.equal(document.querySelector('#account-action').textContent.trim(), 'Đăng nhập');
@@ -68,12 +66,12 @@ test('login waits for server authorization, displays verified email and logout n
   assert.equal(logouts, 1); assert.equal(notifications.length, 2);
 });
 
-test('denied access and Google verification failures never become successful login', async () => {
+test('wrong PIN, throttling and verification outages never become successful login', async () => {
   setup();
-  for (const [code, status, message] of [['ACCESS_DENIED', 403, /chưa được cấp quyền/i], ['AUTH_VERIFICATION_UNAVAILABLE', 503, /Google/]]) {
+  for (const [code, status, message] of [['INVALID_PIN', 401, /Mật khẩu chưa đúng/], ['PIN_RATE_LIMITED', 429, /quá nhiều lần/], ['AUTH_UNAVAILABLE', 503, /mật khẩu/]]) {
     mockFetch(async () => reply({ code }, status));
-    await renderGoogleButton('google-login');
-    await callback(credential());
+    renderPinForm('pin-login');
+    await unlockWithPin('48261937');
     assert.equal(isSignedIn(), false); assert.equal(hasToken(), false);
     assert.equal(logins, 0); assert.equal(isSigningIn(), false);
     assert.match(notifications.at(-1), message);
@@ -81,17 +79,15 @@ test('denied access and Google verification failures never become successful log
   }
 });
 
-test('canceling pending login discards a late server success and old Google callbacks', async () => {
+test('canceling pending PIN login discards a late server success', async () => {
   setup();
   let resolve;
   mockFetch(() => new Promise(done => { resolve = done; }));
-  await renderGoogleButton('google-login');
-  const oldCallback = callback;
-  const pending = callback(credential());
+  renderPinForm('pin-login');
+  const pending = unlockWithPin('48261937');
   await signOut();
-  resolve(reply({ email: 'approved@example.com' }));
+  resolve(reply({ authenticated: true }));
   await pending;
-  await oldCallback(credential());
   assert.equal(isSignedIn(), false); assert.equal(hasToken(), false); assert.equal(logins, 0);
   assert.deepEqual(notifications, ['Đã hủy đăng nhập']);
 });
@@ -99,9 +95,9 @@ test('canceling pending login discards a late server success and old Google call
 test('expiry timer clears the session and displays expiry instead of manual logout success', async context => {
   setup();
   context.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1800000000000 });
-  mockFetch(async () => reply({ email: 'approved@example.com' }));
-  await renderGoogleButton('google-login');
-  await callback(credential(Date.now() + 60000));
+  mockFetch(async () => reply({ authenticated: true }));
+  renderPinForm('pin-login');
+  await unlockWithPin('48261937');
   context.mock.timers.tick(60001);
   assert.equal(isSignedIn(), false); assert.equal(hasToken(), false);
   assert.equal(logouts, 1);
@@ -109,7 +105,7 @@ test('expiry timer clears the session and displays expiry instead of manual logo
   assert.equal(notifications.includes('Đăng xuất thành công'), false);
 });
 
-test('a fresh page restores the server cookie without Google UI or a new login notification', async () => {
+test('a fresh page restores the server cookie without reentering the PIN or a login notification', async () => {
   setup();
   setSessionAuthenticated(false);
   const reloaded = await import('../js/auth.js?fresh-page');
@@ -118,13 +114,13 @@ test('a fresh page restores the server cookie without Google UI or a new login n
   mockFetch(async (url, options) => {
     assert.equal(url, '/api/session'); assert.equal(options.method, undefined);
     assert.equal(options.credentials, 'same-origin'); assert.equal(options.headers.Authorization, undefined);
-    return reply({ email: 'approved@example.com' });
+    return reply({ authenticated: true });
   });
   try {
     assert.equal(await reloaded.restoreSession(), true);
     assert.equal(reloaded.isSignedIn(), true); assert.equal(hasToken(), true);
     assert.equal(verified, 1); assert.deepEqual(notifications, []);
-    assert.equal(document.querySelector('#profile-name').textContent, 'approved@example.com');
+    assert.equal(document.querySelector('#profile-name').textContent, 'Đội ngũ nhân sự');
   } finally { await reloaded.signOut(); }
 });
 
@@ -133,7 +129,7 @@ test('temporary restore failure can retry without treating the session as expire
   mockFetch(async () => reply({ code: 'NETWORK' }, 503));
   assert.equal(await restoreSession(), false);
   assert.equal(isSignedIn(), false); assert.equal(logouts, 0);
-  mockFetch(async () => reply({ email: 'approved@example.com' }));
+  mockFetch(async () => reply({ authenticated: true }));
   assert.equal(await restoreSession(), true);
   assert.equal(isSignedIn(), true); assert.equal(logins, 1);
 });
@@ -142,8 +138,8 @@ test('failed server logout is reported and reload retries logout before restorin
   setup();
   const memory = new Map();
   globalThis.sessionStorage = { getItem: key => memory.get(key), setItem: (key, value) => memory.set(key, value), removeItem: key => memory.delete(key) };
-  mockFetch(async () => reply({ email: 'approved@example.com' }));
-  await renderGoogleButton('google-login'); await callback(credential());
+  mockFetch(async () => reply({ authenticated: true }));
+  renderPinForm('pin-login'); await unlockWithPin('48261937');
   let gets = 0;
   globalThis.fetch = async (url, options) => {
     if (options.method !== 'DELETE') gets++;
@@ -159,4 +155,27 @@ test('failed server logout is reported and reload retries logout before restorin
   assert.equal(await restoreSession(), false);
   assert.equal(memory.has('vnhr.session.logoutPending'), false);
   assert.equal(isSignedIn(), false);
+});
+
+test('PIN input is masked, validates its length, clears immediately and never enters browser storage', async () => {
+  setup();
+  renderPinForm('pin-login');
+  const input = document.querySelector('[data-pin-input]');
+  assert.equal(input.type, 'password');
+  assert.equal(input.getAttribute('maxlength'), '8');
+  assert.equal(input.getAttribute('inputmode'), 'numeric');
+  assert.equal(document.querySelector('script'), null);
+  let calls = 0;
+  mockFetch(async () => { calls++; return reply({ authenticated: true }); });
+  await unlockWithPin('123456');
+  assert.equal(calls, 0);
+  assert.equal(isSignedIn(), false);
+  renderPinForm('pin-login');
+  const form = document.querySelector('form');
+  form.querySelector('input').value = '48261937';
+  form.dispatchEvent(new document.defaultView.Event('submit', { cancelable: true }));
+  assert.equal(form.querySelector('input').value, '');
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(isSignedIn(), true);
+  assert.equal(document.body.innerHTML.includes('48261937'), false);
 });

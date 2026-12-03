@@ -1,7 +1,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
-import { setToken } from '../js/api.js';
+import { setSessionAuthenticated } from '../js/api.js';
 import * as store from '../js/task-store.js';
 
 const originalFetch = globalThis.fetch;
@@ -27,13 +27,13 @@ async function setup(rows = []) {
     }
     return mutate(JSON.parse(options.body), options.method);
   };
-  setToken('approved-test-token');
+  setSessionAuthenticated(true);
   store.configureTasks({ mode: 'live', tasksConfigured: true });
   store.startTaskSync();
   await until(() => store.getTaskState().status === 'connected');
 }
 afterEach(() => {
-  store.stopTaskSync(); setToken(null);
+  store.stopTaskSync(); setSessionAuthenticated(false);
   globalThis.fetch = originalFetch;
   delete globalThis.localStorage; delete globalThis.window;
 });

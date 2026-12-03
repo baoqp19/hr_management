@@ -109,7 +109,7 @@ test('shared task setup, login and legacy import messages are translated', () =>
   localize(doc);
   assert.equal(/\p{Script=Han}/u.test(doc.body.textContent), false);
   assert.match(doc.body.textContent, /Firebase/);
-  assert.match(doc.body.textContent, /Đăng nhập để quản lý nhiệm vụ nhóm/);
+  assert.match(doc.body.textContent, /Nhập mật khẩu để quản lý nhiệm vụ nhóm/);
   configureTasks({ mode: 'demo' });
   setLocale('zh-CN');
 });

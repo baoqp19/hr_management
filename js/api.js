@@ -2,18 +2,16 @@ import { appConfig } from '../config/app.config.js';
 export class ApiError extends Error {
   constructor(code, status = 0) { super(code); this.code = code; this.status = status; }
 }
-let token = null;
 let cookieSession = false;
-export const setToken = value => { token = value; cookieSession = false; };
-export const setSessionAuthenticated = value => { token = null; cookieSession = Boolean(value); };
-export const hasToken = () => Boolean(token || cookieSession);
-const authHeaders = () => token ? { Authorization: `Bearer ${token}` } : {};
+export const setSessionAuthenticated = value => { cookieSession = Boolean(value); };
+export const hasToken = () => cookieSession;
+const authHeaders = () => ({});
 function validSession(session) {
-  if (typeof session?.email !== 'string' || !session.email || !Number.isFinite(session.expiresAt) || session.expiresAt <= Date.now()) throw new ApiError('INVALID_RESPONSE');
+  if (session?.authenticated !== true || !Number.isFinite(session.expiresAt) || session.expiresAt <= Date.now()) throw new ApiError('INVALID_RESPONSE');
   return session;
 }
-export async function verifySession(credential, signal) {
-  return validSession(await fetchJson('/api/session', { Authorization: `Bearer ${credential}`, 'X-VNHR-Request': '1' }, { method: 'POST', signal }));
+export async function verifySession(pin, signal) {
+  return validSession(await fetchJson('/api/session', { 'Content-Type': 'application/json', 'X-VNHR-Request': '1' }, { method: 'POST', body: JSON.stringify({ pin }), signal }));
 }
 export async function getSession(signal) { return validSession(await fetchJson('/api/session', {}, { signal })); }
 export async function endSession(signal) { return fetchJson('/api/session', { 'X-VNHR-Request': '1' }, { method: 'DELETE', signal }); }

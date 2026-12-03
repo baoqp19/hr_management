@@ -1,5 +1,16 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '数字密码': 'Mật khẩu số', '请输入 {count} 位数字密码': 'Nhập mật khẩu {count} chữ số',
+  '进入工作台': 'Vào hệ thống', '输入密码以管理团队任务': 'Nhập mật khẩu để quản lý nhiệm vụ nhóm',
+  '输入密码以查看招聘数据': 'Nhập mật khẩu để xem dữ liệu tuyển dụng',
+  '输入共享数字密码即可进入工作台。': 'Nhập mật khẩu số dùng chung để vào hệ thống.',
+  '管理员尚未配置访问密码。': 'Quản trị viên chưa cấu hình mật khẩu truy cập.',
+  '示例模式无需密码；正式数据需要输入访问密码。': 'Chế độ mẫu không cần mật khẩu; dữ liệu thật yêu cầu mật khẩu truy cập.',
+  '输入访问密码后可读取数据；Google Sheets 无需公开共享。': 'Nhập mật khẩu để đọc dữ liệu; Google Sheets không cần chia sẻ công khai.',
+  '密码不正确，请重新输入': 'Mật khẩu chưa đúng. Hãy nhập lại.',
+  '尝试次数过多，请稍后再试': 'Đã thử quá nhiều lần. Vui lòng thử lại sau.',
+  '暂时无法验证密码，请稍后重试': 'Tạm thời chưa xác thực được mật khẩu. Vui lòng thử lại sau.',
+  '会话无效，请重新输入密码': 'Phiên truy cập không hợp lệ. Hãy nhập lại mật khẩu.',
   '部门': 'Bộ phận', '课别': 'Đơn vị', '岗位': 'Vị trí', '职级': 'Cấp bậc',
   '招募需求': 'Nhu cầu tuyển dụng', '流程中': 'Đang xử lý', '已入职': 'Đã nhận việc', '待招募': 'Còn cần tuyển',
   '招募达成率': 'Tỷ lệ hoàn thành tuyển dụng', '增补单号': 'Mã phiếu bổ sung', '开始日期': 'Ngày bắt đầu',

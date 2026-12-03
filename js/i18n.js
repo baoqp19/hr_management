@@ -1,6 +1,10 @@
 import { appConfig } from '../config/app.config.js';
 import { vi } from './locales/vi.js';
 const authenticationErrors = {
+  INVALID_PIN: '密码不正确，请重新输入',
+  PIN_RATE_LIMITED: '尝试次数过多，请稍后再试',
+  AUTH_UNAVAILABLE: '暂时无法验证密码，请稍后重试',
+  INVALID_SESSION: '会话无效，请重新输入密码',
   SESSION_NOT_CONFIGURED: '服务器登录会话尚未配置，请联系管理员',
   INVALID_ORIGIN: '请求来源无效，请从应用页面重试',
   TASKS_NOT_CONFIGURED: '共享任务数据库尚未配置，请联系管理员',

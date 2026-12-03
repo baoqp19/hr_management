@@ -29,7 +29,7 @@ Không có ảnh tham chiếu trong tệp yêu cầu nhận được; giao diệ
 
 ## Bật nhiệm vụ realtime
 
-Làm theo [hướng dẫn Firebase từng bước](docs/FIREBASE_SETUP.md): tạo **Realtime Database** ở Locked mode, cấp service account role `roles/firebasedatabase.admin`, thêm `TASKS_DATABASE_URL` vào hosting rồi redeploy. Database dùng lại service account hiện có; khóa riêng chỉ nằm ở server. Rules mặc định từ chối truy cập trực tiếp từ trình duyệt. API xác minh Google ID token khi đăng nhập; mỗi thao tác tiếp theo xác minh chữ ký, hạn dùng của phiên máy chủ và `ALLOWED_EMAILS`.
+Làm theo [hướng dẫn Firebase từng bước](docs/FIREBASE_SETUP.md): tạo **Realtime Database** ở Locked mode, cấp service account role `roles/firebasedatabase.admin`, thêm `TASKS_DATABASE_URL` vào hosting rồi redeploy. Database dùng lại service account hiện có; khóa riêng chỉ nằm ở server. Rules mặc định từ chối truy cập trực tiếp từ trình duyệt. Người dùng nhập mật khẩu số dùng chung; các API xác minh cookie phiên có chữ ký và thời hạn. Firebase cũng lưu bộ đếm giới hạn thử mật khẩu để các máy chủ dùng chung hạn mức.
 
 Chỉ báo **Đã kết nối thời gian thực** sau khi nhận được snapshot Firebase. Khi mất mạng, giao diện giữ dữ liệu gần nhất, báo đang kết nối lại và chặn ghi cho đến khi kết nối phục hồi. Khi đóng web, dữ liệu đã lưu vẫn tồn tại trên Firebase. Đăng xuất xóa nhiệm vụ live trong bộ nhớ trang, dừng kết nối và bỏ các kết quả trả về muộn. Các trang nhiệm vụ, dashboard và phân tích dùng cùng danh sách đồng bộ.
 
@@ -41,7 +41,7 @@ Chỉ báo **Đã kết nối thời gian thực** sau khi nhận được snaps
 npm run dev:local
 ```
 
-Mở `http://localhost:3000`; thêm origin này trong Google OAuth Client để đăng nhập. API vẫn xác minh token và whitelist phía server. Máy chủ chỉ lắng nghe loopback, chỉ phục vụ frontend và các endpoint đã khai báo; không phục vụ `.env`, file khóa hoặc mã server. Giữ `npm run dev` cho frontend demo trên cổng 4173.
+Mở `http://localhost:3000` và nhập mật khẩu đã đặt trong `ACCESS_PIN`. Máy chủ chỉ lắng nghe loopback, chỉ phục vụ frontend và các endpoint đã khai báo; không phục vụ `.env`, file khóa hoặc mã server. Giữ `npm run dev` cho frontend demo trên cổng 4173.
 
 Để kiểm thử bằng môi trường Vercel CLI:
 
@@ -57,24 +57,25 @@ Trên PowerShell dùng `Copy-Item .env.example .env.local`. `DATA_MODE=demo` cho
 1. Tạo/chọn Google Cloud project, bật **Google Sheets API**.
 2. Tạo service account và khóa JSON. Chỉ lấy `client_email` và `private_key` để đưa vào biến môi trường phía server; không chép file JSON vào dự án.
 3. Trong Google Sheets, Share riêng cho email service account với quyền **Viewer**. Không cần công khai file. Scope ứng dụng là `https://www.googleapis.com/auth/spreadsheets.readonly`.
-4. Cấu hình Google Auth Platform (OAuth consent screen), tạo OAuth client loại **Web application**. Thêm Authorized JavaScript origins cho URL localhost của Vercel CLI và URL Vercel chính thức. Nếu app ở Testing, thêm tài khoản thử nghiệm cần thiết. Việc cấp quyền đọc Sheets cho service account và đăng nhập người xem là hai phần độc lập.
+4. Đặt mật khẩu số dùng chung (6–8 chữ số) trong biến máy chủ `ACCESS_PIN`. Giữ nguyên số 0 ở đầu nếu có. Người xem không cần tài khoản Google hay danh sách email được cấp quyền. Service account vẫn dùng để đọc Sheets và truy cập Firebase phía server.
 5. Thiết lập các biến server:
 
 | Biến | Ý nghĩa |
 | --- | --- |
 | `DATA_MODE` | `demo` hoặc `live` |
-| `GOOGLE_CLIENT_ID` | OAuth Web client ID; giá trị công khai, không phải secret |
-| `ALLOWED_EMAILS` | Danh sách email Google được phép đọc, phân cách dấu phẩy |
+| `ACCESS_PIN` | Mật khẩu số dùng chung, 6–8 chữ số; chỉ đặt trên máy chủ |
+| `SESSION_SECRET` | Khóa ký phiên từ 32 ký tự; nếu trống dùng khóa service account hiện có |
+| `TASKS_DATABASE_URL` | Firebase Realtime Database dùng cho nhiệm vụ và bộ đếm thử mật khẩu |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Email service account đã được Share Viewer |
 | `GOOGLE_PRIVATE_KEY` | PEM private key; chấp nhận `\n` hoặc xuống dòng thật |
 | `DL_SPREADSHEET_ID`, `IDL_SPREADSHEET_ID` | Phần ID giữa `/d/` và `/edit` trong URL Sheets |
 | `DL_SHEET_NAME`, `IDL_SHEET_NAME` | Tên tab, phân biệt với tên file |
 | `DL_SHEET_RANGE`, `IDL_SHEET_RANGE` | Phạm vi trong tab, ví dụ `A1:Z2000` |
 
-Hai ID có thể giống nhau với tên tab khác nhau, hoặc là hai file riêng. Frontend chỉ nhận client ID, chế độ dữ liệu và trạng thái cấu hình truy cập từ `/api/config`; không nhận khóa riêng hoặc ID Sheets.
+Hai ID có thể giống nhau với tên tab khác nhau, hoặc là hai file riêng. Frontend chỉ nhận độ dài mật khẩu, chế độ dữ liệu và trạng thái cấu hình từ `/api/config`; không nhận mật khẩu, khóa riêng hoặc ID Sheets. Các biến cũ `GOOGLE_CLIENT_ID` và `ALLOWED_EMAILS` không còn được sử dụng.
 
 6. Ánh xạ nguồn nằm tại `config/sheets.config.js`. Cấu hình hiện tại đã được đối chiếu với hai nguồn đang cấu hình: DL gồm ngày, tuần, biên chế, tại chức, nhu cầu trong tuần, tuyển mới mỗi ngày; IDL dùng cột `BU` và tỷ lệ đạt có định dạng phần trăm. Khi thay nguồn, cần kiểm tra lại cấu trúc và định nghĩa nghiệp vụ trước khi đổi ánh xạ hay thêm công thức.
-7. Bật `DATA_MODE=live`, khởi động lại/redeploy. Chọn DL/IDL, đăng nhập Google. Máy chủ xác minh chữ ký, hạn dùng, audience của ID token Google và email đã xác minh khi thiết lập phiên. Mỗi GET `/api/dl` và `/api/idl` xác minh phiên máy chủ hoặc Google ID token, đồng thời kiểm tra whitelist trước khi đọc Sheets. Các endpoint tuyển dụng từ chối mọi phương thức ghi.
+7. Bật `DATA_MODE=live`, khởi động lại/redeploy. Chọn DL/IDL hoặc nhiệm vụ, nhập mật khẩu. Máy chủ kiểm tra mật khẩu và cấp cookie phiên; các API xác minh chữ ký và hạn dùng trước khi đọc hoặc ghi dữ liệu. Endpoint tuyển dụng chỉ cho phép đọc. Không có mật khẩu mặc định hay mật khẩu trong Git; thiếu cấu hình sẽ chặn truy cập.
 
 ### Định dạng IDL chi tiết theo HR.xlsx
 
@@ -118,11 +119,13 @@ Chọn **简体中文 / Tiếng Việt** trên thanh đầu trang để đổi n
 
 Nhãn dùng chung và bộ chuyển ngôn ngữ nằm trong `js/i18n.js`; bản dịch tiếng Việt nằm trong `js/locales/vi.js`. Ngày, số, nhãn biểu đồ, thông báo, biểu mẫu và tiêu đề CSV theo ngôn ngữ đã chọn. Tên công việc/nội dung người dùng nhập, tên người phụ trách, tên nhóm và giá trị gốc từ Google Sheets được giữ nguyên; chuyển ngôn ngữ chỉ đổi phần giao diện. Nội dung mẫu bằng tiếng Trung cũng được giữ như nội dung dữ liệu. Các thuộc tính `data-user-content`, `data-source-content` và `data-no-translate` bảo vệ những vùng này khỏi xử lý bản dịch. Kiểm thử DOM dùng LinkeDOM chỉ trong môi trường phát triển, không được đưa vào frontend.
 
-Các trạng thái đồng bộ: 正在同步, 同步成功, 同步失败, 数据可能已过期. Không xóa số liệu gần nhất khi Google/API bị gián đoạn. Dữ liệu live chỉ giữ trong RAM của trang. Phiên đăng nhập dùng cookie HttpOnly; không có Google ID token hoặc refresh token lưu ở LocalStorage hay SessionStorage.
+Các trạng thái đồng bộ: 正在同步, 同步成功, 同步失败, 数据可能已过期. Không xóa số liệu gần nhất khi Google/API bị gián đoạn. Dữ liệu live chỉ giữ trong RAM của trang. Phiên đăng nhập dùng cookie HttpOnly; mật khẩu không lưu trong LocalStorage hay SessionStorage và không được trả về frontend.
 
-Đăng nhập được xác nhận qua `POST /api/session` trước khi hiển thị thành công và bắt đầu tải dữ liệu. Máy chủ tạo cookie phiên có chữ ký, `HttpOnly`, `SameSite=Strict` và `Secure` trên HTTPS (tên cookie `__Host-vnhr_session`). Phiên không vượt quá hạn Google ID token đã xác minh và tối đa một giờ. Khi F5 hoặc mở lại trang, frontend gọi `GET /api/session` để khôi phục email, thời hạn và kết nối dữ liệu; không cần đăng nhập lại khi phiên còn hạn. Máy chủ kiểm tra whitelist trên từng yêu cầu. Các thao tác ghi dùng cookie phải có header `X-VNHR-Request: 1` và origin khớp với ứng dụng.
+Đăng nhập được xác nhận qua `POST /api/session` trước khi hiển thị thành công và bắt đầu tải dữ liệu. Máy chủ tạo cookie phiên có chữ ký, `HttpOnly`, `SameSite=Strict` và `Secure` trên HTTPS (tên cookie `__Host-vnhr_session`), tối đa một giờ. Khi F5 hoặc mở lại trang, frontend gọi `GET /api/session` để khôi phục phiên còn hạn. Các thao tác ghi dùng cookie phải có header `X-VNHR-Request: 1` và origin khớp với ứng dụng. Mật khẩu chỉ gửi trong JSON body qua HTTPS, không qua URL hoặc header Authorization.
 
-Cookie được ký bằng khóa suy ra từ `GOOGLE_PRIVATE_KEY` đã có. Có thể đặt riêng `SESSION_SECRET` từ 32 ký tự ngẫu nhiên trở lên để tách khóa phiên; không cần thêm biến này nếu đã có khóa service account. Đổi khóa ký hoặc OAuth Client ID làm các phiên cũ mất hiệu lực. Tài khoản hiện trong thanh bên và phần cài đặt. Khi đăng xuất, frontend dừng đồng bộ, xóa dữ liệu live trong RAM và gọi `DELETE /api/session` để xóa cookie; chỉ báo thành công khi máy chủ xác nhận. Nếu mất mạng, SessionStorage chỉ lưu cờ `vnhr.session.logoutPending` (không chứa thông tin đăng nhập), để lần mở lại tiếp tục xóa phiên trước khi thử khôi phục. Phiên hết hạn có thông báo riêng yêu cầu đăng nhập lại. Các trạng thái này hỗ trợ cả tiếng Việt và tiếng Trung.
+Giới hạn đăng nhập được lưu bằng ghi có điều kiện Firebase tại `/vnhr/auth/pinAttempts/`, tách khỏi nhiệm vụ: tối đa 5 lần thử cho một địa chỉ trong 15 phút và 100 lần thử toàn hệ thống trong cùng cửa sổ. Mọi lần thử đều tính hạn mức, kể cả thành công; hết hạn mức trả HTTP 429 cùng `Retry-After`. Máy chủ lưu mã băm của địa chỉ, không lưu IP thô hay mật khẩu. Firebase không sẵn sàng thì đăng nhập bị chặn; không bỏ qua giới hạn hoặc quay về kiểm tra ở frontend. Trên Vercel dùng header do nền tảng cung cấp; local chỉ dùng địa chỉ socket. [Tài liệu request headers Vercel](https://vercel.com/docs/headers/request-headers#x-vercel-forwarded-for).
+
+Cookie được ký bằng khóa suy ra từ `GOOGLE_PRIVATE_KEY` đã có và mật khẩu hiện tại. Có thể đặt riêng `SESSION_SECRET` từ 32 ký tự ngẫu nhiên trở lên để tách khóa phiên. Đổi mật khẩu hoặc khóa ký làm các phiên cũ mất hiệu lực. Khi đăng xuất, frontend dừng đồng bộ, xóa dữ liệu live trong RAM và gọi `DELETE /api/session` để xóa cookie; chỉ báo thành công khi máy chủ xác nhận. Nếu mất mạng, SessionStorage chỉ lưu cờ `vnhr.session.logoutPending` (không chứa mật khẩu), để lần mở lại tiếp tục xóa phiên trước khi thử khôi phục. Phiên hết hạn có thông báo riêng yêu cầu nhập lại mật khẩu. Các trạng thái này hỗ trợ cả tiếng Việt và tiếng Trung.
 
 ## Kiểm tra và build
 
@@ -138,11 +141,11 @@ Kiểm thử tập trung vào mapper, null/0, tổng hợp không cộng trùng,
 
 1. Đưa repo lên GitHub sau khi kiểm tra `.gitignore`. Không commit `.env*` hay private key; `.env.example` chỉ chứa tên biến trống.
 2. Import vào Vercel, Framework Preset **Other**, Build Command `npm run build`, Output Directory `public` (đã có trong `vercel.json`).
-3. Thiết lập Environment Variables riêng cho Preview/Production. Để `DATA_MODE=demo` trong bản demo; bật `live` khi OAuth origins, whitelist, service account và mapping đã sẵn sàng.
+3. Thiết lập Environment Variables riêng cho Preview/Production. Để `DATA_MODE=demo` trong bản demo; bật `live` khi `ACCESS_PIN`, service account, Firebase và mapping đã sẵn sàng. Đặt mật khẩu trên hosting trước khi triển khai mã mới, rồi redeploy để áp dụng.
 4. Deploy hoặc chạy `npx vercel` / `npx vercel --prod` khi đã đăng nhập Vercel và chọn đúng project.
-5. Với môi trường live, kiểm tra tài khoản được cấp quyền đọc được dữ liệu, tài khoản ngoài whitelist nhận 403 và request không token/cookie phiên nhận 401. Thử F5 vẫn giữ đăng nhập; đăng xuất xong F5 không khôi phục lại tài khoản. API đặt `Cache-Control: private, no-store`.
+5. Với môi trường live, kiểm tra đúng mật khẩu mới đọc được dữ liệu, sai mật khẩu nhận 401, quá số lần thử nhận 429 và request không cookie phiên nhận 401. Thử F5 vẫn giữ phiên; đăng xuất xong F5 yêu cầu mật khẩu. API đặt `Cache-Control: private, no-store`.
 
-Đã thử đọc hai nguồn Google Sheets thật và đối chiếu ánh xạ, không ghi vào bảng nguồn. Đăng nhập Google trong trình duyệt và triển khai Vercel vẫn cần được xác minh riêng. Không triển khai dữ liệu nhân sự thật ra công khai trước khi xác minh đầy đủ phân quyền.
+Đã thử đọc hai nguồn Google Sheets thật và đối chiếu ánh xạ, không ghi vào bảng nguồn. Kiểm thử đăng nhập, khôi phục phiên, đăng xuất, giới hạn thử mật khẩu và quyền API trong môi trường local; kiểm tra bản hosting sau khi triển khai.
 
 ## Cấu trúc
 
@@ -162,4 +165,4 @@ test/                 kiểm thử Node.js
 public/               frontend build (ignored)
 ```
 
-Tài liệu gốc: [Google Sheets values.get](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get), [Sheets scopes](https://developers.google.com/workspace/sheets/api/scopes), [Google Identity token verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token), [Vercel Node.js Functions](https://vercel.com/docs/functions/runtimes/node-js).
+Tài liệu gốc: [Google Sheets values.get](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get), [Sheets scopes](https://developers.google.com/workspace/sheets/api/scopes), [Vercel Node.js Functions](https://vercel.com/docs/functions/runtimes/node-js).
