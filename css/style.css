@@ -1002,6 +1002,7 @@ main {
   background:var(--blue)
 }
 
+
 .tab-button span {
   font-size:10px;
   background:#f0f4f9;
@@ -1010,6 +1011,7 @@ main {
   border-radius:4px;
   color:#7b8da8
 }
+
 
 .tab-button.active span {
   background:#eaf2ff;

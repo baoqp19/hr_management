@@ -136,6 +136,62 @@ test('staffing writes persist across clients and reject stale revisions or condi
   assert.deepEqual(writes.sort(),[200,409]);
 });
 
+test('live historical months are editable and saved overrides reload into the same column without changing the reference', async () => {
+  const originalDocument = globalThis.document;
+  const original = { fetchPeriods:staffingStore.fetchPeriods, savePeriod:staffingStore.savePeriod, authenticated:staffingStore.authenticated, storage:staffingStore.storage };
+  const rows = new Map();
+  const database = {
+    async list() { return Object.fromEntries(rows); },
+    async get(id) { return {period:rows.get(id) || null, etag:rows.get(id)?.revision || 'null'}; },
+    async put(period, etag) {
+      if ((rows.get(period.id)?.revision || 'null') !== etag) throw new HttpError(409, 'STAFFING_CONFLICT');
+      rows.set(period.id, period);
+    },
+  };
+  const handler = createStaffingHandler({env:{DATA_MODE:'live'}, requireUser:async()=>{}, database});
+  const call = async (method, body) => {
+    const result = response(); await handler(request(method, body), result);
+    assert.ok(result.statusCode < 300, JSON.stringify(result.body)); return result.body;
+  };
+  const {document, Event:DOMEvent} = parseHTML('<html><body></body></html>').window;
+  globalThis.document = document;
+  Object.assign(staffingStore, {
+    authenticated:()=>true,
+    fetchPeriods:async()=> (await call('GET')).periods,
+    savePeriod:async period => (await call('PUT', period)).period,
+    storage:()=>{throw Error('Live data must not use browser storage');},
+  });
+  const open = async () => {
+    configureStaffing({mode:'live'}); document.body.innerHTML = renderStaffing(); bindStaffing(); await staffingStore.load();
+  };
+  try {
+    await open();
+    assert.equal(document.querySelector('[data-staffing-edit]').disabled, false);
+    document.querySelector('[data-staffing-edit]').click();
+    assert.equal(document.querySelector('[name="periodDate"]').value, '2026-11');
+    assert.equal(document.querySelector('[name="periodDate"]').disabled, true);
+    assert.equal(document.querySelector('[name="bu1.cnBudget"]').value, '136');
+    for (const [name, value] of Object.entries({'bu1.cnBudget':'200', 'bu1.cnAssigned':'0'})) {
+      const field=document.querySelector(`[name="${name}"]`); field.value=value; field.dispatchEvent(new DOMEvent('input',{bubbles:true}));
+    }
+    document.querySelector('[data-staffing-form]').dispatchEvent(new DOMEvent('submit',{bubbles:true,cancelable:true}));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(rows.get('month-2026-11-01').groups.bu1.cnBudget, 200);
+    assert.equal(rows.get('month-2026-11-01').groups.bu3.cnAssigned, 231);
+    assert.match(document.querySelector('.staffing-rate-card').textContent, /0%/);
+    assert.equal(staffingHistory.at(-1).groups.bu1.cnBudget, 136);
+    document.body.innerHTML = ''; clearStaffing(); await open();
+    assert.equal(document.querySelectorAll('.staffing-table tbody tr:first-child td').length, 12);
+    assert.equal(document.querySelectorAll('.staffing-table tbody tr:nth-child(7) td')[10].textContent, '200');
+    document.querySelector('[data-staffing-edit]').click();
+    assert.equal(document.querySelector('[name="bu1.cnAssigned"]').value, '0');
+    assert.equal(document.querySelector('[name="bu1.cnBudget"]').value, '200');
+  } finally {
+    document.body.innerHTML=''; clearStaffing(); Object.assign(staffingStore, original);
+    if (originalDocument === undefined) delete globalThis.document; else globalThis.document=originalDocument;
+  }
+});
+
 test('staffing database writes only its private path with server credentials and ETag preconditions', async () => {
   const calls = [];
   const database = createStaffingDatabase({ TASKS_DATABASE_URL:'https://example.firebaseio.com' }, { accessToken:async()=> 'private-token', fetch:async (url, options) => { calls.push({url,options}); return new Response('null',{headers:{etag:'null-etag'}}); } });

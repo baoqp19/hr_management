@@ -1,8 +1,8 @@
-import { staffingHistory, staffingGroups, staffingFields } from '../data/staffing-history.js';
+import { staffingHistory, staffingGroups, staffingFields, staffingReferenceYear } from '../data/staffing-history.js';
 import { staffingStore } from './staffing-store.js';
 import { staffingRates, staffingRatio } from './staffing-model.js';
 import { t, getLocale, localize } from './i18n.js';
-import { escapeHtml as e, icon, iconBadge, animatedNumber, number, percent, today } from './utils.js';
+import { escapeHtml as e, icon, iconBadge, animatedNumber, number, percent } from './utils.js';
 
 let selectedId = '';
 let draft = null;
@@ -10,14 +10,23 @@ let message = '';
 let mode;
 const fieldLabels = { cnBudget: '中干编制', cnAssigned: '中干派驻', cnTravel: '中干出差', vnBudget: '越干编制', vnActive: '越干在职' };
 const emptyGroups = () => Object.fromEntries(staffingGroups.map(group => [group.id, Object.fromEntries(staffingFields.map(field => [field, null]))]));
-const december = () => ({ id: `month-${today().slice(0, 4)}-12-01`, type: 'month', startDate: `${today().slice(0, 4)}-12-01`, revision: null, groups: emptyGroups() });
+const december = () => ({ id: `month-${staffingReferenceYear}-12-01`, type: 'month', startDate: `${staffingReferenceYear}-12-01`, revision: null, groups: emptyGroups() });
 const allPeriods = () => {
+  const months = new Map(staffingHistory.map(period => {
+    const startDate = `${staffingReferenceYear}-${String(period.month).padStart(2, '0')}-01`;
+    const month = { ...period, id: `month-${startDate}`, type: 'month', startDate, revision: null };
+    return [month.id, month];
+  }));
   const blank = december();
-  const manual = [...staffingStore.periods];
-  if (!manual.some(period => period.id === blank.id)) manual.push(blank);
-  return [...staffingHistory, ...manual.sort((a, b) => a.startDate.localeCompare(b.startDate))];
+  months.set(blank.id, blank);
+  for (const period of staffingStore.periods) months.set(period.id, period);
+  return [...months.values()].sort((a, b) => a.startDate.localeCompare(b.startDate));
 };
-function selectedPeriod() { return allPeriods().find(period => period.id === selectedId) || staffingStore.periods.at(-1) || staffingHistory.at(-1); }
+function selectedPeriod() {
+  const periods = allPeriods();
+  return periods.find(period => period.id === selectedId)
+    || periods.filter(period => Object.values(period.groups).some(row => staffingFields.some(field => row[field] !== null))).at(-1);
+}
 export function staffingPeriodLabel(period) {
   if (period.type === 'reference') return new Intl.DateTimeFormat(getLocale(), { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, period.month - 1, 1)));
   return new Intl.DateTimeFormat(getLocale(), { year: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${period.startDate}T12:00:00Z`));
@@ -54,7 +63,7 @@ function historyTable(periods, currentId) {
 function editor() {
   if (!draft) return '';
   const saving = staffingStore.status === 'saving';
-  const editing = Boolean(draft.revision);
+  const editing = Boolean(draft.isEditing || draft.revision);
   return `<form class="staffing-editor" data-staffing-form><div class="staffing-editor-heading"><h3>${t(editing ? '修改本期数据' : '新增一期数据')}</h3><button type="button" class="btn btn-light btn-sm" data-staffing-cancel ${saving ? 'disabled' : ''}>${t('取消')}</button></div><div class="staffing-period-fields"><label>${t('月份')}<input class="form-control" type="month" name="periodDate" min="2000-01" max="2099-12" value="${e(draft.startDate.slice(0, 7))}" required ${editing || saving ? 'disabled' : ''}></label></div><p class="form-hint">${t('空白表示未提供；0 表示实际为零。')}</p><div class="staffing-entry-grid">${staffingGroups.map(group => `<fieldset><legend data-source-content>${e(group.name)}</legend>${staffingFields.map(field => `<label>${t(fieldLabels[field])}<input class="form-control" type="number" inputmode="numeric" min="0" max="1000000" step="1" name="${group.id}.${field}" value="${draft.groups[group.id]?.[field] ?? ''}" ${saving ? 'disabled' : ''}></label>`).join('')}</fieldset>`).join('')}</div><div class="staffing-editor-footer"><p>${t('总表单独录入，历史数据不自动改写。')}</p><button type="submit" class="btn btn-primary" ${staffingStore.status !== 'ready' ? 'disabled' : ''}>${icon('check2-circle')}${t(saving ? '正在保存…' : '保存本期数据')}</button></div></form>`;
 }
 
@@ -68,7 +77,7 @@ function errorText() {
 export function renderStaffing() {
   const period = selectedPeriod();
   const busy = ['loading', 'saving'].includes(staffingStore.status);
-  return `<section id="staffing-section" class="staffing-section" aria-labelledby="staffing-title"><div class="section-heading staffing-section-heading"><div><h2 id="staffing-title">${iconBadge('person-lines-fill')}${t('中越人员编制')}</h2><p>${t('参考图：1—11月；后续数据手动录入。')}</p></div><div class="staffing-actions"><label><span class="visually-hidden">${t('统计周期')}</span><select class="form-select" data-staffing-period>${allPeriods().map(item => `<option value="${e(item.id)}" ${item.id === period.id ? 'selected' : ''}>${e(staffingPeriodLabel(item))}</option>`).join('')}</select></label><button class="btn btn-light" data-staffing-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-staffing-new ${staffingStore.status !== 'ready' ? 'disabled' : ''}>${icon('plus-lg')}${t('新增一期数据')}</button></div></div>${rateCards(period)}<p class="staffing-formula">${t('中干满编率 = 派驻 ÷ 编制 × 100%；越干满编率 = 在职 ÷ 编制 × 100%。')}</p>${staffingStore.error ? `<div class="auth-feedback error" role="alert">${errorText()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(message)}</div>` : ''}${editor()}<section class="panel"><div class="panel-head"><h2>${iconBadge('table')}${t('中越人员编制明细')}</h2><button class="btn btn-light btn-sm" data-staffing-edit ${period.type === 'reference' || staffingStore.status !== 'ready' ? 'disabled' : ''}>${icon('pencil-square')}${t('修改本期数据')}</button></div>${historyTable(allPeriods(), period.id)}<p class="data-caption">${t(staffingStore.mode === 'demo' ? '演示模式：手动数据仅保存在此浏览器。' : '手动数据共享保存，不修改 Google Sheets。')}${staffingStore.status === 'loading' ? ` · ${t('正在加载…')}` : ''}</p></section></section>`;
+  return `<section id="staffing-section" class="staffing-section" aria-labelledby="staffing-title"><div class="section-heading staffing-section-heading"><div><h2 id="staffing-title">${iconBadge('person-lines-fill')}${t('中越人员编制')}</h2><p>${t('参考图：1—11月；后续数据手动录入。')}</p></div><div class="staffing-actions"><label><span class="visually-hidden">${t('统计周期')}</span><select class="form-select" data-staffing-period>${allPeriods().map(item => `<option value="${e(item.id)}" ${item.id === period.id ? 'selected' : ''}>${e(staffingPeriodLabel(item))}</option>`).join('')}</select></label><button class="btn btn-light" data-staffing-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-staffing-new ${staffingStore.status !== 'ready' ? 'disabled' : ''}>${icon('plus-lg')}${t('新增一期数据')}</button></div></div>${rateCards(period)}<p class="staffing-formula">${t('中干满编率 = 派驻 ÷ 编制 × 100%；越干满编率 = 在职 ÷ 编制 × 100%。')}</p>${staffingStore.error ? `<div class="auth-feedback error" role="alert">${errorText()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(message)}</div>` : ''}${editor()}<section class="panel"><div class="panel-head"><h2>${iconBadge('table')}${t('中越人员编制明细')}</h2><button class="btn btn-light btn-sm" data-staffing-edit ${staffingStore.status !== 'ready' ? 'disabled' : ''}>${icon('pencil-square')}${t('修改本期数据')}</button></div>${historyTable(allPeriods(), period.id)}<p class="data-caption">${t(staffingStore.mode === 'demo' ? '演示模式：手动数据仅保存在此浏览器。' : '手动数据共享保存，不修改 Google Sheets。')}${staffingStore.status === 'loading' ? ` · ${t('正在加载…')}` : ''}</p></section></section>`;
 }
 
 function updateSection() {
@@ -101,7 +110,7 @@ export function bindStaffing() {
   root.querySelector('[data-staffing-period]').addEventListener('change', event => { selectedId = event.target.value; message = ''; updateSection(); });
   root.querySelector('[data-staffing-refresh]').addEventListener('click', () => staffingStore.load({ refresh: true }));
   root.querySelector('[data-staffing-new]').addEventListener('click', () => { draft = newDraft(); message = ''; updateSection(); });
-  root.querySelector('[data-staffing-edit]').addEventListener('click', () => { draft = structuredClone(selectedPeriod()); message = ''; updateSection(); });
+  root.querySelector('[data-staffing-edit]').addEventListener('click', () => { draft = { ...structuredClone(selectedPeriod()), isEditing: true }; message = ''; updateSection(); });
   root.querySelector('[data-staffing-cancel]')?.addEventListener('click', () => { draft = null; message = ''; updateSection(); });
   const form = root.querySelector('[data-staffing-form]');
   form?.addEventListener('input', event => {
