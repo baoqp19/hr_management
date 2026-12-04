@@ -194,11 +194,11 @@ test('logout remains pending until the server confirms signedOut and malformed a
   assert.equal(notifications.includes('Đăng xuất thành công'),false);
 });
 
-test('PIN input is masked, validates its length, clears immediately and never enters browser storage', async () => {
+test('PIN input is visible, validates its length, clears immediately and never enters browser storage', async () => {
   setup();
   renderPinForm('pin-login');
   const input = document.querySelector('[data-pin-input]');
-  assert.equal(input.type, 'password');
+  assert.equal(input.type, 'text');
   assert.equal(input.getAttribute('maxlength'), '8');
   assert.equal(input.getAttribute('inputmode'), 'numeric');
   assert.equal(document.querySelector('script'), null);
@@ -225,7 +225,7 @@ test('compact login dialog keeps credentials and errors visible without technica
   assert.equal(modal.querySelectorAll('form').length,1);
   assert.doesNotMatch(modal.textContent,/Google Sheets|Firebase|README|DATA CONNECTION|UTC/);
   const input=modal.querySelector('[data-pin-input]');
-  assert.equal(input.type,'password'); assert.equal(input.getAttribute('maxlength'),'8');
+  assert.equal(input.type,'text'); assert.equal(input.getAttribute('maxlength'),'8');
   assert.match(modal.querySelector('#pin-settings-login-hint').textContent,/8 chữ số/);
   assert.equal(modal.querySelector('[data-auth-feedback]').hidden,true);
   mockFetch(async()=>reply({code:'INVALID_PIN'},401));

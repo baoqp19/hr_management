@@ -1,19 +1,18 @@
-/* Keep task-critical text readable while reserving small type for secondary metadata. */
-.table { font-size: 14px; }
-.table thead th { font-size: 14px; color: #728198; }
-.owner-cell, .priority-label, .table .tag { font-size: 14px; }
-.progress-cell { font-size: 13px; }
+/* Text sizes apply after desktop and mobile layouts so small screens stay readable. */
+.table, .table.recruitment-detail-table { font-size: 15px; }
+.table thead th, .table.recruitment-detail-table thead th { font-size: 15px; color: #728198; }
+.table.staffing-table thead th { font-size: 15px; color: #fff; }
+.owner-cell, .priority-label, .table .tag { font-size: 15px; }
+.progress-cell { font-size: 14px; }
 .kpi-top { color: #6f8097; }
 .page-heading p { color: #73839b; }
-.form-label { font-size: 14px; }
-.tab-button { font-size: 14px; }
-.filters .form-select { font-size: 14px; }
+.form-label, .tab-button, .filters .form-select { font-size: 15px; }
 .language-switcher { display: flex; align-items: center; gap: 7px; color: #708199; flex-shrink: 0; }
-.language-switcher .form-select { width: 122px; min-height: 36px; padding: 6px 28px 6px 10px; font-size: 14px; }
+.language-switcher .form-select { width: 134px; min-height: 38px; padding: 6px 28px 6px 10px; font-size: 15px; }
 .account-button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-height: 36px; }
 .account-button[hidden], .auth-feedback[hidden] { display: none; }
 .account-email, .profile strong { overflow-wrap: anywhere; }
-.auth-feedback { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; padding: 10px 14px; margin: 12px 0; color: #285a95; background: #edf4fd; font-size: 14px; }
+.auth-feedback { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; padding: 10px 14px; margin: 12px 0; color: #285a95; background: #edf4fd; font-size: 15px; }
 .auth-feedback.success { color: #176541; background: #eaf7ef; }
 .auth-feedback.error { color: #a02936; background: #fff0f1; }
 .setting-section .auth-feedback { justify-content: flex-start; }
@@ -33,17 +32,58 @@ html[lang="vi-VN"] .profile strong { overflow-wrap: anywhere; }
   .header-right time { display: none; }
 }
 @media (max-width: 767px) {
-  .table thead th, .owner-cell, .priority-label, .table .tag { font-size: 14px; }
-  .tab-button { font-size: 14px; }
   .header-left { min-width: 0; }
   .header-right { gap: 4px; flex-shrink: 0; }
   .breadcrumb-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .language-switcher { gap: 0; }
   .language-switcher > .bi { display: none; }
-  .language-switcher .form-select { width: 105px; font-size: 13px; }
+  .language-switcher .form-select { width: 116px; font-size: 14px; }
   .header-avatar { display: none; }
   .account-button span { display: none; }
   .account-button { justify-content: center; width: 36px; padding: 6px; }
   html[lang="vi-VN"] .six-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html[lang="vi-VN"] .chart-legend { flex-wrap: wrap; justify-content: flex-end; }
+}
+
+/* Raise compact labels by 1–2px without enlarging headings, figures or icons. */
+.nav-item, .sub-nav a, .breadcrumb-label,
+.page-heading p, .btn, .kpi-top, .module-card h3,
+.form-control, .form-select, .filters .date-filter input,
+.staffing-actions .form-select, .staffing-editor label, .staffing-entry-grid legend,
+.staffing-rate > div:first-child, .staffing-rate-period,
+.idl-open-position-info > strong, .recruitment-achievement,
+.directory-card p, .basic-stat p, .setting-section p, .login-wall p,
+.pin-label-row > span, .app-toast-title:not([hidden]) + #toast-message { font-size: 15px; }
+
+.btn.btn-sm, .panel-head .btn, .panel-action,
+.header-right time, .kpi-value small, .kpi-meta,
+.mode-strip, .mode-strip button, .panel-head p, .chart-legend,
+.completion-center > span, .completion-legend > div,
+.section-heading > span, .module-data > div, .tag,
+.table-footer, .date-filter, .filter-reset, .sync-line, .sync-meta,
+.data-caption, .idl-open-count, .idl-open-position-info > span,
+.idl-open-position-count > span, .recruitment-source-badge,
+.staffing-section-heading p, .staffing-rate-heading small, .staffing-formula,
+.staffing-editor-footer p, .info-note, .setting-section code,
+.setting-label, .form-hint, .form-error, .sr-chart-summary { font-size: 14px; }
+
+.nav-caption, .nav-count, .sidebar-note, .sidebar-note small,
+.module-card small, .module-card-top small, .module-foot, .tab-button span,
+.table .task-name small, .app-footer, .eyebrow { font-size: 13px; }
+.nav-tag { font-size: 12px; }
+.table .task-name small { white-space: normal; overflow-wrap: anywhere; }
+.module-card-top > div, .module-foot > span { min-width: 0; overflow-wrap: anywhere; }
+.module-foot, .chart-legend, .section-heading { flex-wrap: wrap; gap: 8px; }
+.mode-strip > span, .sync-meta { min-width: 0; overflow-wrap: anywhere; }
+
+/* Keep existing prominent controls at their larger sizes. */
+.pin-form input { font-size: 18px; }
+.pin-form > .btn, .account-panel-action { font-size: 16px; }
+.btn.staffing-edit-button { font-size: 18px; }
+
+@media (max-width: 767px) {
+  .breadcrumb-label { font-size: 14px; }
+  .kpi-top { flex-wrap: wrap; }
+  .module-card-top { flex-wrap: wrap; }
+  .mode-strip { flex-wrap: wrap; gap: 8px; }
 }

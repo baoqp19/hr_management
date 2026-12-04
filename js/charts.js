@@ -7,7 +7,7 @@ export function chart(id, type, labels, datasets, options = {}) {
   if (!canvas || !window.Chart) return;
   charts.get(id)?.destroy();
   window.Chart.defaults.font.family = 'Inter, Segoe UI, Microsoft YaHei, sans-serif';
-  window.Chart.defaults.font.size = 11;
+  window.Chart.defaults.font.size = 13;
   window.Chart.defaults.color = '#71839a';
   const doughnut = type === 'doughnut';
   const { plugins, scales, inlinePlugins = [], ...rest } = options;

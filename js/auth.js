@@ -142,7 +142,7 @@ export function renderPinForm(targetId) {
   if (!target || signedIn || runtime?.mode !== 'live' || !runtime.accessConfigured) return;
   const length = runtime.pinLength || 6;
   const disabled = authenticating || signingOut ? ' disabled' : '';
-  target.innerHTML = `<form class="pin-form"><div class="pin-label-row"><label class="form-label" for="${targetId}-input">${e(t('数字密码'))}</label><span id="${targetId}-hint">${t('{count} 位数字', {count:length})}</span></div><input id="${targetId}-input" data-pin-input class="form-control" type="password" inputmode="numeric" autocomplete="current-password" minlength="${length}" maxlength="${length}" pattern="[0-9]{${length}}" aria-describedby="${targetId}-hint" required placeholder="${e(t('请输入密码'))}"${disabled}><button class="btn btn-primary w-100" type="submit"${disabled}>${icon('box-arrow-in-right')} <span>${t('进入工作台')}</span></button></form>`;
+  target.innerHTML = `<form class="pin-form"><div class="pin-label-row"><label class="form-label" for="${targetId}-input">${e(t('数字密码'))}</label><span id="${targetId}-hint">${t('{count} 位数字', {count:length})}</span></div><input id="${targetId}-input" data-pin-input class="form-control" type="text" inputmode="numeric" autocomplete="current-password" minlength="${length}" maxlength="${length}" pattern="[0-9]{${length}}" aria-describedby="${targetId}-hint" required placeholder="${e(t('请输入密码'))}"${disabled}><button class="btn btn-primary w-100" type="submit"${disabled}>${icon('box-arrow-in-right')} <span>${t('进入工作台')}</span></button></form>`;
   const form = target.querySelector('form');
   const attempt = generation;
   form.addEventListener('submit', event => {
