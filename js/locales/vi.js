@@ -1,5 +1,7 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '正在取消登录…': 'Đang hủy đăng nhập…', '需要重新登录': 'Cần đăng nhập lại',
+  '登录失败': 'Đăng nhập chưa thành công', '退出登录未完成': 'Đăng xuất chưa hoàn tất',
   '{count} 位数字': '{count} chữ số', '请输入密码': 'Nhập mật khẩu', '已登录': 'Đã đăng nhập',
   '可以查看和更新团队数据。': 'Bạn có thể xem và cập nhật dữ liệu của nhóm.',
   '输入密码即可进入团队工作台。': 'Nhập mật khẩu để vào hệ thống.',

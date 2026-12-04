@@ -16,7 +16,11 @@ export async function verifySession(pin, signal) {
   return validSession(await fetchJson('/api/session', { 'Content-Type': 'application/json', 'X-VNHR-Request': '1' }, { method: 'POST', body: JSON.stringify({ pin }), signal }));
 }
 export async function getSession(signal) { return validSession(await fetchJson('/api/session', {}, { signal })); }
-export async function endSession(signal) { return fetchJson('/api/session', { 'X-VNHR-Request': '1' }, { method: 'DELETE', signal }); }
+export async function endSession(signal) {
+  const result = await fetchJson('/api/session', { 'X-VNHR-Request': '1' }, { method:'DELETE', signal });
+  if (result?.signedOut !== true) throw new ApiError('INVALID_RESPONSE');
+  return result;
+}
 async function fetchJson(url, headers = {}, options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), appConfig.requestTimeoutMs);

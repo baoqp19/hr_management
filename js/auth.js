@@ -62,20 +62,21 @@ export async function signOut(reason = 'manual') {
   if (!hadSession && !wasAuthenticating) return;
   signingOut = true; markLogoutPending(true);
   const message = reason === 'manual' ? (hadSession ? '已成功退出登录' : '已取消登录') : (zh.errors[reason] || zh.errors.SESSION_EXPIRED);
-  feedback = { tone: reason === 'manual' ? 'pending' : 'error', message: reason === 'manual' ? '正在退出登录…' : message };
+  feedback = { tone: reason === 'manual' ? 'pending' : 'error', message: reason === 'manual' ? (hadSession ? '正在退出登录…' : '正在取消登录…') : message };
   window.bootstrap.Modal.getInstance(document.querySelector('#settings-modal'))?.hide();
   onLogout?.();
   authChanged();
-  if (reason !== 'manual') toast(message);
+  if (reason === 'manual') toast(feedback.message, {tone:'pending'});
+  else toast(message, {tone:'error', title:'需要重新登录'});
   try {
     logoutRequest = endSession();
     await logoutRequest;
     markLogoutPending(false);
     feedback = { tone: reason === 'manual' ? 'success' : 'error', message };
-    if (reason === 'manual') toast(message);
+    if (reason === 'manual') toast(message, {tone:'success'});
   } catch {
     feedback = { tone: 'error', message: '无法确认服务器已退出登录，请检查网络后重试' };
-    toast(feedback.message);
+    toast(feedback.message, {tone:'error', title:'退出登录未完成'});
   } finally { signingOut = false; authChanged(); }
 }
 function applySession(session) {
@@ -117,6 +118,7 @@ export async function unlockWithPin(pin) {
   authenticating = true;
   feedback = { tone: 'pending', message: '正在验证登录，请稍候…' };
   authChanged();
+  toast(feedback.message, {tone:'pending'});
   authRequest = new AbortController();
   try {
     const length = runtime?.pinLength || 6;
@@ -126,13 +128,13 @@ export async function unlockWithPin(pin) {
     markLogoutPending(false);
     window.bootstrap.Modal.getInstance(document.querySelector('#settings-modal'))?.hide();
     applySession(session);
-    toast('登录成功');
+    toast('登录成功', {tone:'success'});
   } catch (error) {
     if (attempt !== generation) return;
     authenticating = false; signedIn = false; setSessionAuthenticated(false);
     feedback = { tone: 'error', message: zh.errors[error?.code] || zh.errors.INVALID_PIN };
     authChanged();
-    toast(feedback.message);
+    toast(feedback.message, {tone:'error', title:'登录失败'});
   }
 }
 export function renderPinForm(targetId) {

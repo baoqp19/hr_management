@@ -18,10 +18,22 @@ export function timeLabel(value) {
   if (!value) return translateText('尚未同步');
   return new Intl.DateTimeFormat(getLocale(), { timeZone: appConfig.timeZone, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(value));
 }
-export function toast(message) {
+export function toast(message, { tone = 'info', title = '' } = {}) {
+  const element = document.querySelector('#app-toast');
+  const kind = ['info', 'pending', 'success', 'error'].includes(tone) ? tone : 'info';
+  element.dataset.tone = kind;
+  element.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+  element.setAttribute('aria-live', kind === 'error' ? 'assertive' : 'polite');
   document.querySelector('#toast-message').textContent = message;
-  localize(document.querySelector('#app-toast'));
-  window.bootstrap.Toast.getOrCreateInstance(document.querySelector('#app-toast'), { delay: 3500 }).show();
+  const heading = element.querySelector('#toast-title');
+  if (heading) { heading.textContent = title; heading.hidden = !title; }
+  const symbol = element.querySelector('#toast-icon');
+  if (symbol) symbol.innerHTML = icon({info:'info-circle', pending:'arrow-repeat', success:'check-circle-fill', error:'exclamation-circle-fill'}[kind]);
+  localize(element);
+  const Toast = window.bootstrap.Toast;
+  // Recreate the toast so a pending message cannot keep the next result open forever.
+  Toast.getInstance?.(element)?.dispose();
+  Toast.getOrCreateInstance(element, { animation:false, autohide:kind !== 'pending', delay:kind === 'error' ? 6500 : kind === 'success' ? 4500 : 3500 }).show();
 }
 export function icon(name) { return `<i class="bi bi-${name}" aria-hidden="true"></i>`; }
 export function iconBadge(name, color = '') { return `<span class="panel-title-icon ${color}" aria-hidden="true">${icon(name)}</span>`; }

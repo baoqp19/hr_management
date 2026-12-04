@@ -6,14 +6,21 @@ import { hasToken, setSessionAuthenticated } from '../js/api.js';
 import { setLocale, localize } from '../js/i18n.js';
 
 const originalFetch = globalThis.fetch;
-let notifications, logins, logouts;
+let notifications, notices, logins, logouts;
 function setup() {
-  globalThis.document = parseHTML('<html><body><strong id="profile-name"></strong><small id="profile-role"></small><button id="account-action"></button><div id="pin-login"></div><div id="settings-modal"></div><div id="app-toast"><span id="toast-message"></span></div></body></html>').document;
+  globalThis.document = parseHTML('<html><body><strong id="profile-name"></strong><small id="profile-role"></small><button id="account-action"></button><div id="pin-login"></div><div id="settings-modal"></div><div id="app-toast"><span id="toast-icon"></span><strong id="toast-title" hidden></strong><span id="toast-message"></span></div></body></html>').document;
   globalThis.window = new EventTarget();
-  notifications = []; logins = 0; logouts = 0;
+  notifications = []; notices = []; logins = 0; logouts = 0;
+  let toastInstance;
   window.bootstrap = {
     Modal: { getInstance: () => ({ hide() {} }) },
-    Toast: { getOrCreateInstance: () => ({ show() { notifications.push(document.querySelector('#toast-message').textContent); } }) },
+    Toast: {
+      getInstance:()=>toastInstance,
+      getOrCreateInstance:(element, options)=>toastInstance ||= {
+        dispose(){toastInstance=undefined;},
+        show(){notifications.push(document.querySelector('#toast-message').textContent);notices.push({tone:element.dataset.tone,role:element.getAttribute('role'),title:document.querySelector('#toast-title').textContent,...options});},
+      },
+    },
   };
   configureAuth({ mode: 'live', pinLength: 8, accessConfigured: true }, () => logins++, () => logouts++);
   setLocale('vi-VN');
@@ -47,24 +54,28 @@ test('PIN login waits for server authorization and logout notifies once', async 
   assert.equal(isSignedIn(), false); assert.equal(hasToken(), false);
   assert.equal(isSigningIn(), true); assert.equal(logins, 0);
   assert.match(document.querySelector('#profile-role').textContent, /Đang xác thực/);
+  assert.equal(notices.at(-1).tone,'pending'); assert.equal(notices.at(-1).autohide,false);
+  assert.equal(notifications.includes('Đăng nhập thành công'),false);
   resolve(reply({ authenticated: true }));
   await pending;
   assert.equal(isSignedIn(), true); assert.equal(hasToken(), true); assert.equal(logins, 1);
   assert.equal(document.querySelector('#profile-name').textContent, 'Đội ngũ nhân sự');
-  assert.deepEqual(notifications, ['Đăng nhập thành công']);
+  assert.deepEqual(notifications, ['Đang xác thực đăng nhập, vui lòng chờ…', 'Đăng nhập thành công']);
+  assert.equal(notices.at(-1).tone,'success'); assert.equal(notices.at(-1).autohide,true);
   assert.equal(settingsContent({ interval: 60000 }).includes('Google 账号'), false);
   await signOut();
   assert.equal(isSignedIn(), false); assert.equal(hasToken(), false); assert.equal(logouts, 1);
   assert.equal(document.querySelector('#account-action').textContent.trim(), 'Đăng nhập');
   assert.equal(document.querySelector('#profile-role').textContent, 'Chưa đăng nhập');
-  assert.deepEqual(notifications, ['Đăng nhập thành công', 'Đăng xuất thành công']);
+  assert.deepEqual(notifications, ['Đang xác thực đăng nhập, vui lòng chờ…', 'Đăng nhập thành công', 'Đang đăng xuất…', 'Đăng xuất thành công']);
+  assert.equal(notices.at(-1).tone,'success'); assert.equal(notices.at(-1).autohide,true);
   assert.equal(settingsContent({ interval: 60000 }).includes('approved@example.com'), false);
   const wall = parseHTML(`<html><body>${loginWall()}</body></html>`).document;
   localize(wall);
   assert.equal(wall.querySelector('[data-auth-feedback]').hidden, true);
   assert.equal(wall.querySelector('[data-auth-feedback]').textContent, '');
   await signOut();
-  assert.equal(logouts, 1); assert.equal(notifications.length, 2);
+  assert.equal(logouts, 1); assert.equal(notifications.length, 4);
 });
 
 test('wrong PIN, throttling and verification outages never become successful login', async () => {
@@ -76,6 +87,8 @@ test('wrong PIN, throttling and verification outages never become successful log
     assert.equal(isSignedIn(), false); assert.equal(hasToken(), false);
     assert.equal(logins, 0); assert.equal(isSigningIn(), false);
     assert.match(notifications.at(-1), message);
+    assert.equal(notices.at(-1).tone,'error'); assert.equal(notices.at(-1).role,'alert');
+    assert.equal(notices.at(-1).title,'Đăng nhập chưa thành công');
     assert.equal(notifications.includes('Đăng nhập thành công'), false);
   }
 });
@@ -95,7 +108,7 @@ test('canceling pending PIN login discards a late server success', async () => {
   resolve(reply({ authenticated: true }));
   await pending;
   assert.equal(isSignedIn(), false); assert.equal(hasToken(), false); assert.equal(logins, 0);
-  assert.deepEqual(notifications, ['Đã hủy đăng nhập']);
+  assert.deepEqual(notifications, ['Đang xác thực đăng nhập, vui lòng chờ…', 'Đang hủy đăng nhập…', 'Đã hủy đăng nhập']);
 });
 
 test('expiry timer clears the session and displays expiry instead of manual logout success', async context => {
@@ -154,6 +167,7 @@ test('failed server logout is reported and reload retries logout before restorin
   await signOut();
   assert.equal(isSignedIn(), false); assert.equal(hasToken(), false);
   assert.match(notifications.at(-1), /Chưa xác nhận được đăng xuất/);
+  assert.equal(notices.at(-1).tone,'error'); assert.equal(notices.at(-1).title,'Đăng xuất chưa hoàn tất');
   assert.equal(notifications.includes('Đăng xuất thành công'), false);
   assert.equal(await restoreSession(), false);
   assert.equal(gets, 0); assert.equal(memory.get('vnhr.session.logoutPending'), '1');
@@ -161,6 +175,23 @@ test('failed server logout is reported and reload retries logout before restorin
   assert.equal(await restoreSession(), false);
   assert.equal(memory.has('vnhr.session.logoutPending'), false);
   assert.equal(isSignedIn(), false);
+});
+
+test('logout remains pending until the server confirms signedOut and malformed acknowledgements show an error', async () => {
+  setup();
+  mockFetch(async()=>reply({authenticated:true}));
+  await unlockWithPin('48261937');
+  let finish;
+  globalThis.fetch=()=>new Promise(resolve=>{finish=resolve;});
+  const pending=signOut();
+  assert.equal(isSigningIn(),true);
+  assert.equal(notices.at(-1).tone,'pending');assert.equal(notices.at(-1).autohide,false);
+  assert.equal(notifications.includes('Đăng xuất thành công'),false);
+  finish(reply({signedOut:false})); await pending;
+  assert.equal(isSigningIn(),false);
+  assert.equal(notices.at(-1).tone,'error');assert.equal(notices.at(-1).autohide,true);
+  assert.equal(notices.at(-1).title,'Đăng xuất chưa hoàn tất');
+  assert.equal(notifications.includes('Đăng xuất thành công'),false);
 });
 
 test('PIN input is masked, validates its length, clears immediately and never enters browser storage', async () => {
