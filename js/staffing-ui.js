@@ -1,6 +1,7 @@
 import { staffingHistory, staffingGroups, staffingFields, staffingReferenceYear } from '../data/staffing-history.js';
 import { staffingStore } from './staffing-store.js';
 import { latestStaffingRates, staffingRatio } from './staffing-model.js';
+import { mountStaffingMotion, resetStaffingMotion } from './staffing-motion.js';
 import { t, getLocale, localize } from './i18n.js';
 import { escapeHtml as e, icon, iconBadge, animatedNumber, number, percent } from './utils.js';
 
@@ -34,16 +35,16 @@ export function staffingPeriodLabel(period) {
   return new Intl.DateTimeFormat(getLocale(), { year: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${period.startDate}T12:00:00Z`));
 }
 
-function rateRow(label, { value, period }, color) {
+function rateRow(label, { value, period }, color, key) {
   const width = typeof value === 'number' ? Math.min(100, Math.max(0, value * 100)) : 0;
-  return `<div class="staffing-rate ${color}"><div><span>${t(label)}${period ? `<small class="staffing-rate-period">${e(staffingPeriodLabel(period))}</small>` : ''}</span><strong>${animatedNumber(value, { format: 'percent' })}</strong></div><div class="staffing-meter" role="img" aria-label="${e(`${t(label)}: ${percent(value)}`)}"><span style="width:${width}%"></span></div></div>`;
+  return `<div class="staffing-rate ${color}" data-staffing-rate="${key}"><div><span>${t(label)}${period ? `<small class="staffing-rate-period">${e(staffingPeriodLabel(period))}</small>` : ''}</span><strong>${animatedNumber(value, { format: 'percent' })}</strong></div><div class="staffing-meter" role="img" aria-label="${e(`${t(label)}: ${percent(value)}`)}"><span style="width:${width}%"></span></div></div>`;
 }
 
 function rateCards(period) {
   const periods = allPeriods();
   return `<div class="staffing-rate-grid">${staffingGroups.filter(group => group.id !== 'overall').map(group => {
     const rates = latestStaffingRates(periods, group.id, period.startDate);
-    return `<article class="panel staffing-rate-card"><div class="staffing-rate-heading">${iconBadge('people')}<div><h3>${e(t(group.name))}</h3><small>${e(staffingPeriodLabel(period))}</small></div><span class="tag grey">${t('满编率')}</span></div>${rateRow('中干', rates.cn, 'blue')}${rateRow('越干', rates.vn, 'purple')}</article>`;
+    return `<article class="panel staffing-rate-card"><div class="staffing-rate-heading">${iconBadge('people')}<div><h3>${e(t(group.name))}</h3><small>${e(staffingPeriodLabel(period))}</small></div><span class="tag grey">${t('满编率')}</span></div>${rateRow('中干', rates.cn, 'blue', `${group.id}-cn`)}${rateRow('越干', rates.vn, 'purple', `${group.id}-vn`)}</article>`;
   }).join('')}</div>`;
 }
 
@@ -159,12 +160,13 @@ function newDraft() {
 }
 
 export function configureStaffing(config) {
+  resetStaffingMotion();
   mode = config.mode; selectedId = ''; draft = null; message = '';
   closeStaffingEditor();
   staffingStore.configure(config);
 }
 
-export function clearStaffing() { selectedId = ''; draft = null; message = ''; closeStaffingEditor(); staffingStore.clear(); }
+export function clearStaffing() { resetStaffingMotion(); selectedId = ''; draft = null; message = ''; closeStaffingEditor(); staffingStore.clear(); }
 staffingStore.addEventListener('change', updateSection);
 
 export function bindStaffing() {
@@ -175,6 +177,7 @@ export function bindStaffing() {
   root.querySelector('[data-staffing-new]').addEventListener('click', () => { draft = newDraft(); message = ''; returnFocusSelector = '[data-staffing-new]'; syncEditorDialog(); });
   root.querySelector('[data-staffing-edit]').addEventListener('click', () => { draft = { ...structuredClone(selectedPeriod()), isEditing: true }; message = ''; returnFocusSelector = '[data-staffing-edit]'; syncEditorDialog(); });
   syncEditorDialog();
+  mountStaffingMotion(root);
   if (staffingStore.status === 'idle') staffingStore.load();
 }
 

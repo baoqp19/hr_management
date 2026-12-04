@@ -7,6 +7,7 @@ import { initNavigation, getPage, navigate } from './navigation.js';
 import { renderDashboard, bindDashboardTaskTabs } from './dashboard.js';
 import { mountPageMotion, stopPageMotion } from './page-motion.js';
 import { configureStaffing, clearStaffing, bindStaffing, closeStaffingEditor } from './staffing-ui.js';
+import { resetStaffingMotion } from './staffing-motion.js';
 import { renderTasks, bindTaskFilters, initTaskActions, openTask, exportTasks, setTaskFilters } from './tasks.js';
 import { renderDL, mountDLCharts } from './dl-recruitment.js';
 import { renderIDL, mountIDLCharts } from './idl-recruitment.js';
@@ -33,7 +34,7 @@ function render({ enter = false } = {}) {
   destroyCharts();
   const page = getPage();
   closeBasicModuleEditor(page);
-  if (page !== 'idl') closeStaffingEditor();
+  if (page !== 'idl') { closeStaffingEditor(); resetStaffingMotion(); }
   const view = document.querySelector('#app-view');
   view.classList.toggle('dashboard-view', page === 'dashboard');
   view.classList.toggle('recruitment-view', ['dl', 'idl'].includes(page));

@@ -13,7 +13,7 @@ export function stopPageMotion() {
 
 function mountCounters(enteredAt) {
   if (!window.requestAnimationFrame || entryElapsed(enteredAt) >= 1450) return;
-  activeCounters = [...document.querySelectorAll('#app-view [data-count-value]')].map((element, index) => {
+  activeCounters = [...document.querySelectorAll('#app-view [data-count-value]')].filter(element => !element.closest('#staffing-section')).map((element, index) => {
     const target = Number(element.dataset.countValue) * (element.dataset.countFormat === 'percent' ? 100 : 1);
     return {
       display: element.querySelector('[data-counter-display]'),
