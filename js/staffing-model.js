@@ -42,6 +42,21 @@ export function staffingRates(row) {
   return { cn: divide(row?.cnAssigned, row?.cnBudget), vn: divide(row?.vnActive, row?.vnBudget) };
 }
 
+export function latestStaffingRates(periods, groupId) {
+  const latest = { cn: { value: null, period: null }, vn: { value: null, period: null } };
+  const newestFirst = [...periods].sort((a, b) => b.startDate.localeCompare(a.startDate));
+  for (const period of newestFirst) {
+    const rates = staffingRates(period.groups[groupId]);
+    for (const field of ['cn', 'vn']) {
+      if (latest[field].period === null && rates[field] !== null) {
+        latest[field] = { value: rates[field], period };
+      }
+    }
+    if (latest.cn.period && latest.vn.period) break;
+  }
+  return latest;
+}
+
 export function staffingRatio(row) {
   if (typeof row?.ratio === 'number') return row.ratio;
   return typeof row?.vnActive === 'number' && typeof row?.cnAssigned === 'number' && row.cnAssigned > 0 ? row.vnActive / row.cnAssigned : null;

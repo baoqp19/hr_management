@@ -1406,6 +1406,7 @@ main {
 .staffing-rate.purple { color:var(--purple) }
 .staffing-rate > div:first-child { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:14px }
 .staffing-rate strong { font-size:25px; font-weight:700 }
+.staffing-rate-period { display:block; color:var(--muted); font-size:14px }
 .staffing-meter { height:7px; background:#eaf0fb; border-radius:8px; overflow:hidden; margin-top:6px }
 .staffing-meter > span { display:block; height:100%; background:currentColor; border-radius:inherit }
 .staffing-formula { color:var(--muted); font-size:12px; margin:12px 0 20px }

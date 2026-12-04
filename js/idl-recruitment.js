@@ -24,7 +24,7 @@ function openPositions(records) {
 }
 function idlRecruitmentChart() {
   const legend = '<div class="chart-legend"><span><b class="legend-dot"></b>招募需求</span><span><b class="legend-dot green"></b>已入职</span><span><b class="legend-line red"></b>招募达成率</span></div>';
-  return `<div class="recruitment-chart-grid idl-chart-grid">${chartPanel('idl-headcount', '招募需求与已入职', 'BU1 · BU3 · 周边', legend)}</div>`;
+  return `<div class="recruitment-chart-grid idl-chart-grid">${chartPanel('idl-headcount', 'IDL招募达成率', 'BU1 · BU3 · 周边', legend)}</div>`;
 }
 export function mountIDLCharts(sync, { enteredAt } = {}) {
   const { records } = recruitmentContext('idl', sync);

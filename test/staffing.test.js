@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
 import { staffingHistory, staffingGroups, staffingFields } from '../data/staffing-history.js';
-import { staffingRates, staffingRatio, validateStaffingPeriod, validateStaffingList } from '../js/staffing-model.js';
+import { staffingRates, latestStaffingRates, staffingRatio, validateStaffingPeriod, validateStaffingList } from '../js/staffing-model.js';
 import { renderStaffing, configureStaffing, bindStaffing, clearStaffing } from '../js/staffing-ui.js';
 import { StaffingStore, staffingStore } from '../js/staffing-store.js';
 import { createStaffingDatabase, createStaffingHandler } from '../server/staffing-handler.js';
@@ -65,6 +65,62 @@ test('manual periods validate real dates and integer fields; Firebase omitted nu
   assert.equal('injected' in clean, false);
   const monthly = { ...input(), id:'month-2026-12-01', type:'month', startDate:'2026-12-01' };
   assert.equal(validateStaffingPeriod(monthly).type, 'month');
+});
+
+test('latest staffing rates use complete same-month pairs per group, preserving zero and skipping incomplete months', () => {
+  const november = { ...input(), startDate: '2026-11-01' };
+  const december = input();
+  december.groups.bu1 = { cnBudget:1, cnAssigned:null, vnBudget:200, vnActive:0 };
+  december.groups.bu3 = {};
+  const january = { ...input(), startDate:'2027-01-01', groups:{ bu1:{cnBudget:0, cnAssigned:0} } };
+  const periods = [december, november, january];
+  const rates = latestStaffingRates(periods, 'bu1');
+  assert.deepEqual(rates.cn, { value:.8, period:november });
+  assert.deepEqual(rates.vn, { value:0, period:december });
+  assert.deepEqual(latestStaffingRates(periods, 'bu3').cn, { value:.8, period:november });
+  assert.deepEqual(latestStaffingRates(periods, 'missing').vn, { value:null, period:null });
+  assert.equal(periods[0], december);
+});
+
+test('staffing cards retain the latest rates for blank or partial months and update after saving and refresh', async () => {
+  const originalDocument = globalThis.document;
+  const originalStorage = globalThis.localStorage;
+  const storage = new Map();
+  const { document, Event:DOMEvent } = parseHTML('<html><body></body></html>').window;
+  globalThis.document = document;
+  globalThis.localStorage = { getItem:key=>storage.get(key) ?? null, setItem:(key,value)=>storage.set(key,value) };
+  const rate = (card, color) => document.querySelectorAll('.staffing-rate-card')[card].querySelector(`.staffing-rate.${color}`);
+  try {
+    configureStaffing({mode:'demo'});
+    document.body.innerHTML = renderStaffing(); bindStaffing(); await staffingStore.load();
+    const select = document.querySelector('[data-staffing-period]');
+    select.querySelector('[value="month-2026-12-01"]').selected = true; select.dispatchEvent(new DOMEvent('change'));
+    const previous = rate(0, 'blue').querySelector('strong').textContent;
+    assert.notEqual(previous, '—');
+    assert.match(rate(0, 'blue').querySelector('small').textContent, /11/);
+    const partial = input();
+    for (const group of staffingGroups) for (const field of staffingFields) partial.groups[group.id][field] = null;
+    partial.groups.bu1.cnBudget = 1;
+    const saved = await staffingStore.save(partial);
+    assert.equal(rate(0, 'blue').querySelector('strong').textContent, previous);
+    assert.match(rate(1, 'purple').querySelector('small').textContent, /11/);
+    saved.groups.bu1.cnAssigned = 0;
+    saved.groups.bu1.vnBudget = 200; saved.groups.bu1.vnActive = 180;
+    await staffingStore.save(saved);
+    await staffingStore.load({refresh:true});
+    assert.equal(rate(0, 'blue').querySelector('strong').textContent, '0%');
+    assert.equal(rate(0, 'purple').querySelector('strong').textContent, '90%');
+    assert.match(rate(0, 'blue').querySelector('small').textContent, /12/);
+    assert.match(rate(1, 'blue').querySelector('small').textContent, /11/);
+    const historical = document.querySelector('[data-staffing-period]');
+    historical.querySelector('[value="month-2026-01-01"]').selected = true; historical.dispatchEvent(new DOMEvent('change'));
+    assert.equal(rate(0, 'purple').querySelector('strong').textContent, '90%');
+    assert.equal(document.querySelectorAll('.staffing-table thead .is-current')[0].textContent, '2026年1月');
+  } finally {
+    document.body.innerHTML = ''; clearStaffing();
+    if (originalDocument === undefined) delete globalThis.document; else globalThis.document = originalDocument;
+    if (originalStorage === undefined) delete globalThis.localStorage; else globalThis.localStorage = originalStorage;
+  }
 });
 
 test('staffing UI shows three department cards, source row groups and Vietnamese translations', () => {
