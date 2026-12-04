@@ -75,6 +75,7 @@ h3 {
   width:var(--sidebar);
   background:var(--navy);
   color:#d0dbeb;
+  font-weight:700;
   display:flex;
   flex-direction:column;
   padding:30px 16px 0;
@@ -96,14 +97,14 @@ h3 {
 
 .brand-cn {
   font-size:17px;
-  font-weight:500;
+  font-weight:700;
   margin-left:4px
 }
 
 .brand small {
   display:block;
   font-size:9px;
-  font-weight:500;
+  font-weight:700;
   letter-spacing:2.1px;
   color:#8196b3;
   margin-top:6px
@@ -167,6 +168,7 @@ h3 {
   margin:4px 0;
   border-radius:7px;
   font-size:14px;
+  font-weight:700;
   text-align:left;
   line-height:1.6
 }
@@ -229,6 +231,7 @@ h3 {
   padding:9px 15px 9px 26px;
   margin:3px 0;
   font-size:14px;
+  font-weight:700;
   color:#9eb0c8;
   border-radius:6px
 }
@@ -296,8 +299,11 @@ h3 {
   font-size:13px;
   display:block;
   color:#dce5f2;
-  font-weight:500
+  font-weight:700
 }
+
+.brand img { width:42px; height:42px; object-fit:contain; flex-shrink:0 }
+.sidebar .avatar { font-weight:700 }
 
 .profile small {
   font-size:11px;
