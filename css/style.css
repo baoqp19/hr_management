@@ -332,6 +332,8 @@ h3 {
   justify-content:space-between
 }
 
+.topbar,.topbar .btn,.topbar .form-select { font-weight:700 }
+
 .header-left,.header-right {
   display:flex;
   align-items:center;
@@ -349,7 +351,7 @@ h3 {
 }
 
 .breadcrumb-label strong {
-  font-weight:500;
+  font-weight:700;
   color:var(--text)
 }
 
