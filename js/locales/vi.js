@@ -1,5 +1,16 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '新增培训': 'Thêm đào tạo', '新增员工关系事项': 'Thêm việc quan hệ nhân viên',
+  '输入密码以管理培训及员工关系': 'Nhập mật khẩu để quản lý đào tạo và quan hệ nhân viên',
+  '编辑记录': 'Sửa bản ghi', '保存记录': 'Lưu bản ghi', '记录已保存': 'Đã lưu bản ghi',
+  '当前计划': 'Kế hoạch hiện tại',
+  '演示模式：培训及员工关系更改保存在此浏览器。': 'Bản thử: thay đổi đào tạo và quan hệ nhân viên được lưu trong trình duyệt này.',
+  '培训及员工关系记录共享保存，可随时新增和编辑。': 'Đào tạo và quan hệ nhân viên được lưu dùng chung, có thể thêm và sửa bất cứ lúc nào.',
+  '记录已被其他成员修改，请刷新后重新打开编辑。': 'Người khác đã sửa bản ghi này. Hãy tải lại rồi mở sửa để lấy bản mới.',
+  '请检查必填内容、日期和人数。': 'Hãy kiểm tra các mục bắt buộc, ngày và số người.',
+  '暂时无法读取或保存记录，请重试。': 'Chưa đọc hoặc lưu được bản ghi. Hãy thử lại.',
+  '演示工作区 · 招聘使用示例数据，任务、培训及员工关系更改保存在此浏览器。': 'Bản thử · Tuyển dụng dùng dữ liệu mẫu; nhiệm vụ, đào tạo và quan hệ nhân viên được lưu trong trình duyệt này.',
+  '真实数据模式 · 招聘来自 Google Sheets；任务、培训及员工关系共享保存。': 'Dữ liệu thật · Tuyển dụng lấy từ Google Sheets; nhiệm vụ, đào tạo và quan hệ nhân viên được lưu dùng chung.',
   '在招岗位': 'Vị trí đang tuyển', '{count} 项招聘需求': '{count} yêu cầu đang tuyển',
   '当前筛选下暂无待招募岗位': 'Không có vị trí còn cần tuyển trong bộ lọc hiện tại',
   '{year}年{month}月': 'Tháng {month}/{year}',

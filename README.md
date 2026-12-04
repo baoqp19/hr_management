@@ -20,7 +20,7 @@ Có thể mở `index.html` bằng VS Code Live Server sau `npm install` (cần 
 - Điều hướng không tải lại trang: tổng quan, DL/IDL, đào tạo, quan hệ nhân viên, nhiệm vụ, module, phân tích.
 - CRUD nhiệm vụ bằng Bootstrap Modal; hoàn thành, tiến độ 0–100%, tìm theo tên/người phụ trách, lọc chức năng/trạng thái/ưu tiên, CSV UTF-8 BOM tương thích Excel và chống công thức chèn trong ô.
 - Nhiệm vụ live lưu trên Firebase Realtime Database và đồng bộ bằng sự kiện đẩy giữa các máy. Các thao tác dùng kiểm tra phiên bản để tránh ghi đè khi nhiều người cùng sửa. Chế độ demo vẫn lưu tại `vnhr.demo.tasks.v1` trong LocalStorage; bản live không tự quay lại dữ liệu mẫu khi lỗi mạng. Có chức năng xuất/nhập nhiệm vụ cũ, giữ nguyên bản gốc trong trình duyệt. Cài đặt menu dùng khóa `vnhr.ui.*`; không lưu token, nhiệm vụ live hoặc dữ liệu tuyển dụng vào LocalStorage.
-- Dashboard và phân tích tính từ cùng một kho nhiệm vụ. Đào tạo/quan hệ nhân viên chỉ có giao diện và bảng mẫu trong giai đoạn một.
+- Dashboard và phân tích tính từ cùng một kho nhiệm vụ. Đào tạo và quan hệ nhân viên có thêm mới, sửa từng dòng, tải lại dữ liệu và cập nhật số tổng trên dashboard.
 - Dashboard tổng quan DL/IDL dùng chính dữ liệu đồng bộ của từng module. Các trang DL/IDL có KPI, biểu đồ, bảng và lọc ngày/nhóm.
 - DL có biểu đồ biên chế/tại chức, tuyển mới theo ngày, nhu cầu theo tuần. IDL có so sánh biên chế/tại chức, nhu cầu/đã tuyển, tỷ lệ đạt và tiến độ.
 - Đồng bộ mặc định 60 giây, nút làm mới, chống yêu cầu trùng trong mỗi module; thất bại tăng thời gian chờ đến tối đa 5 phút. Dữ liệu thành công gần nhất được giữ trong bộ nhớ phiên; lỗi lần đầu hiển thị trạng thái chưa có dữ liệu. Đăng xuất xóa dữ liệu tuyển dụng trong bộ nhớ và bỏ kết quả của yêu cầu còn đang chạy.
@@ -28,6 +28,8 @@ Có thể mở `index.html` bằng VS Code Live Server sau `npm install` (cần 
 Không có ảnh tham chiếu trong tệp yêu cầu nhận được; giao diện hiện tại dựa trên mô tả sidebar navy, header trắng và nền nội dung xanh nhạt.
 
 ## Bật nhiệm vụ realtime
+
+Đào tạo (`培训`) và quan hệ nhân viên (`员工关系`) dùng chung cấu hình Firebase và phiên đăng nhập hiện có. Chọn **Thêm đào tạo** hoặc **Thêm việc quan hệ nhân viên**, hoặc nút **Sửa** ở từng dòng để cập nhật nội dung, loại, người phụ trách, ngày dự kiến, trạng thái và số người dự kiến của đào tạo (để trống nếu chưa có số; 0 là số thực tế). Bản live lưu qua API `/api/modules` vào `/vnhr/moduleEntries`; bản demo có dữ liệu mẫu và lưu riêng tại LocalStorage `vnhr.demo.modules.v1`. Bản live bắt đầu bằng danh sách trống, không trộn dữ liệu mẫu. Sau khi lưu, danh sách, KPI và dashboard cập nhật; dùng **Tải lại** để nhận thay đổi từ máy khác. Kiểm tra phiên bản ngăn ghi đè khi nhiều người cùng sửa. Không cần thêm biến môi trường hay mở quyền Firebase cho trình duyệt.
 
 Làm theo [hướng dẫn Firebase từng bước](docs/FIREBASE_SETUP.md): tạo **Realtime Database** ở Locked mode, cấp service account role `roles/firebasedatabase.admin`, thêm `TASKS_DATABASE_URL` vào hosting rồi redeploy. Database dùng lại service account hiện có; khóa riêng chỉ nằm ở server. Rules mặc định từ chối truy cập trực tiếp từ trình duyệt. Người dùng nhập mật khẩu số dùng chung; các API xác minh cookie phiên có chữ ký và thời hạn. Firebase cũng lưu bộ đếm giới hạn thử mật khẩu để các máy chủ dùng chung hạn mức.
 

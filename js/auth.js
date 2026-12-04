@@ -153,7 +153,7 @@ export function renderPinForm(targetId) {
   });
 }
 export function loginWall(purpose = 'recruitment') {
-  return `<section class="login-wall">${icon('shield-lock')}<h2>${purpose === 'tasks' ? '输入密码以管理团队任务' : '输入密码以查看招聘数据'}</h2><p>${runtime?.accessConfigured ? '输入共享数字密码即可进入工作台。' : '管理员尚未配置访问密码。'}</p>${authFeedback()}<div id="pin-login"></div><button class="btn btn-light mt-3" data-action="settings">查看连接设置</button></section>`;
+  return `<section class="login-wall">${icon('shield-lock')}<h2>${purpose === 'tasks' ? '输入密码以管理团队任务' : purpose === 'modules' ? '输入密码以管理培训及员工关系' : '输入密码以查看招聘数据'}</h2><p>${runtime?.accessConfigured ? '输入共享数字密码即可进入工作台。' : '管理员尚未配置访问密码。'}</p>${authFeedback()}<div id="pin-login"></div><button class="btn btn-light mt-3" data-action="settings">查看连接设置</button></section>`;
 }
 function authFeedback() {
   return `<div data-auth-feedback class="auth-feedback ${feedback?.tone || ''}" role="${feedback?.tone === 'error' ? 'alert' : 'status'}"${feedback ? '' : ' hidden'}>${feedback ? e(feedback.message) : ''}</div>`;

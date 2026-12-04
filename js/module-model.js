@@ -1,0 +1,29 @@
+export const moduleTypes = ['training', 'relations'];
+export const moduleStatuses = ['待开展', '筹备中', '进行中', '已完成'];
+export const validModuleId = id => typeof id === 'string' && /^[\w-]{1,80}$/.test(id);
+
+export function validateModuleEntry(input, { remote = false } = {}) {
+  if (!input || !validModuleId(input.id) || !moduleTypes.includes(input.module)
+    || !moduleStatuses.includes(input.status)) throw new Error('INVALID_MODULE_ENTRY');
+  const text = (value, limit) => {
+    if (typeof value !== 'string' || !value.trim() || value.trim().length > limit) throw new Error('INVALID_MODULE_ENTRY');
+    return value.trim();
+  };
+  const { date } = input;
+  if (typeof date !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(date)
+    || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) throw new Error('INVALID_MODULE_ENTRY');
+  const count = input.module === 'training' ? (input.count ?? null) : null;
+  if (count !== null && (!Number.isSafeInteger(count) || count < 0 || count > 1000000)) throw new Error('INVALID_MODULE_ENTRY');
+  const revision = input.revision ?? null;
+  if (revision !== null && !validModuleId(revision)) throw new Error('INVALID_MODULE_ENTRY');
+  if (remote && (!revision || typeof input.updatedAt !== 'string' || !Number.isFinite(Date.parse(input.updatedAt)))) throw new Error('INVALID_MODULE_ENTRY');
+  return { id:input.id, module:input.module, title:text(input.title, 200), type:text(input.type, 80), owner:text(input.owner, 100),
+    date, count, status:input.status, revision, ...(remote ? { updatedAt:input.updatedAt } : {}) };
+}
+
+export function validateModuleEntries(entries) {
+  if (!Array.isArray(entries)) throw new Error('INVALID_MODULE_ENTRY');
+  const rows = entries.map(entry => validateModuleEntry(entry, { remote:true }));
+  if (new Set(rows.map(row => row.id)).size !== rows.length) throw new Error('INVALID_MODULE_ENTRY');
+  return rows.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+}

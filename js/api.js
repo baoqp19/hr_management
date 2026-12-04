@@ -1,5 +1,6 @@
 import { appConfig } from '../config/app.config.js';
 import { validateStaffingPeriod } from './staffing-model.js';
+import { validateModuleEntry, validateModuleEntries } from './module-model.js';
 export class ApiError extends Error {
   constructor(code, status = 0) { super(code); this.code = code; this.status = status; }
 }
@@ -69,6 +70,18 @@ export async function saveStaffingPeriod(period) {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
   const result = await fetchJson('/api/staffing', { 'Content-Type': 'application/json', 'X-VNHR-Request': '1' }, { method: 'PUT', body: JSON.stringify(period) });
   try { return validateStaffingPeriod(result.period, { remote: true }); }
+  catch { throw new ApiError('INVALID_RESPONSE'); }
+}
+export async function fetchModuleEntries() {
+  if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  const result = await fetchJson('/api/modules');
+  try { return validateModuleEntries(result.entries); }
+  catch { throw new ApiError('INVALID_RESPONSE'); }
+}
+export async function saveModuleEntry(entry) {
+  if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  const result = await fetchJson('/api/modules', {'Content-Type':'application/json', 'X-VNHR-Request':'1'}, {method:'PUT', body:JSON.stringify(entry)});
+  try { return validateModuleEntry(result.entry, {remote:true}); }
   catch { throw new ApiError('INVALID_RESPONSE'); }
 }
 export async function openTaskStream(signal) {

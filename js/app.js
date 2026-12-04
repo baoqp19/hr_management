@@ -10,7 +10,8 @@ import { configureStaffing, clearStaffing, bindStaffing, closeStaffingEditor } f
 import { renderTasks, bindTaskFilters, initTaskActions, openTask, exportTasks, setTaskFilters } from './tasks.js';
 import { renderDL, mountDLCharts } from './dl-recruitment.js';
 import { renderIDL, mountIDLCharts } from './idl-recruitment.js';
-import { renderBasicModule, renderModules } from './modules.js';
+import { renderBasicModule, renderModules, configureBasicModules, clearBasicModules, bindBasicModule, closeBasicModuleEditor } from './modules.js';
+import { moduleStore } from './module-store.js';
 import { renderAnalytics, mountAnalyticsCharts } from './analytics.js';
 import { destroyCharts } from './charts.js';
 import { bindRecruitmentFilters, syncLabel } from './recruitment-ui.js';
@@ -31,14 +32,15 @@ function render({ enter = false } = {}) {
   stopPageMotion();
   destroyCharts();
   const page = getPage();
+  closeBasicModuleEditor(page);
   if (page !== 'idl') closeStaffingEditor();
   const view = document.querySelector('#app-view');
   view.classList.toggle('dashboard-view', page === 'dashboard');
   view.classList.toggle('recruitment-view', ['dl', 'idl'].includes(page));
   view.classList.toggle('motion-view', ['dashboard', 'dl', 'idl'].includes(page));
   if (enter) pageEnteredAt = performance.now();
-  if (['dl', 'idl', 'tasks'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
-    view.innerHTML = loginWall(page === 'tasks' ? 'tasks' : 'recruitment'); localize(view); renderPinForm('pin-login'); return;
+  if (['dl', 'idl', 'tasks', 'training', 'relations'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
+    view.innerHTML = loginWall(page === 'tasks' ? 'tasks' : ['training', 'relations'].includes(page) ? 'modules' : 'recruitment'); localize(view); renderPinForm('pin-login'); return;
   }
   const renders = { dashboard: () => renderDashboard(sync), tasks: renderTasks, dl: () => renderDL(sync), idl: () => renderIDL(sync), training: () => renderBasicModule('training'), relations: () => renderBasicModule('relations'), modules: renderModules, analytics: renderAnalytics };
   view.innerHTML = renders[page]();
@@ -46,6 +48,7 @@ function render({ enter = false } = {}) {
     mountDashboardCharts({ enteredAt: pageEnteredAt });
   }
   if (page === 'tasks') bindTaskFilters();
+  if (['training', 'relations'].includes(page)) bindBasicModule(page);
   if (page === 'dl') { mountDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('dl', render); }
   if (page === 'idl') { mountIDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('idl', render); bindStaffing(); }
   if (page === 'analytics') mountAnalyticsCharts();
@@ -90,13 +93,18 @@ async function start() {
   catch { runtime = { mode: 'unavailable', accessConfigured: false }; }
   configureTasks(runtime); updateTaskCounts();
   configureStaffing(runtime);
+  configureBasicModules(runtime);
   sync = new SyncController({ mode: runtime.mode });
   if (runtime.mode === 'unavailable') for (const module of ['dl', 'idl']) { sync.entries[module].status = 'error'; sync.entries[module].error = 'NETWORK'; }
-  configureAuth(runtime, () => { render(); localize(document); sync.start(); startTaskSync(); }, () => {
-    stopTaskSync(); clearStaffing(); sync.clear();
+  configureAuth(runtime, () => { render(); localize(document); sync.start(); startTaskSync(); moduleStore.load({refresh:true}); }, () => {
+    stopTaskSync(); clearStaffing(); clearBasicModules(); sync.clear();
     for (const id of ['task-modal', 'confirm-modal']) window.bootstrap.Modal.getInstance(document.getElementById(id))?.hide();
     document.querySelector('#task-form').reset();
     render(); localize(document);
+  });
+  moduleStore.addEventListener('change', () => {
+    if (['SIGN_IN_REQUIRED', 'INVALID_SESSION'].includes(moduleStore.error) && isSignedIn()) { signOut(moduleStore.error); return; }
+    if (['dashboard', 'training', 'relations'].includes(getPage())) render();
   });
   window.addEventListener('auth-changed', () => {
     render();
@@ -117,7 +125,7 @@ async function start() {
   });
   initNavigation(() => render({ enter: true }));
   refreshLanguage();
-  if (runtime.mode === 'demo') sync.start();
+  if (runtime.mode === 'demo') { sync.start(); moduleStore.load(); }
   window.addEventListener('tasks-changed', () => { updateTaskCounts(); render(); localize(document.querySelector('#due-notification')); });
   window.addEventListener('tasks-status-changed', () => {
     document.querySelectorAll('[data-task-connection]').forEach(element => { element.outerHTML = taskConnectionStrip(); });
