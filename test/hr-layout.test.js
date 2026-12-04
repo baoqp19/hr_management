@@ -54,7 +54,7 @@ test('IDL combines demand and hires with the supplied achievement percentage on 
       snapshots[1].achievement = 0;
       mountIDLCharts(sync);
       assert.deepEqual(chartConfig.data.datasets[2].data, [null, 0]);
-      assert.equal(document.querySelector('table').querySelectorAll('tbody tr').length, 6);
+      assert.equal(document.querySelector('.recruitment-data-panel'), null);
     }
   } finally {
     destroyCharts();
@@ -142,7 +142,7 @@ test('IDL open positions use only named detail requests with explicit remaining 
   } finally { setLocale('zh-CN'); }
 });
 
-test('detail API data and bilingual table expose all source columns without HTML injection', () => {
+test('detail API data and bilingual IDL summary remain available without the detail panel', () => {
   const mapped = mapSheet(values, config);
   mapped.records[0].position = '<img src=x onerror=alert(1)>';
   const data = { ...mapped, module: 'idl', source: 'google-sheets', syncedAt: new Date().toISOString() };
@@ -150,8 +150,8 @@ test('detail API data and bilingual table expose all source columns without HTML
   assert.throws(() => validateResponse({ ...data, records: [{ ...mapped.records[0], processing: '1' }] }, 'idl'));
   const sync = { mode: 'live', interval: 60000, get: () => ({ status: 'success', data }) };
   const doc = parseHTML(`<html><body>${renderIDL(sync)}</body></html>`).document;
-  assert.equal(doc.querySelector('table').querySelectorAll('thead th').length, 12);
-  assert.equal(doc.querySelector('table').querySelectorAll('tbody tr').length, 6);
+  assert.equal(doc.querySelector('.recruitment-data-panel'), null);
+  assert.ok(doc.querySelector('.idl-summary-grid'));
   assert.equal(doc.querySelectorAll('img').length, 0);
   assert.match(doc.body.textContent, /流程中/);
   setLocale('vi-VN');
