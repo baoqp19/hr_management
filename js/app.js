@@ -18,7 +18,7 @@ import { destroyCharts } from './charts.js';
 import { bindRecruitmentFilters, syncLabel } from './recruitment-ui.js';
 import { configureAuth, isSignedIn, isSigningIn, loginWall, renderPinForm, settingsContent, signOut, refreshAuthUI, restoreSession } from './auth.js';
 import { toast, icon } from './utils.js';
-import { getLocale, setLocale, localize, labels, languageStorageKey } from './i18n.js';
+import { getLocale, setLocale, localize, labels, languageStorageKey, t } from './i18n.js';
 let runtime;
 let sync;
 let pageEnteredAt;
@@ -62,10 +62,14 @@ function updateTaskControls() {
   document.querySelectorAll('[data-action="new-task"], [data-edit-task], [data-complete-task], [data-delete-task]').forEach(button => { button.disabled = blocked; });
 }
 function renderSettings(showLogin = true) {
-  document.querySelector('#settings-content').innerHTML = settingsContent(sync);
+  document.querySelector('#settings-title').textContent = t(runtime.mode === 'demo' ? '示例工作区' : isSignedIn() ? '账户与访问' : '登录');
+  document.querySelector('#settings-content').innerHTML = settingsContent();
   document.querySelector('#sign-out')?.addEventListener('click', () => signOut());
   localize(document.querySelector('#settings-content'));
-  if (showLogin) renderPinForm('pin-settings-login');
+  if (showLogin) {
+    renderPinForm('pin-settings-login');
+    if (document.querySelector('#settings-modal').classList.contains('show')) document.querySelector('#pin-settings-login input:not(:disabled)')?.focus();
+  }
 }
 function showSettings() {
   renderSettings();
@@ -90,6 +94,7 @@ async function start() {
   });
   window.addEventListener('storage', event => { if (event.key === languageStorageKey) setLocale(event.newValue); });
   initTaskActions();
+  document.querySelector('#settings-modal').addEventListener('shown.bs.modal', () => document.querySelector('#pin-settings-login input:not(:disabled)')?.focus());
   try { runtime = await getRuntimeConfig(); }
   catch { runtime = { mode: 'unavailable', accessConfigured: false }; }
   configureTasks(runtime); updateTaskCounts();

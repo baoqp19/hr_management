@@ -1,5 +1,10 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '{count} 位数字': '{count} chữ số', '请输入密码': 'Nhập mật khẩu', '已登录': 'Đã đăng nhập',
+  '可以查看和更新团队数据。': 'Bạn có thể xem và cập nhật dữ liệu của nhóm.',
+  '输入密码即可进入团队工作台。': 'Nhập mật khẩu để vào hệ thống.',
+  '暂时无法登录，请联系管理员。': 'Chưa thể đăng nhập. Vui lòng liên hệ quản trị viên.',
+  '继续浏览': 'Tiếp tục xem', 'VN-HR工作台': 'VN-HR · Hệ thống nhân sự',
   '新增培训': 'Thêm đào tạo', '新增员工关系事项': 'Thêm việc quan hệ nhân viên',
   '输入密码以管理培训及员工关系': 'Nhập mật khẩu để quản lý đào tạo và quan hệ nhân viên',
   '编辑记录': 'Sửa bản ghi', '保存记录': 'Lưu bản ghi', '记录已保存': 'Đã lưu bản ghi',

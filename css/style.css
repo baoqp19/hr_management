@@ -1693,9 +1693,29 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .pin-form input {
   font-size:18px;
   margin-bottom:16px;
+  min-height:52px;
   text-align:center;
-  letter-spacing:.15em
+  letter-spacing:.08em
 }
+
+.pin-label-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px }
+.pin-label-row .form-label { margin:0; color:var(--text); font-weight:700 }
+.pin-label-row > span { font-size:14px; color:#61748d }
+.pin-form input::placeholder { font-size:16px; letter-spacing:normal; color:#71829a }
+.pin-form > .btn,.account-panel-action { min-height:48px; font-size:16px; font-weight:700 }
+.account-dialog { max-width:440px }
+.account-dialog .modal-content { border:1px solid #dbe6f5; border-radius:20px; overflow:hidden }
+.account-dialog .modal-header { border-bottom:0; padding:20px 24px 8px }
+.account-dialog .modal-title { font-weight:700 }
+.account-dialog .modal-body { padding:12px 28px 28px }
+.account-panel { text-align:center }
+.account-mark { display:grid; place-items:center; width:64px; height:64px; margin:0 auto 16px; border-radius:18px; background:#eaf4ff; color:var(--blue); font-size:30px }
+.account-panel h3 { margin:0 0 8px; color:var(--text); font-size:22px; font-weight:700 }
+.account-panel > p { color:#61748d; font-size:16px; line-height:1.6; margin:0 }
+.account-panel .pin-form { max-width:none; margin:24px 0 0 }
+.account-panel > .auth-feedback { text-align:left; margin:20px 0 0; justify-content:flex-start }
+.account-panel-action { margin-top:24px }
+.account-cancel { margin-top:12px; min-height:44px; font-weight:600 }
 
 .sr-chart-summary {
   font-size:12px;
