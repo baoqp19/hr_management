@@ -73,10 +73,10 @@ h3 {
   position:fixed;
   inset:0 auto 0 0;
   width:var(--sidebar);
-  background:#326B73;
-  border-right:1px solid #5b8c92;
-  box-shadow:4px 0 20px rgb(28 70 77 / 14%);
-  color:#f4fbfb;
+  background:#2878B5;
+  border-right:1px solid #5797c7;
+  box-shadow:4px 0 20px rgb(28 78 120 / 14%);
+  color:#ffffff;
   font-weight:700;
   display:flex;
   flex-direction:column;
@@ -108,47 +108,15 @@ h3 {
   font-size:9px;
   font-weight:700;
   letter-spacing:2.1px;
-  color:#dcebed;
+  color:#ffffff;
   margin-top:6px
 }
 
-.workspace-label {
-  margin:31px 5px 25px;
-  padding:13px 7px;
-  border-top:1px solid #5b8c92;
-  border-bottom:1px solid #5b8c92;
-  display:flex;
-  gap:10px;
-  align-items:center;
-  font-size:14px
-}
-
-.workspace-label small {
-  display:block;
-  font-size:12px;
-  color:#dcebed;
-  margin-top:1px
-}
-
-.workspace-label>.bi {
-  margin-left:auto;
-  font-size:14px;
-  color:#cdf2dd
-}
-
-.workspace-mark {
-  background:#ffffff;
-  border:1px solid #b8cfea;
-  padding:3px 5px;
-  border-radius:5px;
-  color:#24565e;
-  font-size:12px;
-  letter-spacing:1px
-}
+.sidebar > .nav-caption { margin-top:28px }
 
 .nav-caption {
   font-size:12px;
-  color:#dcebed;
+  color:#ffffff;
   padding:0 16px;
   margin-bottom:10px;
   letter-spacing:1.2px
@@ -199,13 +167,13 @@ h3 {
 
 .nav-item:hover {
   color:#fff;
-  background:#407b83
+  background:#236ca3
 }
 
 .nav-item.active {
-  background:#e3f3f0;
-  color:#204e55;
-  box-shadow:0 4px 12px rgb(18 58 64 / 18%)
+  background:#e8f3ff;
+  color:#1b4f78;
+  box-shadow:0 4px 12px rgb(18 64 104 / 18%)
 }
 
 .nav-chevron {
@@ -216,7 +184,7 @@ h3 {
 .nav-count {
   font-size:12px;
   background:#ffffff;
-  color:#24565e;
+  color:#215a84;
   padding:0 7px;
   border-radius:5px;
   margin-left:auto
@@ -239,33 +207,33 @@ h3 {
   margin:3px 0;
   font-size:14px;
   font-weight:700;
-  color:#f4fbfb;
+  color:#ffffff;
   border-radius:6px
 }
 
 .sub-nav a:hover,.sub-nav a.active {
-  color:#204e55;
-  background:#e3f3f0
+  color:#1b4f78;
+  background:#e8f3ff
 }
 
 .sub-line {
   width:6px;
   height:6px;
-  border:1px solid #dcebed;
+  border:1px solid #ffffff;
   border-radius:50%;
   margin-left:10px
 }
 
 .sub-nav a.active .sub-line {
-  background:#326B73;
-  border-color:#326B73
+  background:#2878B5;
+  border-color:#2878B5
 }
 
 .nav-tag {
   font-size:10px;
   letter-spacing:.7px;
   margin-left:auto;
-  color:#dcebed
+  color:#ffffff
 }
 
 .sidebar-bottom {
@@ -278,7 +246,7 @@ h3 {
   gap:10px;
   padding:16px 11px 19px;
   font-size:12px;
-  color:#edf7f7
+  color:#ffffff
 }
 
 .sidebar-note>i {
@@ -288,7 +256,7 @@ h3 {
 
 .sidebar-note small {
   display:block;
-  color:#dcebed;
+  color:#ffffff;
   font-size:11px;
   margin-top:5px
 }
@@ -297,7 +265,7 @@ h3 {
   display:flex;
   align-items:center;
   gap:10px;
-  border-top:1px solid #5b8c92;
+  border-top:1px solid #5797c7;
   padding:20px 7px;
   margin-top:10px
 }
@@ -314,7 +282,7 @@ h3 {
 
 .profile small {
   font-size:11px;
-  color:#dcebed
+  color:#ffffff
 }
 
 .profile .icon-button {
@@ -336,15 +304,15 @@ h3 {
 
 .profile>.avatar {
   background:#ffffff;
-  color:#24565e;
+  color:#215a84;
   border:1px solid #b8cfea
 }
 
-.nav-item.active:hover { color:#204e55; background:#e3f3f0 }
-.sidebar .icon-button.light { color:#edf7f7 }
-.sidebar .icon-button.light:hover { color:#fff; background:#407b83 }
+.nav-item.active:hover { color:#1b4f78; background:#e8f3ff }
+.sidebar .icon-button.light { color:#ffffff }
+.sidebar .icon-button.light:hover { color:#fff; background:#236ca3 }
 
-.sub-nav a:is(:hover,.active) .nav-tag { color:#24565e }
+.sub-nav a:is(:hover,.active) .nav-tag { color:#215a84 }
 
 .app-shell {
   margin-left:var(--sidebar);

@@ -42,9 +42,10 @@ export function staffingRates(row) {
   return { cn: divide(row?.cnAssigned, row?.cnBudget), vn: divide(row?.vnActive, row?.vnBudget) };
 }
 
-export function latestStaffingRates(periods, groupId) {
+export function latestStaffingRates(periods, groupId, throughDate) {
   const latest = { cn: { value: null, period: null }, vn: { value: null, period: null } };
-  const newestFirst = [...periods].sort((a, b) => b.startDate.localeCompare(a.startDate));
+  const newestFirst = periods.filter(period => !throughDate || period.startDate <= throughDate)
+    .sort((a, b) => b.startDate.localeCompare(a.startDate));
   for (const period of newestFirst) {
     const rates = staffingRates(period.groups[groupId]);
     for (const field of ['cn', 'vn']) {

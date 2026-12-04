@@ -87,7 +87,7 @@ File Excel cục bộ dùng để đối chiếu định dạng. Đồng bộ th
 
 ### Biên chế Trung – Việt trong IDL
 
-Bảng biên chế giữ số liệu tháng 1–11 từ ảnh, gồm tổng 越南立铠 và BU1, BU3, 周边; tháng 12 để trống cho nhập tay. Ba thẻ bộ phận phía trên tính **中干满编率 = 派驻 ÷ 编制 × 100%** và **越干满编率 = 在职 ÷ 编制 × 100%** theo tháng được chọn. Tỷ lệ vượt 100% giữ nguyên; thiếu số hoặc mẫu số bằng 0 hiện `—`. Tỷ lệ Trung–Việt lịch sử giữ nguyên từ ảnh; tháng nhập mới tính 越干在职 ÷ 中干派驻.
+Bảng biên chế giữ số liệu tháng 1–11 từ ảnh, gồm tổng 越南立铠 và BU1, BU3, 周边; tháng 12 để trống cho nhập tay. Ba thẻ bộ phận phía trên tính **中干满编率 = 派驻 ÷ 编制 × 100%** và **越干满编率 = 在职 ÷ 编制 × 100%** theo tháng được chọn; đổi tháng sẽ cập nhật cả tỷ lệ và thanh hiển thị. Nếu tháng đó thiếu số hoặc mẫu số bằng 0, từng tỷ lệ dùng cặp số liệu đầy đủ gần nhất trước đó và ghi rõ tháng nguồn; không lấy dữ liệu của tháng sau. Nếu không có kỳ tính được thì hiện `—`. Tỷ lệ vượt 100% giữ nguyên. Tỷ lệ Trung–Việt lịch sử giữ nguyên từ ảnh; tháng nhập mới tính 越干在职 ÷ 中干派驻.
 
 Chọn bất kỳ tháng nào rồi **Sửa số liệu kỳ này**, hoặc **Thêm kỳ số liệu** để nhập tháng mới. Các tháng 1–11 cũng sửa được; biểu mẫu điền sẵn số gốc, bản đã lưu thay thế đúng cột tháng tương ứng khi mở lại. Năm của bảng tham chiếu cố định là 2026 để bản chỉnh sửa không bị tách sang năm khác khi qua năm mới. Bản live lưu chung bằng API `/api/staffing` tại Firebase `/vnhr/staffingPeriods`, dùng cấu hình và phiên mật khẩu hiện có; không ghi vào Google Sheets. Nút làm mới tải lại dữ liệu đã lưu và kiểm tra phiên bản ngăn ghi đè khi hai người cùng sửa. Bản demo lưu riêng tại LocalStorage `vnhr.demo.staffing.v1`. Dòng tổng nhập riêng, không tự cộng lại các số liệu lịch sử trong ảnh.
 

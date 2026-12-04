@@ -27,7 +27,6 @@ html[lang="vi-VN"] .completion-legend { gap: 15px; flex-wrap: wrap; }
 html[lang="vi-VN"] .completion-legend > div { white-space: normal; text-align: center; }
 html[lang="vi-VN"] .completion-center span { max-width: 100px; text-align: center; line-height: 1.4; }
 html[lang="vi-VN"] .nav-item { line-height: 1.5; }
-html[lang="vi-VN"] .workspace-label > div { min-width: 0; }
 html[lang="vi-VN"] .profile > div { min-width: 0; }
 html[lang="vi-VN"] .profile strong { overflow-wrap: anywhere; }
 @media (max-width: 1250px) {

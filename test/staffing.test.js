@@ -8,6 +8,7 @@ import { StaffingStore, staffingStore } from '../js/staffing-store.js';
 import { createStaffingDatabase, createStaffingHandler } from '../server/staffing-handler.js';
 import { HttpError } from '../server/auth.js';
 import { setLocale, localize } from '../js/i18n.js';
+import { percent } from '../js/utils.js';
 
 const input = () => ({ id: 'month-2026-12-01', type: 'month', startDate: '2026-12-01', revision: null,
   groups: Object.fromEntries(staffingGroups.map(group => [group.id, Object.fromEntries(staffingFields.map((field, i) => [field, [100, 80, 20, 120, 108][i]]))])),
@@ -79,10 +80,12 @@ test('latest staffing rates use complete same-month pairs per group, preserving 
   assert.deepEqual(rates.vn, { value:0, period:december });
   assert.deepEqual(latestStaffingRates(periods, 'bu3').cn, { value:.8, period:november });
   assert.deepEqual(latestStaffingRates(periods, 'missing').vn, { value:null, period:null });
+  assert.deepEqual(latestStaffingRates(periods, 'bu1', '2026-11-01').vn, { value:.9, period:november });
+  assert.deepEqual(latestStaffingRates(periods, 'bu1', '2026-10-01').cn, { value:null, period:null });
   assert.equal(periods[0], december);
 });
 
-test('staffing cards retain the latest rates for blank or partial months and update after saving and refresh', async () => {
+test('staffing cards follow the selected month, fall back only to earlier complete pairs, and update after saving and refresh', async () => {
   const originalDocument = globalThis.document;
   const originalStorage = globalThis.localStorage;
   const storage = new Map();
@@ -114,8 +117,18 @@ test('staffing cards retain the latest rates for blank or partial months and upd
     assert.match(rate(1, 'blue').querySelector('small').textContent, /11/);
     const historical = document.querySelector('[data-staffing-period]');
     historical.querySelector('[value="month-2026-01-01"]').selected = true; historical.dispatchEvent(new DOMEvent('change'));
-    assert.equal(rate(0, 'purple').querySelector('strong').textContent, '90%');
+    assert.equal(rate(0, 'purple').querySelector('strong').textContent, percent(staffingRates(staffingHistory[0].groups.bu1).vn));
+    assert.equal(rate(0, 'purple').querySelector('small').textContent, '2026年1月');
     assert.equal(document.querySelectorAll('.staffing-table thead .is-current')[0].textContent, '2026年1月');
+    const july = document.querySelector('[data-staffing-period]');
+    july.querySelector('[value="month-2026-07-01"]').selected = true; july.dispatchEvent(new DOMEvent('change'));
+    for (const [index, group] of ['bu1', 'bu3', 'peripheral'].entries()) {
+      const expected = staffingRates(staffingHistory[6].groups[group]);
+      assert.equal(rate(index, 'blue').querySelector('strong').textContent, percent(expected.cn));
+      assert.equal(rate(index, 'purple').querySelector('strong').textContent, percent(expected.vn));
+      assert.equal(rate(index, 'purple').querySelector('small').textContent, '2026年7月');
+      assert.equal(document.querySelectorAll('.staffing-rate-heading small')[index].textContent, '2026年7月');
+    }
   } finally {
     document.body.innerHTML = ''; clearStaffing();
     if (originalDocument === undefined) delete globalThis.document; else globalThis.document = originalDocument;
