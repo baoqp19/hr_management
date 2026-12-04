@@ -73,8 +73,10 @@ h3 {
   position:fixed;
   inset:0 auto 0 0;
   width:var(--sidebar);
-  background:var(--navy);
-  color:#d0dbeb;
+  background:#326B73;
+  border-right:1px solid #5b8c92;
+  box-shadow:4px 0 20px rgb(28 70 77 / 14%);
+  color:#f4fbfb;
   font-weight:700;
   display:flex;
   flex-direction:column;
@@ -85,10 +87,10 @@ h3 {
 
 .brand {
   display:flex;
-  gap:11px;
+  gap:9px;
   align-items:center;
-  padding:0 9px;
-  color:white;
+  padding:0 3px;
+  color:#ffffff;
   font-weight:750;
   font-size:21px;
   line-height:1.25;
@@ -106,15 +108,15 @@ h3 {
   font-size:9px;
   font-weight:700;
   letter-spacing:2.1px;
-  color:#8196b3;
+  color:#dcebed;
   margin-top:6px
 }
 
 .workspace-label {
   margin:31px 5px 25px;
   padding:13px 7px;
-  border-top:1px solid #ffffff0e;
-  border-bottom:1px solid #ffffff0e;
+  border-top:1px solid #5b8c92;
+  border-bottom:1px solid #5b8c92;
   display:flex;
   gap:10px;
   align-items:center;
@@ -124,29 +126,29 @@ h3 {
 .workspace-label small {
   display:block;
   font-size:12px;
-  color:#8295af;
+  color:#dcebed;
   margin-top:1px
 }
 
 .workspace-label>.bi {
   margin-left:auto;
   font-size:14px;
-  color:#6f8caf
+  color:#cdf2dd
 }
 
 .workspace-mark {
-  background:#29415f;
-  border:1px solid #3d526d;
+  background:#ffffff;
+  border:1px solid #b8cfea;
   padding:3px 5px;
   border-radius:5px;
-  color:#c4d7ef;
+  color:#24565e;
   font-size:12px;
   letter-spacing:1px
 }
 
 .nav-caption {
   font-size:12px;
-  color:#7086a3;
+  color:#dcebed;
   padding:0 16px;
   margin-bottom:10px;
   letter-spacing:1.2px
@@ -159,7 +161,7 @@ h3 {
 .nav-item {
   width:100%;
   border:0;
-  color:#afc0d5;
+  color:#ffffff;
   background:transparent;
   display:flex;
   align-items:center;
@@ -180,27 +182,30 @@ h3 {
 .nav-item > .bi:not(.nav-chevron) {
   display:grid;
   place-items:center;
-  width:32px;
-  height:32px;
+  width:36px;
+  height:36px;
   flex-shrink:0;
   border-radius:9px;
-  background:#eaf4ff;
-  color:#287ee1
+  background:#ffffff;
+  color:#175fae;
+  border:1px solid #b8cfea;
+  box-shadow:0 2px 5px rgb(45 85 140 / 9%);
+  font-size:20px
 }
 
-.nav-item[href="#training"] > .bi { background:#eee9ff; color:#8a67df }
-.nav-item[href="#relations"] > .bi { background:#e4f8f3; color:#159e7c }
-.nav-item[href="#tasks"] > .bi { background:#fff3d9; color:#ce901d }
+.nav-item[href="#training"] > .bi { background:#f5f0ff; color:#7043bb; border-color:#d4c1ef }
+.nav-item[href="#relations"] > .bi { background:#edfcf5; color:#127657; border-color:#b2dfcf }
+.nav-item[href="#tasks"] > .bi { background:#fff8e5; color:#93610a; border-color:#e8ce8c }
 
 .nav-item:hover {
   color:#fff;
-  background:#ffffff08
+  background:#407b83
 }
 
 .nav-item.active {
-  background:var(--blue);
-  color:#fff;
-  box-shadow:0 4px 12px #00000013
+  background:#e3f3f0;
+  color:#204e55;
+  box-shadow:0 4px 12px rgb(18 58 64 / 18%)
 }
 
 .nav-chevron {
@@ -210,14 +215,16 @@ h3 {
 
 .nav-count {
   font-size:12px;
-  background:#2b4262;
+  background:#ffffff;
+  color:#24565e;
   padding:0 7px;
   border-radius:5px;
   margin-left:auto
 }
 
 .active .nav-count {
-  background:#ffffff29
+  background:#ffffff;
+  color:#175fae
 }
 
 .sub-nav {
@@ -232,33 +239,33 @@ h3 {
   margin:3px 0;
   font-size:14px;
   font-weight:700;
-  color:#9eb0c8;
+  color:#f4fbfb;
   border-radius:6px
 }
 
 .sub-nav a:hover,.sub-nav a.active {
-  color:#9dc3ff;
-  background:#203858
+  color:#204e55;
+  background:#e3f3f0
 }
 
 .sub-line {
   width:6px;
   height:6px;
-  border:1px solid #6b85a6;
+  border:1px solid #dcebed;
   border-radius:50%;
   margin-left:10px
 }
 
 .sub-nav a.active .sub-line {
-  background:#74a9ff;
-  border-color:#74a9ff
+  background:#326B73;
+  border-color:#326B73
 }
 
 .nav-tag {
   font-size:10px;
   letter-spacing:.7px;
   margin-left:auto;
-  color:#6e87a9
+  color:#dcebed
 }
 
 .sidebar-bottom {
@@ -271,17 +278,17 @@ h3 {
   gap:10px;
   padding:16px 11px 19px;
   font-size:12px;
-  color:#9bb0cb
+  color:#edf7f7
 }
 
 .sidebar-note>i {
   font-size:21px;
-  color:#6e91c5
+  color:#d0ebee
 }
 
 .sidebar-note small {
   display:block;
-  color:#6a819f;
+  color:#dcebed;
   font-size:11px;
   margin-top:5px
 }
@@ -290,7 +297,7 @@ h3 {
   display:flex;
   align-items:center;
   gap:10px;
-  border-top:1px solid #ffffff13;
+  border-top:1px solid #5b8c92;
   padding:20px 7px;
   margin-top:10px
 }
@@ -298,16 +305,16 @@ h3 {
 .profile strong {
   font-size:13px;
   display:block;
-  color:#dce5f2;
+  color:#ffffff;
   font-weight:700
 }
 
-.brand img { width:42px; height:42px; object-fit:contain; flex-shrink:0 }
+.brand img { width:56px; height:56px; padding:3px; object-fit:contain; flex-shrink:0; background:#fff; border:1px solid #b8cfea; border-radius:12px; box-shadow:0 3px 9px rgb(45 85 140 / 14%) }
 .sidebar .avatar { font-weight:700 }
 
 .profile small {
   font-size:11px;
-  color:#7990ae
+  color:#dcebed
 }
 
 .profile .icon-button {
@@ -328,10 +335,16 @@ h3 {
 }
 
 .profile>.avatar {
-  background:#2c4565;
-  color:#c6ddf7;
-  border:1px solid #425b79
+  background:#ffffff;
+  color:#24565e;
+  border:1px solid #b8cfea
 }
+
+.nav-item.active:hover { color:#204e55; background:#e3f3f0 }
+.sidebar .icon-button.light { color:#edf7f7 }
+.sidebar .icon-button.light:hover { color:#fff; background:#407b83 }
+
+.sub-nav a:is(:hover,.active) .nav-tag { color:#24565e }
 
 .app-shell {
   margin-left:var(--sidebar);
