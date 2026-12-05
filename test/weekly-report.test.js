@@ -109,7 +109,8 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,1);
     assert.match(document.querySelector('[data-completed-entry]').textContent,/<script>bad<\/script>/);
     assert.equal(document.querySelector('script'),null);
-    assert.match(document.querySelector('[data-overview="idl"]').textContent,/Lũy kế mới nhất/);
+    assert.equal(document.querySelector('.dashboard-overview .module-foot'),null);
+    for (const key of ['dl','idl','training','relations']) assert.equal(document.querySelector(`[data-overview="${key}"] small`),null);
     assert.equal(document.querySelector('.weekly-report-heading'),null);
     assert.equal(document.querySelector('.weekly-metrics-grid'),null);
     assert.equal(document.querySelector('.weekly-work-counts'),null);
