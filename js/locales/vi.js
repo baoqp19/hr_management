@@ -1,5 +1,6 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '工作与活动按所选报告周显示。': 'Công việc và hoạt động hiển thị theo tuần đã chọn.',
   '全部记录': 'Tất cả bản ghi', '最新累计': 'Lũy kế mới nhất',
   '人力资源周报': 'Báo cáo nhân sự tuần', '每周工作与人力报告': 'Báo cáo công việc và nhân lực trong tuần',
   '报告查看日期': 'Ngày xem báo cáo', '报告截图模式': 'Chế độ chụp báo cáo', '退出截图模式': 'Thoát chế độ chụp',

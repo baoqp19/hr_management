@@ -159,7 +159,7 @@ test('DL weekly UI and charts share week/BU filters, expose incomplete coverage 
     assert.match(document.body.textContent,/Nghỉ việc trong tuần/);
     assert.equal(/\p{Script=Han}/u.test(document.body.textContent),false);
     const dashboard=parseHTML(`<html><body>${renderDashboard(sync,{asOf:'2026-12-05'})}</body></html>`).document;
-    assert.deepEqual([...dashboard.querySelectorAll('[data-weekly-dl="合计"] td')].map(node=>node.textContent),['2.959','2.896','69','71','97,9%']);
+    assert.deepEqual([...dashboard.querySelectorAll('[data-overview="dl"] .module-data strong')].map(node=>node.textContent),['2.896','69']);
   } finally {
     setLocale('zh-CN'); document.querySelector('#reset-recruit-filters')?.click(); destroyCharts();
     if(original.document===undefined)delete globalThis.document;else globalThis.document=original.document;

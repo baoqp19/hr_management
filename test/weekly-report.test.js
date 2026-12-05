@@ -109,20 +109,19 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,1);
     assert.match(document.querySelector('[data-completed-entry]').textContent,/<script>bad<\/script>/);
     assert.equal(document.querySelector('script'),null);
-    assert.match(document.querySelector('.weekly-idl').textContent,/lũy kế mới nhất/);
-    assert.equal(document.querySelector('[data-weekly-case="consultations"]').textContent,'1');
-    assert.equal(document.querySelector('[data-weekly-case="exceptions"]').textContent,'2');
-    assert.match(document.querySelector('[data-weekly-count="cases"]').textContent,/Tư vấn trong tuần/);
-    assert.match(document.querySelector('[data-weekly-count="cases"]').textContent,/Bất thường trong tuần/);
+    assert.match(document.querySelector('[data-overview="idl"]').textContent,/Lũy kế mới nhất/);
+    assert.equal(document.querySelector('.weekly-report-heading'),null);
+    assert.equal(document.querySelector('.weekly-metrics-grid'),null);
+    assert.equal(document.querySelector('.weekly-work-counts'),null);
+    assert.equal(document.querySelector('#completed-activities-title').textContent,'Hoạt động trong tuần');
+    assert.ok(document.querySelector('.weekly-work'));
     choose('2026-12-05');
     assert.equal(document.querySelectorAll('[data-overview]').length,5);
     assert.deepEqual(overviewValues('cases'),['0','0']);
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['3','2']);
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,0);
-    assert.equal(document.querySelector('[data-weekly-count="training"] strong').textContent,'0');
-    assert.deepEqual([...document.querySelectorAll('[data-weekly-case]')].map(node=>node.textContent),['0','0']);
-    assert.equal(document.querySelector('[data-weekly-dl="合计"] [data-metric="active"]').textContent,'2.899');
+    assert.deepEqual(overviewValues('dl'),['2.899','2']);
     document.querySelector('[data-report-capture]').click();
     assert.equal(document.body.classList.contains('weekly-report-capture'),true);
     // A data refresh must preserve capture mode.
@@ -136,10 +135,8 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     render();document.querySelector('[data-report-refresh]').click();
     await new Promise(resolve=>setImmediate(resolve));assert.equal(reads,2);
     moduleStore.loaded=false;moduleStore.status='error';moduleStore.error='NETWORK';render();
-    assert.equal(document.querySelector('[data-weekly-count="training"] strong').textContent,'—');
     assert.deepEqual(overviewValues('training'),['—','—']);
     assert.deepEqual(overviewValues('cases'),['—','—']);
-    assert.deepEqual([...document.querySelectorAll('[data-weekly-case]')].map(node=>node.textContent),['—','—']);
     assert.match(document.querySelector('.weekly-report-footer').textContent,/Đồng bộ thất bại/);
   } finally {
     setLocale('zh-CN');Object.assign(moduleStore,store);updateReportCapture(false);
