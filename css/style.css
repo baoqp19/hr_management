@@ -2001,7 +2001,7 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 }
 
 /* Report image export uses a frozen copy; the live dashboard keeps syncing. */
-.report-export-stage { position:fixed; left:-100000px; top:0; width:1600px; padding:24px; box-sizing:border-box; background:#f0f5ff; color:#22344d; font-family:Inter,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif; font-size:16px; line-height:1.6; pointer-events:none; z-index:-1 }
+.report-export-stage { position:fixed; left:0; top:0; width:1600px; padding:24px; box-sizing:border-box; background:#f0f5ff; color:#22344d; font-family:Inter,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif; font-size:16px; line-height:1.6; pointer-events:none; z-index:-1 }
 .report-export-period { font-size:16px; font-weight:650; color:#426887; margin-bottom:14px }
 .report-export-stage * { animation:none!important; transition:none!important; caret-color:transparent }
 .report-export-stage .module-grid.dashboard-overview-grid { grid-template-columns:repeat(5,minmax(0,1fr))!important }

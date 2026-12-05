@@ -86,7 +86,7 @@ export async function downloadReportImage(source,{
     const height=Math.ceil(Math.max(job.stage.scrollHeight,job.stage.getBoundingClientRect().height));
     const blob=await renderImage(job.stage,{
       ...reportImageSize(width,height),backgroundColor:'#f0f5ff',fontEmbedCSS,skipAutoScale:true,
-      style:{position:'relative',left:'0',top:'0',margin:'0',transform:'none'},
+      style:{position:'relative',left:'0',top:'0',margin:'0',transform:'none',zIndex:'0'},
     });
     if (!active()) return false;
     if (!blob || !blob.size || blob.type !== 'image/png') throw new Error('REPORT_IMAGE_FAILED');
