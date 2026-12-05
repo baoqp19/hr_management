@@ -3,7 +3,9 @@ import { dlGroups, dlMetrics, sumDL, dlRate } from '../js/dl-weekly-data.js';
 
 const clean = value => String(value ?? '').normalize('NFKC').trim();
 const groupLabel = value => clean(value).toUpperCase().replace(/\s/g, '');
-const metricFields = { '编制': 'budget', '在职': 'active', '需求': 'demand', '入职': 'newHires', '离职': 'resignations' };
+// Weekly hires use the source's actual arrivals: BU1 labels the row 实际入职,
+// while BU3 labels it 实际. Raw 入职 and 放弃 are not hiring totals.
+const metricFields = { '编制': 'budget', '在职': 'active', '需求': 'demand', '实际入职': 'newHires', '实际': 'newHires', '离职': 'resignations' };
 
 export function isDLCrosstab(values, config) {
   const header = values?.[(config.headerRow || 1) - 1];

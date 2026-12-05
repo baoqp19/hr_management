@@ -21,6 +21,7 @@ const values = [
   ['','在职','',918,918,918,920,918,915],
   ['','需求','',0,0,0,0,0,0,0],
   ['','入职','',0,0,0,0,0,0,0],
+  ['','实际入职','',0,0,0,0,0,0,0],
   ['','离职','',0,0,1,0,1,3],
   ['BU3','编制','',2.019,2.019,2.019,2.019,2.019,2.019,2.019],
   ['','在职','',2012,2018,2018,1995,1986,1981],
@@ -33,6 +34,7 @@ const values = [
   ['','在职','',2930,2936,2936,2915,2904,2896,0],
   ['','入职','',9,0,29,20,9,2,0],
   ['','离职','',1,2,4,36,18,10,0],
+  ['','实际','',999,999,999,999,999,999,999],
 ];
 const mapped = () => mapSheet(values, config);
 const response = () => ({setHeader(){},status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;}});
@@ -70,17 +72,17 @@ test('weekly DL flows sum Saturday–Friday inclusively while stock metrics use 
   const report=dlWeeklyReport(mapped().records,{asOf:'2026-12-05'});
   assert.equal(report.start,'2026-11-28'); assert.equal(report.end,'2026-12-04');
   assert.equal(report.snapshotDate,'2026-12-03');
-  assert.deepEqual(report.groups.map(row=>[row.newHires,row.resignations]),[[0,5],[69,66]]);
-  assert.equal(report.total.newHires,69); assert.equal(report.total.resignations,71);
+  assert.deepEqual(report.groups.map(row=>[row.newHires,row.resignations]),[[0,5],[44,66]]);
+  assert.equal(report.total.newHires,44); assert.equal(report.total.resignations,71);
   assert.equal(report.total.budget,2959); assert.equal(report.total.active,2896);
   assert.equal(report.total.newHiresDays,7); assert.equal(report.total.resignationsDays,6);
-  // 入职 is 69, rather than 44 after subtracting 放弃, and snapshot stocks are not summed across days.
-  assert.equal(report.newHires.reduce((sum,value)=>sum+value,0),69);
+  // Use actual arrivals supplied by the source; stock metrics are not summed across days.
+  assert.equal(report.newHires.reduce((sum,value)=>sum+value,0),44);
   assert.equal(report.resignations.at(-1),null);
   const previous={...mapped().records[0],date:'2026-11-27',newHires:999,resignations:999};
   const next={...mapped().records[0],date:'2026-12-05',newHires:888,resignations:888};
   const bounded=dlWeeklyReport([...mapped().records,previous,next],{week:'2026-11-28',asOf:'2026-12-05'});
-  assert.equal(bounded.total.newHires,69); assert.equal(bounded.total.resignations,71);
+  assert.equal(bounded.total.newHires,44); assert.equal(bounded.total.resignations,71);
 });
 
 test('DL handles live week changes, missing days, true zeroes, incomplete BU data and zero budgets without inventing values', () => {
@@ -88,7 +90,7 @@ test('DL handles live week changes, missing days, true zeroes, incomplete BU dat
   const empty=dlWeeklyReport(records,{week:'2026-12-05',asOf:'2026-12-05'});
   assert.equal(empty.total.active,null); assert.equal(empty.total.newHires,null);
   const partial=dlWeeklyReport(records,{asOf:'2026-11-30'});
-  assert.equal(partial.total.newHires,38); assert.equal(partial.total.resignations,7);
+  assert.equal(partial.total.newHires,22); assert.equal(partial.total.resignations,7);
   assert.equal(partial.total.newHiresDays,3); assert.equal(partial.newHires[3],null);
   const zero=records.filter(row=>!row.isTotal).map(row=>({...row,budget:0,active:0,newHires:0,resignations:0}));
   const report=dlWeeklyReport(zero,{asOf:'2026-12-04'});
@@ -105,12 +107,35 @@ test('DL handles live week changes, missing days, true zeroes, incomplete BU dat
 });
 
 test('DL rejects duplicate metrics and keeps unexpected fractional or invalid counts missing', () => {
-  assert.throws(()=>mapSheet([...values,['BU1','入职','',1]],config),/AMBIGUOUS_DL_METRIC/);
-  const invalid=structuredClone(values); invalid[8][3]=2.02; invalid[11][3]='private text';
+  assert.throws(()=>mapSheet([...values,['BU1','实际入职','',1]],config),/AMBIGUOUS_DL_METRIC/);
+  assert.throws(()=>mapSheet([...values,['BU3','实际入职','',1]],config),/AMBIGUOUS_DL_METRIC/);
+  const invalid=structuredClone(values);
+  invalid.find(row=>row[0]==='BU3'&&row[1]==='编制')[3]=2.02;
+  invalid.find(row=>row[1]==='实际')[3]='private text';
   const result=mapSheet(invalid,config);
   assert.equal(result.records[1].budget,null); assert.equal(result.records[1].newHires,null);
   assert.ok(result.warnings.includes('INVALID_budget')); assert.ok(result.warnings.includes('INVALID_newHires'));
   assert.equal(JSON.stringify(result).includes('private text'),false);
+});
+
+test('DL reads actual arrivals directly, ignores raw hires, preserves zero and never falls back when actual values are missing',()=>{
+  const source=structuredClone(values);
+  source.find(row=>row[1]==='入职')[3]=500;
+  source.find(row=>row[1]==='实际入职')[3]=3;
+  source.find(row=>row[1]==='实际')[3]=11;
+  const report=dlWeeklyReport(mapSheet(source,config).records,{asOf:'2026-12-05'});
+  assert.equal(report.groups[0].newHires,3);
+  assert.equal(report.groups[1].newHires,46);
+  assert.equal(report.total.newHires,49);
+  assert.equal(report.total.active,2896);
+  const zeroDay=mapSheet(source,config).records.filter(row=>row.date==='2026-11-29');
+  assert.deepEqual(zeroDay.map(row=>row.newHires),[0,0,0]);
+  source.find(row=>row[1]==='实际')[3]='';
+  const blankDay=mapSheet(source,config).records.filter(row=>row.date==='2026-11-28');
+  assert.deepEqual(blankDay.map(row=>row.newHires),[3,null,null]);
+  const missing=mapSheet(source.filter(row=>row[1]!=='实际入职'),config);
+  assert.ok(missing.warnings.includes('UNMAPPED_newHires'));
+  assert.equal(dlWeeklyReport(missing.records,{asOf:'2026-12-05'}).total.newHires,null);
 });
 
 test('authorized DL API reads 人力 and returns validated weekly metrics without private source fields', async () => {
@@ -143,7 +168,7 @@ test('DL weekly UI and charts share week/BU filters, expose incomplete coverage 
     assert.equal(document.querySelector('[data-dl-group="合计"] [data-dl-metric="active"]').textContent,'2,896');
     assert.match(document.querySelector('[data-dl-group="合计"]').textContent,/97.9%/);
     assert.match(document.body.textContent,/6\/7/);
-    assert.deepEqual(chartConfigs.get('dl-weekly-flows').data.datasets[0].data,[9,0,29,20,9,2,0]);
+    assert.deepEqual(chartConfigs.get('dl-weekly-flows').data.datasets[0].data,[9,0,13,13,7,2,0]);
     assert.deepEqual(chartConfigs.get('dl-weekly-flows').data.datasets[1].data,[1,2,4,36,18,10,null]);
     choose('group','BU1');
     assert.equal(document.querySelectorAll('[data-dl-group]').length,1);
@@ -159,7 +184,7 @@ test('DL weekly UI and charts share week/BU filters, expose incomplete coverage 
     assert.match(document.body.textContent,/Nghỉ việc trong tuần/);
     assert.equal(/\p{Script=Han}/u.test(document.body.textContent),false);
     const dashboard=parseHTML(`<html><body>${renderDashboard(sync,{asOf:'2026-12-05'})}</body></html>`).document;
-    assert.deepEqual([...dashboard.querySelectorAll('[data-overview="dl"] .module-data strong')].map(node=>node.textContent),['2.896','69']);
+    assert.deepEqual([...dashboard.querySelectorAll('[data-overview="dl"] .module-data strong')].map(node=>node.textContent),['2.896','44']);
   } finally {
     setLocale('zh-CN'); document.querySelector('#reset-recruit-filters')?.click(); destroyCharts();
     if(original.document===undefined)delete globalThis.document;else globalThis.document=original.document;
