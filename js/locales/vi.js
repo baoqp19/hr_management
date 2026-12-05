@@ -88,6 +88,7 @@ export const vi = {
   '(目标 1:{target})': '(Mục tiêu 1:{target})', '周数据 · {date}': 'Tuần · {date}',
   '请至少录入一个有效整数，空白可保留。': 'Hãy nhập ít nhất một số nguyên hợp lệ; có thể để trống ô chưa có dữ liệu.',
   '中越人员编制': 'Biên chế nhân sự Trung – Việt', '中越人员编制明细': 'Bảng biên chế nhân sự Trung – Việt',
+  '展开明细': 'Xem chi tiết', '收起明细': 'Thu gọn',
   '中越': 'Trung – Việt', '详情': 'Chi tiết', '中干': 'Trung cán', '越干': 'Việt cán',
   '派驻': 'Phái trú', '出差': 'Công tác', '满编率': 'Tỷ lệ đủ biên chế',
   '最新可用数据': 'Số liệu đầy đủ gần nhất',

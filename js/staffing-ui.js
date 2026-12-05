@@ -6,6 +6,7 @@ import { t, getLocale, localize } from './i18n.js';
 import { escapeHtml as e, icon, iconBadge, animatedNumber, number, percent } from './utils.js';
 
 let selectedId = '';
+let historyExpanded = false;
 let draft = null;
 let message = '';
 let mode;
@@ -137,10 +138,23 @@ function errorText() {
   return t('暂时无法读取或保存手动数据，请重试。');
 }
 
+function historyPanel(period) {
+  return `<section class="panel"><div class="panel-head">
+    <h2>${iconBadge('table')}${t('中越人员编制明细')}</h2>
+    <div class="staffing-actions">
+      <button class="btn btn-light" data-staffing-history-toggle aria-expanded="${historyExpanded}" aria-controls="staffing-history-detail">${icon(historyExpanded ? 'chevron-up' : 'chevron-down')}${t(historyExpanded ? '收起明细' : '展开明细')}</button>
+      <button class="btn btn-primary staffing-edit-button" data-staffing-edit ${staffingStore.status !== 'ready' ? 'disabled' : ''}>${icon('pencil-square')}${t('修改本期数据')}</button>
+    </div>
+  </div><div id="staffing-history-detail" ${historyExpanded ? '' : 'hidden'}>
+    ${historyTable(allPeriods(),period.id)}
+    <p class="data-caption">${t(staffingStore.mode === 'demo' ? '演示模式：手动数据仅保存在此浏览器。' : '手动数据共享保存，不修改 Google Sheets。')}${staffingStore.status === 'loading' ? ` · ${t('正在加载…')}` : ''}</p>
+  </div></section>`;
+}
+
 export function renderStaffing() {
   const period = selectedPeriod();
   const busy = ['loading', 'saving'].includes(staffingStore.status);
-  return `<section id="staffing-section" class="staffing-section" aria-labelledby="staffing-title"><div class="section-heading staffing-section-heading"><div><h2 id="staffing-title">${iconBadge('person-lines-fill')}${t('中越人员编制')}</h2><p>${t('参考图：1—11月；后续数据手动录入。')}</p></div><div class="staffing-actions"><label><span class="visually-hidden">${t('统计周期')}</span><select class="form-select" data-staffing-period>${allPeriods().map(item => `<option value="${e(item.id)}" ${item.id === period.id ? 'selected' : ''}>${e(staffingPeriodLabel(item))}</option>`).join('')}</select></label><button class="btn btn-light" data-staffing-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-staffing-new ${staffingStore.status !== 'ready' ? 'disabled' : ''}>${icon('plus-lg')}${t('新增一期数据')}</button></div></div>${rateCards(period)}<p class="staffing-formula">${t('中干满编率 = 派驻 ÷ 编制 × 100%；越干满编率 = 在职 ÷ 编制 × 100%。')}</p>${staffingStore.error ? `<div class="auth-feedback error" role="alert">${errorText()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(message)}</div>` : ''}<section class="panel"><div class="panel-head"><h2>${iconBadge('table')}${t('中越人员编制明细')}</h2><button class="btn btn-primary staffing-edit-button" data-staffing-edit ${staffingStore.status !== 'ready' ? 'disabled' : ''}>${icon('pencil-square')}${t('修改本期数据')}</button></div>${historyTable(allPeriods(), period.id)}<p class="data-caption">${t(staffingStore.mode === 'demo' ? '演示模式：手动数据仅保存在此浏览器。' : '手动数据共享保存，不修改 Google Sheets。')}${staffingStore.status === 'loading' ? ` · ${t('正在加载…')}` : ''}</p></section></section>`;
+  return `<section id="staffing-section" class="staffing-section" aria-labelledby="staffing-title"><div class="section-heading staffing-section-heading"><div><h2 id="staffing-title">${iconBadge('person-lines-fill')}${t('中越人员编制')}</h2><p>${t('参考图：1—11月；后续数据手动录入。')}</p></div><div class="staffing-actions"><label><span class="visually-hidden">${t('统计周期')}</span><select class="form-select" data-staffing-period>${allPeriods().map(item => `<option value="${e(item.id)}" ${item.id === period.id ? 'selected' : ''}>${e(staffingPeriodLabel(item))}</option>`).join('')}</select></label><button class="btn btn-light" data-staffing-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-staffing-new ${staffingStore.status !== 'ready' ? 'disabled' : ''}>${icon('plus-lg')}${t('新增一期数据')}</button></div></div>${rateCards(period)}<p class="staffing-formula">${t('中干满编率 = 派驻 ÷ 编制 × 100%；越干满编率 = 在职 ÷ 编制 × 100%。')}</p>${staffingStore.error ? `<div class="auth-feedback error" role="alert">${errorText()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(message)}</div>` : ''}${historyPanel(period)}</section>`;
 }
 
 function updateSection() {
@@ -161,17 +175,22 @@ function newDraft() {
 
 export function configureStaffing(config) {
   resetStaffingMotion();
-  mode = config.mode; selectedId = ''; draft = null; message = '';
+  mode = config.mode; selectedId = ''; historyExpanded = false; draft = null; message = '';
   closeStaffingEditor();
   staffingStore.configure(config);
 }
 
-export function clearStaffing() { resetStaffingMotion(); selectedId = ''; draft = null; message = ''; closeStaffingEditor(); staffingStore.clear(); }
+export function clearStaffing() { resetStaffingMotion(); selectedId = ''; historyExpanded = false; draft = null; message = ''; closeStaffingEditor(); staffingStore.clear(); }
 staffingStore.addEventListener('change', updateSection);
 
 export function bindStaffing() {
   const root = document.querySelector('#staffing-section');
   if (!root || !mode) return;
+  root.querySelector('[data-staffing-history-toggle]').addEventListener('click', () => {
+    historyExpanded = !historyExpanded;
+    updateSection();
+    document.querySelector('[data-staffing-history-toggle]')?.focus?.({preventScroll:true});
+  });
   root.querySelector('[data-staffing-period]').addEventListener('change', event => { selectedId = event.target.value; message = ''; updateSection(); });
   root.querySelector('[data-staffing-refresh]').addEventListener('click', () => staffingStore.load({ refresh: true }));
   root.querySelector('[data-staffing-new]').addEventListener('click', () => { draft = newDraft(); message = ''; returnFocusSelector = '[data-staffing-new]'; syncEditorDialog(); });
