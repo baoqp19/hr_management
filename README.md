@@ -85,11 +85,13 @@ Trên PowerShell dùng `Copy-Item .env.example .env.local`. `DATA_MODE=demo` cho
 
 ## Kết nối Google Sheets thật
 
+
 1. Tạo/chọn Google Cloud project, bật **Google Sheets API**.
 2. Tạo service account và khóa JSON. Chỉ lấy `client_email` và `private_key` để đưa vào biến môi trường phía server; không chép file JSON vào dự án.
 3. Trong Google Sheets, Share riêng cho email service account với quyền **Viewer**. Không cần công khai file. Scope ứng dụng là `https://www.googleapis.com/auth/spreadsheets.readonly`.
 4. Đặt mật khẩu số dùng chung (6–8 chữ số) trong biến máy chủ `ACCESS_PIN`. Giữ nguyên số 0 ở đầu nếu có. Người xem không cần tài khoản Google hay danh sách email được cấp quyền. Service account vẫn dùng để đọc Sheets và truy cập Firebase phía server.
 5. Thiết lập các biến server:
+
 
 | Biến | Ý nghĩa |
 | --- | --- |
