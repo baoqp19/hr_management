@@ -13,7 +13,6 @@ export const vi = {
   '本周咨询与异常': 'Tư vấn / bất thường trong tuần', '本周记录中已处理': 'Đã xử lý trong số ghi nhận tuần', '本周完成任务': 'Nhiệm vụ hoàn thành trong tuần',
   '本周咨询': 'Tư vấn trong tuần', '本周异常': 'Bất thường trong tuần',
   '本周工作与咨询异常': 'Công việc, tư vấn và xử lý bất thường',
-  '咨询按记录日期；任务按截止或完成日期，状态为当前状态。': 'Tư vấn theo ngày ghi nhận; nhiệm vụ theo hạn hoặc ngày hoàn thành. Hiển thị trạng thái hiện tại.',
   '部分工作数据尚未同步，请检查连接。': 'Một phần dữ liệu công việc chưa đồng bộ. Hãy kiểm tra kết nối.',
   '本周暂无工作或咨询异常记录。': 'Chưa có công việc, tư vấn hoặc bất thường trong tuần này.',
   '本周暂无可用的逐日 DL 数据。': 'Chưa có dữ liệu DL theo ngày cho tuần này.',
