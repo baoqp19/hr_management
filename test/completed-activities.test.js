@@ -89,7 +89,8 @@ test('dashboard completed activity table filters by area and week, escapes conte
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,2);
     assert.equal(document.querySelectorAll('img').length,1);
     assert.match(document.querySelector('[data-completed-entry="current-training"]').textContent,/<img src=x onerror=alert\(1\)>/);
-    assert.deepEqual([...document.querySelectorAll('th')].map(node=>node.textContent),['领域','活动名称','负责人','完成日期','活动照片']);
+    assert.deepEqual([...document.querySelectorAll('th')].map(node=>node.textContent),['领域','活动名称','负责人','完成日期','状态','活动照片']);
+    assert.equal(document.querySelector('[data-completed-entry="current-training"] td:nth-child(5) .tag').classList.contains('green'),true);
     document.querySelector('[data-completed-area="relations"]').click();
     assert.deepEqual([...document.querySelectorAll('[data-completed-entry]')].map(node=>node.dataset.completedEntry),['current-activity']);
     document.querySelector('[data-completed-area=""]').click();
@@ -104,7 +105,7 @@ test('dashboard completed activity table filters by area and week, escapes conte
     document.querySelector('[data-completed-refresh]').click();assert.equal(refreshes,1);
     setLocale('vi-VN');render();localize(document);
     assert.match(document.querySelector('main').textContent,/Hoạt động trong tuần/);
-    assert.deepEqual([...document.querySelectorAll('th')].map(node=>node.textContent),['Mảng','Tên hoạt động','Người phụ trách','Ngày hoàn thành','Ảnh hoạt động']);
+    assert.deepEqual([...document.querySelectorAll('th')].map(node=>node.textContent),['Mảng','Tên hoạt động','Người phụ trách','Ngày hoàn thành','Trạng thái','Ảnh hoạt động']);
     document.querySelector('[data-activity-photo]').click();
     moduleStore.entries=[];moduleStore.loaded=false;render();
     assert.equal(document.querySelector('.activity-photo-viewer'),null);

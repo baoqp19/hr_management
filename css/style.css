@@ -2023,4 +2023,11 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .weekly-report-capture .weekly-report-toolbar :is([data-report-download],[data-report-capture]) { display:inline-flex; align-items:center; justify-content:center; flex:0 0 42px; width:42px; height:42px; padding:0; border-radius:12px; font-size:17px; box-shadow:0 2px 10px #22344d1a }
 .weekly-report-capture .report-image-message { order:-1; width:auto; max-width:300px; padding:6px 10px; border-radius:8px; background:white; box-shadow:0 2px 10px #22344d1a }
 @media(hover:none) { .weekly-report-capture .weekly-report-toolbar { opacity:1 } }
+/* Keep the screenshot focused on activity names and photos. */
+:is(.weekly-report-capture,.report-export-stage) .weekly-report .weekly-work .panel-head p { display:none }
+:is(.weekly-report-capture,.report-export-stage) .weekly-report .completed-activities-table tr > :is(:nth-child(3),:nth-child(4),:nth-child(5)) { display:none }
+:is(.weekly-report-capture,.report-export-stage) .weekly-report .completed-activities-table { min-width:0 }
+:is(.weekly-report-capture,.report-export-stage) .weekly-report .completed-activities-table th:nth-child(1) { width:18% }
+:is(.weekly-report-capture,.report-export-stage) .weekly-report .completed-activities-table th:nth-child(2) { width:34% }
+:is(.weekly-report-capture,.report-export-stage) .weekly-report .completed-activities-table th:nth-child(6) { width:48% }
 @media print { .report-export-host { display:none } }
