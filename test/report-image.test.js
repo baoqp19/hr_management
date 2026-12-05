@@ -1,7 +1,7 @@
 ﻿import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseHTML} from 'linkedom';
-import {createReportSnapshot,downloadReportImage,reportImageSize,cancelReportImageExport,reportImageBusy} from '../js/report-image.js';
+import {createReportSnapshot,downloadReportImage,reportCanvasBlob,reportImageSize,cancelReportImageExport,reportImageBusy} from '../js/report-image.js';
 
 const week={start:'2026-11-28',end:'2026-12-04'};
 const photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkWsAAAAASUVORK5CYII=';
@@ -22,7 +22,22 @@ test('report snapshot retains every activity, saved photo, task and summary, wit
   assert.equal(stage.querySelector('dialog'),null);
   assert.equal(stage.querySelector('.completed-activities-footer'),null);
   assert.equal(stage.querySelector('#weekly-report'),null);
-  stage.remove();assert.equal(doc.body.innerHTML,before);
+  assert.equal(stage.parentElement.className,'report-export-host');
+  assert.equal(stage.hasAttribute('inert'),false);
+  stage.parentElement.remove();assert.equal(doc.body.innerHTML,before);
+});
+
+test('PNG validation rejects background-only or transparent canvas without downloading it',async()=>{
+  let encoded=0;
+  const pixels=new Uint8ClampedArray(32*32*4);
+  const canvas={width:32,height:32,getContext:()=>({getImageData:()=>({data:pixels})}),toBlob:callback=>{encoded++;callback(new Blob(['PNG'],{type:'image/png'}));}};
+  await assert.rejects(reportCanvasBlob(canvas),/REPORT_IMAGE_FAILED/);
+  for(let i=0;i<pixels.length;i+=4)pixels.set([240,245,255,255],i);
+  await assert.rejects(reportCanvasBlob(canvas),/REPORT_IMAGE_FAILED/);
+  assert.equal(encoded,0);
+  for(let i=0;i<16*4;i+=4)pixels.set([34,52,77,255],i);
+  assert.equal((await reportCanvasBlob(canvas)).type,'image/png');
+  assert.equal(encoded,1);
 });
 
 test('full-height PNG export uses the selected week filename, downloads once, then releases its snapshot',async()=>{

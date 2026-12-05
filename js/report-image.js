@@ -2,11 +2,12 @@ import {dateLabel} from './utils.js';
 import {t} from './i18n.js';
 
 let pending;
+const removeSnapshot = stage => (stage?.parentElement?.classList.contains('report-export-host') ? stage.parentElement : stage)?.remove();
 export const reportImageBusy = () => Boolean(pending && !pending.cancelled);
 export function cancelReportImageExport() {
   if (!pending) return;
   pending.cancelled = true;
-  pending.stage?.remove();
+  removeSnapshot(pending.stage);
 }
 
 // A fixed layout keeps the PNG legible on both phones and desktop screens.
@@ -21,8 +22,13 @@ export function createReportSnapshot({overview,report,week},doc=document) {
   if (!overview || !report || !/^20\d{2}-\d{2}-\d{2}$/.test(week?.start) || !/^20\d{2}-\d{2}-\d{2}$/.test(week?.end)) throw new Error('REPORT_IMAGE_FAILED');
   const stage = doc.createElement('div');
   stage.className = 'report-export-stage';
-  stage.setAttribute('aria-hidden','true');
-  stage.inert = true;
+  // Keep positioning on a separate host. Computed logical inset properties on
+  // an offscreen capture root survive SVG cloning and can shift all pixels out
+  // of the PNG even when its physical left/top properties are reset.
+  const host = doc.createElement('div');
+  host.className = 'report-export-host';
+  host.setAttribute('aria-hidden','true');
+  host.inert = true;
   const period = doc.createElement('div');
   period.className = 'report-export-period';
   period.textContent = `${t('报告周')} · ${dateLabel(week.start)} – ${dateLabel(week.end)}`;
@@ -31,7 +37,8 @@ export function createReportSnapshot({overview,report,week},doc=document) {
   stage.querySelectorAll('dialog,.completed-activities-footer,.panel-head > a,[data-export-exclude]').forEach(node=>node.remove());
   stage.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
   stage.querySelectorAll('img').forEach(img=>{img.loading='eager';img.removeAttribute('loading');});
-  doc.body.append(stage);
+  host.append(stage);
+  doc.body.append(host);
   return stage;
 }
 
@@ -65,9 +72,23 @@ function downloadImage(blob,filename,doc) {
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
+export async function reportCanvasBlob(canvas) {
+  const context=canvas.getContext('2d');
+  if (!context || !canvas.width || !canvas.height) throw new Error('REPORT_IMAGE_FAILED');
+  // The report heading always contains dark text. Inspect its top strip so a
+  // renderer regression cannot silently download a background-only image.
+  const {data}=context.getImageData(0,0,canvas.width,Math.min(canvas.height,256));
+  let ink=0;
+  for (let i=0;i<data.length;i+=4) {
+    if (data[i+3]>128 && Math.min(data[i],data[i+1],data[i+2])<180 && ++ink>=16) break;
+  }
+  if (ink<16) throw new Error('REPORT_IMAGE_FAILED');
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?.size ? resolve(blob) : reject(new Error('REPORT_IMAGE_FAILED')),'image/png'));
+}
+
 export async function downloadReportImage(source,{
   doc=document,
-  renderImage=(node,options)=>window.htmlToImage.toBlob(node,options),
+  renderImage=async(node,options)=>reportCanvasBlob(await window.htmlToImage.toCanvas(node,options)),
   fonts=iconFontCSS,
   ready=waitForImages,
   save=downloadImage,
@@ -96,7 +117,7 @@ export async function downloadReportImage(source,{
     if (job.cancelled) return false;
     throw error;
   } finally {
-    job.stage?.remove();
+    removeSnapshot(job.stage);
     if (pending === job) pending=null;
   }
 }

@@ -39,7 +39,7 @@ test('weekly work uses explicit date meanings and excludes future days, other we
   const before=JSON.stringify({entries,tasks});
   const report=weeklyWork(entries,tasks,{asOf:'2026-12-05'});
   assert.equal(report.start,'2026-11-28');
-  assert.deepEqual(report.activities.rows.map(row=>row.id),['training']);
+  assert.deepEqual(report.activities.rows.map(row=>row.id),['training','pending']);
   assert.deepEqual(report.cases.map(row=>row.id),['case','exception']);
   assert.deepEqual(report.caseCounts,{consultations:1,exceptions:1});
   assert.deepEqual(report.completedTasks.map(row=>row.id),['finished']);

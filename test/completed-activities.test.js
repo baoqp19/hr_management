@@ -10,7 +10,7 @@ import {dlWeek} from '../js/dl-weekly-data.js';
 const entry = patch => ({id:'training-1',module:'training',title:'Training',owner:'HR',date:'2026-11-28',completionDate:'2026-12-03',status:'已完成',photos:[],...patch});
 const photo={id:'photo-1',name:'Activity.png',dataUrl:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkWsAAAAASUVORK5CYII='};
 
-test('weekly activity report uses completion dates, includes Saturday–Friday and excludes incomplete work, cases and future dates',()=>{
+test('weekly activity report uses completion dates, includes Saturday–Friday and includes ongoing training but excludes ongoing relations, cases and future dates',()=>{
   const rows=[
     entry({id:'sat',completionDate:'2026-11-28'}),
     entry({id:'fri',completionDate:'2026-12-04'}),
@@ -23,13 +23,13 @@ test('weekly activity report uses completion dates, includes Saturday–Friday a
     entry({id:'legacy-activity',module:'relations',type:'员工活动',completionDate:null,date:'2026-12-01'}),
   ];
   const report=completedActivities(rows,{asOf:'2026-12-04'});
-  assert.deepEqual(report.rows.map(row=>row.id),['fri','activity','legacy-activity','sat']);
-  assert.deepEqual(report.counts,{all:4,training:2,relations:2});
+  assert.deepEqual(report.rows.map(row=>row.id),['fri','activity','legacy-activity','sat','pending']);
+  assert.deepEqual(report.counts,{all:5,training:3,relations:2});
   assert.deepEqual(report.missingDates.map(row=>row.id),['legacy-training']);
   assert.deepEqual(completedActivities(rows,{asOf:'2026-12-04',area:'relations'}).rows.map(row=>row.id),['activity','legacy-activity']);
   assert.equal(completedActivities(rows,{asOf:'2026-12-05'}).rows[0].id,'after');
   assert.deepEqual(completedActivities(rows,{asOf:'2026-12-05',week:'2026-11-28'}).rows.map(row=>row.id),report.rows.map(row=>row.id));
-  assert.equal(completedActivities(rows,{asOf:'2026-11-30',week:'2026-11-28'}).rows.length,1);
+  assert.equal(completedActivities(rows,{asOf:'2026-11-30',week:'2026-11-28'}).rows.length,2);
 });
 
 test('completed activity weeks handle year boundaries and show all matching records, without truncating to five',()=>{
@@ -39,6 +39,22 @@ test('completed activity weeks handle year boundaries and show all matching reco
   assert.equal(report.rows.length,9);
   assert.equal(completedActivities(rows,{asOf:'2027-01-02'}).rows.length,0);
   assert.equal(completedActivities([entry({completionDate:'bad'})],{asOf:'2027-01-02'}).missingDates.length,1);
+});
+
+test('ongoing training is current-report-only, has no completion date, and ongoing relations never enter activities',()=>{
+  const rows=[
+    entry({id:'ongoing',status:'进行中',date:null,completionDate:null}),
+    entry({id:'relation-ongoing',module:'relations',relationSection:'activities',status:'进行中'}),
+    entry({id:'planned',status:'待开展'}),
+  ];
+  const before=JSON.stringify(rows);
+  const saturday=completedActivities(rows,{asOf:'2026-12-05',week:'2026-11-28'});
+  assert.deepEqual(saturday.rows.map(row=>row.id),['ongoing']);
+  assert.equal(saturday.rows[0].completedOn,null);
+  assert.equal(saturday.missingDates.length,0);
+  assert.equal(completedActivities(rows,{asOf:'2026-12-06',week:'2026-11-28'}).rows.length,0);
+  assert.deepEqual(completedActivities(rows,{asOf:'2026-12-06',week:'2026-12-05'}).rows.map(row=>row.id),['ongoing']);
+  assert.equal(JSON.stringify(rows),before);
 });
 
 test('dashboard completed activity table filters by area and week, escapes content, views photos and refreshes saved data',()=>{
