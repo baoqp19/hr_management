@@ -5,7 +5,8 @@ import { dashboardReport } from './weekly-report-data.js';
 import { moduleStore } from './module-store.js';
 import { getTasks, getTaskState } from './task-store.js';
 import { sourceSummary } from './recruitment-data.js';
-import { labels, t } from './i18n.js';
+import { labels, t, getLocale } from './i18n.js';
+import {turnoverRate} from './idl-turnover-data.js';
 import {downloadReportImage,reportImageBusy,cancelReportImageExport} from './report-image.js';
 
 let selectedWeek = '';
@@ -16,18 +17,26 @@ const periodLabel = report => `${dateLabel(report.start)} – ${dateLabel(report
 const moduleReady = () => moduleStore.loaded ? '' : t(moduleStore.status === 'error' ? '同步失败' : '正在加载…');
 const taskReady = () => ['local','connected'].includes(getTaskState().status);
 
-function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics}) {
-  return `<a href="#${href}" class="module-card" data-overview="${key}"><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3>${subtitle ? `<small>${subtitle}</small>` : ''}</div>${icon('chevron-right')}</div><div class="module-data">${metrics.map(([label,value,field])=>`<div><strong data-overview-metric="${field}">${field === 'achievement' ? percent(value) : number(value)}</strong>${t(label)}</div>`).join('')}</div></a>`;
+function overviewMetric(value,field) {
+  if (field==='turnoverRate') return typeof value==='number' && Number.isFinite(value) ? `${new Intl.NumberFormat(getLocale(),{maximumFractionDigits:2}).format(value*100)}%` : '—';
+  return field==='achievement' ? percent(value) : number(value);
 }
 
-function renderOverview(report) {
+function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics}) {
+  return `<a href="#${href}" class="module-card" data-overview="${key}"><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3>${subtitle ? `<small>${subtitle}</small>` : ''}</div>${icon('chevron-right')}</div><div class="module-data">${metrics.map(([label,value,field])=>`<div><strong data-overview-metric="${field}">${overviewMetric(value,field)}</strong>${t(label)}</div>`).join('')}</div></a>`;
+}
+
+function renderOverview(report,sync) {
   const training = moduleStore.rows('training');
   const relations = moduleStore.rows('relations');
   const total = sourceSummary(report.idl.rows);
+  const turnover=sync.get('idl').data?.turnover;
+  const turnoverTotal=turnover?.records?.find(row=>row.isTotal);
   const saved = rows => moduleStore.loaded ? rows.length : null;
   const cards = [
     {key:'dl',title:'DL 招募',symbol:'person-plus',metrics:[['在职人数',report.dl?.total.active,'active'],['本周入职',report.dl?.total.newHires,'newHires']]},
     {key:'idl',title:'IDL 招募',symbol:'person-badge',color:'purple',metrics:[['已入职',total?.hired,'hired'],['招聘需求',total?.demand,'demand'],['达成率',total?.achievement,'achievement'],['待招募',total?.pending,'pending']]},
+    {key:'idl-turnover',href:'idl',title:'IDL离职情况',subtitle:`${e(turnover?.period || '—')}${turnover?.error ? ` · ${t('同步失败')}` : ''}`,symbol:'person-dash',color:'orange',metrics:[['在职',turnoverTotal?.active,'active'],['离职',turnoverTotal?.resignations,'resignations'],['离职率',turnoverRate(turnoverTotal),'turnoverRate']]},
     {key:'training',title:'培训管理',symbol:'mortarboard',color:'green',metrics:[['培训计划',saved(training),'plans'],['已完成',saved(training.filter(row=>row.status === '已完成')),'done']]},
     {key:'relations',title:'员工关系',symbol:'people',color:'orange',metrics:[['服务与活动',saved(relations),'records'],['已完成',saved(relations.filter(row=>row.status === '已完成')),'done']]},
     {key:'cases',href:'relations',title:'咨询与异常处理',subtitle:periodLabel(report),symbol:'chat-left-text',color:'purple',metrics:[['本周咨询',moduleStore.loaded ? report.caseCounts.consultations : null,'consultations'],['本周异常',moduleStore.loaded ? report.caseCounts.exceptions : null,'exceptions']]},
@@ -59,7 +68,7 @@ export function renderDashboard(sync, {asOf = today()} = {}) {
   const report = dashboardReport(sync, moduleStore.entries, getTasks(), {week:selectedWeek,asOf});
   const refreshing = ['dl','idl'].some(module=>sync.get(module).status === 'loading') || ['loading','saving'].includes(moduleStore.status);
   const activityStatus = moduleStore.error ? '同步失败' : ['loading','saving'].includes(moduleStore.status) ? '正在加载…' : moduleStore.loaded ? '已加载活动' : '正在加载…';
-  return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button><button class="btn btn-light" data-action="export-all">${icon('download')}${t('导出任务')}</button><button class="btn btn-primary" data-action="new-task">${icon('plus-lg')}${t('新建任务')}</button>`) + renderOverview(report) + renderReportToolbar(report,refreshing) + `
+  return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button><button class="btn btn-light" data-action="export-all">${icon('download')}${t('导出任务')}</button><button class="btn btn-primary" data-action="new-task">${icon('plus-lg')}${t('新建任务')}</button>`) + renderOverview(report,sync) + renderReportToolbar(report,refreshing) + `
     <article class="weekly-report" id="weekly-report">
     <div class="weekly-details-grid">${renderCompletedActivities({week:report.start,asOf,reportMode:true})}${weeklyWorkTable(report)}</div>
     <footer class="weekly-report-footer"><span class="ms-auto">${t('数据状态')} · ${t(activityStatus)}</span></footer></article>`;

@@ -13,7 +13,7 @@ const idl = [
   {rowType:'snapshot',group:'合计',isTotal:true,isDetail:false,date:null,demand:10,hired:8,pending:2,achievement:.8},
   {rowType:'snapshot',group:'BU1',isDetail:true,date:null,demand:10,hired:8,pending:2,achievement:.8},
 ];
-const sync = {mode:'live',get:module=>({status:'success',data:{records:module==='dl'?records:idl,...(module==='dl'?{layout:'dl-weekly'}:{layout:'idl-detail'})}})};
+const sync = {mode:'live',get:module=>({status:'success',data:{records:module==='dl'?records:idl,...(module==='dl'?{layout:'dl-weekly'}:{layout:'idl-detail',turnover:{period:'WK49',records:[{group:'合计',isTotal:true,active:680,resignations:2}]}})}})};
 
 test('Saturday opens the just-closed report; Friday and Sunday use the current week, across years',()=>{
   assert.deepEqual(defaultReportWeek('2026-12-05'),{start:'2026-11-28',end:'2026-12-04'});
@@ -93,10 +93,13 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   const choose=week=>{const select=document.querySelector('[data-report-week]');select.querySelector(`[value="${week}"]`).selected=true;select.dispatchEvent(new DOMEvent('change'));};
   try {
     setLocale('vi-VN');render();
-    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','idl','training','relations','cases']);
+    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','idl','idl-turnover','training','relations','cases']);
     const overviewValues = key => [...document.querySelectorAll(`[data-overview="${key}"] .module-data strong`)].map(node=>node.textContent);
     assert.deepEqual(overviewValues('dl'),['2.897','1']);
     assert.deepEqual(overviewValues('idl'),['8','10','80%','2']);
+    assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
+    assert.equal(document.querySelector('[data-overview="idl-turnover"]').getAttribute('href'),'#idl');
+    assert.equal(document.querySelector('[data-overview="idl-turnover"] small').textContent,'WK49');
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['3','2']);
     assert.deepEqual(overviewValues('cases'),['1','2']);
@@ -117,7 +120,8 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.equal(document.querySelector('#completed-activities-title').textContent,'Hoạt động trong tuần');
     assert.ok(document.querySelector('.weekly-work'));
     choose('2026-12-05');
-    assert.equal(document.querySelectorAll('[data-overview]').length,5);
+    assert.equal(document.querySelectorAll('[data-overview]').length,6);
+    assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
     assert.deepEqual(overviewValues('cases'),['0','0']);
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['3','2']);
