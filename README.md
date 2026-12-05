@@ -35,6 +35,15 @@ Khi hoạt động **Đã hoàn thành**, chọn **Thêm ảnh** ở bảng ho�
 
 Bản live lưu **toàn bộ thông tin và ảnh cùng một bản ghi** qua API `/api/modules` vào `/vnhr/moduleEntries`; dữ liệu không mất khi đóng trang, tải lại hoặc mở từ máy khác. Ảnh được kiểm tra định dạng, kích thước và số lượng trên cả trình duyệt lẫn server, không cần cấu hình thêm dịch vụ lưu ảnh. Bản demo có dữ liệu mẫu và lưu riêng tại LocalStorage `vnhr.demo.modules.v1`, chỉ dùng trong trình duyệt đó. Bản live bắt đầu bằng danh sách trống, không trộn dữ liệu mẫu. Sau khi lưu thành công, danh sách, KPI và dashboard cập nhật; dùng **Tải lại** để nhận thay đổi từ máy khác. Lưu thất bại giữ nội dung và ảnh đang nhập trong form để thử lại. Kiểm tra phiên bản ngăn ghi đè khi nhiều người cùng sửa. Không cần thêm biến môi trường hay mở quyền Firebase cho trình duyệt.
 
+### Hai nhóm công việc quan hệ nhân viên
+
+Trang **员工关系** hiển thị hai bảng, mỗi bảng có nút thêm và chỉnh sửa riêng:
+
+- **咨询与异常处理**: Vấn đề, Ngày, Loại hình (`咨询` hoặc `异常`), DRI/người phụ trách, Tình trạng hoàn thành. Có thể ghi thêm tiến độ và kết quả xử lý tối đa 2000 ký tự. Trạng thái thể hiện Chờ xử lý, Đang xử lý hoặc Đã hoàn thành.
+- **员关活动**: Tên hoạt động, Người phụ trách, Ngày diễn ra, Trạng thái và Ảnh hoạt động. Khi chọn Đã hoàn thành, form cho thêm ảnh theo giới hạn phía trên.
+
+Trường `relationSection` (`cases`/`activities`) phân biệt hai nhóm trong cùng kho lưu trữ. Nội dung xử lý lưu ở `completionNotes`. Các trường, ảnh và phiên bản cùng được lưu trong một lần ghi, tải lại được từ máy khác ở bản live. Bản ghi cũ chưa có nhóm vẫn đọc được: loại chính xác `咨询` hoặc `异常` được hiển thị trong bảng xử lý; các loại cũ còn lại giữ ở bảng hoạt động, bảo toàn tên, loại cũ, người phụ trách, ngày, trạng thái và ảnh. Chọn **Nhóm công việc** trong form để chuyển một bản ghi sang nhóm phù hợp. Chuyển nhóm không tự xóa ảnh hoặc ghi chú đã có.
+
 Làm theo [hướng dẫn Firebase từng bước](docs/FIREBASE_SETUP.md): tạo **Realtime Database** ở Locked mode, cấp service account role `roles/firebasedatabase.admin`, thêm `TASKS_DATABASE_URL` vào hosting rồi redeploy. Database dùng lại service account hiện có; khóa riêng chỉ nằm ở server. Rules mặc định từ chối truy cập trực tiếp từ trình duyệt. Người dùng nhập mật khẩu số dùng chung; các API xác minh cookie phiên có chữ ký và thời hạn. Firebase cũng lưu bộ đếm giới hạn thử mật khẩu để các máy chủ dùng chung hạn mức.
 
 Chỉ báo **Đã kết nối thời gian thực** sau khi nhận được snapshot Firebase. Khi mất mạng, giao diện giữ dữ liệu gần nhất, báo đang kết nối lại và chặn ghi cho đến khi kết nối phục hồi. Khi đóng web, dữ liệu đã lưu vẫn tồn tại trên Firebase. Đăng xuất xóa nhiệm vụ live trong bộ nhớ trang, dừng kết nối và bỏ các kết quả trả về muộn. Các trang nhiệm vụ, dashboard và phân tích dùng cùng danh sách đồng bộ.

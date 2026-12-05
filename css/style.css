@@ -1453,6 +1453,14 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .staffing-entry-grid label + label { margin-top:10px }
 .staffing-editor-footer p { color:var(--muted); font-size:12px; margin:0 }
 .basic-module-table { min-width:780px }
+.relations-section { margin-bottom:24px }
+.relations-section > .panel-head { flex-wrap:wrap; gap:16px }
+.relations-section-heading { display:flex; align-items:center; gap:12px; min-width:0 }
+.relations-section-heading h2 { margin:0 0 5px }
+.relations-section-heading p { margin:0; font-size:14px; color:var(--muted) }
+.relation-completion-notes { margin:8px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; min-width:160px; max-width:360px; color:var(--muted); font-size:14px }
+.module-editor-fields .relation-notes-field { grid-column:1/-1 }
+.module-editor-fields textarea { resize:vertical; min-height:110px }
 [data-basic-module="training"] .basic-module-table { min-width:980px }
 [data-basic-module] .heading-actions { flex-wrap:wrap }
 .module-editor { width:min(680px,calc(100% - 32px)) }

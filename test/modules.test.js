@@ -53,6 +53,20 @@ test('training no longer requires a plan date, while legacy plan dates and relat
   for(const date of [0,false])assert.throws(()=>validateModuleEntry({...input(),date}),/INVALID_MODULE_ENTRY/);
 });
 
+test('relation sections enforce consultation types, preserve legacy fields and keep case completion notes', () => {
+  const legacy=validateModuleEntry(input('relations'));
+  assert.equal(legacy.relationSection,'activities');assert.equal(legacy.type,'Workshop');assert.equal(legacy.completionNotes,'');
+  assert.equal(validateModuleEntry({...input('relations'),type:'咨询'}).relationSection,'cases');
+  for(const type of ['咨询','异常']) {
+    const entry=validateModuleEntry({...input('relations'),relationSection:'cases',type,completionNotes:'  Done\nFollow-up  '});
+    assert.equal(entry.type,type);assert.equal(entry.completionNotes,'Done\nFollow-up');
+  }
+  assert.equal(validateModuleEntry({...input('relations'),relationSection:'activities',type:''}).type,'员工活动');
+  for(const patch of [{relationSection:'unknown'},{relationSection:'cases',type:'Other'},{completionNotes:10},{completionNotes:'x'.repeat(2001)}]) {
+    assert.throws(()=>validateModuleEntry({...input('relations'),...patch}),/INVALID_MODULE_ENTRY/);
+  }
+});
+
 test('activity photos accept bounded raster data only, sanitize fields and retain empty legacy collections', async () => {
   assert.deepEqual(validateModuleEntry(input()).photos,[]);
   assert.deepEqual(validateModulePhotos(null),[]);
@@ -181,6 +195,78 @@ function dialogs(document, DOMEvent) {
   };
 }
 
+test('employee relations separates cases and activities, saves required fields across clients and preserves drafts when changing section', async () => {
+  const oldDocument=globalThis.document;
+  const original={fetchEntries:moduleStore.fetchEntries,saveEntry:moduleStore.saveEntry,authenticated:moduleStore.authenticated};
+  const {document,Event:DOMEvent}=parseHTML('<html><body><main></main></body></html>').window;
+  dialogs(document,DOMEvent);globalThis.document=document;
+  const database=memoryDatabase();const handler=createModuleHandler({env:{DATA_MODE:'live'},requireUser:async()=>{},database});
+  const call=async(method,body)=>{const res=response();await handler(request(method,body),res);if(res.statusCode>=300)throw Error(res.body.code);return res.body;};
+  let failNext=false;
+  Object.assign(moduleStore,{authenticated:()=>true,fetchEntries:async()=>(await call('GET')).entries,saveEntry:async entry=>{if(failNext){failNext=false;throw Error('Network failed');}return(await call('PUT',entry)).entry;}});
+  const render=()=>{document.querySelector('main').innerHTML=renderBasicModule('relations');bindBasicModule('relations');};
+  const fill=(name,value)=>{
+    const field=document.querySelector(`[data-module-form] [name="${name}"]`);
+    if(field.tagName==='SELECT')field.querySelector(`[value="${value}"]`).selected=true;else field.value=value;
+    field.dispatchEvent(new DOMEvent('input',{bubbles:true}));
+  };
+  const submit=()=>document.querySelector('[data-module-form]').dispatchEvent(new DOMEvent('submit',{bubbles:true,cancelable:true}));
+  try {
+    configureBasicModules({mode:'live'});await moduleStore.load();moduleStore.addEventListener('change',render);render();
+    assert.equal(document.querySelectorAll('[data-relation-section]').length,2);
+    assert.deepEqual([...document.querySelectorAll('.relation-cases-table th')].map(node=>node.textContent),['问题','日期','类型','DRI（负责人）','完成情况','操作']);
+    assert.deepEqual([...document.querySelectorAll('.relation-activities-table th')].map(node=>node.textContent),['活动名称','负责人','活动日期','状态','活动照片','操作']);
+    document.querySelector('[data-module-new="cases"]').click();
+    assert.deepEqual([...document.querySelectorAll('[name="type"] option')].map(node=>node.value),['咨询','异常']);
+    assert.equal(document.querySelector('[data-module-photo-editor]').hidden,true);
+    assert.equal(document.querySelector('[data-module-photo-files]').disabled,true);
+    fill('title','<img src=x onerror=alert(1)>');fill('type','异常');fill('owner','DRI 1');fill('date','2026-12-05');fill('status','进行中');fill('completionNotes','Investigating\nNext action');
+    failNext=true;submit();await tick();
+    assert.equal(document.querySelector('#module-editor').open,true);
+    assert.equal(document.querySelector('[name="completionNotes"]').value,'Investigating\nNext action');
+    submit();await tick();await moduleStore.load({refresh:true});
+    const savedCase=moduleStore.rows('relations')[0];
+    assert.equal(savedCase.relationSection,'cases');assert.equal(savedCase.type,'异常');assert.equal(savedCase.owner,'DRI 1');assert.equal(savedCase.date,'2026-12-05');assert.equal(savedCase.status,'进行中');
+    assert.match(document.querySelector('.relation-cases-table').textContent,/Investigating/);
+    assert.equal(document.querySelectorAll('img').length,0);
+    assert.equal(document.querySelectorAll('.relation-activities-table [data-module-edit]').length,0);
+    document.querySelector('[data-module-new="activities"]').click();
+    assert.equal(document.querySelector('[name="type"]'),null);
+    assert.equal(document.querySelector('[name="completionNotes"]'),null);
+    fill('title','Team activity');fill('owner','DRI 2');fill('date','2026-12-06');
+    assert.equal(document.querySelector('[data-module-photo-upload]').hidden,true);
+    fill('status','已完成');assert.equal(document.querySelector('[data-module-photo-upload]').hidden,false);
+    submit();await tick();await moduleStore.load({refresh:true});
+    const activity=moduleStore.rows('relations').find(row=>row.relationSection==='activities');
+    await moduleStore.save({...activity,photos:[tinyPhoto]});
+    document.querySelector('.relation-activities-table [data-module-images]').click();
+    assert.equal(document.querySelectorAll('[data-module-photo-gallery] img').length,1);
+    fill('relationSection','cases');
+    assert.equal(document.querySelector('[name="title"]').value,'Team activity');
+    assert.equal(document.querySelector('[name="owner"]').value,'DRI 2');
+    assert.equal(document.querySelector('[name="date"]').value,'2026-12-06');
+    assert.equal(document.querySelector('[data-module-photo-editor]').hidden,true);
+    fill('type','异常');fill('completionNotes','Resolved');
+    fill('relationSection','activities');assert.equal(document.querySelectorAll('[data-module-photo-gallery] img').length,1);
+    fill('relationSection','cases');assert.equal(document.querySelector('[name="type"]').value,'异常');assert.equal(document.querySelector('[name="completionNotes"]').value,'Resolved');
+    submit();await tick();await moduleStore.load({refresh:true});
+    const independent=new ModuleStore({authenticated:()=>true,fetchEntries:async()=>(await call('GET')).entries});
+    independent.configure({mode:'live'});await independent.load();
+    const moved=independent.rows('relations').find(row=>row.id===activity.id);
+    assert.equal(moved.relationSection,'cases');assert.equal(moved.photos[0].dataUrl,tinyPhoto.dataUrl);assert.equal(moved.completionNotes,'Resolved');
+    assert.equal(document.querySelectorAll('.relation-cases-table [data-module-edit]').length,2);
+    assert.equal(document.querySelectorAll('.relation-activities-table [data-module-edit]').length,0);
+    setLocale('vi-VN');render();localize(document.querySelector('main'));
+    assert.match(document.querySelector('main').textContent,/Tư vấn và xử lý bất thường/);
+    assert.match(document.querySelector('main').textContent,/Hoạt động quan hệ nhân viên/);
+    document.querySelector('.relation-cases-table [data-module-edit]').click();
+    assert.match(document.querySelector('#module-editor').textContent,/Tiến độ và kết quả xử lý/);
+  } finally {
+    moduleStore.removeEventListener('change',render);clearBasicModules();Object.assign(moduleStore,original);setLocale('zh-CN');
+    if(oldDocument===undefined)delete globalThis.document;else globalThis.document=oldDocument;
+  }
+});
+
 test('completed activity editor uploads photos, retains failed drafts, removes on save, and discards late image work after logout', async () => {
   const previous={document:globalThis.document,FileReader:globalThis.FileReader,Image:globalThis.Image};
   const original={fetchEntries:moduleStore.fetchEntries,saveEntry:moduleStore.saveEntry,authenticated:moduleStore.authenticated};
@@ -278,8 +364,8 @@ test('both module editors save and reload shared records, retain failed drafts, 
     configureBasicModules({mode:'live'}); await moduleStore.load(); moduleStore.addEventListener('change',render); render();
     for(const module of ['training','relations']) {
       page=module; closeBasicModuleEditor(page); render();
-      document.querySelector('[data-module-new]').click();
-      fill('title','<img src=x onerror=alert(1)>'); fill('type','Category'); fill('owner','HR');
+      document.querySelector(module==='relations' ? '[data-module-new="activities"]' : '[data-module-new]').click();
+      fill('title','<img src=x onerror=alert(1)>'); if(module==='training')fill('type','Category'); fill('owner','HR');
       if(module==='relations')fill('date','2026-12-05');
       else assert.equal(document.querySelector('[name="date"]'),null);
       if(module==='training') {
@@ -289,7 +375,7 @@ test('both module editors save and reload shared records, retain failed drafts, 
       } else assert.equal(document.querySelector('[name="completionDate"]'),null);
       fill('status','已完成'); submit(); await tick();
       assert.equal(document.querySelector('#module-editor').open,false);
-      assert.equal(document.querySelectorAll('.basic-module-table tbody tr').length,1);
+      assert.equal(document.querySelectorAll('.basic-module-table [data-module-edit]').length,1);
       assert.equal(document.querySelectorAll('img').length,0);
       const entry=moduleStore.rows(module)[0];
       if(module==='training') {

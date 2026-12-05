@@ -1,5 +1,17 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '咨询与异常处理': 'Tư vấn và xử lý bất thường', '员关活动': 'Hoạt động quan hệ nhân viên',
+  '咨询与异常处理，活动安排与完成记录。': 'Theo dõi tư vấn, xử lý bất thường và các hoạt động quan hệ nhân viên.',
+  '记录咨询、异常与处理进展。': 'Ghi nhận vấn đề tư vấn, bất thường và tiến độ xử lý.',
+  '安排员工活动，保存完成记录与活动照片。': 'Quản lý hoạt động, lưu kết quả và ảnh khi hoàn thành.',
+  '新增咨询 / 异常': 'Thêm tư vấn / bất thường', '新增员关活动': 'Thêm hoạt động',
+  '问题': 'Vấn đề', '类型': 'Loại hình', 'DRI（负责人）': 'DRI (Người phụ trách)',
+  '咨询': 'Tư vấn', '异常': 'Bất thường', '完成情况': 'Tình trạng hoàn thành',
+  '待处理': 'Chờ xử lý', '处理中': 'Đang xử lý', '当前记录': 'Bản ghi hiện tại',
+  '活动名称': 'Tên hoạt động', '活动日期': 'Ngày diễn ra', '所属分类': 'Nhóm công việc', '负责人': 'Người phụ trách',
+  '处理进展与结果': 'Tiến độ và kết quả xử lý', '填写处理进展或完成结果（选填）': 'Nhập tiến độ hoặc kết quả xử lý (không bắt buộc)',
+  '记录保存在此浏览器。': 'Bản ghi được lưu trong trình duyệt này.',
+  '记录共享保存，重新打开仍可查看。': 'Bản ghi được lưu dùng chung, vẫn xem được khi mở lại.',
   '活动照片': 'Ảnh hoạt động', '添加照片': 'Thêm ảnh', '完成后可上传': 'Có thể tải ảnh khi hoàn thành',
   '查看照片（{count}）': 'Xem ảnh ({count})', '查看 {title} 的活动照片': 'Xem ảnh hoạt động {title}',
   '为 {title} 添加活动照片': 'Thêm ảnh hoạt động {title}', '选择活动照片': 'Chọn ảnh hoạt động',

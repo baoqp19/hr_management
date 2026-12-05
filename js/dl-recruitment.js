@@ -5,6 +5,13 @@ import { dlWeeklyReport, dlWeek, dlGroups } from './dl-weekly-data.js';
 import { t } from './i18n.js';
 import { groupSnapshots, timeSeries } from './recruitment-data.js';
 import { chart, barSet, lineSet, colors } from './charts.js';
+import { valueLabels } from './chart-value-labels.js';
+
+const dlChartOptions = animation => ({
+  animation,
+  inlinePlugins: [valueLabels],
+  layout: { padding: { top: 24, left: 8, right: 8 } },
+});
 export function renderDL(sync) {
   if (sync.get('dl').data?.layout === 'dl-weekly') return renderDLWeekly(sync);
   const { records, summary } = recruitmentContext('dl', sync);
@@ -19,9 +26,9 @@ export function mountDLCharts(sync, { enteredAt } = {}) {
   const groups = groupSnapshots(records);
   const daily = timeSeries(records, 'daily', 'newHires', { snapshotFallback: true });
   const weekly = timeSeries(records, 'weekly', 'demand');
-  chart('dl-headcount', 'bar', groups.map(row => row.group), [barSet('编制', groups.map(row => row.budget)), barSet('在职', groups.map(row => row.active), colors.green)], { animation });
-  chart('dl-daily', 'line', daily.labels, [lineSet('新招聘人数', daily.values)], { animation });
-  chart('dl-weekly', 'bar', weekly.labels, [barSet('招聘需求', weekly.values)], { animation });
+  chart('dl-headcount', 'bar', groups.map(row => row.group), [barSet('编制', groups.map(row => row.budget)), barSet('在职', groups.map(row => row.active), colors.green)], dlChartOptions(animation));
+  chart('dl-daily', 'line', daily.labels, [lineSet('新招聘人数', daily.values)], dlChartOptions(animation));
+  chart('dl-weekly', 'bar', weekly.labels, [barSet('招聘需求', weekly.values)], dlChartOptions(animation));
   chartEmpty('dl-headcount', groups.some(row => row.budget != null || row.active != null));
   chartEmpty('dl-daily', daily.values.some(value => value !== null));
   chartEmpty('dl-weekly', weekly.values.some(value => value !== null));
@@ -57,8 +64,8 @@ function dlDailyTable(records, report, group) {
 function mountDLWeeklyCharts(sync, { enteredAt } = {}) {
   const report = weeklyContext(sync);
   const animation = pageChartAnimation(enteredAt);
-  chart('dl-headcount', 'bar', report.groups.map(row => row.group), [barSet('编制', report.groups.map(row => row.budget)), barSet('在职', report.groups.map(row => row.active), colors.green)], { animation });
-  chart('dl-weekly-flows', 'line', report.dates.map(dateLabel), [lineSet('入职', report.newHires), lineSet('离职', report.resignations, colors.green)], { animation });
+  chart('dl-headcount', 'bar', report.groups.map(row => row.group), [barSet('编制', report.groups.map(row => row.budget)), barSet('在职', report.groups.map(row => row.active), colors.green)], dlChartOptions(animation));
+  chart('dl-weekly-flows', 'line', report.dates.map(dateLabel), [lineSet('入职', report.newHires), lineSet('离职', report.resignations, colors.green)], dlChartOptions(animation));
   chartEmpty('dl-headcount', report.groups.some(row => row.budget != null || row.active != null));
   chartEmpty('dl-weekly-flows', [...report.newHires, ...report.resignations].some(value => value !== null));
 }

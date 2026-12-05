@@ -1,11 +1,12 @@
 import { heading, icon, kpi, number, escapeHtml as e, dateLabel, today } from './utils.js';
 import { moduleStore } from './module-store.js';
-import { moduleStatuses } from './module-model.js';
+import { moduleStatuses, relationSection, relationCaseTypes } from './module-model.js';
 import { prepareModulePhoto, maxModulePhotos } from './module-photos.js';
 import { t, getLocale, localize } from './i18n.js';
 let draft = null;
 let editorLocale;
 let returnFocusId;
+let returnNewSection;
 let message = '';
 let photoJob = null;
 
@@ -22,6 +23,7 @@ function moduleError() {
 }
 
 export function renderBasicModule(type) {
+  if (type === 'relations') return renderRelations();
   const training = type === 'training';
   const rows = moduleStore.rows(type);
   const done = rows.filter(item => item.status === '已完成').length;
@@ -38,15 +40,49 @@ export function renderBasicModule(type) {
     <tbody>${rows.length ? rows.map(row => moduleRow(row, training, writable)).join('') : `<tr><td colspan="${training ? 8 : 7}" class="text-center py-5 text-secondary">${t(busy ? '正在加载…' : '暂无数据')}</td></tr>`}</tbody></table></div></section></div>`;
 }
 
-function moduleRow(row, training, writable) {
+function modulePhotoCell(row, writable) {
   const photos = row.photos || [];
   const completed = row.status === '已完成';
-  const photoCell = photos.length ? `<button class="module-photo-link" data-module-images="${e(row.id)}" aria-label="${e(t('查看 {title} 的活动照片', {title:row.title}))}" ${writable ? '' : 'disabled'}><img src="${e(photos[0].dataUrl)}" alt="${e(photos[0].name)}" loading="lazy"><span>${t('查看照片（{count}）', {count:photos.length})}</span></button>`
+  return photos.length ? `<button class="module-photo-link" data-module-images="${e(row.id)}" aria-label="${e(t('查看 {title} 的活动照片', {title:row.title}))}" ${writable ? '' : 'disabled'}><img src="${e(photos[0].dataUrl)}" alt="${e(photos[0].name)}" loading="lazy"><span>${t('查看照片（{count}）', {count:photos.length})}</span></button>`
     : completed ? `<button class="btn btn-light module-add-photo" data-module-images="${e(row.id)}" aria-label="${e(t('为 {title} 添加活动照片', {title:row.title}))}" ${writable ? '' : 'disabled'}>${icon('image')}${t('添加照片')}</button>` : `<span class="text-secondary">${t('完成后可上传')}</span>`;
+}
+
+function moduleRow(row, training, writable) {
+  const completed = row.status === '已完成';
   return `<tr><td data-user-content>${e(row.title)}</td><td data-user-content><span class="tag ${training ? 'purple' : 'blue'}">${e(row.type)}</span></td><td data-user-content>${e(row.owner)}</td>
     ${training ? `<td>${number(row.count)} ${t('人')}</td><td>${dateLabel(row.completionDate)}</td>` : `<td>${dateLabel(row.date)}</td>`}
-    <td><span class="tag ${completed ? 'green' : 'orange'}">${t(row.status)}</span></td><td class="module-photo-cell">${photoCell}</td>
+    <td><span class="tag ${completed ? 'green' : 'orange'}">${t(row.status)}</span></td><td class="module-photo-cell">${modulePhotoCell(row,writable)}</td>
     <td><button class="btn btn-primary" data-module-edit="${e(row.id)}" aria-label="${e(t('编辑 {title}', {title:row.title}))}" ${writable ? '' : 'disabled'}>${icon('pencil-square')}${t('编辑')}</button></td></tr>`;
+}
+
+const caseStatus = status => ({'待开展':'待处理','筹备中':'筹备中','进行中':'处理中','已完成':'已完成'}[status] || status);
+
+function renderRelations() {
+  const rows = moduleStore.rows('relations');
+  const writable = moduleStore.status === 'ready';
+  const busy = ['loading','saving'].includes(moduleStore.status);
+  const cases = rows.filter(row => relationSection(row) === 'cases');
+  const activities = rows.filter(row => relationSection(row) === 'activities');
+  return `<div data-basic-module="relations">` + heading('员工关系','咨询与异常处理，活动安排与完成记录。',`<button class="btn btn-light" data-module-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button>`)
+    + `<div class="mode-strip"><span>${icon('info-circle')}${t(moduleStore.mode === 'demo' ? '演示模式：培训及员工关系更改保存在此浏览器。' : '培训及员工关系记录共享保存，可随时新增和编辑。')}</span></div>
+    ${moduleStore.error ? `<div class="auth-feedback error" role="alert">${moduleError()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(t(message))}</div>` : ''}
+    <div class="kpi-grid basic-stats">${[
+      {label:'咨询与异常处理',value:cases.length,icon:'chat-left-text'},
+      {label:'员关活动',value:activities.length,icon:'calendar-event',color:'purple'},
+      {label:'已完成',value:rows.filter(row=>row.status === '已完成').length,icon:'check2-circle',color:'green'},
+    ].map(data=>kpi({...data,value:moduleStore.loaded ? data.value : '—',unit:'项',meta:t('当前记录')})).join('')}</div>`
+    + relationPanel('cases',cases,writable,busy) + relationPanel('activities',activities,writable,busy) + '</div>';
+}
+
+function relationPanel(section, rows, writable, busy) {
+  const cases = section === 'cases';
+  const title = cases ? '咨询与异常处理' : '员关活动';
+  const columns = cases ? ['问题','日期','类型','DRI（负责人）','完成情况','操作'] : ['活动名称','负责人','活动日期','状态','活动照片','操作'];
+  return `<section class="panel relations-section" data-relation-section="${section}" aria-labelledby="relation-${section}-title"><div class="panel-head"><div class="relations-section-heading"><span class="kpi-icon ${cases ? '' : 'purple'}">${icon(cases ? 'chat-left-text' : 'calendar-event')}</span><div><h2 id="relation-${section}-title">${t(title)}</h2><p>${t(cases ? '记录咨询、异常与处理进展。' : '安排员工活动，保存完成记录与活动照片。')}</p></div></div><button class="btn btn-primary" data-module-new="${section}" ${writable ? '' : 'disabled'}>${icon('plus-lg')}${t(cases ? '新增咨询 / 异常' : '新增员关活动')}</button></div>
+    <div class="table-responsive"><table class="table basic-module-table relation-${section}-table"><caption class="visually-hidden">${t(title)}</caption><thead><tr>${columns.map(label=>`<th scope="col">${t(label)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(row=>{
+      const status = `<span class="tag ${row.status === '已完成' ? 'green' : 'orange'}">${t(cases ? caseStatus(row.status) : row.status)}</span>`;
+      return `<tr><td data-user-content>${e(row.title)}</td>${cases ? `<td>${dateLabel(row.date)}</td><td><span class="tag ${row.type === '异常' ? 'orange' : 'blue'}">${t(row.type)}</span></td><td data-user-content>${e(row.owner)}</td><td>${status}${row.completionNotes ? `<p class="relation-completion-notes" data-user-content>${e(row.completionNotes)}</p>` : ''}</td>` : `<td data-user-content>${e(row.owner)}</td><td>${dateLabel(row.date)}</td><td>${status}</td><td class="module-photo-cell">${modulePhotoCell(row,writable)}</td>`}<td><button class="btn btn-primary" data-module-edit="${e(row.id)}" aria-label="${e(t('编辑 {title}', {title:row.title}))}" ${writable ? '' : 'disabled'}>${icon('pencil-square')}${t('编辑')}</button></td></tr>`;
+    }).join('') : `<tr><td colspan="6" class="text-center py-5 text-secondary">${t(busy ? '正在加载…' : '暂无数据')}</td></tr>`}</tbody></table></div></section>`;
 }
 
 function photoGallery() {
@@ -55,17 +91,23 @@ function photoGallery() {
 
 function editorForm() {
   const training = draft.module === 'training';
+  const cases = !training && relationSection(draft) === 'cases';
+  const statuses = cases ? moduleStatuses.filter(status => status !== '筹备中' || draft.status === status) : moduleStatuses;
   const input = (name, label, type='text', limit=100, required=true) => `<label>${t(label)}<input class="form-control" name="${name}" type="${type}" ${type === 'number' ? 'min="0" max="1000000" step="1"' : `maxlength="${limit}" ${required ? 'required' : ''}`} value="${e(draft[name] ?? '')}"></label>`;
-  return `<form data-module-form><div class="staffing-editor-heading"><h2 id="module-editor-title">${t(draft.revision ? '编辑记录' : training ? '新增培训' : '新增员工关系事项')}</h2><button type="button" class="btn-close" data-module-cancel aria-label="${t('关闭')}"></button></div>
-    <div class="module-editor-fields">${input('title', training ? '培训项目' : '工作事项', 'text', 200)}${input('type', '类别', 'text', 80)}${input('owner', '责任人')}
-    ${training ? input('count', '计划人数', 'number') + input('completionDate', '完成日期', 'date', 100, false) : input('date', '计划日期', 'date')}
-    <label>${t('状态')}<select class="form-select" name="status">${moduleStatuses.map(status => `<option value="${status}" ${status === draft.status ? 'selected' : ''}>${t(status)}</option>`).join('')}</select></label>
+  return `<form data-module-form><div class="staffing-editor-heading"><h2 id="module-editor-title">${t(draft.revision ? '编辑记录' : training ? '新增培训' : cases ? '新增咨询 / 异常' : '新增员关活动')}</h2><button type="button" class="btn-close" data-module-cancel aria-label="${t('关闭')}"></button></div>
+    <div class="module-editor-fields">${input('title', training ? '培训项目' : cases ? '问题' : '活动名称', 'text', 200)}
+    ${training ? input('type', '类别', 'text', 80) : `<label>${t('所属分类')}<select class="form-select" name="relationSection"><option value="cases" ${cases ? 'selected' : ''}>${t('咨询与异常处理')}</option><option value="activities" ${cases ? '' : 'selected'}>${t('员关活动')}</option></select></label>`}
+    ${cases ? `<label>${t('类型')}<select class="form-select" name="type">${relationCaseTypes.map(type=>`<option value="${type}" ${draft.type === type ? 'selected' : ''}>${t(type)}</option>`).join('')}</select></label>` : ''}
+    ${input('owner', training ? '责任人' : cases ? 'DRI（负责人）' : '负责人')}
+    ${training ? input('count', '计划人数', 'number') + input('completionDate', '完成日期', 'date', 100, false) : input('date', cases ? '日期' : '活动日期', 'date')}
+    <label>${t(cases ? '完成情况' : '状态')}<select class="form-select" name="status">${statuses.map(status => `<option value="${status}" ${status === draft.status ? 'selected' : ''}>${t(cases ? caseStatus(status) : status)}</option>`).join('')}</select></label>
+    ${cases ? `<label class="relation-notes-field">${t('处理进展与结果')}<textarea class="form-control" name="completionNotes" rows="4" maxlength="2000" placeholder="${t('填写处理进展或完成结果（选填）')}">${e(draft.completionNotes || '')}</textarea></label>` : ''}
     <section class="module-photo-editor" data-module-photo-editor aria-labelledby="module-photo-title"><h3 id="module-photo-title">${t('活动照片')}</h3><p data-module-photo-hint>${t('活动完成后可上传照片，保存记录后照片会一并保存。')}</p>
     <div class="module-photo-gallery" data-module-photo-gallery>${photoGallery()}</div>
     <label data-module-photo-upload>${t('选择活动照片')}<input class="form-control" type="file" accept="image/jpeg,image/png,image/webp" multiple data-module-photo-files><small>${t('最多 4 张，每张原图不超过 15 MB；系统会自动压缩。')}</small></label>
     <p data-module-photo-progress role="status" hidden>${t('正在处理照片…')}</p></section>
     <div class="auth-feedback error" data-module-error role="alert" hidden></div></div>
-    <div class="staffing-editor-footer"><p>${t(moduleStore.mode === 'demo' ? '内容与照片保存在此浏览器。' : '内容与照片共享保存，重新打开仍可查看。')}</p><button type="button" class="btn btn-light" data-module-cancel>${t('取消')}</button><button type="submit" class="btn btn-primary">${icon('check2-circle')}<span data-module-save-label>${t('保存记录')}</span></button></div></form>`;
+    <div class="staffing-editor-footer"><p>${t(moduleStore.mode === 'demo' ? '记录保存在此浏览器。' : '记录共享保存，重新打开仍可查看。')}</p><button type="button" class="btn btn-light" data-module-cancel>${t('取消')}</button><button type="submit" class="btn btn-primary">${icon('check2-circle')}<span data-module-save-label>${t('保存记录')}</span></button></div></form>`;
 }
 
 export function closeBasicModuleEditor(page) {
@@ -91,7 +133,7 @@ function syncEditor() {
     modal.addEventListener('close', () => {
       if (modal.open) return;
       draft = null; photoJob = null; modal.replaceChildren();
-      const selector = returnFocusId ? `[data-module-edit="${returnFocusId}"]` : '[data-module-new]';
+      const selector = returnFocusId ? `[data-module-edit="${returnFocusId}"]` : returnNewSection ? `[data-module-new="${returnNewSection}"]` : '[data-module-new]';
       document.querySelector(selector)?.focus();
     });
     document.body.append(modal);
@@ -103,7 +145,14 @@ function syncEditor() {
     const updateDraft = event => {
       if (!draft) return;
       const {name, value} = event.target;
-      if (['title', 'type', 'owner', 'date', 'completionDate', 'status', 'count'].includes(name)) draft[name] = name === 'count' ? (value === '' ? null : Number(value)) : value;
+      if (name === 'relationSection' && draft.module === 'relations' && ['cases','activities'].includes(value)) {
+        if (value === draft.relationSection) return;
+        draft[draft.relationSection === 'cases' ? 'caseType' : 'activityType'] = draft.type;
+        draft.relationSection = value;
+        draft.type = value === 'cases' ? (draft.caseType || '咨询') : (draft.activityType || '员工活动');
+        form.remove(); syncEditor(); modal.querySelector('[name="relationSection"]').focus(); return;
+      }
+      if (['title', 'type', 'owner', 'date', 'completionDate', 'completionNotes', 'status', 'count'].includes(name)) draft[name] = name === 'count' ? (value === '' ? null : Number(value)) : value;
       if (name === 'status') syncEditor();
     };
     form.addEventListener('input', updateDraft); form.addEventListener('change', updateDraft);
@@ -132,12 +181,13 @@ function syncEditor() {
   const saving = moduleStore.status === 'saving';
   const processing = photoJob?.entry === draft;
   const completed = draft.status === '已完成';
+  const allowsPhotos = draft.module === 'training' || relationSection(draft) === 'activities';
   modal.querySelector('[data-module-photo-gallery]').innerHTML = photoGallery();
-  modal.querySelector('[data-module-photo-editor]').hidden = !completed && !draft.photos?.length;
-  modal.querySelector('[data-module-photo-upload]').hidden = !completed;
+  modal.querySelector('[data-module-photo-editor]').hidden = !allowsPhotos || (!completed && !draft.photos?.length);
+  modal.querySelector('[data-module-photo-upload]').hidden = !allowsPhotos || !completed;
   modal.querySelector('[data-module-photo-progress]').hidden = !processing;
-  modal.querySelectorAll('input, select, button').forEach(control => { control.disabled = saving || (processing && !control.hasAttribute('data-module-cancel')); });
-  modal.querySelector('[data-module-photo-files]').disabled = moduleStore.status !== 'ready' || processing || !completed || (draft.photos?.length || 0) >= maxModulePhotos;
+  modal.querySelectorAll('input, select, textarea, button').forEach(control => { control.disabled = saving || (processing && !control.hasAttribute('data-module-cancel')); });
+  modal.querySelector('[data-module-photo-files]').disabled = moduleStore.status !== 'ready' || processing || !allowsPhotos || !completed || (draft.photos?.length || 0) >= maxModulePhotos;
   modal.querySelectorAll('[data-module-remove-photo]').forEach(button => { button.disabled = moduleStore.status !== 'ready' || processing; });
   modal.querySelector('[type="submit"]').disabled = moduleStore.status !== 'ready' || processing;
   modal.querySelector('[data-module-save-label]').textContent = t(saving ? '正在保存…' : '保存记录');
@@ -151,7 +201,7 @@ async function attachPhotos(event) {
   const input = event.target;
   const files = Array.from(input.files || []);
   input.value = '';
-  if (!draft || draft.status !== '已完成' || !files.length || photoJob || moduleStore.status !== 'ready') return;
+  if (!draft || draft.status !== '已完成' || (draft.module === 'relations' && relationSection(draft) !== 'activities') || !files.length || photoJob || moduleStore.status !== 'ready') return;
   if ((draft.photos?.length || 0) + files.length > maxModulePhotos) {
     moduleStore.error = 'MODULE_PHOTO_LIMIT'; syncEditor(); return;
   }
@@ -175,11 +225,12 @@ export function bindBasicModule(type) {
   const root = document.querySelector(`[data-basic-module="${type}"]`);
   if (!root) return;
   root.querySelector('[data-module-refresh]').addEventListener('click', () => { message = ''; moduleStore.load({refresh:true}); });
-  const open = entry => { draft = entry; message = ''; moduleStore.error = ''; syncEditor(); };
-  root.querySelector('[data-module-new]').addEventListener('click', () => {
+  const open = entry => { if (entry.module === 'relations') entry.relationSection = relationSection(entry); draft = entry; message = ''; moduleStore.error = ''; syncEditor(); };
+  root.querySelectorAll('[data-module-new]').forEach(button=>button.addEventListener('click', () => {
     returnFocusId = null;
-    open({id:crypto.randomUUID(), module:type, title:'', type:'', owner:'', date:type === 'training' ? null : today(), completionDate:null, count:null, photos:[], status:'待开展', revision:null});
-  });
+    returnNewSection = button.dataset.moduleNew || null;
+    open({id:crypto.randomUUID(), module:type, ...(type === 'relations' ? {relationSection:returnNewSection,completionNotes:''} : {}), title:'', type:type === 'training' ? '' : returnNewSection === 'cases' ? '咨询' : '员工活动', owner:'', date:type === 'training' ? null : today(), completionDate:null, count:null, photos:[], status:'待开展', revision:null});
+  }));
   root.querySelectorAll('[data-module-edit], [data-module-images]').forEach(button => button.addEventListener('click', () => {
     const entry = moduleStore.rows(type).find(row => row.id === (button.dataset.moduleEdit || button.dataset.moduleImages));
     if (entry) {

@@ -1,6 +1,10 @@
 import { validateModulePhotos } from './module-photos.js';
 export const moduleTypes = ['training', 'relations'];
 export const moduleStatuses = ['待开展', '筹备中', '进行中', '已完成'];
+export const relationSections = ['cases', 'activities'];
+export const relationCaseTypes = ['咨询', '异常'];
+// Legacy relation records keep their original fields; explicit consultation types enter the case list.
+export const relationSection = entry => entry.relationSection ?? (relationCaseTypes.includes(entry.type) ? 'cases' : 'activities');
 export const validModuleId = id => typeof id === 'string' && /^[\w-]{1,80}$/.test(id);
 
 export function validateModuleEntry(input, { remote = false } = {}) {
@@ -22,7 +26,14 @@ export function validateModuleEntry(input, { remote = false } = {}) {
   if (revision !== null && !validModuleId(revision)) throw new Error('INVALID_MODULE_ENTRY');
   if (remote && (!revision || typeof input.updatedAt !== 'string' || !Number.isFinite(Date.parse(input.updatedAt)))) throw new Error('INVALID_MODULE_ENTRY');
   const photos = validateModulePhotos(input.photos);
-  return { id:input.id, module:input.module, title:text(input.title, 200), type:text(input.type, 80), owner:text(input.owner, 100),
+  const relations = input.module === 'relations';
+  const section = relations ? relationSection(input) : null;
+  if (relations && (!relationSections.includes(section) || (section === 'cases' && !relationCaseTypes.includes(input.type)))) throw new Error('INVALID_MODULE_ENTRY');
+  const type = relations && section === 'activities' && (input.type === undefined || input.type === null || input.type === '') ? '员工活动' : input.type;
+  const completionNotes = input.completionNotes ?? '';
+  if (relations && (typeof completionNotes !== 'string' || completionNotes.length > 2000)) throw new Error('INVALID_MODULE_ENTRY');
+  return { id:input.id, module:input.module, title:text(input.title, 200), type:text(type, 80), owner:text(input.owner, 100),
+    ...(relations ? {relationSection:section, completionNotes:completionNotes.trim()} : {}),
     date, count, photos, ...(input.module === 'training' ? { completionDate } : {}), status:input.status, revision, ...(remote ? { updatedAt:input.updatedAt } : {}) };
 }
 
