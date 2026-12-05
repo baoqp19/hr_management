@@ -34,10 +34,14 @@ function renderOverview(report,sync) {
   const total = sourceSummary(report.idl.rows);
   const turnover=sync.get('idl').data?.turnover;
   const turnoverTotal=turnover?.records?.find(row=>row.isTotal);
+  const dlTotal=report.dl?.total;
+  const dlPending=Number.isSafeInteger(dlTotal?.budget) && Number.isSafeInteger(dlTotal?.active)
+    ? Math.max(0,dlTotal.budget-dlTotal.active) : null;
   const caseSummary=relationsSummaryStore.loaded ? relationsWeek(relationsSummaryStore.data,{week:report.start}) : null;
   const saved = rows => moduleStore.loaded ? rows.length : null;
   const cards = [
-    {key:'dl',title:'DL 招募',symbol:'person-plus',metrics:[['在职人数',report.dl?.total.active,'active'],['本周入职',report.dl?.total.newHires,'newHires']]},
+    {key:'dl',title:'DL 招募',symbol:'person-plus',metrics:[['已入职',dlTotal?.active,'hired'],['招聘需求',dlTotal?.budget,'demand'],['达成率',dlTotal?.achievement,'achievement'],['待招募',dlPending,'pending']]},
+    {key:'dl-turnover',href:'dl',title:'DL离职情况',subtitle:periodLabel(report),symbol:'person-dash',color:'orange',metrics:[['在职',dlTotal?.active,'active'],['离职',dlTotal?.resignations,'resignations'],['离职率',turnoverRate(dlTotal),'turnoverRate']]},
     {key:'idl',title:'IDL 招募',symbol:'person-badge',color:'purple',metrics:[['已入职',total?.hired,'hired'],['招聘需求',total?.demand,'demand'],['达成率',total?.achievement,'achievement'],['待招募',total?.pending,'pending']]},
     {key:'idl-turnover',href:'idl',title:'IDL离职情况',subtitle:`${e(turnover?.period || '—')}${turnover?.error ? ` · ${t('同步失败')}` : ''}`,symbol:'person-dash',color:'orange',metrics:[['在职',turnoverTotal?.active,'active'],['离职',turnoverTotal?.resignations,'resignations'],['离职率',turnoverRate(turnoverTotal),'turnoverRate']]},
     {key:'training',title:'培训管理',symbol:'mortarboard',color:'green',metrics:[['培训计划',saved(training),'plans'],['已完成',saved(training.filter(row=>row.status === '已完成')),'done']]},

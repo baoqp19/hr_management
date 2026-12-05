@@ -1913,12 +1913,12 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .dashboard-overview-grid .module-card-top { min-height:58px }
 .dashboard-overview-grid .module-card-top > div { min-width:0 }
 .dashboard-overview-grid .module-data { flex:1; gap:10px }
-.dashboard-overview-grid :is([data-overview="idl"],[data-overview="idl-turnover"]) .module-data { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
-.dashboard-overview-grid [data-overview="idl-turnover"] .module-data > div:last-child { grid-column:1/-1 }
+.dashboard-overview-grid :is([data-overview="dl"],[data-overview="dl-turnover"],[data-overview="idl"],[data-overview="idl-turnover"]) .module-data { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.dashboard-overview-grid :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > div:last-child { grid-column:1/-1 }
 .dashboard-overview-grid .module-foot { gap:8px; align-items:flex-end }
 .dashboard-overview-grid .module-foot > span:last-child { white-space:nowrap }
 .weekly-report-capture .dashboard-view > .page-heading,.weekly-report-capture .dashboard-view > .mode-strip,.weekly-report-capture .dashboard-view > [data-task-connection] { display:none }
-@media(min-width:1800px) { .module-grid.dashboard-overview-grid { grid-template-columns:repeat(6,minmax(0,1fr)) } }
+@media(min-width:1400px) { .module-grid.dashboard-overview-grid { grid-template-columns:repeat(4,minmax(0,1fr)) } }
 @media(max-width:991px) { .module-grid.dashboard-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 @media(max-width:575px) { .module-grid.dashboard-overview-grid { grid-template-columns:1fr } }
 .weekly-report-toolbar,.weekly-report-toolbar > div,.weekly-report-toolbar label { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
@@ -2032,7 +2032,7 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .report-export-stage { position:relative; width:1600px; padding:24px; box-sizing:border-box; background:#f0f5ff; color:#22344d; font-family:Inter,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif; font-size:16px; line-height:1.6 }
 .report-export-period { font-size:16px; font-weight:650; color:#426887; margin-bottom:14px }
 .report-export-stage * { animation:none!important; transition:none!important; caret-color:transparent }
-.report-export-stage .module-grid.dashboard-overview-grid { grid-template-columns:repeat(6,minmax(0,1fr))!important }
+.report-export-stage .module-grid.dashboard-overview-grid { grid-template-columns:repeat(4,minmax(0,1fr))!important }
 .report-export-stage .weekly-details-grid { display:flex; flex-direction:column; gap:16px }
 .report-export-stage .weekly-details-grid > .panel { width:100% }
 .report-export-stage .weekly-report .table-responsive { overflow:visible!important; max-height:none!important }

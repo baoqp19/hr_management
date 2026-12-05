@@ -96,9 +96,12 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   const choose=week=>{const select=document.querySelector('[data-report-week]');select.querySelector(`[value="${week}"]`).selected=true;select.dispatchEvent(new DOMEvent('change'));};
   try {
     setLocale('vi-VN');render();
-    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','idl','idl-turnover','training','relations','cases']);
+    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','dl-turnover','idl','idl-turnover','training','relations','cases']);
     const overviewValues = key => [...document.querySelectorAll(`[data-overview="${key}"] .module-data strong`)].map(node=>node.textContent);
-    assert.deepEqual(overviewValues('dl'),['2.897','1']);
+    assert.deepEqual(overviewValues('dl'),['2.897','2.959','97,9%','62']);
+    assert.deepEqual(overviewValues('dl-turnover'),['2.897','—','—']);
+    assert.equal(document.querySelector('[data-overview="dl-turnover"]').getAttribute('href'),'#dl');
+    assert.equal(document.querySelector('[data-overview="dl-turnover"] small').textContent,'28/11/2026 – 04/12/2026');
     assert.deepEqual(overviewValues('idl'),['8','10','80%','2']);
     assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
     assert.equal(document.querySelector('[data-overview="idl-turnover"]').getAttribute('href'),'#idl');
@@ -123,13 +126,18 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.equal(document.querySelector('#completed-activities-title').textContent,'Hoạt động trong tuần');
     assert.ok(document.querySelector('.weekly-work'));
     choose('2026-12-05');
-    assert.equal(document.querySelectorAll('[data-overview]').length,6);
+    assert.equal(document.querySelectorAll('[data-overview]').length,7);
     assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
     assert.deepEqual(overviewValues('cases'),['0','0']);
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['3','2']);
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,0);
-    assert.deepEqual(overviewValues('dl'),['2.899','2']);
+    assert.deepEqual(overviewValues('dl'),['2.899','2.959','98%','60']);
+    assert.deepEqual(overviewValues('dl-turnover'),['2.899','—','—']);
+    const unavailable=parseHTML(`<html><body>${renderDashboard({get:()=>({status:'error',data:null})},{asOf:'2026-12-05'})}</body></html>`).document;
+    for(const key of ['dl','dl-turnover']) assert.ok([...unavailable.querySelectorAll(`[data-overview="${key}"] .module-data strong`)].every(node=>node.textContent==='—'));
+    const overstaffed=parseHTML(`<html><body>${renderDashboard({get:module=>module==='dl'?{status:'success',data:{layout:'dl-weekly',records:records.map(row=>({...row,budget:1}))}}:sync.get(module)},{asOf:'2026-12-05'})}</body></html>`).document;
+    assert.equal(overstaffed.querySelector('[data-overview="dl"] [data-overview-metric="pending"]').textContent,'0');
     document.querySelector('[data-report-capture]').click();
     assert.equal(document.body.classList.contains('weekly-report-capture'),true);
     const compactButtons=[...document.querySelectorAll('.weekly-report-toolbar button')];
