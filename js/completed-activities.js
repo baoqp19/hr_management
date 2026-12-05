@@ -29,13 +29,13 @@ export function completedActivities(entries, {asOf=today(), week='', area=''} = 
   };
 }
 
-export function renderCompletedActivities() {
-  const report = completedActivities(moduleStore.entries,{week:selectedWeek,area:selectedArea});
+export function renderCompletedActivities({week = selectedWeek, asOf = today(), reportMode = false} = {}) {
+  const report = completedActivities(moduleStore.entries,{week,asOf,area:reportMode ? '' : selectedArea});
   const busy = ['loading','saving'].includes(moduleStore.status);
   const failed = moduleStore.status === 'error';
   const emptyLabel = failed && !moduleStore.loaded ? '无法加载活动，请刷新重试。' : !moduleStore.loaded ? '正在加载…' : '本周暂无符合条件的已完成活动。';
-  return `<section class="panel completed-activities-panel" aria-labelledby="completed-activities-title"><div class="panel-head"><div><h2 id="completed-activities-title">${iconBadge('calendar-check','purple')}${t('本周已完成活动')}</h2><p>${t('培训与劳动关系活动 · 按完成日期统计')}</p></div><div class="completed-activities-controls"><label>${t('报告周')}<select class="form-select" data-completed-week aria-label="${t('活动报告周')}">${report.weeks.map(start=>`<option value="${start}" ${start === report.start ? 'selected' : ''}>${dateLabel(start)} – ${dateLabel(dlWeek(start).end)}</option>`).join('')}</select></label><button class="btn btn-light" data-completed-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button></div></div>
-    <div class="tabs-bar completed-activities-tabs" role="group" aria-label="${t('活动领域筛选')}">${[['','全部活动',report.counts.all],['training','培训',report.counts.training],['relations','劳动关系',report.counts.relations]].map(([key,label,count])=>`<button type="button" class="tab-button ${selectedArea === key ? 'active' : ''}" data-completed-area="${key}" aria-pressed="${selectedArea === key}">${t(label)}<span>${moduleStore.loaded ? number(count) : '—'}</span></button>`).join('')}</div>
+  return `<section class="panel completed-activities-panel" aria-labelledby="completed-activities-title"><div class="panel-head"><div><h2 id="completed-activities-title">${iconBadge('calendar-check','purple')}${t('本周已完成活动')}</h2><p>${t('培训与劳动关系活动 · 按完成日期统计')}</p></div>${reportMode ? '' : `<div class="completed-activities-controls"><label>${t('报告周')}<select class="form-select" data-completed-week aria-label="${t('活动报告周')}">${report.weeks.map(start=>`<option value="${start}" ${start === report.start ? 'selected' : ''}>${dateLabel(start)} – ${dateLabel(dlWeek(start).end)}</option>`).join('')}</select></label><button class="btn btn-light" data-completed-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button></div>`}</div>
+    ${reportMode ? '' : `<div class="tabs-bar completed-activities-tabs" role="group" aria-label="${t('活动领域筛选')}">${[['','全部活动',report.counts.all],['training','培训',report.counts.training],['relations','劳动关系',report.counts.relations]].map(([key,label,count])=>`<button type="button" class="tab-button ${selectedArea === key ? 'active' : ''}" data-completed-area="${key}" aria-pressed="${selectedArea === key}">${t(label)}<span>${moduleStore.loaded ? number(count) : '—'}</span></button>`).join('')}</div>`}
     ${failed && moduleStore.loaded ? `<p class="info-note completed-activities-notice" role="status">${t('活动同步失败，当前保留上次成功数据。')}</p>` : ''}
     ${moduleStore.loaded && report.missingDates.length ? `<p class="info-note completed-activities-notice">${t('有 {count} 项已完成活动尚未填写完成日期，请到对应模块补充。',{count:number(report.missingDates.length)})}</p>` : ''}
     <div class="table-responsive completed-activities-scroll"><table class="table completed-activities-table"><caption class="visually-hidden">${t('本周已完成活动')}</caption><thead><tr>${['领域','活动名称','负责人','完成日期','活动照片'].map(label=>`<th scope="col">${t(label)}</th>`).join('')}</tr></thead><tbody>${report.rows.length ? report.rows.map(entry=>`<tr data-completed-entry="${e(entry.id)}"><td><span class="tag ${entry.module === 'training' ? 'purple' : 'blue'}">${t(areas[entry.module])}</span></td><td data-user-content><a href="#${entry.module}">${e(entry.title)}</a></td><td data-user-content>${e(entry.owner)}</td><td>${dateLabel(entry.completedOn)}</td><td>${entry.photos?.length ? `<div class="completed-activity-photos">${entry.photos.map(photo=>`<button type="button" data-activity-photo="${e(photo.id)}" data-activity-entry="${e(entry.id)}" aria-label="${e(t('查看 {title} 的活动照片',{title:entry.title}))}"><img src="${e(photo.dataUrl)}" alt="${e(photo.name)}" loading="lazy"></button>`).join('')}</div>` : `<span class="text-secondary">${t('暂无照片')}</span>`}</td></tr>`).join('') : `<tr><td colspan="5" class="text-center py-5 text-secondary" role="status">${t(emptyLabel)}</td></tr>`}</tbody></table></div>
@@ -45,9 +45,9 @@ export function renderCompletedActivities() {
 export function bindCompletedActivities(render) {
   const root = document.querySelector('.completed-activities-panel');
   if (!root) return;
-  root.querySelector('[data-completed-week]').addEventListener('change',event=>{selectedWeek=event.target.value;render();});
+  root.querySelector('[data-completed-week]')?.addEventListener('change',event=>{selectedWeek=event.target.value;render();});
   root.querySelectorAll('[data-completed-area]').forEach(button=>button.addEventListener('click',()=>{selectedArea=button.dataset.completedArea;render();}));
-  root.querySelector('[data-completed-refresh]').addEventListener('click',()=>moduleStore.load({refresh:true}));
+  root.querySelector('[data-completed-refresh]')?.addEventListener('click',()=>moduleStore.load({refresh:true}));
   root.querySelectorAll('[data-activity-photo]').forEach(button=>button.addEventListener('click',()=>{
     const entry = moduleStore.entries.find(entry=>entry.id === button.dataset.activityEntry);
     const photo = entry?.photos?.find(photo=>photo.id === button.dataset.activityPhoto);

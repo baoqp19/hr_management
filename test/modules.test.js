@@ -409,8 +409,9 @@ test('both module editors save and reload shared records, retain failed drafts, 
       }
       closeBasicModuleEditor(); setLocale('zh-CN');
     }
-    const dashboard=parseHTML(`<html><body>${renderDashboard({mode:'live',get:()=>({status:'success',data:null})})}</body></html>`).document;
-    for(const module of ['training','relations'])assert.deepEqual([...dashboard.querySelectorAll(`a[href="#${module}"] .module-data strong`)].map(node=>node.textContent),['1','1']);
+    const dashboard=parseHTML(`<html><body>${renderDashboard({mode:'live',get:()=>({status:'success',data:null})},{asOf:'2026-12-11'})}</body></html>`).document;
+    for(const module of ['training','relations'])assert.equal(dashboard.querySelector(`[data-weekly-count="${module}"] strong`).textContent,'1');
+    assert.equal(dashboard.querySelectorAll('[data-completed-entry]').length,2);
     clearBasicModules(); assert.equal(document.querySelector('#module-editor').open,false); assert.deepEqual(moduleStore.entries,[]);
   } finally {
     moduleStore.removeEventListener('change',render); document.body.innerHTML=''; clearBasicModules(); Object.assign(moduleStore,original); setLocale('zh-CN');

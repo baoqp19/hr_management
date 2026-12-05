@@ -1,6 +1,7 @@
 import { dlWeek, dlWeeklyReport } from './dl-weekly-data.js';
 import { completedActivities } from './completed-activities.js';
 import { relationSection } from './module-model.js';
+import { latestSnapshots } from './recruitment-data.js';
 import { today, dateOffset } from './utils.js';
 
 // Saturday is the reporting day for the Saturday–Friday period that just ended.
@@ -23,12 +24,10 @@ export function weeklyWork(entries = [], tasks = [], {week, asOf = today()} = {}
   return {...period, activities, cases, completedTasks, rows};
 }
 
-// Only snapshots actually dated inside the report week are eligible. Never label
-// an undated/cumulative IDL summary as hires during this week.
-export function weeklySnapshots(records = [], {start, end}, asOf = today()) {
-  const eligible = records.filter(row => row.rowType === 'snapshot' && !row.isDetail && row.date >= start && row.date <= end && row.date <= asOf);
-  const date = eligible.map(row => row.date).sort().at(-1) || null;
-  return {date, rows:eligible.filter(row => row.date === date)};
+// IDL is explicitly a current cumulative source snapshot, not weekly hires.
+export function idlCumulative(records = [], asOf = today()) {
+  const rows = latestSnapshots(records.filter(row => !row.date || row.date <= asOf));
+  return {date:rows[0]?.date || null, rows};
 }
 
 export function dashboardReport(sync, entries, tasks, {week, asOf = today()} = {}) {
@@ -37,7 +36,7 @@ export function dashboardReport(sync, entries, tasks, {week, asOf = today()} = {
   const dlRecords = dlState.data?.records || [];
   const dl = dlState.data?.layout === 'dl-weekly'
     ? dlWeeklyReport(dlRecords, {week:work.start, asOf}) : null;
-  const idl = weeklySnapshots(sync.get('idl').data?.records, work, asOf);
+  const idl = idlCumulative(sync.get('idl').data?.records, asOf);
   const dates = [asOf, dateOffset(-7, work.start), work.start,
     ...dlRecords.map(row => row.date), ...(sync.get('idl').data?.records || []).map(row => row.date),
     ...entries.flatMap(entry => [entry.date,entry.completionDate]),

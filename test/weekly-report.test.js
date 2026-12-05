@@ -1,0 +1,120 @@
+﻿import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseHTML } from 'linkedom';
+import { defaultReportWeek, weeklyWork, idlCumulative, dashboardReport } from '../js/weekly-report-data.js';
+import { renderDashboard, bindDashboard, updateReportCapture } from '../js/dashboard.js';
+import { moduleStore } from '../js/module-store.js';
+import { setLocale, localize } from '../js/i18n.js';
+
+const activity = patch => ({id:'training',module:'training',title:'Training',owner:'HR',status:'已完成',completionDate:'2026-12-04',photos:[],...patch});
+const records = ['2026-11-28','2026-12-04','2026-12-05'].flatMap((date,i)=>['BU1','BU3'].map((group,bu)=>({rowType:'snapshot',group,date,budget:bu?2019:940,active:(bu?1980:915)+i,newHires:bu?i:0,resignations:bu?null:0})));
+const idl = [
+  {rowType:'snapshot',group:'BU1',isSubtotal:true,isDetail:false,date:null,demand:10,hired:8,pending:2,achievement:.8},
+  {rowType:'snapshot',group:'合计',isTotal:true,isDetail:false,date:null,demand:10,hired:8,pending:2,achievement:.8},
+  {rowType:'snapshot',group:'BU1',isDetail:true,date:null,demand:10,hired:8,pending:2,achievement:.8},
+];
+const sync = {mode:'live',get:module=>({status:'success',data:{records:module==='dl'?records:idl,...(module==='dl'?{layout:'dl-weekly'}:{layout:'idl-detail'})}})};
+
+test('Saturday opens the just-closed report; Friday and Sunday use the current week, across years',()=>{
+  assert.deepEqual(defaultReportWeek('2026-12-05'),{start:'2026-11-28',end:'2026-12-04'});
+  assert.deepEqual(defaultReportWeek('2026-12-04'),{start:'2026-11-28',end:'2026-12-04'});
+  assert.deepEqual(defaultReportWeek('2026-12-06'),{start:'2026-12-05',end:'2026-12-11'});
+  assert.deepEqual(defaultReportWeek('2027-01-02'),{start:'2026-12-26',end:'2027-01-01'});
+});
+
+test('weekly work uses explicit date meanings and excludes future days, other weeks and cases from activities',()=>{
+  const entries=[activity({}),activity({id:'old',completionDate:'2026-11-27'}),activity({id:'sat',completionDate:'2026-12-05'}),
+    activity({id:'pending',status:'进行中'}),
+    activity({id:'case',module:'relations',type:'咨询',relationSection:'cases',date:'2026-12-02'}),
+    activity({id:'old-case',module:'relations',type:'异常',relationSection:'cases',date:'2026-11-27'}),
+  ];
+  const tasks=[
+    {id:'finished',title:'Done',status:'done',dueDate:'2026-11-10',completedAt:'2026-11-28'},
+    {id:'deadline',title:'Due',status:'todo',dueDate:'2026-12-04',completedAt:null},
+    {id:'old-task',status:'done',dueDate:'2026-11-20',completedAt:'2026-11-27',updatedAt:'2026-12-04'},
+    {id:'missing-completion',status:'done',dueDate:'2026-12-01',completedAt:null},
+    {id:'saturday',status:'done',dueDate:'2026-12-05',completedAt:'2026-12-05'},
+  ];
+  const before=JSON.stringify({entries,tasks});
+  const report=weeklyWork(entries,tasks,{asOf:'2026-12-05'});
+  assert.equal(report.start,'2026-11-28');
+  assert.deepEqual(report.activities.rows.map(row=>row.id),['training']);
+  assert.deepEqual(report.cases.map(row=>row.id),['case']);
+  assert.deepEqual(report.completedTasks.map(row=>row.id),['finished']);
+  assert.deepEqual(report.rows.map(row=>row.id),['deadline','case','missing-completion','finished']);
+  assert.equal(weeklyWork(entries,tasks,{asOf:'2026-12-01',week:'2026-11-28'}).cases.length,0);
+  assert.equal(JSON.stringify({entries,tasks}),before);
+});
+
+test('one selected period controls DL and activities without falling back; IDL stays latest cumulative without double counting detail rows',()=>{
+  const entries=[activity({})];
+  const previous=dashboardReport(sync,entries,[],{asOf:'2026-12-05'});
+  assert.equal(previous.dl.end,previous.end);
+  assert.equal(previous.activities.start,previous.start);
+  assert.equal(previous.dl.total.active,2897);
+  assert.equal(previous.dl.total.newHires,1);
+  assert.equal(previous.dl.total.resignations,null);
+  assert.equal(previous.dl.total.newHiresDays,2);
+  assert.equal(previous.idl.rows.length,2);
+  const current=dashboardReport(sync,entries,[],{asOf:'2026-12-05',week:'2026-12-05'});
+  assert.equal(current.dl.total.active,2899);
+  assert.equal(current.activities.rows.length,0);
+  assert.deepEqual(current.idl,previous.idl);
+  const missing=dashboardReport(sync,entries,[],{asOf:'2026-12-05',week:'2026-11-21'});
+  assert.equal(missing.dl.total.active,null);
+  assert.equal(missing.activities.rows.length,0);
+  assert.ok(missing.weeks.includes(missing.start));
+  assert.deepEqual(idlCumulative([
+    {rowType:'snapshot',date:'2026-12-01',hired:1},
+    {rowType:'snapshot',date:'2026-12-05',hired:2},
+    {rowType:'snapshot',date:'2026-12-06',hired:3},
+  ],'2026-12-05').rows.map(row=>row.hired),[2]);
+});
+
+test('dashboard week control, capture/escape/navigation, refresh and failure labels work without modifying saved entries',async()=>{
+  const original={document:globalThis.document,window:globalThis.window};
+  const store={entries:moduleStore.entries,loaded:moduleStore.loaded,status:moduleStore.status,error:moduleStore.error,load:moduleStore.load};
+  const {document,Event:DOMEvent}=parseHTML('<html><body><main id="app-view"></main></body></html>').window;
+  globalThis.document=document;globalThis.window={scrollTo(){},dispatchEvent(){}};
+  let reads=0;
+  Object.assign(moduleStore,{entries:[activity({title:'<script>bad</script>'})],loaded:true,status:'ready',error:'',load:async()=>{reads++;}});
+  const reportSync={...sync,refreshAll:async()=>{reads++;}};
+  const render=()=>{
+    updateReportCapture(true);
+    document.querySelector('main').innerHTML=renderDashboard(reportSync,{asOf:'2026-12-05'});
+    bindDashboard(render,reportSync);localize(document);
+  };
+  const choose=week=>{const select=document.querySelector('[data-report-week]');select.querySelector(`[value="${week}"]`).selected=true;select.dispatchEvent(new DOMEvent('change'));};
+  try {
+    setLocale('vi-VN');render();
+    assert.equal(document.querySelectorAll('[data-report-week]').length,1);
+    assert.equal(document.querySelector('[data-completed-week]'),null);
+    assert.equal(document.querySelectorAll('[data-completed-entry]').length,1);
+    assert.match(document.querySelector('[data-completed-entry]').textContent,/<script>bad<\/script>/);
+    assert.equal(document.querySelector('script'),null);
+    assert.match(document.querySelector('.weekly-idl').textContent,/lũy kế mới nhất/);
+    choose('2026-12-05');
+    assert.equal(document.querySelectorAll('[data-completed-entry]').length,0);
+    assert.equal(document.querySelector('[data-weekly-count="training"] strong').textContent,'0');
+    assert.equal(document.querySelector('[data-weekly-dl="合计"] [data-metric="active"]').textContent,'2.899');
+    document.querySelector('[data-report-capture]').click();
+    assert.equal(document.body.classList.contains('weekly-report-capture'),true);
+    // A data refresh must preserve capture mode.
+    render();assert.equal(document.body.classList.contains('weekly-report-capture'),true);
+    const escape=new DOMEvent('keydown',{bubbles:true});Object.defineProperty(escape,'key',{value:'Escape'});
+    // Refresh can move focus outside the view; Escape must still exit.
+    document.body.dispatchEvent(escape);
+    assert.equal(document.body.classList.contains('weekly-report-capture'),false);
+    document.querySelector('[data-report-capture]').click();updateReportCapture(false);
+    assert.equal(document.body.classList.contains('weekly-report-capture'),false);
+    render();document.querySelector('[data-report-refresh]').click();
+    await new Promise(resolve=>setImmediate(resolve));assert.equal(reads,2);
+    moduleStore.loaded=false;moduleStore.status='error';moduleStore.error='NETWORK';render();
+    assert.equal(document.querySelector('[data-weekly-count="training"] strong').textContent,'—');
+    assert.match(document.querySelector('.weekly-report-footer').textContent,/Đồng bộ thất bại/);
+  } finally {
+    setLocale('zh-CN');Object.assign(moduleStore,store);updateReportCapture(false);
+    if(original.document===undefined)delete globalThis.document;else globalThis.document=original.document;
+    if(original.window===undefined)delete globalThis.window;else globalThis.window=original.window;
+  }
+});

@@ -32,16 +32,15 @@ export function mockRecruitment(module) {
       { group: 'IDL 合计', budget: 490, active: 450, demand: 46, hired: 32, pending: 14, achievement: .6957, isTotal: true },
     ].map(row => ({ date, rowType: 'snapshot', isTotal: false, ...row }));
   } else {
-    records = [
-      { group: 'BU1', budget: 1600, active: 1482, demand: 100, newHires: 22 },
-      { group: 'BU3', budget: 1200, active: 1106, demand: 80, newHires: 16 },
-      { group: '周边', budget: 400, active: 372, demand: 20, newHires: 4 },
-      { group: 'DL 合计', budget: 3200, active: 2960, demand: 200, newHires: 42, isTotal: true },
-    ].map(row => ({ date, rowType: 'snapshot', isTotal: false, ...row }));
-    [26, 32, 24, 38, 31, 36, 42].forEach((newHires, i) => records.push({ date: dateOffset(i - 6), group: 'DL 合计', rowType: 'daily', newHires, isTotal: true }));
-    [150, 180, 160, 200].forEach((demand, i) => records.push({ date: dateOffset((i - 3) * 7), week: `第 ${i + 1} 周`, group: 'DL 合计', rowType: 'weekly', demand, isTotal: true }));
+    // Dated daily samples exercise the same Saturday–Friday reporting path as live DL.
+    records = Array.from({length:21}, (_,i) => ['BU1','BU3'].map((group,bu) => ({
+      group, date:dateOffset(i-20,date), rowType:'snapshot', isTotal:false,
+      budget:bu ? 2019 : 940, active:(bu ? 1960 : 910) + i,
+      newHires:bu ? [9,0,12,20,9,2,0][i%7] : [0,2,0,3,1,0,0][i%7],
+      resignations:bu ? [1,2,4,6,8,10,0][i%7] : [0,1,0,2,0,1,0][i%7],
+    }))).flat();
   }
-  return { module, source: 'demo', records, warnings: [], syncedAt: new Date().toISOString() };
+  return { module, source: 'demo', ...(module === 'dl' ? {layout:'dl-weekly'} : {}), records, warnings: [], syncedAt: new Date().toISOString() };
 }
 export const trainingSamples = [
   { title: '新员工入职培训', type: '入职培训', owner: '陈明', date: dateOffset(2), count: 32, status: '待开展' },

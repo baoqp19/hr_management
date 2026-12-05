@@ -4,8 +4,7 @@ import { SyncController } from './sync.js';
 import { configureTasks, startTaskSync, stopTaskSync, getTasks, taskStats, getStorageError, taskWriteError, importLegacyTasks, legacyTasks } from './task-store.js';
 import { taskConnectionStrip } from './task-connection.js';
 import { initNavigation, getPage, navigate } from './navigation.js';
-import { renderDashboard } from './dashboard.js';
-import { bindCompletedActivities } from './completed-activities.js';
+import { renderDashboard, bindDashboard, updateReportCapture } from './dashboard.js';
 import { mountPageMotion, stopPageMotion } from './page-motion.js';
 import { configureStaffing, clearStaffing, bindStaffing, closeStaffingEditor } from './staffing-ui.js';
 import { resetStaffingMotion } from './staffing-motion.js';
@@ -34,6 +33,7 @@ function render({ enter = false } = {}) {
   stopPageMotion();
   destroyCharts();
   const page = getPage();
+  updateReportCapture(page === 'dashboard');
   closeBasicModuleEditor(page);
   if (page !== 'idl') { closeStaffingEditor(); resetStaffingMotion(); }
   const view = document.querySelector('#app-view');
@@ -47,7 +47,7 @@ function render({ enter = false } = {}) {
   const renders = { dashboard: () => renderDashboard(sync), tasks: renderTasks, dl: () => renderDL(sync), idl: () => renderIDL(sync), training: () => renderBasicModule('training'), relations: () => renderBasicModule('relations'), modules: renderModules, analytics: renderAnalytics };
   view.innerHTML = renders[page]();
   if (page === 'dashboard') {
-    bindCompletedActivities(render);
+    bindDashboard(render, sync);
   }
   if (page === 'tasks') bindTaskFilters();
   if (['training', 'relations'].includes(page)) bindBasicModule(page);
@@ -122,10 +122,11 @@ async function start() {
   refreshAuthUI();
   sync.addEventListener('change', event => {
     const { module, status } = event.detail;
+    if (getPage() === 'dashboard') { render(); return; }
     if (status === 'loading') {
       document.querySelectorAll(`[data-sync-label="${module}"]`).forEach(element => { element.outerHTML = syncLabel(module, sync); });
       document.querySelectorAll(`[data-refresh="${module}"]`).forEach(button => { button.disabled = true; button.classList.add('spin'); });
-    } else if (getPage() === 'dashboard' || getPage() === module) render();
+    } else if (getPage() === module) render();
   });
   sync.addEventListener('auth-expired', event => {
     signOut(event.detail?.code || 'SESSION_EXPIRED');
@@ -137,6 +138,7 @@ async function start() {
   window.addEventListener('tasks-status-changed', () => {
     document.querySelectorAll('[data-task-connection]').forEach(element => { element.outerHTML = taskConnectionStrip(); });
     updateTaskControls();
+    if (getPage() === 'dashboard') render();
     localize(document);
   });
   window.addEventListener('tasks-auth-expired', event => signOut(event.detail?.code || 'SESSION_EXPIRED'));
