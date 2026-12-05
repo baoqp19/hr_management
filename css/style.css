@@ -1881,6 +1881,17 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 
 
 /* One shared reporting week for the dashboard and its screenshot view. */
+.module-grid.dashboard-overview-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px }
+.dashboard-overview-grid .module-card { display:flex; flex-direction:column }
+.dashboard-overview-grid .module-card-top { min-height:58px }
+.dashboard-overview-grid .module-card-top > div { min-width:0 }
+.dashboard-overview-grid .module-data { flex:1; gap:10px }
+.dashboard-overview-grid .module-foot { gap:8px; align-items:flex-end }
+.dashboard-overview-grid .module-foot > span:last-child { white-space:nowrap }
+.weekly-report-capture .dashboard-view > .page-heading,.weekly-report-capture .dashboard-view > .mode-strip,.weekly-report-capture .dashboard-view > [data-task-connection] { display:none }
+@media(max-width:1399px) { .module-grid.dashboard-overview-grid { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media(max-width:991px) { .module-grid.dashboard-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:575px) { .module-grid.dashboard-overview-grid { grid-template-columns:1fr } }
 .weekly-report-toolbar,.weekly-report-toolbar > div,.weekly-report-toolbar label { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
 .weekly-report-toolbar { justify-content:space-between; margin-bottom:16px; color:#526986; font-size:14px }
 .weekly-report-toolbar .form-select { width:auto; min-width:250px }
@@ -1913,6 +1924,10 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .weekly-work-counts .bi { color:#3985bd; grid-row:1 / 3; font-size:24px }
 .weekly-work-counts strong { font-size:25px; line-height:1.15; color:#245a89 }
 .weekly-work-counts span { font-size:11px; color:#64758c; margin-top:4px }
+.weekly-case-count .weekly-case-values { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; min-width:0 }
+.weekly-case-values > div { display:flex; flex-direction:column }
+.weekly-case-values > div + div { padding-left:12px; border-left:1px solid #e2eaf4 }
+.weekly-work-counts .weekly-case-count .bi { grid-row:auto }
 .weekly-details-grid { display:grid; grid-template-columns:1.35fr 1fr; align-items:start; gap:16px }
 .weekly-report .completed-activities-scroll { max-height:none; overflow:visible }
 .weekly-report .completed-activities-table { min-width:0; table-layout:fixed }

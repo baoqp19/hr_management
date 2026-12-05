@@ -1,10 +1,12 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '全部记录': 'Tất cả bản ghi', '最新累计': 'Lũy kế mới nhất',
   '人力资源周报': 'Báo cáo nhân sự tuần', '每周工作与人力报告': 'Báo cáo công việc và nhân lực trong tuần',
   '报告查看日期': 'Ngày xem báo cáo', '报告截图模式': 'Chế độ chụp báo cáo', '退出截图模式': 'Thoát chế độ chụp',
   'DL 每周人力': 'DL · Nhân lực trong tuần', 'IDL 最新累计数据': 'IDL · Số liệu lũy kế mới nhất',
   '本周完成培训': 'Đào tạo hoàn thành trong tuần', '本周完成员关活动': 'Hoạt động QHLĐ hoàn thành',
   '本周咨询与异常': 'Tư vấn / bất thường trong tuần', '本周记录中已处理': 'Đã xử lý trong số ghi nhận tuần', '本周完成任务': 'Nhiệm vụ hoàn thành trong tuần',
+  '本周咨询': 'Tư vấn trong tuần', '本周异常': 'Bất thường trong tuần',
   '本周工作与咨询异常': 'Công việc, tư vấn và xử lý bất thường',
   '咨询按记录日期；任务按截止或完成日期，状态为当前状态。': 'Tư vấn theo ngày ghi nhận; nhiệm vụ theo hạn hoặc ngày hoàn thành. Hiển thị trạng thái hiện tại.',
   '部分工作数据尚未同步，请检查连接。': 'Một phần dữ liệu công việc chưa đồng bộ. Hãy kiểm tra kết nối.',
@@ -16,7 +18,7 @@ export const vi = {
   'IDL 显示最新累计值，不随报告周筛选，不代表本周新增。': 'IDL là số lũy kế mới nhất, không lọc theo tuần báo cáo và không phải số tuyển mới trong tuần.',
   'DL、工作与活动使用同一报告周；IDL 为最新累计。“—”表示缺失，不代表零。': 'DL, công việc và hoạt động dùng chung tuần báo cáo; IDL là lũy kế mới nhất. “—” là thiếu dữ liệu, không phải số 0.',
   '已加载活动': 'Đã tải hoạt động', '数据状态': 'Trạng thái dữ liệu',
-  '本周已完成活动': 'Hoạt động đã hoàn thành trong tuần', '培训与劳动关系活动 · 按完成日期统计': 'Đào tạo và quan hệ lao động · Theo ngày hoàn thành',
+  '本周活动': 'Hoạt động trong tuần', '培训与劳动关系活动 · 按完成日期统计': 'Đào tạo và quan hệ lao động · Theo ngày hoàn thành',
   '活动报告周': 'Tuần báo cáo hoạt động', '活动领域筛选': 'Lọc mảng hoạt động', '全部活动': 'Tất cả hoạt động',
   '培训': 'Đào tạo', '劳动关系': 'Quan hệ lao động', '领域': 'Mảng', '暂无照片': 'Chưa có ảnh',
   '本周暂无符合条件的已完成活动。': 'Chưa có hoạt động đã hoàn thành phù hợp trong tuần này.',

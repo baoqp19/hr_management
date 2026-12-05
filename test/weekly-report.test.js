@@ -26,6 +26,7 @@ test('weekly work uses explicit date meanings and excludes future days, other we
   const entries=[activity({}),activity({id:'old',completionDate:'2026-11-27'}),activity({id:'sat',completionDate:'2026-12-05'}),
     activity({id:'pending',status:'进行中'}),
     activity({id:'case',module:'relations',type:'咨询',relationSection:'cases',date:'2026-12-02'}),
+    activity({id:'exception',module:'relations',type:'异常',status:'进行中',date:'2026-12-03'}),
     activity({id:'old-case',module:'relations',type:'异常',relationSection:'cases',date:'2026-11-27'}),
   ];
   const tasks=[
@@ -39,9 +40,10 @@ test('weekly work uses explicit date meanings and excludes future days, other we
   const report=weeklyWork(entries,tasks,{asOf:'2026-12-05'});
   assert.equal(report.start,'2026-11-28');
   assert.deepEqual(report.activities.rows.map(row=>row.id),['training']);
-  assert.deepEqual(report.cases.map(row=>row.id),['case']);
+  assert.deepEqual(report.cases.map(row=>row.id),['case','exception']);
+  assert.deepEqual(report.caseCounts,{consultations:1,exceptions:1});
   assert.deepEqual(report.completedTasks.map(row=>row.id),['finished']);
-  assert.deepEqual(report.rows.map(row=>row.id),['deadline','case','missing-completion','finished']);
+  assert.deepEqual(report.rows.map(row=>row.id),['deadline','exception','case','missing-completion','finished']);
   assert.equal(weeklyWork(entries,tasks,{asOf:'2026-12-01',week:'2026-11-28'}).cases.length,0);
   assert.equal(JSON.stringify({entries,tasks}),before);
 });
@@ -77,7 +79,11 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   const {document,Event:DOMEvent}=parseHTML('<html><body><main id="app-view"></main></body></html>').window;
   globalThis.document=document;globalThis.window={scrollTo(){},dispatchEvent(){}};
   let reads=0;
-  Object.assign(moduleStore,{entries:[activity({title:'<script>bad</script>'})],loaded:true,status:'ready',error:'',load:async()=>{reads++;}});
+  Object.assign(moduleStore,{entries:[activity({title:'<script>bad</script>'}),
+    activity({id:'consultation',module:'relations',type:'咨询',date:'2026-12-02',status:'进行中'}),
+    activity({id:'exception-1',module:'relations',type:'异常',date:'2026-12-03'}),
+    activity({id:'exception-2',module:'relations',type:'异常',date:'2026-12-04'}),
+  ],loaded:true,status:'ready',error:'',load:async()=>{reads++;}});
   const reportSync={...sync,refreshAll:async()=>{reads++;}};
   const render=()=>{
     updateReportCapture(true);
@@ -87,15 +93,35 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   const choose=week=>{const select=document.querySelector('[data-report-week]');select.querySelector(`[value="${week}"]`).selected=true;select.dispatchEvent(new DOMEvent('change'));};
   try {
     setLocale('vi-VN');render();
+    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','idl','training','relations','cases']);
+    const overviewValues = key => [...document.querySelectorAll(`[data-overview="${key}"] .module-data strong`)].map(node=>node.textContent);
+    assert.deepEqual(overviewValues('dl'),['2.897','1']);
+    assert.deepEqual(overviewValues('idl'),['8','10']);
+    assert.deepEqual(overviewValues('training'),['1','1']);
+    assert.deepEqual(overviewValues('relations'),['3','2']);
+    assert.deepEqual(overviewValues('cases'),['1','2']);
+    assert.equal(document.querySelector('[data-overview="cases"]').getAttribute('href'),'#relations');
+    assert.ok(document.querySelector('[data-action="export-all"]'));
+    assert.ok(document.querySelector('[data-action="new-task"]'));
+    assert.ok(document.querySelector('.dashboard-overview + .weekly-report-toolbar + .weekly-report'));
     assert.equal(document.querySelectorAll('[data-report-week]').length,1);
     assert.equal(document.querySelector('[data-completed-week]'),null);
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,1);
     assert.match(document.querySelector('[data-completed-entry]').textContent,/<script>bad<\/script>/);
     assert.equal(document.querySelector('script'),null);
     assert.match(document.querySelector('.weekly-idl').textContent,/lũy kế mới nhất/);
+    assert.equal(document.querySelector('[data-weekly-case="consultations"]').textContent,'1');
+    assert.equal(document.querySelector('[data-weekly-case="exceptions"]').textContent,'2');
+    assert.match(document.querySelector('[data-weekly-count="cases"]').textContent,/Tư vấn trong tuần/);
+    assert.match(document.querySelector('[data-weekly-count="cases"]').textContent,/Bất thường trong tuần/);
     choose('2026-12-05');
+    assert.equal(document.querySelectorAll('[data-overview]').length,5);
+    assert.deepEqual(overviewValues('cases'),['0','0']);
+    assert.deepEqual(overviewValues('training'),['1','1']);
+    assert.deepEqual(overviewValues('relations'),['3','2']);
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,0);
     assert.equal(document.querySelector('[data-weekly-count="training"] strong').textContent,'0');
+    assert.deepEqual([...document.querySelectorAll('[data-weekly-case]')].map(node=>node.textContent),['0','0']);
     assert.equal(document.querySelector('[data-weekly-dl="合计"] [data-metric="active"]').textContent,'2.899');
     document.querySelector('[data-report-capture]').click();
     assert.equal(document.body.classList.contains('weekly-report-capture'),true);
@@ -111,6 +137,9 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     await new Promise(resolve=>setImmediate(resolve));assert.equal(reads,2);
     moduleStore.loaded=false;moduleStore.status='error';moduleStore.error='NETWORK';render();
     assert.equal(document.querySelector('[data-weekly-count="training"] strong').textContent,'—');
+    assert.deepEqual(overviewValues('training'),['—','—']);
+    assert.deepEqual(overviewValues('cases'),['—','—']);
+    assert.deepEqual([...document.querySelectorAll('[data-weekly-case]')].map(node=>node.textContent),['—','—']);
     assert.match(document.querySelector('.weekly-report-footer').textContent,/Đồng bộ thất bại/);
   } finally {
     setLocale('zh-CN');Object.assign(moduleStore,store);updateReportCapture(false);

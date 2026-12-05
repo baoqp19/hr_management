@@ -21,7 +21,11 @@ export function weeklyWork(entries = [], tasks = [], {week, asOf = today()} = {}
     ...cases.map(entry => ({id:entry.id, kind:'case', title:entry.title, owner:entry.owner, date:entry.date, status:entry.status, type:entry.type})),
     ...work.map(task => ({id:task.id, kind:'task', title:task.title, owner:task.owner, date:task.status === 'done' && within(task.completedAt) ? task.completedAt : task.dueDate, status:task.status, category:task.category})),
   ].sort((a,b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
-  return {...period, activities, cases, completedTasks, rows};
+  const caseCounts = {
+    consultations:cases.filter(entry => entry.type === '咨询').length,
+    exceptions:cases.filter(entry => entry.type === '异常').length,
+  };
+  return {...period, activities, cases, caseCounts, completedTasks, rows};
 }
 
 // IDL is explicitly a current cumulative source snapshot, not weekly hires.

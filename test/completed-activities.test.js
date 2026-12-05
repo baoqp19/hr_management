@@ -87,7 +87,7 @@ test('dashboard completed activity table filters by area and week, escapes conte
     assert.match(document.querySelector('[data-completed-entry="current-training"]').textContent,/Updated DRI/);
     document.querySelector('[data-completed-refresh]').click();assert.equal(refreshes,1);
     setLocale('vi-VN');render();localize(document);
-    assert.match(document.querySelector('main').textContent,/Hoạt động đã hoàn thành trong tuần/);
+    assert.match(document.querySelector('main').textContent,/Hoạt động trong tuần/);
     assert.deepEqual([...document.querySelectorAll('th')].map(node=>node.textContent),['Mảng','Tên hoạt động','Người phụ trách','Ngày hoàn thành','Ảnh hoạt động']);
     document.querySelector('[data-activity-photo]').click();
     moduleStore.entries=[];moduleStore.loaded=false;render();

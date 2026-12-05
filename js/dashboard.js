@@ -1,8 +1,11 @@
 ﻿import { icon, number, percent, dateLabel, dateOffset, timeLabel, today, escapeHtml as e } from './utils.js';
 import { renderCompletedActivities, bindCompletedActivities } from './completed-activities.js';
+import { heading } from './utils.js';
 import { dashboardReport } from './weekly-report-data.js';
 import { moduleStore } from './module-store.js';
 import { getTasks, getTaskState } from './task-store.js';
+import { taskConnectionStrip } from './task-connection.js';
+import { sourceSummary } from './recruitment-data.js';
 import { labels, t } from './i18n.js';
 
 let selectedWeek = '';
@@ -15,6 +18,32 @@ const statusLabel = (sync, module) => {
 };
 const moduleReady = () => moduleStore.loaded ? '' : t(moduleStore.status === 'error' ? '同步失败' : '正在加载…');
 const taskReady = () => ['local','connected'].includes(getTaskState().status);
+
+export function workModeStrip(sync) {
+  const demo = sync.mode === 'demo';
+  const unavailable = !['demo','live'].includes(sync.mode);
+  return `<div class="mode-strip ${unavailable ? 'error' : demo ? '' : 'live'}"><span>${icon(unavailable ? 'exclamation-circle' : demo ? 'info-circle' : 'shield-check')}${t(unavailable ? '无法确认服务器数据模式，招聘数据暂不可用。请检查连接后刷新页面。' : demo ? '演示工作区 · 招聘使用示例数据，任务、培训及员工关系更改保存在此浏览器。' : '真实数据模式 · 招聘来自 Google Sheets；任务、培训及员工关系共享保存。')}</span><button data-action="settings">${t(demo ? '了解数据连接' : '连接设置')}</button></div>${demo ? '' : taskConnectionStrip()}`;
+}
+
+function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,foot}) {
+  return `<a href="#${href}" class="module-card" data-overview="${key}"><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3><small>${subtitle}</small></div>${icon('chevron-right')}</div><div class="module-data">${metrics.map(([label,value,field])=>`<div><strong data-overview-metric="${field}">${number(value)}</strong>${t(label)}</div>`).join('')}</div><div class="module-foot"><span>${foot}</span><span>${t('查看详情')}</span></div></a>`;
+}
+
+function renderOverview(report,sync) {
+  const training = moduleStore.rows('training');
+  const relations = moduleStore.rows('relations');
+  const total = sourceSummary(report.idl.rows);
+  const moduleStatus = t(moduleStore.error ? '同步失败' : moduleStore.status === 'loading' ? '正在加载…' : moduleStore.loaded ? (moduleStore.mode === 'demo' ? '示例工作区' : '共享团队工作区') : '尚未同步');
+  const saved = rows => moduleStore.loaded ? rows.length : null;
+  const cards = [
+    {key:'dl',title:'DL 招募',subtitle:'DIRECT LABOR',symbol:'person-plus',metrics:[['在职人数',report.dl?.total.active,'active'],['本周入职',report.dl?.total.newHires,'newHires']],foot:statusLabel(sync,'dl')},
+    {key:'idl',title:'IDL 招募',subtitle:`INDIRECT LABOR · ${t('最新累计')}`,symbol:'person-badge',color:'purple',metrics:[['已入职',total?.hired,'hired'],['招聘需求',total?.demand,'demand']],foot:statusLabel(sync,'idl')},
+    {key:'training',title:'培训管理',subtitle:'LEARNING & DEVELOPMENT',symbol:'mortarboard',color:'green',metrics:[['培训计划',saved(training),'plans'],['已完成',saved(training.filter(row=>row.status === '已完成')),'done']],foot:`${t('全部记录')} · ${moduleStatus}`},
+    {key:'relations',title:'员工关系',subtitle:'EMPLOYEE RELATIONS',symbol:'people',color:'orange',metrics:[['服务与活动',saved(relations),'records'],['已完成',saved(relations.filter(row=>row.status === '已完成')),'done']],foot:`${t('全部记录')} · ${moduleStatus}`},
+    {key:'cases',href:'relations',title:'咨询与异常处理',subtitle:periodLabel(report),symbol:'chat-left-text',color:'purple',metrics:[['本周咨询',moduleStore.loaded ? report.caseCounts.consultations : null,'consultations'],['本周异常',moduleStore.loaded ? report.caseCounts.exceptions : null,'exceptions']],foot:moduleStatus},
+  ];
+  return `<section class="dashboard-overview" aria-labelledby="dashboard-overview-title"><div class="section-heading"><h2 id="dashboard-overview-title">${t('职能概览')}</h2><span>${t('各项工作动态，一目了然')}</span></div><div class="module-grid dashboard-overview-grid">${cards.map(overviewCard).join('')}</div></section>`;
+}
 
 function dlTable(report, sync) {
   const rows = report.dl ? [...report.dl.groups, report.dl.total] : ['BU1','BU3','合计'].map(group => ({group}));
@@ -44,10 +73,10 @@ export function renderDashboard(sync, {asOf = today()} = {}) {
     ['handled','本周记录中已处理', moduleStore.loaded ? report.cases.filter(row=>row.status === '已完成').length : null, 'check-circle'],
     ['tasks','本周完成任务', taskReady() ? report.completedTasks.length : null, 'list-check'],
   ];
-  return `<div class="weekly-report-toolbar"><label>${t('报告周')}<select class="form-select" data-report-week aria-label="${t('报告周')}">${report.weeks.map(start=>`<option value="${start}" ${start === report.start ? 'selected' : ''}>${periodLabel({start,end:dateOffset(6,start)})}</option>`).join('')}</select></label><div><button class="btn btn-light" data-report-refresh ${refreshing ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-report-capture aria-pressed="${capture}">${icon(capture ? 'arrows-angle-contract' : 'camera')}${t(capture ? '退出截图模式' : '报告截图模式')}</button></div></div>
+  return heading('工作总览','每一项工作，井然有序。一起开启高效的一天。',`<button class="btn btn-light" data-action="export-all">${icon('download')}${t('导出任务')}</button><button class="btn btn-primary" data-action="new-task">${icon('plus-lg')}${t('新建任务')}</button>`) + workModeStrip(sync) + renderOverview(report,sync) + `<div class="weekly-report-toolbar"><label>${t('报告周')}<select class="form-select" data-report-week aria-label="${t('报告周')}">${report.weeks.map(start=>`<option value="${start}" ${start === report.start ? 'selected' : ''}>${periodLabel({start,end:dateOffset(6,start)})}</option>`).join('')}</select></label><div><button class="btn btn-light" data-report-refresh ${refreshing ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-report-capture aria-pressed="${capture}">${icon(capture ? 'arrows-angle-contract' : 'camera')}${t(capture ? '退出截图模式' : '报告截图模式')}</button></div></div>
     <article class="weekly-report" id="weekly-report"><header class="weekly-report-heading"><div><span class="weekly-report-brand">VN-HR · ${t('人力资源周报')}</span><h1>${t('每周工作与人力报告')}</h1><p>${periodLabel(report)} <span>· ${t('周六至周五')}</span></p></div><div class="weekly-report-stamp"><strong>${sync.mode === 'demo' ? t('示例数据') : sync.mode === 'live' ? t('真实数据模式') : t('连接状态不可用')}</strong><span>${t('报告查看日期')} ${dateLabel(asOf)}</span><button class="btn btn-light" data-action="settings">${t('连接设置')}</button></div></header>
     <div class="weekly-metrics-grid">${dlTable(report,sync)}${idlTable(report,sync)}</div>
-    <div class="weekly-work-counts">${counts.map(([key,label,value,symbol])=>`<div data-weekly-count="${key}">${icon(symbol)}<strong>${number(value)}</strong><span>${t(label)}</span></div>`).join('')}</div>
+    <div class="weekly-work-counts">${counts.map(([key,label,value,symbol])=>key === 'cases' ? `<div class="weekly-case-count" data-weekly-count="cases" role="group" aria-label="${t(label)}">${icon(symbol)}<div class="weekly-case-values">${[['consultations','本周咨询'],['exceptions','本周异常']].map(([type,title])=>`<div><strong data-weekly-case="${type}">${number(moduleStore.loaded ? report.caseCounts[type] : null)}</strong><span>${t(title)}</span></div>`).join('')}</div></div>` : `<div data-weekly-count="${key}">${icon(symbol)}<strong>${number(value)}</strong><span>${t(label)}</span></div>`).join('')}</div>
     <div class="weekly-details-grid">${renderCompletedActivities({week:report.start,asOf,reportMode:true})}${weeklyWorkTable(report)}</div>
     <footer class="weekly-report-footer"><span>${t('DL、工作与活动使用同一报告周；IDL 为最新累计。“—”表示缺失，不代表零。')}</span><span>${t('数据状态')} · ${t(activityStatus)}</span></footer></article>`;
 }
