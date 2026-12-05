@@ -1,5 +1,13 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '本周已完成活动': 'Hoạt động đã hoàn thành trong tuần', '培训与劳动关系活动 · 按完成日期统计': 'Đào tạo và quan hệ lao động · Theo ngày hoàn thành',
+  '活动报告周': 'Tuần báo cáo hoạt động', '活动领域筛选': 'Lọc mảng hoạt động', '全部活动': 'Tất cả hoạt động',
+  '培训': 'Đào tạo', '劳动关系': 'Quan hệ lao động', '领域': 'Mảng', '暂无照片': 'Chưa có ảnh',
+  '本周暂无符合条件的已完成活动。': 'Chưa có hoạt động đã hoàn thành phù hợp trong tuần này.',
+  '无法加载活动，请刷新重试。': 'Chưa tải được hoạt động. Hãy làm mới để thử lại.',
+  '活动同步失败，当前保留上次成功数据。': 'Đồng bộ hoạt động chưa thành công, đang giữ dữ liệu từ lần tải thành công gần nhất.',
+  '有 {count} 项已完成活动尚未填写完成日期，请到对应模块补充。': 'Có {count} hoạt động đã hoàn thành chưa có ngày hoàn thành. Hãy bổ sung trong mục tương ứng.',
+  '显示 {count} 项已完成活动': 'Hiển thị {count} hoạt động đã hoàn thành', '周六至周五': 'Thứ Bảy đến thứ Sáu',
   '咨询与异常处理': 'Tư vấn và xử lý bất thường', '员关活动': 'Hoạt động quan hệ nhân viên',
   '咨询与异常处理，活动安排与完成记录。': 'Theo dõi tư vấn, xử lý bất thường và các hoạt động quan hệ nhân viên.',
   '记录咨询、异常与处理进展。': 'Ghi nhận vấn đề tư vấn, bất thường và tiến độ xử lý.',

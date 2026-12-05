@@ -99,7 +99,7 @@ function editorForm() {
     ${training ? input('type', '类别', 'text', 80) : `<label>${t('所属分类')}<select class="form-select" name="relationSection"><option value="cases" ${cases ? 'selected' : ''}>${t('咨询与异常处理')}</option><option value="activities" ${cases ? '' : 'selected'}>${t('员关活动')}</option></select></label>`}
     ${cases ? `<label>${t('类型')}<select class="form-select" name="type">${relationCaseTypes.map(type=>`<option value="${type}" ${draft.type === type ? 'selected' : ''}>${t(type)}</option>`).join('')}</select></label>` : ''}
     ${input('owner', training ? '责任人' : cases ? 'DRI（负责人）' : '负责人')}
-    ${training ? input('count', '计划人数', 'number') + input('completionDate', '完成日期', 'date', 100, false) : input('date', cases ? '日期' : '活动日期', 'date')}
+    ${training ? input('count', '计划人数', 'number') + input('completionDate', '完成日期', 'date', 100, false) : input('date', cases ? '日期' : '活动日期', 'date') + (cases ? '' : input('completionDate','完成日期','date',100,false))}
     <label>${t(cases ? '完成情况' : '状态')}<select class="form-select" name="status">${statuses.map(status => `<option value="${status}" ${status === draft.status ? 'selected' : ''}>${t(cases ? caseStatus(status) : status)}</option>`).join('')}</select></label>
     ${cases ? `<label class="relation-notes-field">${t('处理进展与结果')}<textarea class="form-control" name="completionNotes" rows="4" maxlength="2000" placeholder="${t('填写处理进展或完成结果（选填）')}">${e(draft.completionNotes || '')}</textarea></label>` : ''}
     <section class="module-photo-editor" data-module-photo-editor aria-labelledby="module-photo-title"><h3 id="module-photo-title">${t('活动照片')}</h3><p data-module-photo-hint>${t('活动完成后可上传照片，保存记录后照片会一并保存。')}</p>
@@ -152,7 +152,14 @@ function syncEditor() {
         draft.type = value === 'cases' ? (draft.caseType || '咨询') : (draft.activityType || '员工活动');
         form.remove(); syncEditor(); modal.querySelector('[name="relationSection"]').focus(); return;
       }
+      const previousStatus = draft.status;
       if (['title', 'type', 'owner', 'date', 'completionDate', 'completionNotes', 'status', 'count'].includes(name)) draft[name] = name === 'count' ? (value === '' ? null : Number(value)) : value;
+      if (name === 'status' && value === '已完成' && previousStatus !== value && !draft.completionDate
+        && (draft.module === 'training' || relationSection(draft) === 'activities')) {
+        draft.completionDate = today();
+        const field = modal.querySelector('[name="completionDate"]');
+        if (field) field.value = draft.completionDate;
+      }
       if (name === 'status') syncEditor();
     };
     form.addEventListener('input', updateDraft); form.addEventListener('change', updateDraft);

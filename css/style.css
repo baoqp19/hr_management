@@ -1454,6 +1454,33 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .staffing-editor-footer p { color:var(--muted); font-size:12px; margin:0 }
 .basic-module-table { min-width:780px }
 .relations-section { margin-bottom:24px }
+.completed-activities-panel > .panel-head { flex-wrap:wrap; gap:16px }
+.completed-activities-controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px }
+.completed-activities-controls label { display:flex; flex-wrap:wrap; align-items:center; gap:8px; color:var(--muted); font-size:14px }
+.completed-activities-controls .form-select { width:auto; min-width:245px }
+.completed-activities-scroll { max-height:520px }
+.completed-activities-table { min-width:760px; margin-bottom:0 }
+.completed-activities-table thead th { position:sticky; top:0; z-index:1; background:#f8fbff }
+.completed-activities-table tbody td { vertical-align:middle }
+.completed-activities-table td:nth-child(2) { min-width:230px; white-space:normal }
+.completed-activities-table td:nth-child(2) a { color:var(--text); text-decoration:none }
+.completed-activities-table td:nth-child(2) a:hover { color:var(--blue); text-decoration:underline }
+.completed-activity-photos { display:flex; flex-wrap:wrap; gap:8px; min-width:160px; max-width:340px }
+.completed-activity-photos button { border:1px solid var(--border); padding:0; border-radius:8px; overflow:hidden; background:#f5f8fc }
+.completed-activity-photos button:focus-visible { outline:2px solid var(--blue); outline-offset:3px }
+.completed-activity-photos img { display:block; width:72px; height:54px; object-fit:cover }
+.completed-activities-footer,.completed-activities-footer > div { display:flex; align-items:center; flex-wrap:wrap; gap:16px }
+.completed-activities-notice { margin:12px 22px }
+.activity-photo-viewer { width:min(900px,calc(100% - 32px)); max-height:90dvh; padding:18px; border:1px solid var(--border); border-radius:14px; box-shadow:var(--card-shadow) }
+.activity-photo-viewer::backdrop { background:#15233799 }
+.activity-photo-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:14px }
+.activity-photo-viewer > img { display:block; max-width:100%; max-height:70dvh; margin:auto; object-fit:contain }
+.activity-photo-viewer > p { margin:12px 0 0; color:var(--muted); font-size:13px; overflow-wrap:anywhere }
+@media(max-width:575px) {
+  .completed-activities-controls,.completed-activities-controls label { width:100% }
+  .completed-activities-controls .form-select { flex:1; min-width:0; max-width:100% }
+  .completed-activities-tabs { gap:8px; flex-wrap:wrap }
+}
 .relations-section > .panel-head { flex-wrap:wrap; gap:16px }
 .relations-section-heading { display:flex; align-items:center; gap:12px; min-width:0 }
 .relations-section-heading h2 { margin:0 0 5px }

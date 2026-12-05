@@ -44,6 +44,14 @@ Trang **员工关系** hiển thị hai bảng, mỗi bảng có nút thêm và 
 
 Trường `relationSection` (`cases`/`activities`) phân biệt hai nhóm trong cùng kho lưu trữ. Nội dung xử lý lưu ở `completionNotes`. Các trường, ảnh và phiên bản cùng được lưu trong một lần ghi, tải lại được từ máy khác ở bản live. Bản ghi cũ chưa có nhóm vẫn đọc được: loại chính xác `咨询` hoặc `异常` được hiển thị trong bảng xử lý; các loại cũ còn lại giữ ở bảng hoạt động, bảo toàn tên, loại cũ, người phụ trách, ngày, trạng thái và ảnh. Chọn **Nhóm công việc** trong form để chuyển một bản ghi sang nhóm phù hợp. Chuyển nhóm không tự xóa ảnh hoặc ghi chú đã có.
 
+### Hoạt động đã hoàn thành trong tuần trên tổng quan
+
+Khối **重点工作任务** cũ trên tổng quan được thay bằng **本周已完成活动**. Bảng lấy trực tiếp các bản ghi đã lưu ở đào tạo và nhóm hoạt động quan hệ lao động, gồm **Mảng, Tên hoạt động, Người phụ trách, Ngày hoàn thành, Ảnh**. Không cần nhập thêm một bản ghi trên tổng quan. Chỉ lấy trạng thái **Đã hoàn thành**; các vấn đề tư vấn/xử lý bất thường không nằm trong báo cáo hoạt động.
+
+Chu kỳ từ thứ Bảy đến thứ Sáu, theo múi giờ ứng dụng; mặc định tuần hiện tại, có thể chọn các tuần có dữ liệu và lọc Đào tạo/Quan hệ lao động. Bảng hiển thị toàn bộ hoạt động phù hợp, mới hoàn thành trước, không giới hạn 5 dòng. Ảnh là ảnh đã lưu cùng hoạt động, có thể bấm để xem lớn; đóng phiên đăng nhập hoặc chuyển trang sẽ đóng cả ảnh đang xem.
+
+Đào tạo và hoạt động quan hệ lao động đều lưu trường `completionDate`. Khi người dùng đổi trạng thái sang Đã hoàn thành và chưa điền ngày, form điền ngày hôm nay; có thể sửa lại trước khi lưu. Không tự gán ngày mới cho bản ghi cũ khi tải dữ liệu. Hoạt động quan hệ lao động cũ chưa có ngày hoàn thành dùng ngày diễn ra đã ghi; đào tạo không dùng ngày kế hoạch hoặc thời điểm cập nhật làm ngày hoàn thành. Bản ghi thiếu ngày có thông báo nhắc bổ sung trong module gốc. Ngày hoàn thành ở tương lai chưa được đưa vào số hoạt động đã diễn ra.
+
 Làm theo [hướng dẫn Firebase từng bước](docs/FIREBASE_SETUP.md): tạo **Realtime Database** ở Locked mode, cấp service account role `roles/firebasedatabase.admin`, thêm `TASKS_DATABASE_URL` vào hosting rồi redeploy. Database dùng lại service account hiện có; khóa riêng chỉ nằm ở server. Rules mặc định từ chối truy cập trực tiếp từ trình duyệt. Người dùng nhập mật khẩu số dùng chung; các API xác minh cookie phiên có chữ ký và thời hạn. Firebase cũng lưu bộ đếm giới hạn thử mật khẩu để các máy chủ dùng chung hạn mức.
 
 Chỉ báo **Đã kết nối thời gian thực** sau khi nhận được snapshot Firebase. Khi mất mạng, giao diện giữ dữ liệu gần nhất, báo đang kết nối lại và chặn ghi cho đến khi kết nối phục hồi. Khi đóng web, dữ liệu đã lưu vẫn tồn tại trên Firebase. Đăng xuất xóa nhiệm vụ live trong bộ nhớ trang, dừng kết nối và bỏ các kết quả trả về muộn. Các trang nhiệm vụ, dashboard và phân tích dùng cùng danh sách đồng bộ.

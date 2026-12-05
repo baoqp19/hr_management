@@ -4,7 +4,8 @@ import { SyncController } from './sync.js';
 import { configureTasks, startTaskSync, stopTaskSync, getTasks, taskStats, getStorageError, taskWriteError, importLegacyTasks, legacyTasks } from './task-store.js';
 import { taskConnectionStrip } from './task-connection.js';
 import { initNavigation, getPage, navigate } from './navigation.js';
-import { renderDashboard, bindDashboardTaskTabs } from './dashboard.js';
+import { renderDashboard } from './dashboard.js';
+import { bindCompletedActivities } from './completed-activities.js';
 import { mountPageMotion, stopPageMotion } from './page-motion.js';
 import { configureStaffing, clearStaffing, bindStaffing, closeStaffingEditor } from './staffing-ui.js';
 import { resetStaffingMotion } from './staffing-motion.js';
@@ -46,7 +47,7 @@ function render({ enter = false } = {}) {
   const renders = { dashboard: () => renderDashboard(sync), tasks: renderTasks, dl: () => renderDL(sync), idl: () => renderIDL(sync), training: () => renderBasicModule('training'), relations: () => renderBasicModule('relations'), modules: renderModules, analytics: renderAnalytics };
   view.innerHTML = renders[page]();
   if (page === 'dashboard') {
-    bindDashboardTaskTabs();
+    bindCompletedActivities(render);
   }
   if (page === 'tasks') bindTaskFilters();
   if (['training', 'relations'].includes(page)) bindBasicModule(page);

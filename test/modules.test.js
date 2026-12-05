@@ -43,7 +43,8 @@ test('training completion dates are optional for legacy records and validate cal
   for (const completionDate of ['2026-02-30', '2026-02-29', '2026-13-01', '08/12/2026', 20261208]) {
     assert.throws(() => validateModuleEntry({...input(), completionDate}), /INVALID_MODULE_ENTRY/);
   }
-  assert.equal('completionDate' in validateModuleEntry({...input('relations'), completionDate:'2026-12-08'}), false);
+  assert.equal(validateModuleEntry({...input('relations'), completionDate:'2026-12-08'}).completionDate,'2026-12-08');
+  assert.throws(()=>validateModuleEntry({...input('relations'),completionDate:'2026-02-30'}),/INVALID_MODULE_ENTRY/);
 });
 
 test('training no longer requires a plan date, while legacy plan dates and relation dates keep their meaning', () => {
@@ -113,7 +114,7 @@ test('photos and all record fields persist through API, independent clients, rel
   };
   const first=makeClient();await first.load();
   for(const module of ['training','relations']) {
-    const entry={...input(module),status:'已完成',photos:[largerPhoto()]};
+    const entry={...input(module),status:'已完成',completionDate:'2026-12-05',photos:[largerPhoto()]};
     if(module==='training'){entry.date=null;entry.completionDate='2026-12-05';}
     assert.ok(Buffer.byteLength(JSON.stringify(entry))>8192);
     const saved=await first.save(entry);
@@ -372,7 +373,10 @@ test('both module editors save and reload shared records, retain failed drafts, 
         fill('count','0');
         assert.equal(document.querySelector('[name="completionDate"]').hasAttribute('required'),false);
         fill('completionDate','2026-12-08');
-      } else assert.equal(document.querySelector('[name="completionDate"]'),null);
+      } else {
+        assert.equal(document.querySelector('[name="completionDate"]').hasAttribute('required'),false);
+        fill('completionDate','2026-12-05');
+      }
       fill('status','已完成'); submit(); await tick();
       assert.equal(document.querySelector('#module-editor').open,false);
       assert.equal(document.querySelectorAll('.basic-module-table [data-module-edit]').length,1);

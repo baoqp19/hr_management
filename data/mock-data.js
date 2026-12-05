@@ -46,7 +46,7 @@ export function mockRecruitment(module) {
 export const trainingSamples = [
   { title: '新员工入职培训', type: '入职培训', owner: '陈明', date: dateOffset(2), count: 32, status: '待开展' },
   { title: '生产安全与合规基础', type: '通用培训', owner: '黄芳', date: dateOffset(4), count: 48, status: '待开展' },
-  { title: '团队沟通与协作', type: '技能培训', owner: '阮玲', date: dateOffset(-2), count: 24, status: '已完成' },
+  { title: '团队沟通与协作', type: '技能培训', owner: '阮玲', date: dateOffset(-2), completionDate:dateOffset(-2), count: 24, status: '已完成' },
 ];
 export const relationSamples = [
   { title: '员工意见收集与反馈', type: '员工沟通', owner: '阮玲', date: dateOffset(3), status: '进行中' },

@@ -19,7 +19,7 @@ export function validateModuleEntry(input, { remote = false } = {}) {
   const date = input.module === 'training' && (input.date === '' || input.date === undefined) ? null : input.date;
   if (!(input.module === 'training' && date === null) && !validDate(date)) throw new Error('INVALID_MODULE_ENTRY');
   const completionDate = input.completionDate === '' ? null : (input.completionDate ?? null);
-  if (input.module === 'training' && completionDate !== null && !validDate(completionDate)) throw new Error('INVALID_MODULE_ENTRY');
+  if (completionDate !== null && !validDate(completionDate)) throw new Error('INVALID_MODULE_ENTRY');
   const count = input.module === 'training' ? (input.count ?? null) : null;
   if (count !== null && (!Number.isSafeInteger(count) || count < 0 || count > 1000000)) throw new Error('INVALID_MODULE_ENTRY');
   const revision = input.revision ?? null;
@@ -34,7 +34,7 @@ export function validateModuleEntry(input, { remote = false } = {}) {
   if (relations && (typeof completionNotes !== 'string' || completionNotes.length > 2000)) throw new Error('INVALID_MODULE_ENTRY');
   return { id:input.id, module:input.module, title:text(input.title, 200), type:text(type, 80), owner:text(input.owner, 100),
     ...(relations ? {relationSection:section, completionNotes:completionNotes.trim()} : {}),
-    date, count, photos, ...(input.module === 'training' ? { completionDate } : {}), status:input.status, revision, ...(remote ? { updatedAt:input.updatedAt } : {}) };
+    date, count, photos, completionDate, status:input.status, revision, ...(remote ? { updatedAt:input.updatedAt } : {}) };
 }
 
 export function validateModuleEntries(entries) {
