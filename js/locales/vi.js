@@ -1,5 +1,9 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '下载报告图片': 'Tải ảnh báo cáo', '正在生成图片…': 'Đang tạo ảnh…', '已开始下载报告图片': 'Đã bắt đầu tải ảnh báo cáo',
+  '无法生成报告图片，请重试。': 'Chưa tạo được ảnh báo cáo. Hãy thử lại.',
+  '有活动照片未能加载，请刷新后重新下载。': 'Có ảnh hoạt động chưa tải được. Hãy làm mới rồi tải lại báo cáo.',
+  '报告过长，无法生成单张图片，请减少本周记录后重试。': 'Báo cáo quá dài để xuất thành một ảnh. Hãy chọn tuần có ít nội dung hơn.',
   '工作与活动按所选报告周显示。': 'Công việc và hoạt động hiển thị theo tuần đã chọn.',
   '全部记录': 'Tất cả bản ghi', '最新累计': 'Lũy kế mới nhất',
   '人力资源周报': 'Báo cáo nhân sự tuần', '每周工作与人力报告': 'Báo cáo công việc và nhân lực trong tuần',

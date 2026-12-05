@@ -6,9 +6,11 @@ import { moduleStore } from './module-store.js';
 import { getTasks, getTaskState } from './task-store.js';
 import { sourceSummary } from './recruitment-data.js';
 import { labels, t } from './i18n.js';
+import {downloadReportImage,reportImageBusy,cancelReportImageExport} from './report-image.js';
 
 let selectedWeek = '';
 let capture = false;
+let imageMessage = '';
 const escapeHandlers = new WeakMap();
 const periodLabel = report => `${dateLabel(report.start)} – ${dateLabel(report.end)}`;
 const moduleReady = () => moduleStore.loaded ? '' : t(moduleStore.status === 'error' ? '同步失败' : '正在加载…');
@@ -43,7 +45,7 @@ export function renderDashboard(sync, {asOf = today()} = {}) {
   const report = dashboardReport(sync, moduleStore.entries, getTasks(), {week:selectedWeek,asOf});
   const refreshing = ['dl','idl'].some(module=>sync.get(module).status === 'loading') || ['loading','saving'].includes(moduleStore.status);
   const activityStatus = moduleStore.error ? '同步失败' : ['loading','saving'].includes(moduleStore.status) ? '正在加载…' : moduleStore.loaded ? '已加载活动' : '正在加载…';
-  return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button><button class="btn btn-light" data-action="export-all">${icon('download')}${t('导出任务')}</button><button class="btn btn-primary" data-action="new-task">${icon('plus-lg')}${t('新建任务')}</button>`) + renderOverview(report) + `<div class="weekly-report-toolbar"><label>${t('报告周')}<select class="form-select" data-report-week aria-label="${t('报告周')}">${report.weeks.map(start=>`<option value="${start}" ${start === report.start ? 'selected' : ''}>${periodLabel({start,end:dateOffset(6,start)})}</option>`).join('')}</select></label><div><button class="btn btn-light" data-report-refresh ${refreshing ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-report-capture aria-pressed="${capture}">${icon(capture ? 'arrows-angle-contract' : 'camera')}${t(capture ? '退出截图模式' : '报告截图模式')}</button></div></div>
+  return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button><button class="btn btn-light" data-action="export-all">${icon('download')}${t('导出任务')}</button><button class="btn btn-primary" data-action="new-task">${icon('plus-lg')}${t('新建任务')}</button>`) + renderOverview(report) + `<div class="weekly-report-toolbar"><label>${t('报告周')}<select class="form-select" data-report-week aria-label="${t('报告周')}">${report.weeks.map(start=>`<option value="${start}" ${start === report.start ? 'selected' : ''}>${periodLabel({start,end:dateOffset(6,start)})}</option>`).join('')}</select></label><div><button class="btn btn-light" data-report-refresh ${refreshing ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button>${capture ? `<button class="btn btn-primary" data-report-download ${refreshing || !moduleStore.loaded || reportImageBusy() ? 'disabled' : ''}>${icon('download')}${t(reportImageBusy() ? '正在生成图片…' : '下载报告图片')}</button>` : ''}<button class="btn btn-primary" data-report-capture aria-pressed="${capture}">${icon(capture ? 'arrows-angle-contract' : 'camera')}${t(capture ? '退出截图模式' : '报告截图模式')}</button></div>${capture && imageMessage ? `<span class="report-image-message" role="status">${t(imageMessage)}</span>` : ''}</div>
     <article class="weekly-report" id="weekly-report">
     <div class="weekly-details-grid">${renderCompletedActivities({week:report.start,asOf,reportMode:true})}${weeklyWorkTable(report)}</div>
     <footer class="weekly-report-footer"><span>${t('工作与活动按所选报告周显示。')}</span><span>${t('数据状态')} · ${t(activityStatus)}</span></footer></article>`;
@@ -51,6 +53,8 @@ export function renderDashboard(sync, {asOf = today()} = {}) {
 
 export function updateReportCapture(active = false) {
   if (!active) capture=false;
+  if (!capture || !moduleStore.loaded) cancelReportImageExport();
+  if (!capture) imageMessage='';
   document.body.classList.toggle('weekly-report-capture',active && capture);
 }
 
@@ -68,6 +72,19 @@ export function bindDashboard(render, sync) {
     render();
     window.scrollTo?.(0,0);
     document.querySelector('[data-report-capture]')?.focus({preventScroll:true});
+  });
+  document.querySelector('[data-report-download]')?.addEventListener('click',async()=>{
+    if (reportImageBusy()) return;
+    const start=document.querySelector('[data-report-week]').value;
+    imageMessage='';
+    const operation=downloadReportImage({
+      overview:document.querySelector('.dashboard-overview'),report:document.querySelector('#weekly-report'),
+      week:{start,end:dateOffset(6,start)},
+    });
+    render();
+    try { if(await operation) imageMessage='已开始下载报告图片'; }
+    catch(error) { imageMessage=error.message === 'REPORT_IMAGE_TOO_LARGE' ? '报告过长，无法生成单张图片，请减少本周记录后重试。' : error.message === 'REPORT_IMAGE_PHOTO' ? '有活动照片未能加载，请刷新后重新下载。' : '无法生成报告图片，请重试。'; }
+    finally { if(capture) render(); }
   });
   // Sync can rerender the focused button, leaving focus on body. Listen once on
   // the document so Escape still works after an automatic refresh.

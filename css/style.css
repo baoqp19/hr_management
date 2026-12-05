@@ -1999,3 +1999,22 @@ body:has(.staffing-modal[open]) { overflow:hidden }
   .weekly-details-grid,.weekly-metrics-grid { grid-template-columns:1fr }
   .weekly-report-stamp button { display:none }
 }
+
+/* Report image export uses a frozen copy; the live dashboard keeps syncing. */
+.report-export-stage { position:fixed; left:-100000px; top:0; width:1600px; padding:24px; box-sizing:border-box; background:#f0f5ff; color:#22344d; font-family:Inter,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif; font-size:16px; line-height:1.6; pointer-events:none; z-index:-1 }
+.report-export-period { font-size:16px; font-weight:650; color:#426887; margin-bottom:14px }
+.report-export-stage * { animation:none!important; transition:none!important; caret-color:transparent }
+.report-export-stage .module-grid.dashboard-overview-grid { grid-template-columns:repeat(5,minmax(0,1fr))!important }
+.report-export-stage .weekly-details-grid { display:flex; flex-direction:column; gap:16px }
+.report-export-stage .weekly-details-grid > .panel { width:100% }
+.report-export-stage .weekly-report .table-responsive { overflow:visible!important; max-height:none!important }
+.report-export-stage .weekly-report .table { width:100%; min-width:0!important }
+.report-export-stage .weekly-report .completed-activity-photos img { width:120px; height:88px }
+.report-export-stage .weekly-report .completed-activities-table td { padding:14px }
+.report-export-stage .module-card-top { min-height:58px }
+.report-export-stage .module-data { gap:10px }
+.report-export-stage .module-card { padding:18px 20px 15px; box-shadow:none; transform:none }
+.report-image-message { width:100%; text-align:right; font-size:13px; color:#526986 }
+.weekly-report-capture .weekly-report-toolbar { position:sticky; top:0; z-index:10; height:auto; padding:8px 0; margin:0 0 12px; background:#f0f5ff; justify-content:flex-end }
+.weekly-report-capture [data-report-capture] { position:static; font-size:14px; opacity:1; padding:8px 14px }
+@media print { .report-export-stage { display:none } }
