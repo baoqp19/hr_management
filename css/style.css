@@ -73,7 +73,7 @@ h3 {
   position:fixed;
   inset:0 auto 0 0;
   width:var(--sidebar);
-  background:#2878B5;
+  background:var(--blue);
   border-right:1px solid #5797c7;
   box-shadow:4px 0 20px rgb(28 78 120 / 14%);
   color:#ffffff;
