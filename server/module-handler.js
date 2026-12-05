@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { requireUser, HttpError } from './auth.js';
 import { taskDatabaseUrl, databaseAccessToken } from './task-database.js';
 import { validateModuleEntry, validateModuleEntries, validModuleId } from '../js/module-model.js';
+import { maxModuleBodyBytes } from '../js/module-photos.js';
 
 function databaseEntries(value) {
   if (value === null) return [];
@@ -46,16 +47,19 @@ async function jsonBody(req) {
     const chunks = []; let size = 0;
     for await (const chunk of req) {
       size += Buffer.byteLength(chunk);
-      if (size > 8192) throw new HttpError(413, 'INVALID_MODULE_ENTRY');
+      if (size > maxModuleBodyBytes) throw new HttpError(413, 'MODULE_PHOTOS_TOO_LARGE');
       chunks.push(Buffer.from(chunk));
     }
     body = Buffer.concat(chunks).toString('utf8');
   }
   try {
     if (typeof body === 'string' || Buffer.isBuffer(body)) body = JSON.parse(String(body));
-    if (Buffer.byteLength(JSON.stringify(body)) > 8192) throw new Error();
+    if (Buffer.byteLength(JSON.stringify(body)) > maxModuleBodyBytes) throw new HttpError(413, 'MODULE_PHOTOS_TOO_LARGE');
     return validateModuleEntry(body);
-  } catch { throw new HttpError(400, 'INVALID_MODULE_ENTRY'); }
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw new HttpError(400, error.message === 'INVALID_MODULE_PHOTOS' ? 'INVALID_MODULE_PHOTOS' : 'INVALID_MODULE_ENTRY');
+  }
 }
 
 export function createModuleHandler(dependencies = {}) {

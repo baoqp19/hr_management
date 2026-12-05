@@ -1,3 +1,4 @@
+import { validateModulePhotos } from './module-photos.js';
 export const moduleTypes = ['training', 'relations'];
 export const moduleStatuses = ['待开展', '筹备中', '进行中', '已完成'];
 export const validModuleId = id => typeof id === 'string' && /^[\w-]{1,80}$/.test(id);
@@ -11,8 +12,8 @@ export function validateModuleEntry(input, { remote = false } = {}) {
   };
   const validDate = value => typeof value === 'string' && /^20\d{2}-\d{2}-\d{2}$/.test(value)
     && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
-  const { date } = input;
-  if (!validDate(date)) throw new Error('INVALID_MODULE_ENTRY');
+  const date = input.module === 'training' && (input.date === '' || input.date === undefined) ? null : input.date;
+  if (!(input.module === 'training' && date === null) && !validDate(date)) throw new Error('INVALID_MODULE_ENTRY');
   const completionDate = input.completionDate === '' ? null : (input.completionDate ?? null);
   if (input.module === 'training' && completionDate !== null && !validDate(completionDate)) throw new Error('INVALID_MODULE_ENTRY');
   const count = input.module === 'training' ? (input.count ?? null) : null;
@@ -20,13 +21,14 @@ export function validateModuleEntry(input, { remote = false } = {}) {
   const revision = input.revision ?? null;
   if (revision !== null && !validModuleId(revision)) throw new Error('INVALID_MODULE_ENTRY');
   if (remote && (!revision || typeof input.updatedAt !== 'string' || !Number.isFinite(Date.parse(input.updatedAt)))) throw new Error('INVALID_MODULE_ENTRY');
+  const photos = validateModulePhotos(input.photos);
   return { id:input.id, module:input.module, title:text(input.title, 200), type:text(input.type, 80), owner:text(input.owner, 100),
-    date, count, ...(input.module === 'training' ? { completionDate } : {}), status:input.status, revision, ...(remote ? { updatedAt:input.updatedAt } : {}) };
+    date, count, photos, ...(input.module === 'training' ? { completionDate } : {}), status:input.status, revision, ...(remote ? { updatedAt:input.updatedAt } : {}) };
 }
 
 export function validateModuleEntries(entries) {
   if (!Array.isArray(entries)) throw new Error('INVALID_MODULE_ENTRY');
   const rows = entries.map(entry => validateModuleEntry(entry, { remote:true }));
   if (new Set(rows.map(row => row.id)).size !== rows.length) throw new Error('INVALID_MODULE_ENTRY');
-  return rows.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  return rows.sort((a, b) => (a.date || a.completionDate || '').localeCompare(b.date || b.completionDate || '') || a.id.localeCompare(b.id));
 }

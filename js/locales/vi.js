@@ -1,5 +1,17 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '活动照片': 'Ảnh hoạt động', '添加照片': 'Thêm ảnh', '完成后可上传': 'Có thể tải ảnh khi hoàn thành',
+  '查看照片（{count}）': 'Xem ảnh ({count})', '查看 {title} 的活动照片': 'Xem ảnh hoạt động {title}',
+  '为 {title} 添加活动照片': 'Thêm ảnh hoạt động {title}', '选择活动照片': 'Chọn ảnh hoạt động',
+  '移除照片': 'Bỏ ảnh', '移除照片 {name}': 'Bỏ ảnh {name}', '正在处理照片…': 'Đang xử lý ảnh…',
+  '活动完成后可上传照片，保存记录后照片会一并保存。': 'Có thể tải ảnh khi hoạt động hoàn thành. Ảnh được lưu cùng thông tin khi bấm Lưu bản ghi.',
+  '最多 4 张，每张原图不超过 15 MB；系统会自动压缩。': 'Tối đa 4 ảnh, mỗi ảnh gốc không quá 15 MB; hệ thống tự thu nhỏ ảnh.',
+  '内容与照片保存在此浏览器。': 'Thông tin và ảnh được lưu trong trình duyệt này.',
+  '内容与照片共享保存，重新打开仍可查看。': 'Thông tin và ảnh được lưu dùng chung, vẫn xem được khi mở lại.',
+  '每项活动最多上传 4 张照片。': 'Mỗi hoạt động tải được tối đa 4 ảnh.',
+  '请选择 JPG、PNG 或 WebP 图片。': 'Hãy chọn ảnh JPG, PNG hoặc WebP.',
+  '图片过大，请选择小于 15 MB 的图片。': 'Ảnh quá lớn, hãy chọn ảnh nhỏ hơn 15 MB.',
+  '无法读取图片，请重新选择有效图片。': 'Chưa đọc được ảnh, hãy chọn lại ảnh hợp lệ.',
   '报告周': 'Tuần báo cáo', '本周入职': 'Vào làm trong tuần', '本周离职': 'Nghỉ việc trong tuần',
   '入职': 'Vào làm', '离职': 'Nghỉ việc', '满编率': 'Tỷ lệ đủ biên chế',
   '在职数据截至': 'Số tại chức đến ngày', '每周人力概览': 'Tổng quan nhân lực trong tuần',

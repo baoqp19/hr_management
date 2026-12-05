@@ -8,12 +8,15 @@ import { renderDashboard } from '../js/dashboard.js';
 import { createModuleHandler, createModuleDatabase } from '../server/module-handler.js';
 import { HttpError } from '../server/auth.js';
 import { setLocale, localize } from '../js/i18n.js';
+import { maxModuleBodyBytes, maxModulePhotoBytes, validateModulePhotos, prepareModulePhoto } from '../js/module-photos.js';
+import { deflateSync } from 'node:zlib';
 
 const input = (module='training') => ({id:`entry-${module}`, module, title:'Plan', type:'Workshop', owner:'HR', date:'2026-12-05', count:0, status:'待开展', revision:null});
 const remote = row => ({...row, revision:'revision-1', updatedAt:'2026-12-04T00:00:00Z'});
 const response = () => ({headers:{}, setHeader(key,value){this.headers[key]=value;}, status(code){this.statusCode=code;return this;}, json(body){this.body=body;return this;}});
 const request = (method,body) => ({method, headers:{'content-type':'application/json'}, body});
 const tick = () => new Promise(resolve=>setImmediate(resolve));
+const tinyPhoto = {id:'photo-1',name:'Activity.png',dataUrl:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkWsAAAAASUVORK5CYII='};
 function memoryDatabase() {
   const rows = new Map();
   return {rows, async list(){return [...rows.values()];},
@@ -41,6 +44,76 @@ test('training completion dates are optional for legacy records and validate cal
     assert.throws(() => validateModuleEntry({...input(), completionDate}), /INVALID_MODULE_ENTRY/);
   }
   assert.equal('completionDate' in validateModuleEntry({...input('relations'), completionDate:'2026-12-08'}), false);
+});
+
+test('training no longer requires a plan date, while legacy plan dates and relation dates keep their meaning', () => {
+  for(const date of [undefined,null,''])assert.equal(validateModuleEntry({...input(),date}).date,null);
+  assert.equal(validateModuleEntry(input()).date,'2026-12-05');
+  for(const date of [undefined,null,'',0,false])assert.throws(()=>validateModuleEntry({...input('relations'),date}),/INVALID_MODULE_ENTRY/);
+  for(const date of [0,false])assert.throws(()=>validateModuleEntry({...input(),date}),/INVALID_MODULE_ENTRY/);
+});
+
+test('activity photos accept bounded raster data only, sanitize fields and retain empty legacy collections', async () => {
+  assert.deepEqual(validateModuleEntry(input()).photos,[]);
+  assert.deepEqual(validateModulePhotos(null),[]);
+  assert.deepEqual(validateModulePhotos([{...tinyPhoto,private:'never return'}]),[tinyPhoto]);
+  const invalid = [
+    {...tinyPhoto,id:'../photo'}, {...tinyPhoto,name:' '}, {...tinyPhoto,name:'x'.repeat(121)},
+    {...tinyPhoto,dataUrl:'https://example.com/private-image.png'},
+    {...tinyPhoto,dataUrl:'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='},
+    {...tinyPhoto,dataUrl:'data:image/png;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg=='},
+    {...tinyPhoto,dataUrl:`data:image/png;base64,${Buffer.alloc(maxModulePhotoBytes+1).toString('base64')}`},
+  ];
+  for(const photo of invalid)assert.throws(()=>validateModulePhotos([photo]),/INVALID_MODULE_PHOTOS/);
+  assert.throws(()=>validateModulePhotos([tinyPhoto,tinyPhoto]),/INVALID_MODULE_PHOTOS/);
+  assert.throws(()=>validateModulePhotos(Array.from({length:5},(_,i)=>({...tinyPhoto,id:`photo-${i}`}))),/INVALID_MODULE_PHOTOS/);
+  await assert.rejects(prepareModulePhoto({type:'image/svg+xml',size:100}),/MODULE_PHOTO_TYPE/);
+  await assert.rejects(prepareModulePhoto({type:'image/png',size:16*1024*1024}),/MODULE_PHOTO_SIZE/);
+});
+
+// Generate a valid, noisy PNG so the API test exercises a real image above the former 8 KB body limit.
+function largerPhoto() {
+  const crc32 = bytes => {
+    let crc=0xffffffff;
+    for(const byte of bytes){crc^=byte;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+    return (crc^0xffffffff)>>>0;
+  };
+  const chunk=(type,data)=>{
+    const bytes=Buffer.concat([Buffer.from(type),data]);
+    const result=Buffer.alloc(data.length+12);result.writeUInt32BE(data.length);bytes.copy(result,4);result.writeUInt32BE(crc32(bytes),data.length+8);return result;
+  };
+  const header=Buffer.alloc(13);header.writeUInt32BE(64);header.writeUInt32BE(64,4);header[8]=8;header[9]=2;
+  const pixels=Buffer.alloc(64*(64*3+1));let seed=123456789;
+  for(let i=0;i<pixels.length;i++) {seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;pixels[i]=i%193===0?0:seed&255;}
+  const png=Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',header),chunk('IDAT',deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]);
+  return {...tinyPhoto,dataUrl:`data:image/png;base64,${png.toString('base64')}`};
+}
+
+test('photos and all record fields persist through API, independent clients, reloads and removal with revision protection', async () => {
+  const database=memoryDatabase();
+  const handler=createModuleHandler({env:{DATA_MODE:'live'},requireUser:async()=>{},database});
+  const call=async(method,body)=>{const res=response();await handler(request(method,body),res);if(res.statusCode>=300)throw Error(res.body.code);return res.body;};
+  const makeClient=()=>{
+    const store=new ModuleStore({authenticated:()=>true,fetchEntries:async()=>(await call('GET')).entries,saveEntry:async entry=>(await call('PUT',entry)).entry,storage:()=>{assert.fail('live photos must use shared storage');}});
+    store.configure({mode:'live'});return store;
+  };
+  const first=makeClient();await first.load();
+  for(const module of ['training','relations']) {
+    const entry={...input(module),status:'已完成',photos:[largerPhoto()]};
+    if(module==='training'){entry.date=null;entry.completionDate='2026-12-05';}
+    assert.ok(Buffer.byteLength(JSON.stringify(entry))>8192);
+    const saved=await first.save(entry);
+    const second=makeClient();await second.load();
+    assert.deepEqual(second.rows(module)[0],saved);
+    const edited=await second.save({...saved,title:'Edited activity',photos:[]});
+    await assert.rejects(first.save({...saved,title:'Stale photo write'}),/MODULE_CONFLICT/);
+    await first.load({refresh:true});assert.deepEqual(first.rows(module)[0],edited);
+    assert.deepEqual(first.rows(module)[0].photos,[]);
+  }
+  const rejected=response();await handler(request('PUT',{...input(),extra:'x'.repeat(maxModuleBodyBytes)}),rejected);
+  assert.equal(rejected.statusCode,413);
+  const badPhoto=response();await handler(request('PUT',{...input(),photos:[{...tinyPhoto,dataUrl:'javascript:alert(1)'}]}),badPhoto);
+  assert.equal(badPhoto.statusCode,400);assert.equal(badPhoto.body.code,'INVALID_MODULE_PHOTOS');
 });
 
 test('module API authorizes before access, rejects invalid writes and sanitizes unexpected failures', async () => {
@@ -108,6 +181,83 @@ function dialogs(document, DOMEvent) {
   };
 }
 
+test('completed activity editor uploads photos, retains failed drafts, removes on save, and discards late image work after logout', async () => {
+  const previous={document:globalThis.document,FileReader:globalThis.FileReader,Image:globalThis.Image};
+  const original={fetchEntries:moduleStore.fetchEntries,saveEntry:moduleStore.saveEntry,authenticated:moduleStore.authenticated};
+  const {document,Event:DOMEvent}=parseHTML('<html><body><main></main></body></html>').window;
+  dialogs(document,DOMEvent);globalThis.document=document;
+  const create=document.createElement.bind(document);
+  document.createElement=(name,...args)=>{
+    const element=create(name,...args);
+    if(name==='canvas') {element.getContext=()=>({fillRect(){},drawImage(){}});element.toDataURL=()=>tinyPhoto.dataUrl;}
+    return element;
+  };
+  let delayed=false,finishRead;
+  globalThis.FileReader=class {
+    readAsDataURL(){this.result=tinyPhoto.dataUrl;if(delayed)finishRead=()=>this.onload();else queueMicrotask(()=>this.onload());}
+  };
+  globalThis.Image=class {
+    naturalWidth=640;naturalHeight=480;
+    set src(value){queueMicrotask(()=>this.onload());}
+  };
+  const database=memoryDatabase();const handler=createModuleHandler({env:{DATA_MODE:'live'},requireUser:async()=>{},database});
+  const call=async(method,body)=>{const res=response();await handler(request(method,body),res);if(res.statusCode>=300)throw Error(res.body.code);return res.body;};
+  await call('PUT',{...input(),status:'已完成'});
+  let failNext=false,authenticated=true;
+  Object.assign(moduleStore,{authenticated:()=>authenticated,fetchEntries:async()=>(await call('GET')).entries,saveEntry:async entry=>{if(failNext){failNext=false;throw Error('Network failed');}return(await call('PUT',entry)).entry;}});
+  const render=()=>{document.querySelector('main').innerHTML=renderBasicModule('training');bindBasicModule('training');};
+  const selectFiles=files=>{
+    const field=document.querySelector('[data-module-photo-files]');
+    Object.defineProperty(field,'files',{value:files,configurable:true});
+    field.dispatchEvent(new DOMEvent('change',{bubbles:true}));
+  };
+  const submit=()=>document.querySelector('[data-module-form]').dispatchEvent(new DOMEvent('submit',{bubbles:true,cancelable:true}));
+  const file={name:'Activity.png',type:'image/png',size:500};
+  try {
+    configureBasicModules({mode:'live'});await moduleStore.load();moduleStore.addEventListener('change',render);render();
+    document.querySelector('[data-module-images]').click();
+    assert.equal(document.querySelector('[name="date"]'),null);
+    selectFiles([file]);assert.equal(document.querySelector('[type="submit"]').disabled,true);
+    await tick();assert.equal(document.querySelectorAll('[data-module-photo-gallery] img').length,1);
+    const image=document.querySelector('[data-module-photo-gallery] img').src;
+    await moduleStore.load({refresh:true});assert.equal(document.querySelector('[data-module-photo-gallery] img').src,image);
+    failNext=true;submit();await tick();
+    assert.equal(document.querySelector('#module-editor').open,true);
+    assert.equal(document.querySelector('[data-module-photo-gallery] img').src,image);
+    assert.equal(document.querySelector('[data-module-error]').hidden,false);
+    submit();await tick();await moduleStore.load({refresh:true});
+    assert.equal(document.querySelector('#module-editor').open,false);
+    assert.equal(document.querySelectorAll('.module-photo-cell img').length,1);
+    assert.equal(moduleStore.rows('training')[0].date,'2026-12-05');
+    assert.equal((await call('GET')).entries[0].photos[0].dataUrl,image);
+    document.querySelector('[data-module-images]').click();
+    selectFiles([file,file,file,file]);assert.match(document.querySelector('[data-module-error]').textContent,/4/);
+    selectFiles([{...file,type:'image/svg+xml'}]);await tick();
+    assert.match(document.querySelector('[data-module-error]').textContent,/JPG/);
+    assert.equal(document.querySelectorAll('[data-module-photo-gallery] img').length,1);
+    const status=document.querySelector('[name="status"]');
+    status.querySelector('[value="进行中"]').selected=true;status.dispatchEvent(new DOMEvent('input',{bubbles:true}));
+    assert.equal(document.querySelector('[data-module-photo-upload]').hidden,true);
+    assert.equal(document.querySelectorAll('[data-module-photo-gallery] img').length,1);
+    status.querySelector('[value="已完成"]').selected=true;status.dispatchEvent(new DOMEvent('input',{bubbles:true}));
+    document.querySelector('[data-module-remove-photo]').click();
+    assert.equal(document.querySelectorAll('[data-module-photo-gallery] img').length,0);
+    document.querySelector('[data-module-cancel]').click();
+    assert.equal(moduleStore.rows('training')[0].photos.length,1);
+    document.querySelector('[data-module-images]').click();
+    document.querySelector('[data-module-remove-photo]').click();submit();await tick();await moduleStore.load({refresh:true});
+    assert.deepEqual(moduleStore.rows('training')[0].photos,[]);
+    assert.equal(document.querySelector('.module-photo-cell img'),null);
+    setLocale('vi-VN');render();document.querySelector('[data-module-images]').click();
+    assert.match(document.querySelector('#module-editor').textContent,/Ảnh hoạt động/);
+    delayed=true;selectFiles([file]);authenticated=false;clearBasicModules();finishRead();await tick();
+    assert.equal(document.querySelector('#module-editor').open,false);assert.deepEqual(moduleStore.entries,[]);
+  } finally {
+    moduleStore.removeEventListener('change',render);clearBasicModules();Object.assign(moduleStore,original);setLocale('zh-CN');
+    for(const [key,value] of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}
+  }
+});
+
 test('both module editors save and reload shared records, retain failed drafts, update dashboard counts and localize', async () => {
   const oldDocument=globalThis.document;
   const original={fetchEntries:moduleStore.fetchEntries,saveEntry:moduleStore.saveEntry,authenticated:moduleStore.authenticated};
@@ -129,7 +279,9 @@ test('both module editors save and reload shared records, retain failed drafts, 
     for(const module of ['training','relations']) {
       page=module; closeBasicModuleEditor(page); render();
       document.querySelector('[data-module-new]').click();
-      fill('title','<img src=x onerror=alert(1)>'); fill('type','Category'); fill('owner','HR'); fill('date','2026-12-05');
+      fill('title','<img src=x onerror=alert(1)>'); fill('type','Category'); fill('owner','HR');
+      if(module==='relations')fill('date','2026-12-05');
+      else assert.equal(document.querySelector('[name="date"]'),null);
       if(module==='training') {
         fill('count','0');
         assert.equal(document.querySelector('[name="completionDate"]').hasAttribute('required'),false);
@@ -143,8 +295,9 @@ test('both module editors save and reload shared records, retain failed drafts, 
       if(module==='training') {
         assert.equal(entry.completionDate,'2026-12-08');
         const table=document.querySelector('.basic-module-table');
-        assert.equal(table.querySelectorAll('thead th')[5].textContent,'完成日期');
-        assert.equal(table.querySelectorAll('tbody td')[5].textContent,'2026/12/08');
+        assert.equal(table.querySelectorAll('thead th')[4].textContent,'完成日期');
+        assert.equal(table.querySelectorAll('tbody td')[4].textContent,'2026/12/08');
+        assert.equal([...table.querySelectorAll('thead th')].some(node=>node.textContent==='计划日期'),false);
       }
       document.querySelector(`[data-module-edit="${entry.id}"]`).click();
       if(module==='training')assert.equal(document.querySelector('[name="completionDate"]').value,'2026-12-08');
@@ -162,7 +315,7 @@ test('both module editors save and reload shared records, retain failed drafts, 
       localize(document.querySelector('#module-editor')); assert.match(document.querySelector('#module-editor').textContent,/Lưu bản ghi/);
       if(module==='training') {
         assert.match(document.querySelector('#module-editor').textContent,/Ngày hoàn thành/);
-        assert.equal(document.querySelectorAll('.basic-module-table thead th')[5].textContent,'Ngày hoàn thành');
+        assert.equal(document.querySelectorAll('.basic-module-table thead th')[4].textContent,'Ngày hoàn thành');
       }
       closeBasicModuleEditor(); setLocale('zh-CN');
     }
