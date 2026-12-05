@@ -1297,6 +1297,26 @@ main {
   grid-template-columns:minmax(0,1fr)
 }
 
+.dl-week-filter .filters label { display:flex; align-items:center; flex-wrap:wrap; gap:10px; color:var(--muted) }
+.dl-week-filter .filters label .form-select { width:auto; min-width:250px }
+.dl-week-filter > p { margin:0; padding:0 22px 18px; color:var(--muted); font-size:14px }
+.dl-bu-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-bottom:14px }
+.dl-bu-card { padding:22px; min-width:0 }
+.dl-bu-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px }
+.dl-bu-heading h3 { margin:0; font-size:21px; font-weight:700 }
+.dl-bu-heading span { font-size:12px; color:var(--muted) }
+.dl-bu-rate { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:22px; color:var(--blue) }
+.dl-bu-rate strong { font-size:30px; font-variant-numeric:tabular-nums }
+.dl-bu-card .staffing-meter { color:var(--blue) }
+.dl-bu-card dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 12px; margin:22px 0 0 }
+.dl-bu-card dt,.dl-bu-card small { font-size:13px; font-weight:400; color:var(--muted) }
+.dl-bu-card dd { margin:4px 0; font-size:24px; font-weight:650; font-variant-numeric:tabular-nums }
+.dl-daily-table { min-width:750px }
+@media(max-width:767px) {
+  .dl-bu-grid { grid-template-columns:1fr }
+  .dl-week-filter .filters label,.dl-week-filter .filters label .form-select { width:100%; min-width:0 }
+}
+
 .idl-chart-grid .chart-box {
   height:330px
 }

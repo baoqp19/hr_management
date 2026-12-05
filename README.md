@@ -22,7 +22,7 @@ Có thể mở `index.html` bằng VS Code Live Server sau `npm install` (cần 
 - Nhiệm vụ live lưu trên Firebase Realtime Database và đồng bộ bằng sự kiện đẩy giữa các máy. Các thao tác dùng kiểm tra phiên bản để tránh ghi đè khi nhiều người cùng sửa. Chế độ demo vẫn lưu tại `vnhr.demo.tasks.v1` trong LocalStorage; bản live không tự quay lại dữ liệu mẫu khi lỗi mạng. Có chức năng xuất/nhập nhiệm vụ cũ, giữ nguyên bản gốc trong trình duyệt. Cài đặt menu dùng khóa `vnhr.ui.*`; không lưu token, nhiệm vụ live hoặc dữ liệu tuyển dụng vào LocalStorage.
 - Dashboard và phân tích tính từ cùng một kho nhiệm vụ. Đào tạo và quan hệ nhân viên có thêm mới, sửa từng dòng, tải lại dữ liệu và cập nhật số tổng trên dashboard.
 - Dashboard tổng quan DL/IDL dùng chính dữ liệu đồng bộ của từng module. Các trang DL/IDL có KPI, biểu đồ, bảng và lọc ngày/nhóm.
-- DL có biểu đồ biên chế/tại chức, tuyển mới theo ngày, nhu cầu theo tuần. IDL có so sánh biên chế/tại chức, nhu cầu/đã tuyển, tỷ lệ đạt và tiến độ.
+- DL có tổng quan BU1, BU3 và tổng, biên chế/tại chức, tỷ lệ đủ biên chế và vào làm/nghỉ việc theo tuần thứ Bảy–thứ Sáu. IDL có so sánh biên chế/tại chức, nhu cầu/đã tuyển, tỷ lệ đạt và tiến độ.
 - Đồng bộ mặc định 60 giây, nút làm mới, chống yêu cầu trùng trong mỗi module; thất bại tăng thời gian chờ đến tối đa 5 phút. Dữ liệu thành công gần nhất được giữ trong bộ nhớ phiên; lỗi lần đầu hiển thị trạng thái chưa có dữ liệu. Đăng xuất xóa dữ liệu tuyển dụng trong bộ nhớ và bỏ kết quả của yêu cầu còn đang chạy.
 
 Không có ảnh tham chiếu trong tệp yêu cầu nhận được; giao diện hiện tại dựa trên mô tả sidebar navy, header trắng và nền nội dung xanh nhạt.
@@ -76,8 +76,22 @@ Trên PowerShell dùng `Copy-Item .env.example .env.local`. `DATA_MODE=demo` cho
 
 Hai ID có thể giống nhau với tên tab khác nhau, hoặc là hai file riêng. Frontend chỉ nhận độ dài mật khẩu, chế độ dữ liệu và trạng thái cấu hình từ `/api/config`; không nhận mật khẩu, khóa riêng hoặc ID Sheets. Các biến cũ `GOOGLE_CLIENT_ID` và `ALLOWED_EMAILS` không còn được sử dụng.
 
-6. Ánh xạ nguồn nằm tại `config/sheets.config.js`. Cấu hình hiện tại đã được đối chiếu với hai nguồn đang cấu hình: DL gồm ngày, tuần, biên chế, tại chức, nhu cầu trong tuần, tuyển mới mỗi ngày; IDL dùng cột `BU` và tỷ lệ đạt có định dạng phần trăm. Khi thay nguồn, cần kiểm tra lại cấu trúc và định nghĩa nghiệp vụ trước khi đổi ánh xạ hay thêm công thức.
+6. Ánh xạ nguồn nằm tại `config/sheets.config.js`. DL đọc bảng chéo trong tab `人力` theo mô tả bên dưới; IDL dùng cột `BU` và tỷ lệ đạt có định dạng phần trăm. Khi thay nguồn, cần kiểm tra lại cấu trúc và định nghĩa nghiệp vụ trước khi đổi ánh xạ hay thêm công thức.
 7. Bật `DATA_MODE=live`, khởi động lại/redeploy. Chọn DL/IDL hoặc nhiệm vụ, nhập mật khẩu. Máy chủ kiểm tra mật khẩu và cấp cookie phiên; các API xác minh chữ ký và hạn dùng trước khi đọc hoặc ghi dữ liệu. Endpoint tuyển dụng chỉ cho phép đọc. Không có mật khẩu mặc định hay mật khẩu trong Git; thiếu cấu hình sẽ chặn truy cập.
+
+### DL theo tuần từ Google Sheets
+
+Nguồn DL: [Google Sheets báo cáo nhân lực](https://docs.google.com/spreadsheets/d/1yEd4cPF_VFZ9ilAwrGkRWxYCkr_o4N6LNKdgN_0leaU/edit), tab `人力`. Đã đối chiếu trực tiếp với nguồn và báo cáo Excel. Đặt `DL_SPREADSHEET_ID` theo ID trong liên kết, `DL_SHEET_NAME=人力`, `DL_SHEET_RANGE=A1:ZZ2000`, `DL_REPORT_YEAR=2026`. Cấu hình tên tab cũ `DL` tự chuyển sang `人力` cho nguồn DL này. Đọc bằng service account hiện có, chỉ quyền đọc, tự đồng bộ mỗi 60 giây và hỗ trợ làm mới thủ công.
+
+- Bảng chéo: hàng 1 có `BU`, `日期` và các ngày; hàng 2 là nhãn tuần; hàng 3 là thứ trong tuần. Các khối BU1/BU3 có dòng `编制`, `在职`, `入职`, `离职`; các dòng khác không trở thành chỉ số vào làm/nghỉ việc. Nhãn BU được nối tiếp trong cùng khối.
+- Chu kỳ luôn từ thứ Bảy đến thứ Sáu, bao gồm cả hai ngày. Vào làm cộng trực tiếp dòng `入职`, chưa trừ `放弃` hoặc thay bằng `实际`; nghỉ việc cộng dòng `离职` trong cùng kỳ. Số tuần có ghi số ngày đã nhập trên 7 ngày; ô trống giữ trạng thái thiếu, không tự coi là 0. Ngày tương lai chưa được cộng vào số tuần.
+- Trong một tuần, tại chức và biên chế lấy cùng ngày có số tại chức mới nhất cho cả hai BU. Không cộng biên chế/tại chức qua nhiều ngày, không lấy ngày của tuần khác. Nếu một BU chưa có số cùng ngày, tổng giữ trống.
+- `满编率 = 在职 / 编制 × 100%`. Tổng cộng BU1 và BU3 trước khi chia, không lấy trung bình hai tỷ lệ. Dòng tổng trong nguồn không được cộng lặp; tổng do công thức nguồn biến ô trống thành 0 không được coi là số liệu thật. Mẫu số 0 hoặc thiếu dữ liệu hiển thị `—`.
+- Bảo xác nhận giá trị số `2.019` của `编制 BU3` nghĩa là **2019 người**, tổng biên chế **2959**. Adapter sửa đúng giá trị nguồn này; các số nguyên đã đúng giữ nguyên, số người thập phân khác báo thiếu/không hợp lệ. Google Sheet không bị sửa.
+- Mặc định hiển thị tuần gần nhất có số tại chức thực tế và luôn ghi rõ khoảng ngày. Nếu nguồn chưa có tuần hiện tại, có thông báo và vẫn cho chọn tuần hiện tại để thấy các chỉ số chưa có dữ liệu. Chọn BU hoặc đổi tuần cập nhật cùng lúc KPI, thẻ BU, biểu đồ và bảng ngày.
+- Tiêu đề dạng `11月28` dùng `DL_REPORT_YEAR` cho năm của ngày đầu tiên; qua tháng 12 sang tháng 1 tăng năm. Khi nguồn bắt đầu kỳ của năm mới, cập nhật biến này (hoặc dùng tiêu đề ngày đầy đủ cả năm). Thứ trong nguồn được kiểm tra để tránh gán sai năm. Cột ngày trùng hoặc dòng chỉ số trùng bị từ chối.
+
+Bảng DL phẳng cũ vẫn được nhận diện và xử lý theo quy tắc bảng phẳng bên dưới. Các phép cộng theo tuần và công thức đủ biên chế chỉ áp dụng cho bảng chéo DL; không thay cách tổng hợp IDL.
 
 ### Định dạng IDL chi tiết theo HR.xlsx
 

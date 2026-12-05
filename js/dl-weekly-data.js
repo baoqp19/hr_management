@@ -1,0 +1,50 @@
+import { today, dateOffset } from './utils.js';
+
+export const dlGroups = ['BU1', 'BU3'];
+export const dlMetrics = ['budget', 'active', 'demand', 'newHires', 'resignations'];
+const supplied = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+export const sumDL = values => values.length && values.every(supplied) ? values.reduce((sum, value) => sum + value, 0) : null;
+export const dlRate = (active, budget) => supplied(active) && supplied(budget) && budget > 0 ? active / budget : null;
+
+// A reporting week always starts on Saturday and ends on Friday, including year boundaries.
+export function dlWeek(date) {
+  const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+  const start = dateOffset(-((day + 1) % 7), date);
+  return { start, end: dateOffset(6, start) };
+}
+
+export function dlWeeklyReport(records = [], { week = '', group = '', asOf = today() } = {}) {
+  const daily = records.filter(row => row.rowType === 'snapshot' && dlGroups.includes(row.group) && row.date && row.date <= asOf);
+  const latest = daily.filter(row => supplied(row.active)).map(row => row.date).sort().at(-1);
+  const current = dlWeek(asOf);
+  const selected = dlWeek(week || latest || asOf);
+  const dates = Array.from({ length: 7 }, (_, index) => dateOffset(index, selected.start));
+  const rows = daily.filter(row => row.date >= selected.start && row.date <= selected.end);
+  const byDate = (bu, date) => rows.find(row => row.group === bu && row.date === date);
+  const snapshotDate = dates.filter(date => dlGroups.every(bu => supplied(byDate(bu, date)?.active))).at(-1)
+    || dates.filter(date => rows.some(row => row.date === date && supplied(row.active))).at(-1) || null;
+  const summarize = bu => {
+    const snapshot = byDate(bu, snapshotDate);
+    const summary = { group: bu, date: snapshotDate, budget: snapshot?.budget ?? null, active: snapshot?.active ?? null };
+    summary.achievement = dlRate(summary.active, summary.budget);
+    for (const field of ['newHires', 'resignations']) {
+      const values = dates.map(date => byDate(bu, date)?.[field]).filter(supplied);
+      summary[field] = sumDL(values);
+      summary[`${field}Days`] = values.length;
+    }
+    return summary;
+  };
+  const groups = dlGroups.map(summarize);
+  const total = { group: '合计', date: snapshotDate, isTotal: true };
+  for (const field of ['budget', 'active', 'newHires', 'resignations']) total[field] = sumDL(groups.map(row => row[field]));
+  for (const field of ['newHires', 'resignations']) total[`${field}Days`] = dates.filter(date => dlGroups.every(bu => supplied(byDate(bu, date)?.[field]))).length;
+  total.achievement = dlRate(total.active, total.budget);
+  const selectedGroups = group ? [group] : dlGroups;
+  const series = field => dates.map(date => {
+    if (date > asOf) return null;
+    return sumDL(selectedGroups.map(bu => byDate(bu, date)?.[field]));
+  });
+  const weeks = [...new Set([current.start, ...daily.map(row => dlWeek(row.date).start)])].sort().reverse();
+  return { ...selected, current, weeks, dates, snapshotDate, groups: group ? groups.filter(row => row.group === group) : groups,
+    summary: groups.find(row => row.group === group) || total, total, newHires: series('newHires'), resignations: series('resignations') };
+}

@@ -3,6 +3,7 @@ import { taskConnectionStrip } from './task-connection.js';
 import { heading, icon, iconBadge, animatedNumber, escapeHtml as e } from './utils.js';
 import { taskTable, taskRows } from './task-table.js';
 import { sourceSummary } from './recruitment-data.js';
+import { dlWeeklyReport } from './dl-weekly-data.js';
 import { labels, localize } from './i18n.js';
 import { moduleStore } from './module-store.js';
 import { t } from './i18n.js';
@@ -18,11 +19,12 @@ export function workModeStrip(sync) {
 }
 function recruitmentCard(module, sync) {
   const state = sync.get(module);
-  const summary = sourceSummary(state.data?.records);
+  const weeklyDL = module === 'dl' && state.data?.layout === 'dl-weekly';
+  const summary = weeklyDL ? dlWeeklyReport(state.data.records).total : sourceSummary(state.data?.records);
   const idl = module === 'idl';
   const detail = state.data?.layout === 'idl-detail';
   const status = sync.mode === 'demo' ? '示例数据' : state.status === 'success' ? 'Google Sheets · 已同步' : labels.sync[state.status];
-  return `<a href="#${module}" class="module-card"><div class="module-card-top"><span class="kpi-icon ${idl ? 'purple' : ''}">${icon(idl ? 'person-badge' : 'person-plus')}</span><div><h3>${module.toUpperCase()} 招募</h3><small>${idl ? 'INDIRECT' : 'DIRECT'} LABOR</small></div>${icon('chevron-right')}</div><div class="module-data"><div><strong>${animatedNumber(detail ? summary?.hired : summary?.active)}</strong>${detail ? '已入职' : '在职人数'}</div><div><strong>${animatedNumber(summary?.demand)}</strong>招聘需求</div></div><div class="module-foot"><span>${e(status)}</span><span>查看详情</span></div></a>`;
+  return `<a href="#${module}" class="module-card"><div class="module-card-top"><span class="kpi-icon ${idl ? 'purple' : ''}">${icon(idl ? 'person-badge' : 'person-plus')}</span><div><h3>${module.toUpperCase()} 招募</h3><small>${idl ? 'INDIRECT' : 'DIRECT'} LABOR</small></div>${icon('chevron-right')}</div><div class="module-data"><div><strong>${animatedNumber(detail ? summary?.hired : summary?.active)}</strong>${detail ? '已入职' : '在职人数'}</div><div><strong>${animatedNumber(weeklyDL ? summary?.newHires : summary?.demand)}</strong>${weeklyDL ? '本周入职' : '招聘需求'}</div></div><div class="module-foot"><span>${e(status)}</span><span>查看详情</span></div></a>`;
 }
 export function renderDashboard(sync) {
   const stats = taskStats();

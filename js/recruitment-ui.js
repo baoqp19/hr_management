@@ -1,7 +1,7 @@
 import { labels } from './i18n.js';
 import { escapeHtml as e, icon, iconBadge, timeLabel, heading, number, percent, dateLabel, empty } from './utils.js';
 import { filterRecords, sourceSummary } from './recruitment-data.js';
-const filters = { dl: { group: '', from: '', to: '' }, idl: { group: '', from: '', to: '' } };
+const filters = { dl: { group: '', from: '', to: '', week: '' }, idl: { group: '', from: '', to: '' } };
 export const recruitmentFilters = module => ({ ...filters[module] });
 export function recruitmentContext(module, sync) {
   const state = sync.get(module);
@@ -26,7 +26,7 @@ export function bindRecruitmentFilters(module, render) {
     filters[module][input.dataset.recruitFilter] = input.value;
     render();
   }));
-  document.querySelector('#reset-recruit-filters')?.addEventListener('click', () => { filters[module] = { group: '', from: '', to: '' }; render(); });
+  document.querySelector('#reset-recruit-filters')?.addEventListener('click', () => { filters[module] = { group: '', from: '', to: '', ...(module === 'dl' ? { week: '' } : {}) }; render(); });
 }
 export function chartPanel(id, title, subtitle, legend = '') {
   const symbol = id.endsWith('daily') ? 'graph-up-arrow' : id.endsWith('weekly') ? 'calendar-week' : 'bar-chart-line';

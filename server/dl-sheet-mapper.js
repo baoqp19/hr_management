@@ -1,0 +1,77 @@
+import { parseDate, parseNumber } from './data-mapper.js';
+import { dlGroups, dlMetrics, sumDL, dlRate } from '../js/dl-weekly-data.js';
+
+const clean = value => String(value ?? '').normalize('NFKC').trim();
+const groupLabel = value => clean(value).toUpperCase().replace(/\s/g, '');
+const metricFields = { '编制': 'budget', '在职': 'active', '需求': 'demand', '入职': 'newHires', '离职': 'resignations' };
+
+export function isDLCrosstab(values, config) {
+  const header = values?.[(config.headerRow || 1) - 1];
+  return config.dlCrosstab && groupLabel(header?.[0]) === 'BU' && clean(header?.[1]) === '日期';
+}
+
+export function mapDLCrosstab(values, config) {
+  const headerRow = (config.headerRow || 1) - 1;
+  const headers = values[headerRow];
+  const columns = [];
+  const warnings = new Set();
+  let year = config.reportYear;
+  let previousMonth;
+  if (!Number.isInteger(year) || year < 2000 || year > 2099) throw new Error('INVALID_DL_REPORT_YEAR');
+  for (let index = 2; index < headers.length; index++) {
+    const raw = headers[index];
+    if (!clean(raw)) continue;
+    const parts = /^(\d{1,2})月(\d{1,2})日?$/.exec(clean(raw));
+    let date;
+    if (parts) {
+      const month = Number(parts[1]);
+      if (previousMonth === 12 && month === 1) year++;
+      date = parseDate(`${year}-${month}-${parts[2]}`, config);
+      previousMonth = month;
+    } else {
+      date = parseDate(raw, config);
+      if (date) { year = Number(date.slice(0, 4)); previousMonth = Number(date.slice(5, 7)); }
+    }
+    if (!date) { warnings.add('INVALID_date'); continue; }
+    if (columns.some(column => column.date === date)) throw new Error('AMBIGUOUS_DL_DATE');
+    const weekday = clean(values[headerRow + 2]?.[index]).toLowerCase();
+    const expected = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(`${date}T12:00:00Z`).getUTCDay()];
+    if (['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].includes(weekday) && weekday !== expected) throw new Error('INVALID_DL_REPORT_YEAR');
+    columns.push({ index, date });
+  }
+  if (!columns.length) throw new Error('MISSING_DL_DATE_COLUMNS');
+  const groups = new Map(dlGroups.map(group => [group, new Map()]));
+  let group;
+  for (const row of values.slice(headerRow + 3)) {
+    if (!row?.some(cell => clean(cell))) { group = null; continue; }
+    if (clean(row[0])) group = groupLabel(row[0]);
+    if (!groups.has(group)) continue; // Source total formulas can turn blank inputs into misleading zeroes.
+    const field = metricFields[clean(row[1])];
+    if (!field) continue;
+    const fields = groups.get(group);
+    if (fields.has(field)) throw new Error('AMBIGUOUS_DL_METRIC');
+    fields.set(field, columns.map(({ index }) => {
+      let value = parseNumber(row[index], config);
+      if (field === 'budget' && value !== null) value = config.dlBudgetCorrections?.[group]?.[String(value)] ?? value;
+      if (value !== null && !Number.isSafeInteger(value)) value = null;
+      if (clean(row[index]) && value === null) warnings.add(`INVALID_${field}`);
+      return value;
+    }));
+  }
+  const records = [];
+  for (const [offset, { date }] of columns.entries()) {
+    const rows = dlGroups.map(group => {
+      const fields = groups.get(group);
+      const row = { group, date, rowType: 'snapshot', isTotal: false };
+      for (const field of dlMetrics) row[field] = fields.get(field)?.[offset] ?? null;
+      row.achievement = dlRate(row.active, row.budget);
+      return row;
+    });
+    const total = { group: '合计', date, rowType: 'snapshot', isTotal: true };
+    for (const field of dlMetrics) total[field] = sumDL(rows.map(row => row[field]));
+    total.achievement = dlRate(total.active, total.budget);
+    records.push(...rows, total);
+  }
+  for (const fields of groups.values()) for (const field of dlMetrics) if (!fields.has(field)) warnings.add(`UNMAPPED_${field}`);
+  return { layout: 'dl-weekly', records, warnings: [...warnings] };
+}

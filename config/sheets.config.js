@@ -49,12 +49,17 @@ export function getSheetConfig(module, env = process.env) {
     : ['group', 'date', 'rowType', 'budget', 'active', 'demand', 'hired', 'pending', 'achievement'];
   return {
     ...base,
+    dlCrosstab: module === 'dl',
+    // The source's month/day headings and Sat–Fri labels refer to this report year.
+    reportYear: Number(env.DL_REPORT_YEAR || 2026),
+    // Confirmed by Bảo: this source's numeric 2.019 in BU3 编制 means 2,019 people.
+    dlBudgetCorrections: { BU3: { '2.019': 2019 } },
     // Verified IDL achievement cells use Google Sheets PERCENT formatting.
     // UNFORMATTED_VALUE returns those cells as fractions (0.8 means 80%).
     percentScale: module === 'idl' ? 'fraction' : base.percentScale,
     spreadsheetId: env[`${prefix}_SPREADSHEET_ID`],
-    sheetName: env[`${prefix}_SHEET_NAME`] || prefix,
-    range: env[`${prefix}_SHEET_RANGE`] || 'A1:Z2000',
+    sheetName: module === 'dl' && (!env.DL_SHEET_NAME || env.DL_SHEET_NAME === 'DL') ? '人力' : env[`${prefix}_SHEET_NAME`] || prefix,
+    range: module === 'dl' && (!env.DL_SHEET_RANGE || env.DL_SHEET_RANGE === 'A1:Z2000') ? 'A1:ZZ2000' : env[`${prefix}_SHEET_RANGE`] || 'A1:Z2000',
     // The configured DL source has one module-wide scope and no group column.
     // This is a scope label only; source values are never summed or calculated.
     defaultGroup: module === 'dl' ? 'DL' : null,

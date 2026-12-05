@@ -51,7 +51,7 @@ export function validateResponse(data, module) {
   if (data?.source !== 'google-sheets' || data.module !== module || !Array.isArray(data.records) || !Number.isFinite(Date.parse(data.syncedAt))) throw new ApiError('INVALID_RESPONSE');
   for (const row of data.records) {
     if (!row || typeof row.group !== 'string' || !['snapshot', 'daily', 'weekly'].includes(row.rowType) || typeof row.isTotal !== 'boolean') throw new ApiError('INVALID_RESPONSE');
-    for (const field of ['budget', 'active', 'demand', 'newHires', 'hired', 'pending', 'processing', 'achievement']) if (row[field] !== null && row[field] !== undefined && (typeof row[field] !== 'number' || !Number.isFinite(row[field]) || row[field] < 0)) throw new ApiError('INVALID_RESPONSE');
+    for (const field of ['budget', 'active', 'demand', 'newHires', 'resignations', 'hired', 'pending', 'processing', 'achievement']) if (row[field] !== null && row[field] !== undefined && (typeof row[field] !== 'number' || !Number.isFinite(row[field]) || row[field] < 0)) throw new ApiError('INVALID_RESPONSE');
   }
   return data;
 }

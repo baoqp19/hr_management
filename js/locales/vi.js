@@ -1,5 +1,15 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '报告周': 'Tuần báo cáo', '本周入职': 'Vào làm trong tuần', '本周离职': 'Nghỉ việc trong tuần',
+  '入职': 'Vào làm', '离职': 'Nghỉ việc', '满编率': 'Tỷ lệ đủ biên chế',
+  '在职数据截至': 'Số tại chức đến ngày', '每周人力概览': 'Tổng quan nhân lực trong tuần',
+  '已录入 {days}/7 天': 'Đã nhập {days}/7 ngày', '每日人力明细': 'Chi tiết nhân lực theo ngày',
+  '报告周内最新在职数据': 'Số tại chức mới nhất trong tuần báo cáo',
+  '本周入职与离职': 'Vào làm và nghỉ việc trong tuần', '周六至周五 · 每日数据': 'Thứ Bảy đến thứ Sáu · Dữ liệu từng ngày',
+  '统计周期：上周六至本周五。入职、离职按日期累计，在职与编制取同一天的最新数据。': 'Kỳ thống kê: thứ Bảy tuần trước đến thứ Sáu tuần này. Vào làm, nghỉ việc cộng theo ngày; tại chức và biên chế lấy số mới nhất cùng ngày.',
+  '当前显示源表最近有在职数据的报告周；可切换报告周查看其他周期。': 'Đang hiển thị tuần gần nhất có số tại chức trong bảng nguồn; có thể chọn tuần báo cáo khác.',
+  '满编率 = 在职 ÷ 编制 × 100%；合计按 BU1 与 BU3 相加后计算，不平均各 BU 的百分比。': 'Tỷ lệ đủ biên chế = Tại chức ÷ Biên chế × 100%; tổng được tính sau khi cộng BU1 và BU3, không lấy trung bình tỷ lệ từng BU.',
+  '入职直接使用源表“入职”，不扣减“放弃”。空白日期不按 0 处理；周累计仅合计已录入日期，请核对录入天数。': 'Số vào làm lấy từ dòng Vào làm trong nguồn, chưa trừ số từ bỏ. Ngày trống không tính là 0; số tuần chỉ cộng các ngày đã nhập, cần đối chiếu số ngày nhập.',
   '正在取消登录…': 'Đang hủy đăng nhập…', '需要重新登录': 'Cần đăng nhập lại',
   '登录失败': 'Đăng nhập chưa thành công', '退出登录未完成': 'Đăng xuất chưa hoàn tất',
   '{count} 位数字': '{count} chữ số', '请输入密码': 'Nhập mật khẩu', '已登录': 'Đã đăng nhập',

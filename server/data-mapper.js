@@ -1,3 +1,4 @@
+import { isDLCrosstab, mapDLCrosstab } from './dl-sheet-mapper.js';
 const clean = value => String(value ?? '').normalize('NFKC').trim();
 const normalize = value => clean(value).toLocaleLowerCase();
 export function parseNumber(value, config = {}) {
@@ -42,6 +43,7 @@ export function parseDate(value, config = {}) {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d ? date.toISOString().slice(0, 10) : null;
 }
 export function mapSheet(values, config) {
+  if (isDLCrosstab(values, config)) return mapDLCrosstab(values, config);
   const headers = values?.[(config.headerRow || 1) - 1]?.map(normalize) || [];
   if (config.detailFields && headers.includes(normalize('招募需求'))) return mapIDLDetails(values, config, headers);
   return mapFlatSheet(values, config);
