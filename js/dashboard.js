@@ -41,11 +41,25 @@ function weeklyWorkTable(report) {
     <div class="table-responsive"><table class="table weekly-work-table"><thead><tr>${['工作事项','负责人','日期','状态'].map(text=>`<th scope="col">${t(text)}</th>`).join('')}</tr></thead><tbody>${report.rows.length ? report.rows.map(row=>`<tr><td><a data-user-content href="#${row.kind === 'case' ? 'relations' : 'tasks'}">${e(row.title)}</a><small>${row.kind === 'case' ? t(row.type) : e(labels.categories[row.category] || '')}</small></td><td data-user-content>${e(row.owner)}</td><td>${dateLabel(row.date)}</td><td><span class="tag ${['done','已完成'].includes(row.status) ? 'green' : 'orange'}">${e(labels.statuses[row.status] || t(row.status))}</span></td></tr>`).join('') : `<tr><td colspan="4" class="weekly-empty">${moduleReady() || t('本周暂无工作或咨询异常记录。')}</td></tr>`}</tbody></table></div></section>`;
 }
 
+function renderReportToolbar(report,refreshing) {
+  const busy=reportImageBusy();
+  const downloadLabel=t(busy ? '正在生成图片…' : '下载报告图片');
+  const captureLabel=t(capture ? '退出截图模式' : '报告截图模式');
+  return `<div class="weekly-report-toolbar">
+    ${capture ? '' : `<label>${t('报告周')}<select class="form-select" data-report-week aria-label="${t('报告周')}">${report.weeks.map(start=>`<option value="${start}" ${start === report.start ? 'selected' : ''}>${periodLabel({start,end:dateOffset(6,start)})}</option>`).join('')}</select></label>`}
+    <div>
+      ${capture ? `<button class="btn btn-primary" data-report-download data-report-week-start="${report.start}" title="${downloadLabel}" aria-label="${downloadLabel}" aria-busy="${busy}" ${refreshing || !moduleStore.loaded || busy ? 'disabled' : ''}>${icon(busy ? 'arrow-repeat' : 'download')}</button>` : `<button class="btn btn-light" data-report-refresh ${refreshing ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button>`}
+      <button class="btn ${capture ? 'btn-light' : 'btn-primary'}" data-report-capture aria-pressed="${capture}" title="${captureLabel}" aria-label="${captureLabel}">${icon(capture ? 'x-lg' : 'camera')}${capture ? '' : captureLabel}</button>
+    </div>
+    ${capture && imageMessage ? `<span class="report-image-message" role="status">${t(imageMessage)}</span>` : ''}
+  </div>`;
+}
+
 export function renderDashboard(sync, {asOf = today()} = {}) {
   const report = dashboardReport(sync, moduleStore.entries, getTasks(), {week:selectedWeek,asOf});
   const refreshing = ['dl','idl'].some(module=>sync.get(module).status === 'loading') || ['loading','saving'].includes(moduleStore.status);
   const activityStatus = moduleStore.error ? '同步失败' : ['loading','saving'].includes(moduleStore.status) ? '正在加载…' : moduleStore.loaded ? '已加载活动' : '正在加载…';
-  return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button><button class="btn btn-light" data-action="export-all">${icon('download')}${t('导出任务')}</button><button class="btn btn-primary" data-action="new-task">${icon('plus-lg')}${t('新建任务')}</button>`) + renderOverview(report) + `<div class="weekly-report-toolbar"><label>${t('报告周')}<select class="form-select" data-report-week aria-label="${t('报告周')}">${report.weeks.map(start=>`<option value="${start}" ${start === report.start ? 'selected' : ''}>${periodLabel({start,end:dateOffset(6,start)})}</option>`).join('')}</select></label><div><button class="btn btn-light" data-report-refresh ${refreshing ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button>${capture ? `<button class="btn btn-primary" data-report-download title="${t(reportImageBusy() ? '???????' : '??????')}" aria-label="${t(reportImageBusy() ? '???????' : '??????')}" aria-busy="${reportImageBusy()}" ${refreshing || !moduleStore.loaded || reportImageBusy() ? 'disabled' : ''}>${icon('download')}${t(reportImageBusy() ? '正在生成图片…' : '下载报告图片')}</button>` : ''}<button class="btn btn-primary" data-report-capture aria-pressed="${capture}">${icon(capture ? 'arrows-angle-contract' : 'camera')}${t(capture ? '退出截图模式' : '报告截图模式')}</button></div>${capture && imageMessage ? `<span class="report-image-message" role="status">${t(imageMessage)}</span>` : ''}</div>
+  return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button><button class="btn btn-light" data-action="export-all">${icon('download')}${t('导出任务')}</button><button class="btn btn-primary" data-action="new-task">${icon('plus-lg')}${t('新建任务')}</button>`) + renderOverview(report) + renderReportToolbar(report,refreshing) + `
     <article class="weekly-report" id="weekly-report">
     <div class="weekly-details-grid">${renderCompletedActivities({week:report.start,asOf,reportMode:true})}${weeklyWorkTable(report)}</div>
     <footer class="weekly-report-footer"><span>${t('工作与活动按所选报告周显示。')}</span><span>${t('数据状态')} · ${t(activityStatus)}</span></footer></article>`;
@@ -75,7 +89,7 @@ export function bindDashboard(render, sync) {
   });
   document.querySelector('[data-report-download]')?.addEventListener('click',async()=>{
     if (reportImageBusy()) return;
-    const start=document.querySelector('[data-report-week]').value;
+    const start=document.querySelector('[data-report-download]').dataset.reportWeekStart;
     imageMessage='';
     const operation=downloadReportImage({
       overview:document.querySelector('.dashboard-overview'),report:document.querySelector('#weekly-report'),

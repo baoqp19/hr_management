@@ -125,6 +125,14 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('dl'),['2.899','2']);
     document.querySelector('[data-report-capture]').click();
     assert.equal(document.body.classList.contains('weekly-report-capture'),true);
+    const compactButtons=[...document.querySelectorAll('.weekly-report-toolbar button')];
+    assert.equal(compactButtons.length,2);
+    assert.ok(compactButtons.every(button=>button.textContent.trim() === '' && button.querySelector('i')));
+    assert.deepEqual(compactButtons.map(button=>button.getAttribute('aria-label')),['Tải ảnh báo cáo','Thoát chế độ chụp']);
+    assert.ok(compactButtons.every(button=>button.getAttribute('title') === button.getAttribute('aria-label')));
+    assert.equal(document.querySelector('[data-report-refresh]'),null);
+    assert.equal(document.querySelector('[data-report-week]'),null);
+    assert.equal(document.querySelector('[data-report-download]').dataset.reportWeekStart,'2026-12-05');
     // A data refresh must preserve capture mode.
     render();assert.equal(document.body.classList.contains('weekly-report-capture'),true);
     const escape=new DOMEvent('keydown',{bubbles:true});Object.defineProperty(escape,'key',{value:'Escape'});
