@@ -40,7 +40,11 @@ export function mockRecruitment(module) {
       resignations:bu ? [1,2,4,6,8,10,0][i%7] : [0,1,0,2,0,1,0][i%7],
     }))).flat();
   }
-  return { module, source: 'demo', ...(module === 'dl' ? {layout:'dl-weekly'} : {}), records, warnings: [], syncedAt: new Date().toISOString() };
+  const syncedAt=new Date().toISOString();
+  const turnover=module==='idl' ? {period:'WK49',syncedAt,warnings:[],records:records.map((row,index)=>({
+    group:row.isTotal ? '合计' : row.group,isTotal:row.isTotal,active:row.active,resignations:[2,3,1,6][index],
+  }))} : undefined;
+  return { module, source: 'demo', ...(module === 'dl' ? {layout:'dl-weekly'} : {turnover}), records, warnings: [], syncedAt };
 }
 export const trainingSamples = [
   { title: '新员工入职培训', type: '入职培训', owner: '陈明', date: dateOffset(2), count: 32, status: '待开展' },

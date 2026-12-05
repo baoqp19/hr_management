@@ -1,6 +1,7 @@
 import { appConfig } from '../config/app.config.js';
 import { validateStaffingPeriod } from './staffing-model.js';
 import { validateModuleEntry, validateModuleEntries } from './module-model.js';
+import { validateIDLTurnover } from './idl-turnover-data.js';
 export class ApiError extends Error {
   constructor(code, status = 0) { super(code); this.code = code; this.status = status; }
 }
@@ -52,6 +53,10 @@ export function validateResponse(data, module) {
   for (const row of data.records) {
     if (!row || typeof row.group !== 'string' || !['snapshot', 'daily', 'weekly'].includes(row.rowType) || typeof row.isTotal !== 'boolean') throw new ApiError('INVALID_RESPONSE');
     for (const field of ['budget', 'active', 'demand', 'newHires', 'resignations', 'hired', 'pending', 'processing', 'achievement']) if (row[field] !== null && row[field] !== undefined && (typeof row[field] !== 'number' || !Number.isFinite(row[field]) || row[field] < 0)) throw new ApiError('INVALID_RESPONSE');
+  }
+  if (module==='idl' && data.turnover) {
+    try {validateIDLTurnover(data.turnover);}
+    catch {return {...data,turnover:{error:'TURNOVER_SOURCE_UNAVAILABLE'}};}
   }
   return data;
 }

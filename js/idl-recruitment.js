@@ -6,17 +6,18 @@ import { chart, barSet, lineSet, colors } from './charts.js';
 import { t } from './i18n.js';
 import { valueLabels } from './chart-value-labels.js';
 import { renderStaffing } from './staffing-ui.js';
+import {renderIDLTurnover,mountIDLTurnoverChart} from './idl-turnover.js';
 export function renderIDL(sync) {
   const { records, summary } = recruitmentContext('idl', sync);
   if (sync.get('idl').data?.layout === 'idl-detail') return renderIDLDetails(sync, records, summary);
   return recruitmentHeading('idl', sync) + filterBar('idl', sync) + mappingNotice('idl', sync) + `<div class="kpi-grid six-kpi">${[
     ['编制', 'budget', 'diagram-3', ''], ['在职', 'active', 'people', 'green'], ['招聘需求', 'demand', 'person-plus', 'orange'], ['已招聘', 'hired', 'person-check', 'green'], ['待招聘', 'pending', 'hourglass-split', 'purple'], ['达成率', 'achievement', 'bullseye', ''],
-  ].map(([label, field, icon, color]) => kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: '源表提供 · 无推算' })).join('')}</div>${idlRecruitmentChart()}${renderStaffing()}`;
+  ].map(([label, field, icon, color]) => kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: '源表提供 · 无推算' })).join('')}</div>${idlRecruitmentChart()}${renderIDLTurnover(sync)}${renderStaffing()}`;
 }
 function renderIDLDetails(sync, records, summary) {
   return recruitmentHeading('idl', sync) + filterBar('idl', sync) + mappingNotice('idl', sync) + `<div class="kpi-grid idl-summary-grid">${[
     ['招募需求', 'demand', 'person-plus', 'orange'], ['流程中', 'processing', 'hourglass-split', 'purple'], ['已入职', 'hired', 'person-check', 'green'], ['待招募', 'pending', 'people', ''], ['招募达成率', 'achievement', 'bullseye', ''],
-  ].map(([label, field, icon, color]) => kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: '源表提供 · 无推算' })).join('')}${openPositions(records)}</div>${idlRecruitmentChart()}${renderStaffing()}`;
+  ].map(([label, field, icon, color]) => kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: '源表提供 · 无推算' })).join('')}${openPositions(records)}</div>${idlRecruitmentChart()}${renderIDLTurnover(sync)}${renderStaffing()}`;
 }
 function openPositions(records) {
   const positions = records.filter(row => row.isDetail && !row.isTotal && !row.isSubtotal && typeof row.position === 'string' && row.position.trim() && typeof row.pending === 'number' && Number.isFinite(row.pending) && row.pending > 0);
@@ -60,4 +61,5 @@ export function mountIDLCharts(sync, { enteredAt } = {}) {
     },
   });
   chartEmpty('idl-headcount', groups.some(row => ['demand', 'hired', 'achievement'].some(field => row[field] != null)));
+  mountIDLTurnoverChart(sync,{enteredAt});
 }

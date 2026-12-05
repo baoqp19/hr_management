@@ -22,7 +22,7 @@ export const valueLabels = {
       chart.getDatasetMeta(index).data.forEach((element, dataIndex) => {
         const value = dataset.data[dataIndex];
         if (typeof value !== 'number' || !Number.isFinite(value) || element.skip || !Number.isFinite(element.x) || !Number.isFinite(element.y)) return;
-        const text = `${number(value)}${percentage ? '%' : ''}`;
+        const text = typeof dataset.valueLabel==='function' ? dataset.valueLabel(value) : `${number(value)}${percentage ? '%' : ''}`;
         const halfWidth = ctx.measureText(text).width / 2 + 3;
         const x = Math.max(chartArea.left + halfWidth, Math.min(chartArea.right - halfWidth, element.x));
         const baseY = element.y - (percentage ? 16 : 10);

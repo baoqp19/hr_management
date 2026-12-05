@@ -1403,6 +1403,9 @@ main {
 }
 
 .staffing-section { margin-top:30px; margin-bottom:26px }
+.idl-turnover-section { margin-top:24px; margin-bottom:26px }
+.idl-turnover-summary { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; padding:12px 18px; border:1px solid #e2eaf5; border-radius:12px; background:#fff; color:#71839a; font-size:14px }
+.idl-turnover-summary strong { color:#22344d; margin-left:6px; font-size:17px }
 .staffing-section-heading { align-items:flex-start; flex-wrap:wrap; gap:16px }
 .staffing-section-heading h2 { display:flex; align-items:center; gap:10px; margin:0 }
 .staffing-section-heading p { color:var(--muted); font-size:13px; margin:8px 0 0 }

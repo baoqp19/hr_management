@@ -27,6 +27,16 @@ Có thể mở `index.html` bằng VS Code Live Server sau `npm install` (cần 
 
 Không có ảnh tham chiếu trong tệp yêu cầu nhận được; giao diện hiện tại dựa trên mô tả sidebar navy, header trắng và nền nội dung xanh nhạt.
 
+## IDL离职情况
+
+Trang IDL có thêm biểu đồ cột **在职 / 离职** và đường **离职率** theo BU1, BU3, 周边. Nguồn là tab thứ tư **Trang tính4** trong [workbook nghỉ việc IDL](https://docs.google.com/spreadsheets/d/1nuVfdG-PqaEGSdRyKh8b2XCEnLeNCRx7s85GUJ8_bKU/edit). Server đọc dữ liệu số bằng Google Sheets API, dùng cùng service account và phiên đăng nhập hiện có, không ghi vào sheet. Cấu hình nguồn đã có mặc định; có thể đổi bằng `IDL_TURNOVER_SPREADSHEET_ID`, `IDL_TURNOVER_SHEET_NAME`, `IDL_TURNOVER_SHEET_RANGE`.
+
+Mỗi lần IDL đồng bộ (mặc định 60 giây hoặc bấm Làm mới), phần này lấy **cột WK có dữ liệu ngoài cùng bên phải**. Không chọn các tuần tương lai còn trống; số 0 là dữ liệu thật. Cột mới điền một phần vẫn là kỳ mới nhất: giữ các ô thiếu là “—”, không lấy bù số của tuần trước. Dùng tổng có sẵn trong sheet, không cộng lại các BU để thay tổng nguồn.
+
+Công thức Bảo xác nhận: **离职率 = 离职 ÷ (离职 + 在职) × 100%**. Thiếu một trong hai số hoặc mẫu số bằng 0 thì tỷ lệ là “—”. Biểu đồ có nhãn số trên cột/đường, trục phần trăm bên phải và tỷ lệ làm tròn tối đa hai chữ số thập phân. Bộ lọc BU áp dụng cho biểu đồ; phần tổng vẫn là tổng toàn nguồn. Bộ lọc ngày tuyển dụng không thay đổi kỳ nghỉ việc mới nhất.
+
+Nguồn nghỉ việc lỗi không làm mất phần tuyển dụng IDL. Nếu có dữ liệu nghỉ việc đã tải thành công, giữ lại cùng cảnh báo và thời điểm đồng bộ; nếu chưa có thì hiện trạng thái chưa tải được. Không dùng số demo cho lỗi nguồn live; đăng xuất xóa cả hai phần dữ liệu khỏi bộ nhớ.
+
 ## Bật nhiệm vụ realtime
 
 Đào tạo (`培训`) và quan hệ nhân viên (`员工关系`) dùng chung cấu hình Firebase và phiên đăng nhập hiện có. Chọn **Thêm đào tạo**, **Thêm việc quan hệ nhân viên** hoặc **Sửa** để cập nhật nội dung, loại, người phụ trách và trạng thái. Đào tạo có số người dự kiến (để trống nếu chưa có số; 0 là số thực tế) và ngày hoàn thành; cột và ô nhập ngày kế hoạch đã được bỏ, nhưng ngày kế hoạch của bản ghi cũ vẫn được giữ nguyên khi sửa. Quan hệ nhân viên vẫn có ngày dự kiến.

@@ -27,8 +27,11 @@ export class SyncController extends EventTarget {
     const generation = this.generation;
     const promise = (async () => {
       try {
-        const data = await Promise.resolve().then(() => this.mode === 'demo' ? this.demoFetcher(module) : this.fetcher(module));
+        let data = await Promise.resolve().then(() => this.mode === 'demo' ? this.demoFetcher(module) : this.fetcher(module));
         if (generation !== this.generation) return;
+        if (module==='idl' && data.turnover?.error && entry.data?.turnover?.period) {
+          data={...data,turnover:{...entry.data.turnover,error:data.turnover.error}};
+        }
         entry.data = data; entry.status = 'success'; entry.lastSuccess = this.now(); entry.failures = 0;
       } catch (error) {
         if (generation !== this.generation) return;

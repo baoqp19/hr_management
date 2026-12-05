@@ -1,5 +1,11 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  'IDL离职情况': 'Tình hình nghỉ việc IDL', '离职率': 'Tỷ lệ nghỉ việc',
+  '最新数据': 'Dữ liệu mới nhất', '暂无离职数据': 'Chưa có dữ liệu nghỉ việc',
+  '离职数据同步失败，保留上次成功数据。': 'Chưa đồng bộ được dữ liệu nghỉ việc. Đang giữ số liệu gần nhất.',
+  '暂时无法读取离职数据，请刷新重试。': 'Chưa đọc được dữ liệu nghỉ việc. Hãy tải lại.',
+  '本期离职数据不完整，空白或无效数值显示为“—”。': 'Dữ liệu nghỉ việc kỳ này chưa đầy đủ. Ô trống hoặc không hợp lệ hiển thị “—”.',
+  '离职率 = 离职 ÷ (离职 + 在职) × 100%。': 'Tỷ lệ nghỉ việc = Nghỉ việc ÷ (Nghỉ việc + Tại chức) × 100%.',
   '下载报告图片': 'Tải ảnh báo cáo', '正在生成图片…': 'Đang tạo ảnh…', '已开始下载报告图片': 'Đã bắt đầu tải ảnh báo cáo',
   '无法生成报告图片，请重试。': 'Chưa tạo được ảnh báo cáo. Hãy thử lại.',
   '有活动照片未能加载，请刷新后重新下载。': 'Có ảnh hoạt động chưa tải được. Hãy làm mới rồi tải lại báo cáo.',
