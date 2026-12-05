@@ -47,6 +47,12 @@ Bản live lưu **toàn bộ thông tin và ảnh cùng một bản ghi** qua AP
 
 ### Hai nhóm công việc quan hệ nhân viên
 
+Phần **咨询与异常处理** đọc báo cáo tuần từ tab **Trang tính1** trong [nguồn tư vấn và khiếu nại](https://docs.google.com/spreadsheets/d/1hIq8gKtcnp_oLs6hhZgYzz9LBK5b0nRfl3lnBBporFE/edit). Có số **投诉**, **咨询**, số loại vấn đề và ba biểu đồ tròn theo **分类**, **业务类型**, **问题类型**, mỗi nhóm hiện số lượng và phần trăm. Lọc theo cột **日期**, từ thứ Bảy đến thứ Sáu; không dùng nhãn WK thay ngày. Thứ Bảy mặc định mở tuần vừa kết thúc. Có thể đổi tuần và bấm Làm mới; dữ liệu tự tải lại mỗi 60 giây trong phiên đăng nhập.
+
+Tỷ lệ mỗi phần = số bản ghi của nhóm / tổng bản ghi có ngày hợp lệ trong tuần × 100%. Ô phân loại trống thuộc **未分类**, vẫn nằm trong mẫu số; không đếm thành ngày hiện tại khi ngày thiếu hoặc sai. Tuần đã tải được nhưng không có bản ghi hiển thị 0; chưa tải được hiển thị “—”. Nguồn lỗi giữ số liệu thành công gần nhất và báo lỗi. Ô tư vấn/khiếu nại trên Tổng quan dùng cùng nguồn và tuần báo cáo đang chọn.
+
+API `/api/relations-summary` yêu cầu phiên đăng nhập hiện có, chỉ đọc Google Sheets và chỉ trả **số tổng hợp theo tuần/nhóm**. Không trả tên, mã nhân viên, nội dung phản ánh hoặc kết quả xử lý. Có mặc định nguồn đã kiểm tra; đổi bằng `RELATIONS_SPREADSHEET_ID`, `RELATIONS_SHEET_NAME`, `RELATIONS_SHEET_RANGE` nếu cần. Đăng xuất xóa dữ liệu tổng hợp trong bộ nhớ và bỏ các phản hồi đến muộn. Các bản ghi Firebase nhập tay trước đây được giữ trong phần thu gọn **Bản ghi nhập tay đã lưu**; hoạt động nhân viên và ảnh vẫn dùng Firebase như trước.
+
 Trang **员工关系** hiển thị hai bảng, mỗi bảng có nút thêm và chỉnh sửa riêng:
 
 - **咨询与异常处理**: Vấn đề, Ngày, Loại hình (`咨询` hoặc `异常`), DRI/người phụ trách, Tình trạng hoàn thành. Có thể ghi thêm tiến độ và kết quả xử lý tối đa 2000 ký tự. Trạng thái thể hiện Chờ xử lý, Đang xử lý hoặc Đã hoàn thành.

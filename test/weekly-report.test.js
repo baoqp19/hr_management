@@ -4,6 +4,7 @@ import { parseHTML } from 'linkedom';
 import { defaultReportWeek, weeklyWork, idlCumulative, dashboardReport } from '../js/weekly-report-data.js';
 import { renderDashboard, bindDashboard, updateReportCapture } from '../js/dashboard.js';
 import { moduleStore } from '../js/module-store.js';
+import {relationsSummaryStore} from '../js/relations-summary-store.js';
 import { setLocale, localize } from '../js/i18n.js';
 
 const activity = patch => ({id:'training',module:'training',title:'Training',owner:'HR',status:'已完成',completionDate:'2026-12-04',photos:[],...patch});
@@ -76,6 +77,8 @@ test('one selected period controls DL and activities without falling back; IDL s
 test('dashboard week control, capture/escape/navigation, refresh and failure labels work without modifying saved entries',async()=>{
   const original={document:globalThis.document,window:globalThis.window};
   const store={entries:moduleStore.entries,loaded:moduleStore.loaded,status:moduleStore.status,error:moduleStore.error,load:moduleStore.load};
+  const sourceStore={data:relationsSummaryStore.data,loaded:relationsSummaryStore.loaded,error:relationsSummaryStore.error,load:relationsSummaryStore.load};
+  Object.assign(relationsSummaryStore,{loaded:true,error:'',data:{weeks:[{start:'2026-11-28',end:'2026-12-04',total:3,consultations:1,complaints:2}]},load:async()=>{}});
   const {document,Event:DOMEvent}=parseHTML('<html><body><main id="app-view"></main></body></html>').window;
   globalThis.document=document;globalThis.window={scrollTo(){},dispatchEvent(){}};
   let reads=0;
@@ -149,10 +152,10 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     await new Promise(resolve=>setImmediate(resolve));assert.equal(reads,2);
     moduleStore.loaded=false;moduleStore.status='error';moduleStore.error='NETWORK';render();
     assert.deepEqual(overviewValues('training'),['—','—']);
-    assert.deepEqual(overviewValues('cases'),['—','—']);
+    assert.deepEqual(overviewValues('cases'),['0','0']);
     assert.match(document.querySelector('.weekly-report-footer').textContent,/Đồng bộ thất bại/);
   } finally {
-    setLocale('zh-CN');Object.assign(moduleStore,store);updateReportCapture(false);
+    setLocale('zh-CN');Object.assign(moduleStore,store);Object.assign(relationsSummaryStore,sourceStore);updateReportCapture(false);
     if(original.document===undefined)delete globalThis.document;else globalThis.document=original.document;
     if(original.window===undefined)delete globalThis.window;else globalThis.window=original.window;
   }

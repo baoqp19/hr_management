@@ -7,6 +7,8 @@ import { initNavigation, getPage, navigate } from './navigation.js';
 import { renderDashboard, bindDashboard, updateReportCapture } from './dashboard.js';
 import { mountPageMotion, stopPageMotion } from './page-motion.js';
 import { configureStaffing, clearStaffing, bindStaffing, closeStaffingEditor } from './staffing-ui.js';
+import {relationsSummaryStore} from './relations-summary-store.js';
+import {bindRelationsSummary,resetRelationsSummary} from './relations-summary.js';
 import { resetStaffingMotion } from './staffing-motion.js';
 import { renderTasks, bindTaskFilters, initTaskActions, openTask, exportTasks, setTaskFilters } from './tasks.js';
 import { renderDL, mountDLCharts } from './dl-recruitment.js';
@@ -51,6 +53,7 @@ function render({ enter = false } = {}) {
   }
   if (page === 'tasks') bindTaskFilters();
   if (['training', 'relations'].includes(page)) bindBasicModule(page);
+  if (page==='relations') bindRelationsSummary(render);
   if (page === 'dl') { mountDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('dl', render); }
   if (page === 'idl') { mountIDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('idl', render); bindStaffing(); }
   if (page === 'analytics') mountAnalyticsCharts();
@@ -101,10 +104,11 @@ async function start() {
   configureTasks(runtime); updateTaskCounts();
   configureStaffing(runtime);
   configureBasicModules(runtime);
+  relationsSummaryStore.configure(runtime);resetRelationsSummary();
   sync = new SyncController({ mode: runtime.mode });
   if (runtime.mode === 'unavailable') for (const module of ['dl', 'idl']) { sync.entries[module].status = 'error'; sync.entries[module].error = 'NETWORK'; }
-  configureAuth(runtime, () => { render(); localize(document); sync.start(); startTaskSync(); moduleStore.load({refresh:true}); }, () => {
-    stopTaskSync(); clearStaffing(); clearBasicModules(); sync.clear();
+  configureAuth(runtime, () => { render(); localize(document); sync.start(); startTaskSync(); moduleStore.load({refresh:true}); relationsSummaryStore.start(); }, () => {
+    stopTaskSync(); clearStaffing(); clearBasicModules(); sync.clear(); relationsSummaryStore.clear();resetRelationsSummary();
     for (const id of ['task-modal', 'confirm-modal']) window.bootstrap.Modal.getInstance(document.getElementById(id))?.hide();
     document.querySelector('#task-form').reset();
     render(); localize(document);
@@ -113,6 +117,8 @@ async function start() {
     if (['SIGN_IN_REQUIRED', 'INVALID_SESSION'].includes(moduleStore.error) && isSignedIn()) { signOut(moduleStore.error); return; }
     if (['dashboard', 'training', 'relations'].includes(getPage())) render();
   });
+  relationsSummaryStore.addEventListener('change',()=>{if(['dashboard','relations'].includes(getPage()))render();});
+  relationsSummaryStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
   window.addEventListener('auth-changed', () => {
     render();
     renderSettings(document.querySelector('#settings-modal').classList.contains('show'));
@@ -133,7 +139,7 @@ async function start() {
   });
   initNavigation(() => render({ enter: true }));
   refreshLanguage();
-  if (runtime.mode === 'demo') { sync.start(); moduleStore.load(); }
+  if (runtime.mode === 'demo') { sync.start(); moduleStore.load(); relationsSummaryStore.start(); }
   window.addEventListener('tasks-changed', () => { updateTaskCounts(); render(); localize(document.querySelector('#due-notification')); });
   window.addEventListener('tasks-status-changed', () => {
     document.querySelectorAll('[data-task-connection]').forEach(element => { element.outerHTML = taskConnectionStrip(); });

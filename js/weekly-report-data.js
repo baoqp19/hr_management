@@ -3,12 +3,8 @@ import { completedActivities } from './completed-activities.js';
 import { relationSection } from './module-model.js';
 import { latestSnapshots } from './recruitment-data.js';
 import { today, dateOffset } from './utils.js';
-
-// Saturday is the reporting day for the Saturday–Friday period that just ended.
-export function defaultReportWeek(asOf = today()) {
-  const saturday = new Date(`${asOf}T12:00:00Z`).getUTCDay() === 6;
-  return dlWeek(saturday ? dateOffset(-1, asOf) : asOf);
-}
+import {defaultReportWeek} from './report-period.js';
+export {defaultReportWeek} from './report-period.js';
 
 export function weeklyWork(entries = [], tasks = [], {week, asOf = today()} = {}) {
   const period = dlWeek(week || defaultReportWeek(asOf).start);

@@ -2,6 +2,7 @@ import { appConfig } from '../config/app.config.js';
 import { validateStaffingPeriod } from './staffing-model.js';
 import { validateModuleEntry, validateModuleEntries } from './module-model.js';
 import { validateIDLTurnover } from './idl-turnover-data.js';
+import {validateRelationsSummary} from './relations-summary-model.js';
 export class ApiError extends Error {
   constructor(code, status = 0) { super(code); this.code = code; this.status = status; }
 }
@@ -63,6 +64,11 @@ export function validateResponse(data, module) {
 export async function fetchRecruitment(module) {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
   return validateResponse(await fetchJson(`/api/${module}`, authHeaders()), module);
+}
+export async function fetchRelationsSummary() {
+  if(!hasToken())throw new ApiError('SIGN_IN_REQUIRED',401);
+  try {return validateRelationsSummary(await fetchJson('/api/relations-summary'));}
+  catch(error){if(error instanceof ApiError)throw error;throw new ApiError('INVALID_RESPONSE');}
 }
 export async function mutateTask(method, task) {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);

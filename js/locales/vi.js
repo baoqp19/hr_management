@@ -1,5 +1,12 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '本周咨询与投诉': 'Tư vấn và khiếu nại trong tuần', '本周投诉': 'Khiếu nại trong tuần', '投诉': 'Khiếu nại',
+  '分类': 'Phân loại', '业务类型': 'Loại nghiệp vụ', '问题类型': 'Loại vấn đề', '总数': 'Tổng số',
+  '未分类': 'Chưa phân loại', '已保存的手动记录': 'Bản ghi nhập tay đã lưu',
+  '暂时无法读取咨询与投诉数据，请刷新重试。': 'Chưa đọc được dữ liệu tư vấn và khiếu nại. Hãy tải lại.',
+  '本周暂无咨询或投诉记录。': 'Tuần này chưa có tư vấn hoặc khiếu nại.',
+  '咨询与投诉同步失败，保留上次成功数据。': 'Chưa đồng bộ được tư vấn và khiếu nại. Đang giữ số liệu gần nhất.',
+  '有 {count} 条记录日期无效，未计入周统计。': 'Có {count} bản ghi có ngày không hợp lệ, chưa được tính vào báo cáo tuần.',
   'IDL离职情况': 'Tình hình nghỉ việc IDL', '离职率': 'Tỷ lệ nghỉ việc',
   '最新数据': 'Dữ liệu mới nhất', '暂无离职数据': 'Chưa có dữ liệu nghỉ việc',
   '离职数据同步失败，保留上次成功数据。': 'Chưa đồng bộ được dữ liệu nghỉ việc. Đang giữ số liệu gần nhất.',
