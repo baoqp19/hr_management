@@ -42,10 +42,10 @@ export function animatedNumber(value, { format = 'number', text = format === 'pe
   return `<span class="counter-number" data-count-value="${value}" data-count-format="${format}" data-no-translate aria-label="${escapeHtml(text)}"><span data-counter-display aria-hidden="true">${escapeHtml(text)}</span></span>`;
 }
 export function kpi({ label, value, countValue = value, countFormat = 'number', unit = '', icon: name, color = '', meta = '' }) {
-  return `<article class="kpi-card kpi-${color || 'blue'}"><div class="kpi-top"><span>${escapeHtml(label)}</span><span class="kpi-icon ${color}">${icon(name)}</span></div><div class="kpi-value">${animatedNumber(countValue, { format: countFormat, text: typeof value === 'number' ? number(value) : String(value ?? '') })}${unit ? `<small>${escapeHtml(unit)}</small>` : ''}</div><div class="kpi-meta">${meta}</div></article>`;
+  return `<article class="kpi-card kpi-${color || 'blue'}"><div class="kpi-top"><span>${escapeHtml(label)}</span><span class="kpi-icon ${color}">${icon(name)}</span></div><div class="kpi-value">${animatedNumber(countValue, { format: countFormat, text: typeof value === 'number' ? number(value) : String(value ?? '') })}${unit ? `<small>${escapeHtml(unit)}</small>` : ''}</div>${meta === null ? '' : `<div class="kpi-meta">${meta}</div>`}</article>`;
 }
 export function heading(title, subtitle, actions = '') {
-  return `<div class="page-heading"><div><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p></div><div class="heading-actions">${actions}</div></div>`;
+  return `<div class="page-heading"><div><h1>${escapeHtml(title)}</h1>${subtitle ? `<p>${escapeHtml(subtitle)}</p>` : ''}</div><div class="heading-actions">${actions}</div></div>`;
 }
 export const empty = (message = '暂无数据') => `<div class="empty-state">${icon('inbox')}<span>${escapeHtml(message)}</span></div>`;
 export function csvCell(value) {
