@@ -3,12 +3,13 @@ import { renderCompletedActivities, bindCompletedActivities } from './completed-
 import { heading } from './utils.js';
 import { dashboardReport } from './weekly-report-data.js';
 import { moduleStore } from './module-store.js';
-import { getTasks, getTaskState } from './task-store.js';
+import { getTasks } from './task-store.js';
 import { sourceSummary } from './recruitment-data.js';
-import { labels, t, getLocale } from './i18n.js';
+import { t, getLocale } from './i18n.js';
 import {turnoverRate} from './idl-turnover-data.js';
 import {relationsSummaryStore} from './relations-summary-store.js';
 import {relationsWeek} from './relations-summary-model.js';
+import {renderBusinessTypeSummary,mountBusinessTypeSummary} from './relations-summary.js';
 import {downloadReportImage,reportImageBusy,cancelReportImageExport} from './report-image.js';
 
 let selectedWeek = '';
@@ -16,16 +17,15 @@ let capture = false;
 let imageMessage = '';
 const escapeHandlers = new WeakMap();
 const periodLabel = report => `${dateLabel(report.start)} – ${dateLabel(report.end)}`;
-const moduleReady = () => moduleStore.loaded ? '' : t(moduleStore.status === 'error' ? '同步失败' : '正在加载…');
-const taskReady = () => ['local','connected'].includes(getTaskState().status);
 
 function overviewMetric(value,field) {
   if (field==='turnoverRate') return typeof value==='number' && Number.isFinite(value) ? `${new Intl.NumberFormat(getLocale(),{maximumFractionDigits:2}).format(value*100)}%` : '—';
   return field==='achievement' ? percent(value) : number(value);
 }
 
-function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics}) {
-  return `<a href="#${href}" class="module-card" data-overview="${key}"><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3>${subtitle ? `<small>${subtitle}</small>` : ''}</div>${icon('chevron-right')}</div><div class="module-data">${metrics.map(([label,value,field])=>`<div><strong data-overview-metric="${field}">${overviewMetric(value,field)}</strong>${t(label)}</div>`).join('')}</div></a>`;
+function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,content=''}) {
+  const values=`<div class="module-data">${metrics.map(([label,value,field])=>`<div><strong data-overview-metric="${field}">${overviewMetric(value,field)}</strong>${t(label)}</div>`).join('')}</div>`;
+  return `<a href="#${href}" class="module-card" data-overview="${key}"><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3>${subtitle ? `<small>${subtitle}</small>` : ''}</div>${icon('chevron-right')}</div>${content ? `<div class="module-card-body">${values}${content}</div>` : values}</a>`;
 }
 
 function renderOverview(report,sync) {
@@ -46,15 +46,9 @@ function renderOverview(report,sync) {
     {key:'idl-turnover',href:'idl',title:'IDL离职情况',subtitle:`${e(turnover?.period || '—')}${turnover?.error ? ` · ${t('同步失败')}` : ''}`,symbol:'person-dash',color:'orange',metrics:[['在职',turnoverTotal?.active,'active'],['离职',turnoverTotal?.resignations,'resignations'],['离职率',turnoverRate(turnoverTotal),'turnoverRate']]},
     {key:'training',title:'培训管理',symbol:'mortarboard',color:'green',metrics:[['培训计划',saved(training),'plans'],['已完成',saved(training.filter(row=>row.status === '已完成')),'done']]},
     {key:'relations',title:'员工关系',symbol:'people',color:'orange',metrics:[['服务与活动',saved(relations),'records'],['已完成',saved(relations.filter(row=>row.status === '已完成')),'done']]},
-    {key:'cases',href:'relations',title:'咨询与异常处理',subtitle:`${periodLabel(report)}${relationsSummaryStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'chat-left-text',color:'purple',metrics:[['本周咨询',caseSummary?.consultations,'consultations'],['本周投诉',caseSummary?.complaints,'complaints']]},
+    {key:'cases',href:'relations',title:'咨询与异常处理',subtitle:`${periodLabel(report)}${relationsSummaryStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'chat-left-text',color:'purple',metrics:[['本周咨询',caseSummary?.consultations,'consultations'],['本周投诉',caseSummary?.complaints,'complaints']],content:renderBusinessTypeSummary(caseSummary)},
   ];
   return `<section class="dashboard-overview" aria-labelledby="dashboard-overview-title"><div class="section-heading"><h2 id="dashboard-overview-title">${t('职能概览')}</h2><span>${t('各项工作动态，一目了然')}</span></div><div class="module-grid dashboard-overview-grid">${cards.map(overviewCard).join('')}</div></section>`;
-}
-
-function weeklyWorkTable(report) {
-  return `<section class="panel weekly-work"><div class="panel-head"><div><h2>${icon('list-check')}${t('本周工作与咨询异常')}</h2></div><a href="#tasks">${t('工作任务')}${icon('chevron-right')}</a></div>
-    ${!taskReady() || moduleStore.error ? `<p class="weekly-source weekly-warning">${t('部分工作数据尚未同步，请检查连接。')} ${moduleReady()}</p>` : ''}
-    <div class="table-responsive"><table class="table weekly-work-table"><thead><tr>${['工作事项','负责人','日期','状态'].map(text=>`<th scope="col">${t(text)}</th>`).join('')}</tr></thead><tbody>${report.rows.length ? report.rows.map(row=>`<tr><td><a data-user-content href="#${row.kind === 'case' ? 'relations' : 'tasks'}">${e(row.title)}</a><small>${row.kind === 'case' ? t(row.type) : e(labels.categories[row.category] || '')}</small></td><td data-user-content>${e(row.owner)}</td><td>${dateLabel(row.date)}</td><td><span class="tag ${['done','已完成'].includes(row.status) ? 'green' : 'orange'}">${e(labels.statuses[row.status] || t(row.status))}</span></td></tr>`).join('') : `<tr><td colspan="4" class="weekly-empty">${moduleReady() || t('本周暂无工作或咨询异常记录。')}</td></tr>`}</tbody></table></div></section>`;
 }
 
 function renderReportToolbar(report,refreshing) {
@@ -78,7 +72,7 @@ export function renderDashboard(sync, {asOf = today()} = {}) {
   const activityStatus = moduleStore.error ? '同步失败' : ['loading','saving'].includes(moduleStore.status) ? '正在加载…' : moduleStore.loaded ? '已加载活动' : '正在加载…';
   return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button><button class="btn btn-light" data-action="export-all">${icon('download')}${t('导出任务')}</button><button class="btn btn-primary" data-action="new-task">${icon('plus-lg')}${t('新建任务')}</button>`) + renderOverview(report,sync) + renderReportToolbar(report,refreshing) + `
     <article class="weekly-report" id="weekly-report">
-    <div class="weekly-details-grid">${renderCompletedActivities({week:report.start,asOf,reportMode:true})}${weeklyWorkTable(report)}</div>
+    ${renderCompletedActivities({week:report.start,asOf,reportMode:true})}
     <footer class="weekly-report-footer"><span class="ms-auto">${t('数据状态')} · ${t(activityStatus)}</span></footer></article>`;
 }
 
@@ -91,6 +85,8 @@ export function updateReportCapture(active = false) {
 
 export function bindDashboard(render, sync) {
   bindCompletedActivities(render);
+  const businessWeek=document.querySelector('[data-business-week]')?.dataset.businessWeek;
+  if(businessWeek && relationsSummaryStore.loaded)mountBusinessTypeSummary(relationsWeek(relationsSummaryStore.data,{week:businessWeek}));
   document.querySelector('[data-report-week]')?.addEventListener('change',event=>{selectedWeek=event.target.value;render();});
   document.querySelector('[data-report-refresh]')?.addEventListener('click',async event=>{
     const button=event.currentTarget;

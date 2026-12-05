@@ -16,16 +16,30 @@ export function currentRelationsSummary({week=selectedWeek,asOf=today()}={}) {
 const currentPeriod=()=>currentRelationsSummary() || defaultReportWeek();
 function slices(row,key) {
   const items=row?.[key] || [];
+  if(key==='businessTypes') {
+    const grouped=new Map();
+    for(const item of items) {
+      const label=item.label==='未分类' ? '其他' : item.label;
+      grouped.set(label,(grouped.get(label) || 0)+item.count);
+    }
+    return [...grouped].map(([label,count])=>({label,count}));
+  }
   if(key!=='classification' || !row)return items;
   return [...items,...['投诉','咨询'].filter(label=>!items.some(item=>item.label===label)).map(label=>({label,count:0}))];
 }
+function pieCanvas(row,key,title) {
+  return `<div class="relations-pie-canvas">${!row?.total ? `<p class="relations-pie-empty">${t(!store.loaded ? store.status==='error' ? '暂时无法读取咨询与投诉数据，请刷新重试。' : '正在加载…' : '本周暂无咨询或投诉记录。')}</p>` : `<canvas id="${key}" role="img" aria-label="${e(t(title))}"></canvas>`}</div>`;
+}
+function pieLegend(row,key) {
+  return row ? `<ul class="relations-pie-legend">${slices(row,key).map((item,index)=>`<li><span class="relations-pie-dot" style="background:${palette[index%palette.length]}" aria-hidden="true"></span><span data-source-content>${e(item.label)}</span><strong>${number(item.count)}</strong><span>${percentage(item.count,row.total)}</span></li>`).join('')}</ul>` : '';
+}
 function chartCard(row,key,title) {
-  const items=slices(row,key);
-  const empty=!row || !row.total;
   return `<article class="panel relations-pie-panel"><div class="panel-head"><h3>${t(title)}</h3></div>
-    <div class="relations-pie-canvas">${empty ? `<p class="relations-pie-empty">${t(!store.loaded ? store.status==='error' ? '暂时无法读取咨询与投诉数据，请刷新重试。' : '正在加载…' : '本周暂无咨询或投诉记录。')}</p>` : `<canvas id="relations-pie-${key}" role="img" aria-label="${e(t(title))}"></canvas>`}</div>
-    ${row ? `<ul class="relations-pie-legend">${items.map((item,index)=>`<li><span class="relations-pie-dot" style="background:${palette[index%palette.length]}" aria-hidden="true"></span><span data-source-content>${e(item.label)}</span><strong>${number(item.count)}</strong><span>${percentage(item.count,row.total)}</span></li>`).join('')}</ul>` : ''}
+    ${pieCanvas(row,`relations-pie-${key}`,title)}${pieLegend(row,key)}
   </article>`;
+}
+export function renderBusinessTypeSummary(row) {
+  return `<section class="overview-business-types" data-business-week="${e(row?.start || '')}"><h4>${t('业务类型')}</h4><div class="overview-business-body">${pieCanvas(row,'overview-business-types','业务类型')}${pieLegend(row,'businessTypes')}</div></section>`;
 }
 export function renderRelationsSummary() {
   const row=currentRelationsSummary();
@@ -51,22 +65,26 @@ const pieLabels={id:'relationsPieLabels',afterDatasetsDraw(chart){
   ctx.fillStyle='#22344d';ctx.font='700 26px Segoe UI, sans-serif';ctx.fillText(number(total),centerX,centerY-8);
   ctx.fillStyle='#71839a';ctx.font='12px Segoe UI, sans-serif';ctx.fillText(t('总数'),centerX,centerY+17);
   chart.getDatasetMeta(0).data.forEach((arc,index)=>{
-    if(!counts[index] || counts[index]/total<.06)return;
+    if(!counts[index] || counts[index]/total<(chart.width<200 ? .12 : .06))return;
     const angle=(arc.startAngle+arc.endAngle)/2,radius=(arc.innerRadius+arc.outerRadius)/2;
     ctx.fillStyle='#fff';ctx.font='600 11px Segoe UI, sans-serif';
     ctx.fillText(percentage(counts[index],total),arc.x+Math.cos(angle)*radius,arc.y+Math.sin(angle)*radius);
   });ctx.restore();
 }};
+function mountPie(row,key,id) {
+  if(!row?.total)return;
+  const items=slices(row,key);
+  chart(id,'doughnut',items.map(item=>item.label),[{data:items.map(item=>item.count),backgroundColor:palette,borderWidth:0,hoverOffset:2}],{
+    cutout:'62%',inlinePlugins:[pieLabels],
+    plugins:{tooltip:{callbacks:{label:context=>`${items[context.dataIndex].label}: ${number(context.parsed)} (${percentage(context.parsed,row.total)})`}}},
+  });
+}
+export function mountBusinessTypeSummary(row) {
+  mountPie(row,'businessTypes','overview-business-types');
+}
 export function mountRelationsSummaryCharts() {
   const row=currentRelationsSummary();
-  if(!row?.total)return;
-  for(const [key] of fields) {
-    const items=slices(row,key);
-    chart(`relations-pie-${key}`,'doughnut',items.map(item=>item.label),[{data:items.map(item=>item.count),backgroundColor:palette,borderWidth:0,hoverOffset:2}],{
-      cutout:'62%',inlinePlugins:[pieLabels],
-      plugins:{tooltip:{callbacks:{label:context=>`${items[context.dataIndex].label}: ${number(context.parsed)} (${percentage(context.parsed,row.total)})`}}},
-    });
-  }
+  for(const [key] of fields)mountPie(row,key,`relations-pie-${key}`);
 }
 export function bindRelationsSummary(render) {
   document.querySelector('[data-relations-week]')?.addEventListener('change',event=>{selectedWeek=event.target.value;render();});

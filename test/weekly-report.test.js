@@ -78,7 +78,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   const original={document:globalThis.document,window:globalThis.window};
   const store={entries:moduleStore.entries,loaded:moduleStore.loaded,status:moduleStore.status,error:moduleStore.error,load:moduleStore.load};
   const sourceStore={data:relationsSummaryStore.data,loaded:relationsSummaryStore.loaded,error:relationsSummaryStore.error,load:relationsSummaryStore.load};
-  Object.assign(relationsSummaryStore,{loaded:true,error:'',data:{weeks:[{start:'2026-11-28',end:'2026-12-04',total:3,consultations:1,complaints:2}]},load:async()=>{}});
+  Object.assign(relationsSummaryStore,{loaded:true,error:'',data:{weeks:[{start:'2026-11-28',end:'2026-12-04',total:3,consultations:1,complaints:2,businessTypes:[{label:'人事服务',count:2},{label:'未分类',count:1}]}]},load:async()=>{}});
   const {document,Event:DOMEvent}=parseHTML('<html><body><main id="app-view"></main></body></html>').window;
   globalThis.document=document;globalThis.window={scrollTo(){},dispatchEvent(){}};
   let reads=0;
@@ -109,6 +109,8 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['3','2']);
     assert.deepEqual(overviewValues('cases'),['1','2']);
+    assert.ok(document.querySelector('[data-overview="cases"] canvas#overview-business-types'));
+    assert.match(document.querySelector('[data-overview="cases"] .relations-pie-legend').textContent,/人事服务266,67%其他133,33%/);
     assert.equal(document.querySelector('[data-overview="cases"]').getAttribute('href'),'#relations');
     assert.ok(document.querySelector('[data-action="export-all"]'));
     assert.ok(document.querySelector('[data-action="new-task"]'));
@@ -124,11 +126,14 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.equal(document.querySelector('.weekly-metrics-grid'),null);
     assert.equal(document.querySelector('.weekly-work-counts'),null);
     assert.equal(document.querySelector('#completed-activities-title').textContent,'Hoạt động trong tuần');
-    assert.ok(document.querySelector('.weekly-work'));
+    assert.equal(document.querySelector('.weekly-work'),null);
+    assert.ok(document.querySelector('.weekly-report > .completed-activities-panel .completed-activity-grid'));
     choose('2026-12-05');
     assert.equal(document.querySelectorAll('[data-overview]').length,7);
     assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
     assert.deepEqual(overviewValues('cases'),['0','0']);
+    assert.equal(document.querySelector('[data-overview="cases"] canvas'),null);
+    assert.match(document.querySelector('[data-overview="cases"] .relations-pie-empty').textContent,/Tuần này chưa/);
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['3','2']);
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,0);

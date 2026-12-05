@@ -40,6 +40,23 @@ test('PNG validation rejects background-only or transparent canvas without downl
   assert.equal(encoded,1);
 });
 
+test('snapshot preserves rendered chart pixels as an image and keeps the live chart intact',()=>{
+  const {doc,source}=fixture();
+  const canvas=doc.createElement('canvas');
+  canvas.setAttribute('aria-label','Business types');canvas.style.width='140px';canvas.style.height='140px';
+  canvas.toDataURL=()=>photo;source.overview.append(canvas);
+  const before=doc.body.innerHTML;
+  const stage=createReportSnapshot(source,doc);
+  assert.equal(stage.querySelector('canvas'),null);
+  const chartImage=stage.querySelector('.dashboard-overview img');
+  assert.equal(chartImage.src,photo);assert.equal(chartImage.alt,'Business types');
+  assert.equal(chartImage.style.width,'140px');assert.equal(source.overview.querySelector('canvas'),canvas);
+  stage.parentElement.remove();assert.equal(doc.body.innerHTML,before);
+  canvas.toDataURL=()=>{throw Error('Cannot read canvas');};
+  assert.throws(()=>createReportSnapshot(source,doc),/REPORT_IMAGE_FAILED/);
+  assert.equal(doc.querySelector('.report-export-host'),null);
+});
+
 test('full-height PNG export uses the selected week filename, downloads once, then releases its snapshot',async()=>{
   const {doc,source}=fixture();const before=doc.body.innerHTML;
   const saves=[];

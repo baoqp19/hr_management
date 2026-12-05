@@ -18,6 +18,24 @@ export function reportImageSize(width,height) {
   return {width,height,pixelRatio};
 }
 
+function cloneReportNode(node,doc) {
+  const copy=node.cloneNode(true);
+  const canvases=[...node.querySelectorAll('canvas')];
+  // cloneNode copies canvas elements without their pixels. Freeze charts as
+  // images before the dashboard rerenders during the download operation.
+  [...copy.querySelectorAll('canvas')].forEach((canvas,index)=>{
+    let url;
+    try {url=canvases[index].toDataURL('image/png');}
+    catch {throw new Error('REPORT_IMAGE_FAILED');}
+    if(!url?.startsWith('data:image/png;base64,'))throw new Error('REPORT_IMAGE_FAILED');
+    const img=doc.createElement('img');
+    for(const attr of ['class','style','width','height'])if(canvas.hasAttribute(attr))img.setAttribute(attr,canvas.getAttribute(attr));
+    img.src=url;img.alt=canvas.getAttribute('aria-label') || '';
+    canvas.replaceWith(img);
+  });
+  return copy;
+}
+
 export function createReportSnapshot({overview,report,week},doc=document) {
   if (!overview || !report || !/^20\d{2}-\d{2}-\d{2}$/.test(week?.start) || !/^20\d{2}-\d{2}-\d{2}$/.test(week?.end)) throw new Error('REPORT_IMAGE_FAILED');
   const stage = doc.createElement('div');
@@ -32,7 +50,7 @@ export function createReportSnapshot({overview,report,week},doc=document) {
   const period = doc.createElement('div');
   period.className = 'report-export-period';
   period.textContent = `${t('报告周')} · ${dateLabel(week.start)} – ${dateLabel(week.end)}`;
-  stage.append(period,overview.cloneNode(true),report.cloneNode(true));
+  stage.append(period,cloneReportNode(overview,doc),cloneReportNode(report,doc));
   // Copy a frozen report, never move or edit the live entries or saved photos.
   stage.querySelectorAll('dialog,.completed-activities-footer,.panel-head > a,[data-export-exclude]').forEach(node=>node.remove());
   stage.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));

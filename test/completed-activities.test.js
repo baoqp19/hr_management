@@ -106,7 +106,15 @@ test('dashboard completed activity table filters by area and week, escapes conte
     setLocale('vi-VN');render();localize(document);
     assert.match(document.querySelector('main').textContent,/Hoạt động trong tuần/);
     assert.deepEqual([...document.querySelectorAll('th')].map(node=>node.textContent),['Mảng','Tên hoạt động','Người phụ trách','Ngày hoàn thành','Trạng thái','Ảnh hoạt động']);
+    const before=JSON.stringify(moduleStore.entries);
+    document.querySelector('main').innerHTML=renderCompletedActivities({week:current.start,reportMode:true});bindCompletedActivities(render);
+    assert.equal(document.querySelectorAll('.completed-activity-grid > .completed-activity-card').length,2);
+    assert.equal(document.querySelector('.completed-activities-table'),null);
+    assert.equal(document.querySelectorAll('.completed-activity-grid img').length,1);
+    assert.match(document.querySelector('[data-completed-entry="current-training"] h3').textContent,/<img src=x onerror=alert\(1\)>/);
+    assert.equal(JSON.stringify(moduleStore.entries),before);
     document.querySelector('[data-activity-photo]').click();
+    assert.equal(document.querySelector('.activity-photo-viewer img').src,photo.dataUrl);
     moduleStore.entries=[];moduleStore.loaded=false;render();
     assert.equal(document.querySelector('.activity-photo-viewer'),null);
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,0);
