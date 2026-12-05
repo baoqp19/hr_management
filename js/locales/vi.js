@@ -192,7 +192,7 @@ export const vi = {
   '培训计划清单': 'Danh sách kế hoạch đào tạo', '员工关系工作清单': 'Danh sách công việc quan hệ nhân viên',
   '示例': 'Mẫu', '示例列表': 'Danh sách mẫu', '培训项目': 'Chương trình đào tạo', '类别': 'Loại', '计划日期': 'Ngày dự kiến',
   '培训计划示例列表': 'Danh sách mẫu kế hoạch đào tạo', '员工关系示例列表': 'Danh sách mẫu quan hệ nhân viên', '{count} 人': '{count} người',
-  '计划人数': 'Số người dự kiến', '状态': 'Trạng thái', '待开展': 'Sắp triển khai', '筹备中': 'Đang chuẩn bị',
+  '计划人数': 'Số người dự kiến', '完成日期': 'Ngày hoàn thành', '状态': 'Trạng thái', '待开展': 'Sắp triển khai', '筹备中': 'Đang chuẩn bị',
   '当前为基础界面预览，尚未接入真实业务数据。': 'Giao diện mẫu cơ bản, chưa kết nối dữ liệu nghiệp vụ thật.',
   '围绕人力资源核心职能，连接团队每一项工作。': 'Kết nối công việc theo các chức năng cốt lõi của phòng nhân sự.',
   'DL 招募管理': 'Quản lý tuyển dụng DL', 'IDL 招募管理': 'Quản lý tuyển dụng IDL',

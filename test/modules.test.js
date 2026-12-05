@@ -31,6 +31,18 @@ test('module entries validate real dates, required text, status and nonnegative 
   }
 });
 
+test('training completion dates are optional for legacy records and validate calendar dates', () => {
+  for (const completionDate of [undefined, null, '']) {
+    assert.equal(validateModuleEntry({...input(), completionDate}).completionDate, null);
+  }
+  assert.equal(validateModuleEntry({...input(), completionDate:'2026-12-08'}).completionDate, '2026-12-08');
+  assert.equal(validateModuleEntry({...input(), completionDate:'2028-02-29'}).completionDate, '2028-02-29');
+  for (const completionDate of ['2026-02-30', '2026-02-29', '2026-13-01', '08/12/2026', 20261208]) {
+    assert.throws(() => validateModuleEntry({...input(), completionDate}), /INVALID_MODULE_ENTRY/);
+  }
+  assert.equal('completionDate' in validateModuleEntry({...input('relations'), completionDate:'2026-12-08'}), false);
+});
+
 test('module API authorizes before access, rejects invalid writes and sanitizes unexpected failures', async () => {
   const denied = createModuleHandler({env:{DATA_MODE:'live'}, requireUser:async()=>{throw new HttpError(401,'SIGN_IN_REQUIRED');}, database:{list(){assert.fail('unauthorized access');}}});
   const res=response(); await denied(request('GET'),res); assert.equal(res.statusCode,401);
@@ -69,6 +81,11 @@ test('module store retains demo edits on reload, reports failed persistence and 
   const store=new ModuleStore({storage}); await store.load();
   const saved=await store.save({...input(),title:'Saved'});
   const second=new ModuleStore({storage}); await second.load(); assert.equal(second.rows('training').find(row=>row.id===saved.id).title,'Saved');
+  const completed=await second.save({...saved, completionDate:'2026-12-08'});
+  const reloaded=new ModuleStore({storage}); await reloaded.load();
+  assert.equal(reloaded.rows('training').find(row=>row.id===saved.id).completionDate,'2026-12-08');
+  await reloaded.save({...completed, completionDate:''}); await second.load({refresh:true});
+  assert.equal(second.rows('training').find(row=>row.id===saved.id).completionDate,null);
   second.storage=()=>({getItem:()=>stored,setItem(){throw Error('Disk full');}});
   await assert.rejects(second.save({...saved,title:'Unsaved'})); assert.equal(second.rows('training').find(row=>row.id===saved.id).title,'Saved');
   let resolveRead, authenticated=false, calls=0;
@@ -113,23 +130,40 @@ test('both module editors save and reload shared records, retain failed drafts, 
       page=module; closeBasicModuleEditor(page); render();
       document.querySelector('[data-module-new]').click();
       fill('title','<img src=x onerror=alert(1)>'); fill('type','Category'); fill('owner','HR'); fill('date','2026-12-05');
-      if(module==='training')fill('count','0');
+      if(module==='training') {
+        fill('count','0');
+        assert.equal(document.querySelector('[name="completionDate"]').hasAttribute('required'),false);
+        fill('completionDate','2026-12-08');
+      } else assert.equal(document.querySelector('[name="completionDate"]'),null);
       fill('status','已完成'); submit(); await tick();
       assert.equal(document.querySelector('#module-editor').open,false);
       assert.equal(document.querySelectorAll('.basic-module-table tbody tr').length,1);
       assert.equal(document.querySelectorAll('img').length,0);
       const entry=moduleStore.rows(module)[0];
+      if(module==='training') {
+        assert.equal(entry.completionDate,'2026-12-08');
+        const table=document.querySelector('.basic-module-table');
+        assert.equal(table.querySelectorAll('thead th')[5].textContent,'完成日期');
+        assert.equal(table.querySelectorAll('tbody td')[5].textContent,'2026/12/08');
+      }
       document.querySelector(`[data-module-edit="${entry.id}"]`).click();
+      if(module==='training')assert.equal(document.querySelector('[name="completionDate"]').value,'2026-12-08');
       fill('title',`Updated ${module}`); failNext=true; submit(); await tick();
       assert.equal(document.querySelector('#module-editor').open,true);
       assert.equal(document.querySelector('[name="title"]').value,`Updated ${module}`);
+      if(module==='training')assert.equal(document.querySelector('[name="completionDate"]').value,'2026-12-08');
       assert.equal(document.querySelector('[data-module-error]').hidden,false);
       const form=document.querySelector('[data-module-form]');
       await moduleStore.load({refresh:true}); assert.equal(document.querySelector('[data-module-form]'),form);
       submit(); await tick(); await moduleStore.load({refresh:true});
       assert.equal(moduleStore.rows(module)[0].title,`Updated ${module}`);
+      if(module==='training')assert.equal(moduleStore.rows(module)[0].completionDate,'2026-12-08');
       setLocale('vi-VN'); render(); document.querySelector('[data-module-edit]').click();
       localize(document.querySelector('#module-editor')); assert.match(document.querySelector('#module-editor').textContent,/Lưu bản ghi/);
+      if(module==='training') {
+        assert.match(document.querySelector('#module-editor').textContent,/Ngày hoàn thành/);
+        assert.equal(document.querySelectorAll('.basic-module-table thead th')[5].textContent,'Ngày hoàn thành');
+      }
       closeBasicModuleEditor(); setLocale('zh-CN');
     }
     const dashboard=parseHTML(`<html><body>${renderDashboard({mode:'live',get:()=>({status:'success',data:null})})}</body></html>`).document;

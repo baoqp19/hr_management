@@ -9,16 +9,19 @@ export function validateModuleEntry(input, { remote = false } = {}) {
     if (typeof value !== 'string' || !value.trim() || value.trim().length > limit) throw new Error('INVALID_MODULE_ENTRY');
     return value.trim();
   };
+  const validDate = value => typeof value === 'string' && /^20\d{2}-\d{2}-\d{2}$/.test(value)
+    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
   const { date } = input;
-  if (typeof date !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(date)
-    || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) throw new Error('INVALID_MODULE_ENTRY');
+  if (!validDate(date)) throw new Error('INVALID_MODULE_ENTRY');
+  const completionDate = input.completionDate === '' ? null : (input.completionDate ?? null);
+  if (input.module === 'training' && completionDate !== null && !validDate(completionDate)) throw new Error('INVALID_MODULE_ENTRY');
   const count = input.module === 'training' ? (input.count ?? null) : null;
   if (count !== null && (!Number.isSafeInteger(count) || count < 0 || count > 1000000)) throw new Error('INVALID_MODULE_ENTRY');
   const revision = input.revision ?? null;
   if (revision !== null && !validModuleId(revision)) throw new Error('INVALID_MODULE_ENTRY');
   if (remote && (!revision || typeof input.updatedAt !== 'string' || !Number.isFinite(Date.parse(input.updatedAt)))) throw new Error('INVALID_MODULE_ENTRY');
   return { id:input.id, module:input.module, title:text(input.title, 200), type:text(input.type, 80), owner:text(input.owner, 100),
-    date, count, status:input.status, revision, ...(remote ? { updatedAt:input.updatedAt } : {}) };
+    date, count, ...(input.module === 'training' ? { completionDate } : {}), status:input.status, revision, ...(remote ? { updatedAt:input.updatedAt } : {}) };
 }
 
 export function validateModuleEntries(entries) {

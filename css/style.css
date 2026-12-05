@@ -1433,6 +1433,7 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .staffing-entry-grid label + label { margin-top:10px }
 .staffing-editor-footer p { color:var(--muted); font-size:12px; margin:0 }
 .basic-module-table { min-width:780px }
+[data-basic-module="training"] .basic-module-table { min-width:980px }
 [data-basic-module] .heading-actions { flex-wrap:wrap }
 .module-editor { width:min(680px,calc(100% - 32px)) }
 .module-editor form { display:flex; flex-direction:column; max-height:calc(100dvh - 42px) }
