@@ -1889,6 +1889,7 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .dashboard-overview-grid .module-card-top { min-height:58px }
 .dashboard-overview-grid .module-card-top > div { min-width:0 }
 .dashboard-overview-grid .module-data { flex:1; gap:10px }
+.dashboard-overview-grid [data-overview="idl"] .module-data { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
 .dashboard-overview-grid .module-foot { gap:8px; align-items:flex-end }
 .dashboard-overview-grid .module-foot > span:last-child { white-space:nowrap }
 .weekly-report-capture .dashboard-view > .page-heading,.weekly-report-capture .dashboard-view > .mode-strip,.weekly-report-capture .dashboard-view > [data-task-connection] { display:none }

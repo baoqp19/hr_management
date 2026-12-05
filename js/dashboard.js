@@ -1,4 +1,4 @@
-import { icon, number, dateLabel, dateOffset, today, escapeHtml as e } from './utils.js';
+import { icon, number, percent, dateLabel, dateOffset, today, escapeHtml as e } from './utils.js';
 import { renderCompletedActivities, bindCompletedActivities } from './completed-activities.js';
 import { heading } from './utils.js';
 import { dashboardReport } from './weekly-report-data.js';
@@ -17,7 +17,7 @@ const moduleReady = () => moduleStore.loaded ? '' : t(moduleStore.status === 'er
 const taskReady = () => ['local','connected'].includes(getTaskState().status);
 
 function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics}) {
-  return `<a href="#${href}" class="module-card" data-overview="${key}"><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3>${subtitle ? `<small>${subtitle}</small>` : ''}</div>${icon('chevron-right')}</div><div class="module-data">${metrics.map(([label,value,field])=>`<div><strong data-overview-metric="${field}">${number(value)}</strong>${t(label)}</div>`).join('')}</div></a>`;
+  return `<a href="#${href}" class="module-card" data-overview="${key}"><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3>${subtitle ? `<small>${subtitle}</small>` : ''}</div>${icon('chevron-right')}</div><div class="module-data">${metrics.map(([label,value,field])=>`<div><strong data-overview-metric="${field}">${field === 'achievement' ? percent(value) : number(value)}</strong>${t(label)}</div>`).join('')}</div></a>`;
 }
 
 function renderOverview(report) {
@@ -27,7 +27,7 @@ function renderOverview(report) {
   const saved = rows => moduleStore.loaded ? rows.length : null;
   const cards = [
     {key:'dl',title:'DL 招募',symbol:'person-plus',metrics:[['在职人数',report.dl?.total.active,'active'],['本周入职',report.dl?.total.newHires,'newHires']]},
-    {key:'idl',title:'IDL 招募',symbol:'person-badge',color:'purple',metrics:[['已入职',total?.hired,'hired'],['招聘需求',total?.demand,'demand']]},
+    {key:'idl',title:'IDL 招募',symbol:'person-badge',color:'purple',metrics:[['已入职',total?.hired,'hired'],['招聘需求',total?.demand,'demand'],['达成率',total?.achievement,'achievement'],['待招募',total?.pending,'pending']]},
     {key:'training',title:'培训管理',symbol:'mortarboard',color:'green',metrics:[['培训计划',saved(training),'plans'],['已完成',saved(training.filter(row=>row.status === '已完成')),'done']]},
     {key:'relations',title:'员工关系',symbol:'people',color:'orange',metrics:[['服务与活动',saved(relations),'records'],['已完成',saved(relations.filter(row=>row.status === '已完成')),'done']]},
     {key:'cases',href:'relations',title:'咨询与异常处理',subtitle:periodLabel(report),symbol:'chat-left-text',color:'purple',metrics:[['本周咨询',moduleStore.loaded ? report.caseCounts.consultations : null,'consultations'],['本周异常',moduleStore.loaded ? report.caseCounts.exceptions : null,'exceptions']]},
@@ -36,7 +36,7 @@ function renderOverview(report) {
 }
 
 function weeklyWorkTable(report) {
-  return `<section class="panel weekly-work"><div class="panel-head"><div><h2>${icon('list-check')}${t('本周工作与咨询异常')}</h2><p>${t('咨询按记录日期；任务按截止或完成日期，状态为当前状态。')}</p></div><a href="#tasks">${t('工作任务')}${icon('chevron-right')}</a></div>
+  return `<section class="panel weekly-work"><div class="panel-head"><div><h2>${icon('list-check')}${t('本周工作与咨询异常')}</h2></div><a href="#tasks">${t('工作任务')}${icon('chevron-right')}</a></div>
     ${!taskReady() || moduleStore.error ? `<p class="weekly-source weekly-warning">${t('部分工作数据尚未同步，请检查连接。')} ${moduleReady()}</p>` : ''}
     <div class="table-responsive"><table class="table weekly-work-table"><thead><tr>${['工作事项','负责人','日期','状态'].map(text=>`<th scope="col">${t(text)}</th>`).join('')}</tr></thead><tbody>${report.rows.length ? report.rows.map(row=>`<tr><td><a data-user-content href="#${row.kind === 'case' ? 'relations' : 'tasks'}">${e(row.title)}</a><small>${row.kind === 'case' ? t(row.type) : e(labels.categories[row.category] || '')}</small></td><td data-user-content>${e(row.owner)}</td><td>${dateLabel(row.date)}</td><td><span class="tag ${['done','已完成'].includes(row.status) ? 'green' : 'orange'}">${e(labels.statuses[row.status] || t(row.status))}</span></td></tr>`).join('') : `<tr><td colspan="4" class="weekly-empty">${moduleReady() || t('本周暂无工作或咨询异常记录。')}</td></tr>`}</tbody></table></div></section>`;
 }
@@ -62,7 +62,7 @@ export function renderDashboard(sync, {asOf = today()} = {}) {
   return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button><button class="btn btn-light" data-action="export-all">${icon('download')}${t('导出任务')}</button><button class="btn btn-primary" data-action="new-task">${icon('plus-lg')}${t('新建任务')}</button>`) + renderOverview(report) + renderReportToolbar(report,refreshing) + `
     <article class="weekly-report" id="weekly-report">
     <div class="weekly-details-grid">${renderCompletedActivities({week:report.start,asOf,reportMode:true})}${weeklyWorkTable(report)}</div>
-    <footer class="weekly-report-footer"><span>${t('工作与活动按所选报告周显示。')}</span><span>${t('数据状态')} · ${t(activityStatus)}</span></footer></article>`;
+    <footer class="weekly-report-footer"><span class="ms-auto">${t('数据状态')} · ${t(activityStatus)}</span></footer></article>`;
 }
 
 export function updateReportCapture(active = false) {

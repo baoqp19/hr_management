@@ -96,7 +96,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','idl','training','relations','cases']);
     const overviewValues = key => [...document.querySelectorAll(`[data-overview="${key}"] .module-data strong`)].map(node=>node.textContent);
     assert.deepEqual(overviewValues('dl'),['2.897','1']);
-    assert.deepEqual(overviewValues('idl'),['8','10']);
+    assert.deepEqual(overviewValues('idl'),['8','10','80%','2']);
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['3','2']);
     assert.deepEqual(overviewValues('cases'),['1','2']);
