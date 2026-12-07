@@ -7,5 +7,7 @@ for (const [from, to] of [
   ['node_modules/chart.js/dist/chart.umd.js', 'chart.umd.js'],
   ['node_modules/html-to-image/dist/html-to-image.js', 'html-to-image.js'],
   ['node_modules/html-to-image/LICENSE', 'html-to-image.LICENSE.txt'],
+  ['node_modules/xlsx/dist/xlsx.full.min.js', 'xlsx.full.min.js'],
+  ['node_modules/xlsx/LICENSE', 'xlsx.LICENSE.txt'],
 ]) await cp(from, `assets/vendor/${to}`, { recursive: true });
 console.log('Local Bootstrap, Icons and Chart.js assets prepared.');

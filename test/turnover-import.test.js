@@ -1,0 +1,177 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as XLSX from 'xlsx';
+import {parseHTML} from 'linkedom';
+import {readTurnoverFile} from '../js/turnover-file-reader.js';
+import {detectHeader,mapRoster,parseDepartureDate,buildTurnoverWeek,validateTurnoverWeek,turnoverSummary,validateTurnoverSummary} from '../js/turnover-import-model.js';
+import {TurnoverImportStore,turnoverImportStore} from '../js/turnover-import-store.js';
+import {createTurnoverImportHandler,createTurnoverDatabase} from '../server/turnover-import-handler.js';
+import {HttpError} from '../server/auth.js';
+import {renderIDLTurnover,bindIDLTurnover,resetIDLTurnover} from '../js/idl-turnover.js';
+import {openTurnoverImport,openTurnoverDetails,closeTurnoverDialogs,syncTurnoverDialogs} from '../js/turnover-import-ui.js';
+import {setLocale,getLocale,localize} from '../js/i18n.js';
+
+const activeRows=[['Báo cáo IDL'],['Mã nhân viên','BU','Other'],['001','BU1','ignored'],['002','BU3','ignored'],['003','周边','ignored'],['001','BU1','duplicate']];
+const headers=['工号','姓名','BU','部门','主管','职级','离职原因','离职日期'];
+const leaverRows=[headers,['101','Start Name','BU1','Department A','Manager A','L3','Reason A','28/11/2026'],['102','End Name','BU3','Department B','Manager B','L4','Reason B\nLine 2','04/12/2026'],['103','Old','BU1','','','','','27/11/2026'],['104','Future','BU3','','','','','05/12/2026']];
+function mapped(rows,kind){return mapRoster({rows},{kind,...detectHeader(rows,kind)});}
+function weekInput(date='2026-12-01') {
+  return buildTurnoverWeek({date,snapshotDate:'2026-12-04',active:mapped(activeRows,'active').records,leavers:mapped(leaverRows,'leavers').records,source:{active:'active.xlsx',leavers:'leavers.xlsx'}});
+}
+const remote=record=>({...record,revision:'version-1',updatedAt:'2026-12-05T03:00:00Z'});
+const response=()=>({headers:{},setHeader(k,v){this.headers[k]=v;},status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;}});
+const request=(method,body,url='/api/idl-turnover')=>({method,body,url,headers:{'content-type':'application/json'}});
+const tick=()=>new Promise(resolve=>setImmediate(resolve));
+function fileFor(rows,name='data.xlsx',bookType='xlsx') {
+  const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(rows),'人员');
+  return new File([XLSX.write(book,{type:'buffer',bookType})],name);
+}
+function databaseMemory() {
+  const records=new Map(),versions=new Map();
+  return {records,async list(){return [...records.values()].map(turnoverSummary);},async get(id){return {record:structuredClone(records.get(id)||null),etag:String(versions.get(id)||0)};},async put(record,etag){if(String(versions.get(record.id)||0)!==etag)throw new HttpError(409,'TURNOVER_CONFLICT');records.set(record.id,structuredClone(record));versions.set(record.id,(versions.get(record.id)||0)+1);}};
+}
+
+test('Excel, legacy XLS and CSV read real bytes; header detection recognizes Chinese and Vietnamese and IDs retain leading zeroes',async()=>{
+  for(const format of ['xlsx','xls','csv']) {
+    const file=fileFor(activeRows,`active.${format}`,format==='xls'?'biff8':format);
+    const parsed=await readTurnoverFile(file,XLSX);
+    const table=parsed.sheets[0],config=detectHeader(table.rows,'active');
+    assert.equal(config.headerRow,1);assert.equal(config.mapping.employeeId,0);
+    const result=mapRoster(table,{kind:'active',...config});
+    assert.equal(result.records[0].employeeId,'001');assert.equal(result.records.length,3);assert.equal(result.duplicates,1);
+  }
+  const book=XLSX.utils.book_new(),sheet=XLSX.utils.aoa_to_sheet([['工号','BU'],[123,'BU1']]);sheet.A2.z='000000';XLSX.utils.book_append_sheet(book,sheet,'Sheet');
+  const parsed=await readTurnoverFile(new File([XLSX.write(book,{type:'buffer',bookType:'xlsx'})],'formatted.xlsx'),XLSX);
+  assert.equal(mapRoster(parsed.sheets[0],{kind:'active',...detectHeader(parsed.sheets[0].rows,'active')}).records[0].employeeId,'000123');
+  await assert.rejects(readTurnoverFile(new File(['bad'],'file.txt'),XLSX),/TURNOVER_FILE/);
+  await assert.rejects(readTurnoverFile({name:'large.xlsx',size:11*1024*1024},XLSX),/TURNOVER_FILE/);
+  await assert.rejects(readTurnoverFile(new File(['bad'],'bad.xlsx'),null),/TURNOVER_READER/);
+});
+
+test('imports count unique active IDL staff and select departures inclusively from Saturday through Friday',()=>{
+  const input=weekInput(),summary=turnoverSummary(remote(input));
+  assert.equal(input.start,'2026-11-28');assert.equal(input.end,'2026-12-04');
+  assert.deepEqual(input.leavers.map(row=>row.employeeId),['101','102']);
+  assert.deepEqual(summary.records.map(row=>[row.group,row.active,row.resignations]),[['BU1',1,1],['BU3',1,1],['周边',1,0],['合计',3,2]]);
+  assert.deepEqual(validateTurnoverSummary(summary),summary);
+  const boundary=buildTurnoverWeek({date:'2027-01-01',snapshotDate:'2027-01-01',active:[],leavers:[{...input.leavers[0],departureDate:'2027-01-01'}],source:{}});
+  assert.equal(boundary.start,'2026-12-26');assert.equal(boundary.leavers.length,1);
+  const empty=remote({...input,leavers:[]});delete empty.leavers;
+  assert.deepEqual(validateTurnoverWeek(empty,{remote:true}).leavers,[]);
+  assert.equal(turnoverSummary(empty).records.at(-1).resignations,0);
+});
+
+test('dates, unknown groups, missing IDs, ambiguous headers and conflicting duplicates cannot silently alter headcount',()=>{
+  for(const value of ['2026-02-30','31/02/2026','',null,NaN,999999999])assert.equal(parseDepartureDate(value),null);
+  assert.equal(parseDepartureDate('2026年12月4日'),'2026-12-04');
+  assert.equal(parseDepartureDate('04/12/2026'),'2026-12-04');
+  const serial=(Date.UTC(2026,11,4)-Date.UTC(1899,11,30))/86400000;
+  assert.equal(parseDepartureDate(serial),'2026-12-04');
+  assert.equal(parseDepartureDate(serial-1462,true),'2026-12-04');
+  assert.throws(()=>mapped([['工号','BU'],['','BU1']],'active'),/TURNOVER_EMPLOYEE_ID/);
+  assert.throws(()=>mapped([['工号','BU'],['1','Unknown']],'active'),/TURNOVER_GROUP/);
+  assert.throws(()=>mapped([['工号','BU'],['1','BU1'],['1','BU3']],'active'),/TURNOVER_DUPLICATE/);
+  assert.throws(()=>mapped([['工号','工号','BU'],['1','1','BU1']],'active'),/TURNOVER_MAPPING/);
+  const mappedGroup=mapRoster({rows:[['工号','BU'],['1','Department X']]},{kind:'active',headerRow:0,mapping:{employeeId:0,group:1},groups:{'Department X':'周边'}});
+  assert.equal(mappedGroup.records[0].group,'周边');
+  assert.throws(()=>mapped([headers,['1','Name','BU1','','','','','invalid']],'leavers'),/TURNOVER_DATE/);
+  assert.throws(()=>validateTurnoverWeek({...weekInput(),active:{BU1:-1,BU3:0,'周边':0}}));
+  assert.throws(()=>validateTurnoverWeek({...weekInput(),snapshotDate:'2026-12-05'}));
+  const bad=turnoverSummary(remote(weekInput()));bad.records[3].active=999;assert.throws(()=>validateTurnoverSummary(bad));
+});
+
+test('week API authenticates before reads, returns only summary data in history, and persists details with revision conflicts',async()=>{
+  let accessed=false;
+  const denied=createTurnoverImportHandler({env:{DATA_MODE:'live'},requireUser:async()=>{throw new HttpError(401,'SIGN_IN_REQUIRED');},database:{list(){accessed=true;}}});
+  for(const method of ['GET','PUT']){const res=response();await denied(request(method,weekInput()),res);assert.equal(res.statusCode,401);assert.equal(accessed,false);}
+  const database=databaseMemory(),handler=createTurnoverImportHandler({env:{DATA_MODE:'live'},requireUser:async()=>({}),database});
+  const call=async(method,body,url)=>{const res=response();await handler(request(method,body,url),res);return res;};
+  const saved=await call('PUT',weekInput());assert.equal(saved.statusCode,201);assert.ok(saved.body.record.revision);
+  const history=await call('GET');assert.equal(history.body.weeks.length,1);assert.equal(history.headers['Cache-Control'],'private, no-store');
+  assert.doesNotMatch(JSON.stringify(history.body),/Start Name|Manager A|Reason A|employeeId|leavers\.xlsx/);
+  const detail=await call('GET',undefined,'/api/idl-turnover?week=2026-11-28');assert.deepEqual(detail.body.record,saved.body.record);
+  const stale=await call('PUT',weekInput());assert.equal(stale.statusCode,409);
+  const update={...saved.body.record,leavers:[]};const result=await call('PUT',update);assert.equal(result.statusCode,200);
+  assert.equal((await call('GET')).body.weeks[0].records.at(-1).resignations,0);
+  assert.equal((await call('GET',undefined,'/api/idl-turnover?week=../../tasks')).statusCode,400);
+  assert.equal((await call('PUT',{...weekInput(),active:{BU1:'1',BU3:0,'周边':0}})).statusCode,400);
+  assert.equal((await call('PUT',{...weekInput(),extra:'x'.repeat(2*1024*1024)})).statusCode,413);
+  const broken=createTurnoverImportHandler({env:{DATA_MODE:'live'},requireUser:async()=>({}),database:{list(){throw new Error('PRIVATE_KEY');}}});
+  const failure=response();await broken(request('GET'),failure);assert.deepEqual(failure.body,{code:'TURNOVER_UNAVAILABLE'});
+});
+
+test('Firebase access uses a bounded weekly path and conditional writes, and empty departure arrays rehydrate',async()=>{
+  const input=remote({...weekInput(),leavers:[]}),firebase={...input};delete firebase.leavers;
+  const calls=[];let conflict=false;
+  const database=createTurnoverDatabase({TASKS_DATABASE_URL:'https://example.firebaseio.com'},{accessToken:async()=>'server-token',fetch:async(url,options)=>{
+    calls.push({url,options});return new Response(JSON.stringify(url.endsWith('/idlTurnoverWeeks.json')?{[input.id]:firebase}:firebase),{status:conflict?412:200,headers:{etag:'etag-1'}});
+  }});
+  assert.equal((await database.list())[0].records.at(-1).resignations,0);
+  const previous=await database.get(input.id);assert.deepEqual(previous.record.leavers,[]);
+  await database.put(input,previous.etag);
+  assert.equal(calls[2].options.headers['If-Match'],'etag-1');assert.match(calls[2].url,/\/vnhr\/idlTurnoverWeeks\/week-2026-11-28.json$/);
+  assert.equal(calls[2].options.headers.Authorization,'Bearer server-token');
+  await assert.rejects(database.get('../tasks'),/INVALID_TURNOVER_WEEK/);
+  conflict=true;await assert.rejects(database.put(input,'old'),/TURNOVER_CONFLICT/);
+});
+
+test('two live clients share saved weeks and details, concurrent updates conflict, and a failed refresh keeps prior data',async()=>{
+  const database=databaseMemory(),handler=createTurnoverImportHandler({env:{DATA_MODE:'live'},requireUser:async()=>({}),database});
+  const call=async(method,body,start)=>{const res=response();await handler(request(method,body,start?`/api/idl-turnover?week=${start}`:undefined),res);if(res.statusCode>=400)throw Object.assign(new Error(res.body.code),{code:res.body.code});return res.body;};
+  const make=()=>{const store=new TurnoverImportStore({authenticated:()=>true,list:async()=>(await call('GET')).weeks,detail:async start=>(await call('GET',undefined,start)).record,save:async record=>(await call('PUT',record)).record,storage:()=>{throw new Error('Live data must not enter browser storage');}});store.configure({mode:'live'});return store;};
+  const a=make(),b=make();await Promise.all([a.load(),b.load()]);
+  const saved=await a.save(weekInput());await b.load({refresh:true});assert.deepEqual(await b.detail(saved.start),saved);
+  const two=await Promise.allSettled([a.save({...saved,leavers:[]}),b.save({...saved,leavers:[]})]);assert.equal(two.filter(result=>result.status==='fulfilled').length,1);
+  const c=make();await c.load();assert.equal((await c.detail(saved.start)).leavers.length,0);
+  c.listRequest=async()=>{throw new Error('NETWORK');};await c.load({refresh:true});assert.equal(c.weeks.length,1);assert.equal(c.status,'error');
+  c.clear();assert.deepEqual(c.weeks,[]);assert.equal(c.details.size,0);
+});
+
+test('logout discards late history, employee detail and save responses, and signed-out clients do not read',async()=>{
+  let finish;const stored=remote(weekInput());
+  const store=new TurnoverImportStore({authenticated:()=>true,list:()=>new Promise(resolve=>{finish=resolve;}),detail:()=>new Promise(resolve=>{finish=resolve;}),save:()=>new Promise(resolve=>{finish=resolve;})});
+  store.configure({mode:'live'});const loading=store.load();await tick();store.clear();finish([turnoverSummary(stored)]);await loading;assert.deepEqual(store.weeks,[]);
+  const detail=store.detail(stored.start);await tick();store.clear();finish(stored);assert.equal(await detail,undefined);assert.equal(store.details.size,0);
+  store.status='ready';const saving=store.save(weekInput());store.clear();finish(stored);assert.equal(await saving,undefined);assert.equal(store.details.size,0);
+  let called=false;store.authenticated=()=>false;store.listRequest=async()=>{called=true;return [];};await store.load();assert.equal(called,false);
+});
+
+function enableDialogs(document,DOMEvent) {
+  const create=document.createElement.bind(document);
+  document.createElement=(name,...args)=>{const element=create(name,...args);if(name==='dialog'){Object.defineProperty(element,'open',{get:()=>element.hasAttribute('open')});element.showModal=()=>element.setAttribute('open','');element.close=()=>{if(element.open){element.removeAttribute('open');element.dispatchEvent(new DOMEvent('close'));}};}return element;};
+}
+test('import UI reads both files, previews a week, saves and reloads, opens requested employee fields, and confirms replacements',async()=>{
+  const original={document:globalThis.document,window:globalThis.window,localStorage:globalThis.localStorage,XLSX:globalThis.XLSX},locale=getLocale();
+  const {document,Event:DOMEvent}=parseHTML('<html><body><main id="view"></main></body></html>').window;
+  globalThis.document=document;globalThis.window={dispatchEvent(){}};globalThis.XLSX=XLSX;
+  const values=new Map();let fail=false;
+  globalThis.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>{if(fail)throw new Error('quota');values.set(key,value);}};
+  enableDialogs(document,DOMEvent);
+  const render=()=>{document.querySelector('#view').innerHTML=renderIDLTurnover();bindIDLTurnover(document);};
+  const change=(name,value)=>{const field=document.querySelector(`#turnover-import [name="${name}"]`);field.value=value;field.dispatchEvent(new DOMEvent('change',{bubbles:true}));};
+  const upload=async(kind,file)=>{const input=document.querySelector(`[data-turnover-file="${kind}"]`);Object.defineProperty(input,'files',{value:[file]});input.dispatchEvent(new DOMEvent('change',{bubbles:true}));await tick();};
+  const prepare=async()=>{openTurnoverImport();change('date','2026-12-01');await upload('active',fileFor(activeRows,'active.xlsx'));await upload('leavers',fileFor(leaverRows,'leavers.xlsx'));document.querySelector('[data-turnover-import-form]').reportValidity=()=>true;document.querySelector('[data-turnover-preview]').click();};
+  const submit=()=>document.querySelector('[data-turnover-import-form]').dispatchEvent(new DOMEvent('submit',{bubbles:true,cancelable:true}));
+  try {
+    setLocale('vi-VN');resetIDLTurnover();turnoverImportStore.configure({mode:'demo'});render();await turnoverImportStore.load();
+    await prepare();assert.equal(document.querySelectorAll('.turnover-preview tbody tr').length,4);
+    assert.match(document.querySelector('.turnover-preview').textContent,/40%/);
+    fail=true;submit();await tick();assert.equal(document.querySelector('#turnover-import').open,true);assert.equal(document.querySelector('[data-turnover-import-error]').hidden,false);
+    setLocale('zh-CN');syncTurnoverDialogs();assert.equal(document.querySelectorAll('.turnover-preview tbody tr').length,4);
+    fail=false;submit();await tick();assert.equal(document.querySelector('#turnover-import').open,false);assert.equal(turnoverImportStore.weeks.length,1);
+    assert.equal(document.querySelectorAll('[data-turnover-details]').length,4);
+    await openTurnoverDetails('2026-11-28','BU3');
+    const detail=document.querySelector('#turnover-details');assert.equal(detail.querySelectorAll('tbody tr').length,1);
+    for(const value of ['End Name','Department B','Manager B','L4','Reason B'])assert.match(detail.textContent,new RegExp(value));
+    assert.doesNotMatch(detail.textContent,/Start Name/);detail.close();
+    turnoverImportStore.configure({mode:'demo'});await turnoverImportStore.load();assert.equal(turnoverImportStore.weeks[0].records.at(-1).resignations,2);
+    await prepare();assert.ok(document.querySelector('[name="replace"]'));assert.equal(document.querySelector('[data-turnover-save]').disabled,true);
+    const checkbox=document.querySelector('[name="replace"]');checkbox.checked=true;checkbox.dispatchEvent(new DOMEvent('change',{bubbles:true}));assert.equal(document.querySelector('[data-turnover-save]').disabled,false);
+    submit();await tick();assert.equal(turnoverImportStore.weeks.length,1);
+    await openTurnoverDetails('2026-11-28','周边');assert.match(document.querySelector('#turnover-details').textContent,/暂无数据/);
+    closeTurnoverDialogs();turnoverImportStore.clear();assert.equal(document.querySelector('#turnover-details').open,false);assert.equal(turnoverImportStore.details.size,0);
+  } finally {
+    closeTurnoverDialogs();document.querySelector('#view').replaceChildren();turnoverImportStore.clear();setLocale(locale);
+    for(const [key,value] of Object.entries(original))if(value===undefined)delete globalThis[key];else globalThis[key]=value;
+  }
+});

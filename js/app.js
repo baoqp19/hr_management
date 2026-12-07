@@ -16,6 +16,9 @@ import { renderIDL, mountIDLCharts } from './idl-recruitment.js';
 import { renderBasicModule, renderModules, configureBasicModules, clearBasicModules, bindBasicModule, closeBasicModuleEditor } from './modules.js';
 import { moduleStore } from './module-store.js';
 import { seedInstructorStore } from './seed-instructors-store.js';
+import { turnoverImportStore } from './turnover-import-store.js';
+import { bindIDLTurnover, resetIDLTurnover } from './idl-turnover.js';
+import { closeTurnoverDialogs } from './turnover-import-ui.js';
 import { renderAnalytics, mountAnalyticsCharts } from './analytics.js';
 import { destroyCharts } from './charts.js';
 import { bindRecruitmentFilters, syncLabel } from './recruitment-ui.js';
@@ -38,7 +41,7 @@ function render({ enter = false } = {}) {
   const page = getPage();
   updateReportCapture(page === 'dashboard');
   closeBasicModuleEditor(page);
-  if (page !== 'idl') { closeStaffingEditor(); resetStaffingMotion(); }
+  if (page !== 'idl') { closeStaffingEditor(); resetStaffingMotion(); closeTurnoverDialogs(); }
   const view = document.querySelector('#app-view');
   view.classList.toggle('dashboard-view', page === 'dashboard');
   view.classList.toggle('recruitment-view', ['dl', 'idl'].includes(page));
@@ -56,7 +59,7 @@ function render({ enter = false } = {}) {
   if (['training', 'relations'].includes(page)) bindBasicModule(page);
   if (page==='relations') bindRelationsSummary(render);
   if (page === 'dl') { mountDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('dl', render); }
-  if (page === 'idl') { mountIDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('idl', render); bindStaffing(); }
+  if (page === 'idl') { mountIDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('idl', render); bindStaffing(); bindIDLTurnover(); }
   if (page === 'analytics') mountAnalyticsCharts();
   if (['dashboard', 'dl', 'idl'].includes(page)) mountPageMotion(pageEnteredAt);
   localize(view);
@@ -105,11 +108,12 @@ async function start() {
   configureTasks(runtime); updateTaskCounts();
   configureStaffing(runtime);
   configureBasicModules(runtime);
+  turnoverImportStore.configure(runtime);resetIDLTurnover();
   relationsSummaryStore.configure(runtime);resetRelationsSummary();
   sync = new SyncController({ mode: runtime.mode });
   if (runtime.mode === 'unavailable') for (const module of ['dl', 'idl']) { sync.entries[module].status = 'error'; sync.entries[module].error = 'NETWORK'; }
-  configureAuth(runtime, () => { render(); localize(document); sync.start(); startTaskSync(); moduleStore.load({refresh:true}); relationsSummaryStore.start(); }, () => {
-    stopTaskSync(); clearStaffing(); clearBasicModules(); sync.clear(); relationsSummaryStore.clear();resetRelationsSummary();
+  configureAuth(runtime, () => { render(); localize(document); sync.start(); startTaskSync(); moduleStore.load({refresh:true}); relationsSummaryStore.start(); turnoverImportStore.load({refresh:true}); }, () => {
+    stopTaskSync(); clearStaffing(); clearBasicModules(); resetIDLTurnover();turnoverImportStore.clear(); sync.clear(); relationsSummaryStore.clear();resetRelationsSummary();
     for (const id of ['task-modal', 'confirm-modal']) window.bootstrap.Modal.getInstance(document.getElementById(id))?.hide();
     document.querySelector('#task-form').reset();
     render(); localize(document);
@@ -121,6 +125,8 @@ async function start() {
   relationsSummaryStore.addEventListener('change',()=>{if(['dashboard','relations'].includes(getPage()))render();});
   relationsSummaryStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
   seedInstructorStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
+  turnoverImportStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
+  turnoverImportStore.addEventListener('change',()=>{if(getPage()==='dashboard')render();});
   window.addEventListener('auth-changed', () => {
     render();
     renderSettings(document.querySelector('#settings-modal').classList.contains('show'));
@@ -141,7 +147,7 @@ async function start() {
   });
   initNavigation(() => render({ enter: true }));
   refreshLanguage();
-  if (runtime.mode === 'demo') { sync.start(); moduleStore.load(); relationsSummaryStore.start(); }
+  if (runtime.mode === 'demo') { sync.start(); moduleStore.load(); relationsSummaryStore.start(); turnoverImportStore.load(); }
   window.addEventListener('tasks-changed', () => { updateTaskCounts(); render(); localize(document.querySelector('#due-notification')); });
   window.addEventListener('tasks-status-changed', () => {
     document.querySelectorAll('[data-task-connection]').forEach(element => { element.outerHTML = taskConnectionStrip(); });

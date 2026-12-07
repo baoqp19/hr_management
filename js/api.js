@@ -4,6 +4,7 @@ import { validateModuleEntry, validateModuleEntries } from './module-model.js';
 import { validateIDLTurnover } from './idl-turnover-data.js';
 import {validateRelationsSummary} from './relations-summary-model.js';
 import { validateSeedRecord } from './seed-instructors-model.js';
+import { validateTurnoverWeek, validateTurnoverSummary } from './turnover-import-model.js';
 export class ApiError extends Error {
   constructor(code, status = 0) { super(code); this.code = code; this.status = status; }
 }
@@ -93,6 +94,22 @@ export async function fetchModuleEntries() {
   const result = await fetchJson('/api/modules');
   try { return validateModuleEntries(result.entries); }
   catch { throw new ApiError('INVALID_RESPONSE'); }
+}
+export async function fetchTurnoverWeeks() {
+  if(!hasToken())throw new ApiError('SIGN_IN_REQUIRED',401);
+  const body=await fetchJson('/api/idl-turnover');
+  try {if(!Array.isArray(body.weeks)||body.weeks.length>520)throw new Error();return body.weeks.map(validateTurnoverSummary);}
+  catch {throw new ApiError('INVALID_RESPONSE');}
+}
+export async function fetchTurnoverWeek(start) {
+  if(!hasToken())throw new ApiError('SIGN_IN_REQUIRED',401);
+  const body=await fetchJson(`/api/idl-turnover?week=${encodeURIComponent(start)}`);
+  try {return validateTurnoverWeek(body.record,{remote:true});}catch {throw new ApiError('INVALID_RESPONSE');}
+}
+export async function saveTurnoverWeek(record) {
+  if(!hasToken())throw new ApiError('SIGN_IN_REQUIRED',401);
+  const body=await fetchJson('/api/idl-turnover',{'Content-Type':'application/json','X-VNHR-Request':'1'},{method:'PUT',body:JSON.stringify(record)});
+  try {return validateTurnoverWeek(body.record,{remote:true});}catch {throw new ApiError('INVALID_RESPONSE');}
 }
 export async function fetchSeedInstructors() {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);

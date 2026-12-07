@@ -7,6 +7,8 @@ import { getTasks } from './task-store.js';
 import { sourceSummary } from './recruitment-data.js';
 import { t, getLocale } from './i18n.js';
 import {turnoverRate} from './idl-turnover-data.js';
+import {turnoverImportStore} from './turnover-import-store.js';
+import {currentTurnoverWeek,turnoverPeriodLabel} from './idl-turnover.js';
 import {relationsSummaryStore} from './relations-summary-store.js';
 import {relationsWeek} from './relations-summary-model.js';
 import {renderBusinessTypeSummary,mountBusinessTypeSummary} from './relations-summary.js';
@@ -32,7 +34,7 @@ function renderOverview(report,sync) {
   const training = moduleStore.rows('training');
   const relations = moduleStore.rows('relations');
   const total = sourceSummary(report.idl.rows);
-  const turnover=sync.get('idl').data?.turnover;
+  const turnover=currentTurnoverWeek(report.start);
   const turnoverTotal=turnover?.records?.find(row=>row.isTotal);
   const dlTotal=report.dl?.total;
   const dlPending=Number.isSafeInteger(dlTotal?.budget) && Number.isSafeInteger(dlTotal?.active)
@@ -43,7 +45,7 @@ function renderOverview(report,sync) {
     {key:'dl',title:'DL 招募',symbol:'person-plus',metrics:[['已入职',dlTotal?.active,'hired'],['招聘需求',dlTotal?.budget,'demand'],['达成率',dlTotal?.achievement,'achievement'],['待招募',dlPending,'pending']]},
     {key:'dl-turnover',href:'dl',title:'DL离职情况',subtitle:periodLabel(report),symbol:'person-dash',color:'orange',metrics:[['在职',dlTotal?.active,'active'],['离职',dlTotal?.resignations,'resignations'],['离职率',turnoverRate(dlTotal),'turnoverRate']]},
     {key:'idl',title:'IDL 招募',symbol:'person-badge',color:'purple',metrics:[['已入职',total?.hired,'hired'],['招聘需求',total?.demand,'demand'],['达成率',total?.achievement,'achievement'],['待招募',total?.pending,'pending']]},
-    {key:'idl-turnover',href:'idl',title:'IDL离职情况',subtitle:`${e(turnover?.period || '—')}${turnover?.error ? ` · ${t('同步失败')}` : ''}`,symbol:'person-dash',color:'orange',metrics:[['在职',turnoverTotal?.active,'active'],['离职',turnoverTotal?.resignations,'resignations'],['离职率',turnoverRate(turnoverTotal),'turnoverRate']]},
+    {key:'idl-turnover',href:'idl',title:'IDL离职情况',subtitle:`${e(turnover?turnoverPeriodLabel(turnover):periodLabel(report))}${turnoverImportStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'person-dash',color:'orange',metrics:[['在职',turnoverTotal?.active,'active'],['离职',turnoverTotal?.resignations,'resignations'],['离职率',turnoverRate(turnoverTotal),'turnoverRate']]},
     {key:'training',title:'培训管理',symbol:'mortarboard',color:'green',metrics:[['培训计划',saved(training),'plans'],['已完成',saved(training.filter(row=>row.status === '已完成')),'done']]},
     {key:'relations',title:'员工关系',symbol:'people',color:'orange',metrics:[['服务与活动',saved(relations),'records'],['已完成',saved(relations.filter(row=>row.status === '已完成')),'done']]},
     {key:'cases',href:'relations',title:'咨询与异常处理',subtitle:`${periodLabel(report)}${relationsSummaryStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'chat-left-text',color:'purple',metrics:[['本周咨询',caseSummary?.consultations,'consultations'],['本周投诉',caseSummary?.complaints,'complaints']],content:renderBusinessTypeSummary(caseSummary)},
@@ -67,7 +69,7 @@ function renderReportToolbar(report,refreshing) {
 
 export function renderDashboard(sync, {asOf = today()} = {}) {
   const report = dashboardReport(sync, moduleStore.entries, getTasks(), {week:selectedWeek,asOf});
-  report.weeks=[...new Set([...report.weeks,...(relationsSummaryStore.data?.weeks || []).map(row=>row.start)])].sort().reverse();
+  report.weeks=[...new Set([...report.weeks,...(relationsSummaryStore.data?.weeks || []).map(row=>row.start),...turnoverImportStore.weeks.map(row=>row.start)])].sort().reverse();
   const refreshing = ['dl','idl'].some(module=>sync.get(module).status === 'loading') || ['loading','saving'].includes(moduleStore.status);
   const activityStatus = moduleStore.error ? '同步失败' : ['loading','saving'].includes(moduleStore.status) ? '正在加载…' : moduleStore.loaded ? '已加载活动' : '正在加载…';
   return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button><button class="btn btn-light" data-action="export-all">${icon('download')}${t('导出任务')}</button><button class="btn btn-primary" data-action="new-task">${icon('plus-lg')}${t('新建任务')}</button>`) + renderOverview(report,sync) + renderReportToolbar(report,refreshing) + `
@@ -91,7 +93,7 @@ export function bindDashboard(render, sync) {
   document.querySelector('[data-report-refresh]')?.addEventListener('click',async event=>{
     const button=event.currentTarget;
     button.disabled=true;
-    try { await Promise.allSettled([sync.refreshAll(),moduleStore.load({refresh:true}),relationsSummaryStore.load({refresh:true})]); }
+    try { await Promise.allSettled([sync.refreshAll(),moduleStore.load({refresh:true}),relationsSummaryStore.load({refresh:true}),turnoverImportStore.load({refresh:true})]); }
     finally { if(button.isConnected)button.disabled=false; }
   });
   document.querySelector('[data-report-capture]')?.addEventListener('click',()=>{

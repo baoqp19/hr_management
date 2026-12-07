@@ -1,5 +1,14 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '导入周数据':'Nhập dữ liệu tuần', '在职截止日期':'Ngày chốt tại chức', '离职周数据加载失败，请重试。':'Chưa tải được dữ liệu nghỉ việc theo tuần. Hãy thử lại.',
+  '查看 {group} 离职人员':'Xem người nghỉ việc {group}', '在职人员文件':'File người đang làm', '离职人员文件':'File người đã nghỉ',
+  '选择文件':'Chọn file', '工作表':'Sheet', '标题行':'Dòng tiêu đề', '工号':'Mã nhân viên', '姓名':'Họ tên', '主管':'Chủ quản', '职级':'Cấp bậc', '离职原因':'Lý do nghỉ việc', '离职日期':'Ngày nghỉ việc',
+  '预览':'Xem trước', '重复记录已去重：{count}':'Đã loại {count} dòng trùng', '替换本周已保存的数据':'Thay thế dữ liệu đã lưu của tuần này', '正在处理…':'Đang xử lý…', '离职人员明细':'Chi tiết người nghỉ việc',
+  '请选择有效的 Excel 或 CSV 文件（不超过 10 MB）。':'Chọn file Excel hoặc CSV hợp lệ, tối đa 10 MB.', '文件读取组件未加载，请刷新页面。':'Chưa tải được bộ đọc file. Hãy tải lại trang.',
+  '请检查工作表、标题行及列对应关系。':'Kiểm tra sheet, dòng tiêu đề và các cột đã chọn.', '工号缺失或无效。':'Thiếu mã nhân viên hoặc mã không hợp lệ.', '请选择所有单位对应的 BU。':'Chọn BU tương ứng cho các đơn vị trong file.',
+  '姓名缺失。':'Thiếu họ tên.', '离职日期无效，请检查日期列。':'Ngày nghỉ việc không hợp lệ. Hãy kiểm tra cột ngày.', '同一工号存在不同记录，请核对文件。':'Một mã nhân viên có nhiều bản ghi khác nhau. Hãy kiểm tra file.',
+  '请检查报告周、截止日期及人员信息。':'Kiểm tra tuần báo cáo, ngày chốt và thông tin nhân viên.', '本周数据已被其他成员修改，请关闭后刷新重试。':'Dữ liệu tuần này đã được người khác sửa. Hãy đóng, tải lại rồi thử lại.',
+  '本周数据过多，请缩小文件范围。':'Dữ liệu tuần quá lớn. Hãy thu gọn phạm vi file.', '暂时无法读取或保存离职周数据，请重试。':'Chưa đọc hoặc lưu được dữ liệu tuần. Hãy thử lại.', '第 {row} 行':'Dòng {row}',
   '新增部门': 'Thêm bộ phận', '删除部门': 'Xóa bộ phận', '部门已删除': 'Đã xóa bộ phận', '删除 {title}': 'Xóa {title}',
   '编辑种子教官数据': 'Chỉnh sửa dữ liệu 种子教官',
   '种子教官数据已保存': 'Đã lưu dữ liệu 种子教官',

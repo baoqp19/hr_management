@@ -5,6 +5,7 @@ import { defaultReportWeek, weeklyWork, idlCumulative, dashboardReport } from '.
 import { renderDashboard, bindDashboard, updateReportCapture } from '../js/dashboard.js';
 import { moduleStore } from '../js/module-store.js';
 import {relationsSummaryStore} from '../js/relations-summary-store.js';
+import {turnoverImportStore} from '../js/turnover-import-store.js';
 import { setLocale, localize } from '../js/i18n.js';
 
 const activity = patch => ({id:'training',module:'training',title:'Training',owner:'HR',status:'已完成',completionDate:'2026-12-04',photos:[],...patch});
@@ -78,6 +79,9 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   const original={document:globalThis.document,window:globalThis.window};
   const store={entries:moduleStore.entries,loaded:moduleStore.loaded,status:moduleStore.status,error:moduleStore.error,load:moduleStore.load};
   const sourceStore={data:relationsSummaryStore.data,loaded:relationsSummaryStore.loaded,error:relationsSummaryStore.error,load:relationsSummaryStore.load};
+  const turnoverState={weeks:turnoverImportStore.weeks,load:turnoverImportStore.load};
+  turnoverImportStore.weeks=[{id:'week-2026-11-28',start:'2026-11-28',end:'2026-12-04',snapshotDate:'2026-12-04',records:[{group:'合计',isTotal:true,active:680,resignations:2}]}];
+  turnoverImportStore.load=async()=>{};
   Object.assign(relationsSummaryStore,{loaded:true,error:'',data:{weeks:[{start:'2026-11-28',end:'2026-12-04',total:3,consultations:1,complaints:2,businessTypes:[{label:'人事服务',count:2},{label:'未分类',count:1}]}]},load:async()=>{}});
   const {document,Event:DOMEvent}=parseHTML('<html><body><main id="app-view"></main></body></html>').window;
   globalThis.document=document;globalThis.window={scrollTo(){},dispatchEvent(){}};
@@ -105,7 +109,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('idl'),['8','10','80%','2']);
     assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
     assert.equal(document.querySelector('[data-overview="idl-turnover"]').getAttribute('href'),'#idl');
-    assert.equal(document.querySelector('[data-overview="idl-turnover"] small').textContent,'WK49');
+    assert.equal(document.querySelector('[data-overview="idl-turnover"] small').textContent,'28/11/2026 – 04/12/2026');
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['3','2']);
     assert.deepEqual(overviewValues('cases'),['1','2']);
@@ -130,7 +134,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.ok(document.querySelector('.weekly-report > .completed-activities-panel .completed-activity-grid'));
     choose('2026-12-05');
     assert.equal(document.querySelectorAll('[data-overview]').length,7);
-    assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
+    assert.deepEqual(overviewValues('idl-turnover'),['—','—','—']);
     assert.deepEqual(overviewValues('cases'),['0','0']);
     assert.equal(document.querySelector('[data-overview="cases"] canvas'),null);
     assert.match(document.querySelector('[data-overview="cases"] .relations-pie-empty').textContent,/Tuần này chưa/);
@@ -168,7 +172,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('cases'),['0','0']);
     assert.match(document.querySelector('.weekly-report-footer').textContent,/Đồng bộ thất bại/);
   } finally {
-    setLocale('zh-CN');Object.assign(moduleStore,store);Object.assign(relationsSummaryStore,sourceStore);updateReportCapture(false);
+    setLocale('zh-CN');Object.assign(moduleStore,store);Object.assign(relationsSummaryStore,sourceStore);Object.assign(turnoverImportStore,turnoverState);updateReportCapture(false);
     if(original.document===undefined)delete globalThis.document;else globalThis.document=original.document;
     if(original.window===undefined)delete globalThis.window;else globalThis.window=original.window;
   }

@@ -15,6 +15,37 @@
   --sidebar:240px
 }
 
+.turnover-toolbar { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin:20px 0 12px }
+.turnover-toolbar > label { display:grid; gap:5px; font-size:13px; min-width:270px }
+.turnover-toolbar > div { display:flex; gap:8px; flex-wrap:wrap }
+.turnover-count { border:0; background:transparent; color:var(--blue); text-decoration:underline; font-weight:700; padding:2px 6px; cursor:pointer }
+.turnover-summary-table { margin-bottom:0; background:#fff }
+.turnover-summary-table th,.turnover-summary-table td { width:25% }
+.turnover-modal { width:min(1120px,calc(100vw - 32px)); max-width:1120px }
+.turnover-modal > form { display:flex; flex-direction:column; min-height:0; max-height:calc(100dvh - 64px) }
+.turnover-details-modal[open] { display:flex; flex-direction:column }
+.turnover-import-body,.turnover-details-body { overflow:auto; padding:20px 24px; min-height:0 }
+.turnover-date-fields,.turnover-source-options { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px }
+.turnover-date-fields label,.turnover-source-options label,.turnover-column-grid label,.turnover-group-grid label { display:grid; gap:5px; font-size:13px }
+.turnover-date-fields span { color:var(--muted); font-size:12px }
+.turnover-files { display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:16px }
+.turnover-file-panel { padding:16px; border:1px solid var(--border); border-radius:12px; min-width:0 }
+.turnover-file-panel legend { float:none; width:auto; padding:0 6px; margin:0; font-size:16px; font-weight:600 }
+.turnover-file-picker { display:block; overflow-wrap:anywhere; margin-bottom:16px; white-space:normal; cursor:pointer }
+.turnover-column-grid,.turnover-group-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px }
+.turnover-group-grid { border-top:1px solid var(--border); padding-top:12px }
+.turnover-preview { margin-top:20px }
+.turnover-preview h3 { font-size:16px }
+.turnover-replace { display:flex; gap:8px; align-items:center }
+.turnover-details-table { min-width:950px; font-size:14px }
+.turnover-details-table td { white-space:pre-line; overflow-wrap:anywhere; vertical-align:top }
+.turnover-details-table td:nth-child(7) { min-width:200px; max-width:350px }
+@media(max-width:767px) {
+  .turnover-files { grid-template-columns:1fr }
+  .turnover-toolbar > label { min-width:0; width:100% }
+  .turnover-import-body,.turnover-details-body { padding:16px }
+}
+
 /* Seed instructor workbook, nested under Training. */
 .seed-instructors { margin-bottom:24px; overflow:hidden }
 .seed-heading { display:flex; align-items:center; gap:12px; min-width:0 }
