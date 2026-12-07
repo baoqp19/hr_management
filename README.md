@@ -39,6 +39,8 @@ Nguồn nghỉ việc lỗi không làm mất phần tuyển dụng IDL. Nếu c
 
 ## Bật nhiệm vụ realtime
 
+Trong **Đào tạo / 培训管理**, mục **种子教官** hiển thị dữ liệu nhập từ `种子教官专案BU3_数据整理.xlsx`. Mỗi sheet là một tab nhỏ giữ nguyên tên: **种子教官专案BU3** (tiến độ và bảng theo bộ phận), **部门明细** (chi tiết, gồm ghi chú lý do nghỉ việc). Số tổng dùng kết quả đã lưu trong Excel, giữ nguyên 0 và hiển thị ô trống bằng “—”. Đây là dữ liệu tĩnh trong `data/seed-instructors.js`, không đồng bộ từ Google Sheets/Firebase và không thay đổi khi bấm Tải lại. Nhãn và dữ liệu nguồn giữ nguyên khi chuyển ngôn ngữ; các tab dùng được bằng phím mũi tên, Home và End.
+
 Đào tạo (`培训`) và quan hệ nhân viên (`员工关系`) dùng chung cấu hình Firebase và phiên đăng nhập hiện có. Chọn **Thêm đào tạo**, **Thêm việc quan hệ nhân viên** hoặc **Sửa** để cập nhật nội dung, loại, người phụ trách và trạng thái. Đào tạo có số người dự kiến (để trống nếu chưa có số; 0 là số thực tế) và ngày hoàn thành; cột và ô nhập ngày kế hoạch đã được bỏ, nhưng ngày kế hoạch của bản ghi cũ vẫn được giữ nguyên khi sửa. Quan hệ nhân viên vẫn có ngày dự kiến.
 
 Khi hoạt động **Đã hoàn thành**, chọn **Thêm ảnh** ở bảng hoặc **Chọn ảnh hoạt động** trong form. Mỗi hoạt động có tối đa 4 ảnh JPG/PNG/WebP, mỗi ảnh gốc không quá 15 MB. Trình duyệt thu nhỏ cạnh dài xuống tối đa 1280 px, chuyển sang JPEG và nén mỗi ảnh xuống tối đa 200 KB trước khi lưu. Có thể xem ảnh và bỏ ảnh trong form; cần bấm **Lưu bản ghi** để lưu thay đổi. Việc hủy form không xóa ảnh đã lưu; đổi trạng thái cũng không tự xóa ảnh cũ.

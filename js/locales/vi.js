@@ -1,5 +1,8 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '按工作表查看项目进度与部门明细。': 'Xem tiến độ chương trình và chi tiết bộ phận theo từng sheet.',
+  '种子教官工作表': 'Các sheet của 种子教官',
+  'Excel 导入快照，不随刷新自动更新。': 'Dữ liệu nhập từ Excel; nút tải lại không cập nhật file nguồn.',
   '本周咨询与投诉': 'Tư vấn và khiếu nại trong tuần', '本周投诉': 'Khiếu nại trong tuần', '投诉': 'Khiếu nại',
   '分类': 'Phân loại', '业务类型': 'Loại nghiệp vụ', '问题类型': 'Loại vấn đề', '总数': 'Tổng số',
   '未分类': 'Chưa phân loại', '已保存的手动记录': 'Bản ghi nhập tay đã lưu',
