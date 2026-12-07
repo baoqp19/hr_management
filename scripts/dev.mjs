@@ -12,6 +12,7 @@ const apiHandlers = withApi ? {
   '/api/idl': (await import('../api/idl.js')).default,
   '/api/staffing': (await import('../api/staffing.js')).default,
   '/api/modules': (await import('../api/modules.js')).default,
+  '/api/seed-instructors': (await import('../api/seed-instructors.js')).default,
   '/api/relations-summary': (await import('../api/relations-summary.js')).default,
 } : {};
 const root = resolve('.');

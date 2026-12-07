@@ -1,5 +1,16 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '编辑种子教官数据': 'Chỉnh sửa dữ liệu 种子教官',
+  '种子教官数据已保存': 'Đã lưu dữ liệu 种子教官',
+  '数据已被其他成员修改，请取消编辑、刷新后重新编辑。': 'Dữ liệu đã được người khác sửa. Hãy hủy, tải lại rồi mở chỉnh sửa lần nữa.',
+  '请填写部门名称，人数须为 0 到 1000000 的整数。': 'Nhập tên bộ phận và số người là số nguyên từ 0 đến 1000000.',
+  '暂时无法读取或保存种子教官数据，请重试。': 'Chưa đọc hoặc lưu được dữ liệu 种子教官. Hãy thử lại.',
+  '正在加载已保存的数据…': 'Đang tải dữ liệu đã lưu…',
+  '尚未加载已保存的数据；当前显示 Excel 初始值。': 'Chưa tải được dữ liệu đã lưu; đang hiển thị số liệu Excel ban đầu.',
+  '演示模式：修改仅保存在此浏览器。': 'Bản thử: thay đổi chỉ được lưu trong trình duyệt này.',
+  '修改保存到共享数据库，两张工作表同步更新。': 'Thay đổi lưu dùng chung và cập nhật cả hai sheet.',
+  '初始数据来自 Excel：': 'Dữ liệu ban đầu từ Excel:',
+  '两张工作表共用数据，合计与培养进度自动更新。': 'Hai sheet dùng chung dữ liệu; tổng cộng và tiến độ đào tạo tự cập nhật.',
   '按工作表查看项目进度与部门明细。': 'Xem tiến độ chương trình và chi tiết bộ phận theo từng sheet.',
   '种子教官工作表': 'Các sheet của 种子教官',
   'Excel 导入快照，不随刷新自动更新。': 'Dữ liệu nhập từ Excel; nút tải lại không cập nhật file nguồn.',

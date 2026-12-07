@@ -5,7 +5,7 @@ import { prepareModulePhoto, maxModulePhotos } from './module-photos.js';
 import { t, getLocale, localize } from './i18n.js';
 import {relationsSummaryStore} from './relations-summary-store.js';
 import {renderRelationsSummary,currentRelationsSummary} from './relations-summary.js';
-import { renderSeedInstructors, bindSeedInstructors } from './seed-instructors.js';
+import { renderSeedInstructors, bindSeedInstructors, configureSeedInstructors, clearSeedInstructors, closeSeedInstructorEditor } from './seed-instructors.js';
 let draft = null;
 let editorLocale;
 let returnFocusId;
@@ -116,6 +116,7 @@ function editorForm() {
 }
 
 export function closeBasicModuleEditor(page) {
+  closeSeedInstructorEditor(page);
   if (draft && draft.module === page) return;
   draft = null;
   photoJob = null;
@@ -125,8 +126,8 @@ export function closeBasicModuleEditor(page) {
   else modal?.replaceChildren();
 }
 
-export function configureBasicModules(config) { message = ''; closeBasicModuleEditor(); moduleStore.configure(config); }
-export function clearBasicModules() { message = ''; closeBasicModuleEditor(); moduleStore.clear(); }
+export function configureBasicModules(config) { message = ''; closeBasicModuleEditor(); configureSeedInstructors(config); moduleStore.configure(config); }
+export function clearBasicModules() { message = ''; closeBasicModuleEditor(); clearSeedInstructors(); moduleStore.clear(); }
 
 function syncEditor() {
   if (!draft) return;
@@ -237,7 +238,7 @@ export function bindBasicModule(type) {
   const root = document.querySelector(`[data-basic-module="${type}"]`);
   if (!root) return;
   if (type === 'training') bindSeedInstructors(root);
-  root.querySelector('[data-module-refresh]').addEventListener('click', () => { message = ''; moduleStore.load({refresh:true}); if(type==='relations')relationsSummaryStore.load({refresh:true}); });
+  root.querySelector('[data-module-refresh]').addEventListener('click', () => { message = ''; moduleStore.load({refresh:true}); if(type==='relations')relationsSummaryStore.load({refresh:true}); if(type==='training')root.querySelector('[data-seed-refresh]')?.click(); });
   const open = entry => { if (entry.module === 'relations') entry.relationSection = relationSection(entry); draft = entry; message = ''; moduleStore.error = ''; syncEditor(); };
   root.querySelectorAll('[data-module-new]').forEach(button=>button.addEventListener('click', () => {
     returnFocusId = null;

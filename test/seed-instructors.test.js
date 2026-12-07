@@ -22,8 +22,8 @@ test('Training contains one subsection per original sheet with reconciled source
     }
   }
   const details = doc.querySelector('#seed-panel-departments');
-  assert.equal(details.querySelectorAll('thead th').length, 8);
-  assert.equal(details.querySelector('tbody tr td:last-child').textContent, '—');
+  assert.equal(details.querySelectorAll('thead th').length, 9);
+  assert.equal(details.querySelector('tbody tr .seed-notes').textContent, '—');
   assert.equal(details.querySelector('tbody tr td:nth-child(7)').textContent, '0');
   assert.match(details.textContent, /因家人生病需长期照顾\n已找到符合个人职业发展方向的工作机会/);
   assert.equal(documentFor(renderBasicModule('relations')).querySelector('[data-seed-instructors]'), null);
@@ -57,7 +57,7 @@ test('Vietnamese translates controls while preserving all worksheet labels, note
     setLocale('vi-VN');
     const doc = documentFor(renderSeedInstructors());
     localize(doc);
-    assert.match(doc.querySelector('.seed-source').textContent, /Dữ liệu nhập từ Excel/);
+    assert.match(doc.querySelector('.seed-source').textContent, /Dữ liệu ban đầu từ Excel/);
     assert.match(doc.querySelector('.seed-source').textContent, /种子教官专案BU3_数据整理.xlsx/);
     assert.equal(doc.querySelector('#seed-tab-departments').textContent, '部门明细');
     assert.equal(doc.querySelector('#seed-panel-departments thead th').textContent, '部门');

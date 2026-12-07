@@ -3,6 +3,7 @@ import { validateStaffingPeriod } from './staffing-model.js';
 import { validateModuleEntry, validateModuleEntries } from './module-model.js';
 import { validateIDLTurnover } from './idl-turnover-data.js';
 import {validateRelationsSummary} from './relations-summary-model.js';
+import { validateSeedRecord } from './seed-instructors-model.js';
 export class ApiError extends Error {
   constructor(code, status = 0) { super(code); this.code = code; this.status = status; }
 }
@@ -91,6 +92,18 @@ export async function fetchModuleEntries() {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
   const result = await fetchJson('/api/modules');
   try { return validateModuleEntries(result.entries); }
+  catch { throw new ApiError('INVALID_RESPONSE'); }
+}
+export async function fetchSeedInstructors() {
+  if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  const result = await fetchJson('/api/seed-instructors');
+  try { return result.record === null ? null : validateSeedRecord(result.record, {remote:true}); }
+  catch { throw new ApiError('INVALID_RESPONSE'); }
+}
+export async function saveSeedInstructors(record) {
+  if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  const result = await fetchJson('/api/seed-instructors', {'Content-Type':'application/json', 'X-VNHR-Request':'1'}, {method:'PUT', body:JSON.stringify(record)});
+  try { return validateSeedRecord(result.record, {remote:true}); }
   catch { throw new ApiError('INVALID_RESPONSE'); }
 }
 export async function saveModuleEntry(entry) {
