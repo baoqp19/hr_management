@@ -18,7 +18,6 @@
 /* Seed instructor workbook, nested under Training. */
 .seed-instructors { margin-bottom:24px; overflow:hidden }
 .seed-heading { display:flex; align-items:center; gap:12px; min-width:0 }
-.seed-heading p { margin:4px 0 0; color:var(--muted); font-size:13px }
 .seed-tabs { display:flex; gap:8px; padding:16px 20px 0; overflow-x:auto }
 .seed-tabs [role="tab"] { flex-shrink:0; border:1px solid var(--border); border-radius:9px; padding:9px 16px; color:var(--text); background:#f7f9fd; cursor:pointer; font-size:14px }
 .seed-tabs [aria-selected="true"] { border-color:var(--purple); background:#f1edfb; color:#6348af; font-weight:650 }
@@ -43,9 +42,9 @@
 .seed-actions { display:flex; align-items:center; gap:10px }
 .seed-feedback,.seed-load-hint { margin:12px 20px; font-size:13px }
 .seed-editor-fields { padding:20px }
+.seed-editor-footer { justify-content:flex-end }
 .seed-editor-notes { grid-column:1 / -1; white-space:pre-line }
 .seed-table [data-seed-edit] { white-space:nowrap }
-.seed-source { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:14px 20px; border-top:1px solid var(--border); color:var(--muted); font-size:12px; overflow-wrap:anywhere }
 @media(max-width:1199px) { .seed-summary { grid-template-columns:repeat(3,minmax(0,1fr)) } }
 @media(max-width:575px) {
   .seed-summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:12px }

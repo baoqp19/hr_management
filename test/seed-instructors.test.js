@@ -51,14 +51,12 @@ test('sheet tabs switch by click and keyboard and retain selection after a reren
   tabs[0].click();
 });
 
-test('Vietnamese translates controls while preserving all worksheet labels, notes and source filename', () => {
+test('Vietnamese translates controls while preserving worksheet labels and notes', () => {
   const locale = getLocale();
   try {
     setLocale('vi-VN');
     const doc = documentFor(renderSeedInstructors());
     localize(doc);
-    assert.match(doc.querySelector('.seed-source').textContent, /Dữ liệu ban đầu từ Excel/);
-    assert.match(doc.querySelector('.seed-source').textContent, /种子教官专案BU3_数据整理.xlsx/);
     assert.equal(doc.querySelector('#seed-tab-departments').textContent, '部门明细');
     assert.equal(doc.querySelector('#seed-panel-departments thead th').textContent, '部门');
     assert.match(doc.querySelector('#seed-panel-departments').textContent, /因家人生病需长期照顾/);

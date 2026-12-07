@@ -37,7 +37,7 @@ export function renderSeedInstructors() {
   const sheets = seedInstructors.sheets.map(sheet => seedSheetView(sheet, seedInstructorStore.record));
   return `<section class="panel seed-instructors" aria-labelledby="seed-instructors-title" data-seed-instructors>
     <div class="panel-head"><div class="seed-heading"><span class="kpi-icon purple">${icon('mortarboard')}</span><div>
-      <h2 id="seed-instructors-title" data-source-content>种子教官</h2><p>${t('按工作表查看项目进度与部门明细。')}</p>
+      <h2 id="seed-instructors-title" data-source-content>种子教官</h2>
     </div></div><div class="seed-actions"><span class="tag purple">BU3</span><button class="btn btn-light" data-seed-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button></div></div>
     ${seedInstructorStore.error ? `<div class="auth-feedback error seed-feedback" role="alert">${errorText()}</div>` : ''}
     ${message ? `<div class="auth-feedback success seed-feedback" role="status">${t(message)}</div>` : ''}
@@ -48,7 +48,6 @@ export function renderSeedInstructors() {
       ${sheet.summary ? `<div class="seed-summary">${sheet.summary.map(([label, value]) => `<article class="seed-stat"><span data-source-content>${e(label)}</span><strong>${number(value)}<small>${t('人')}</small></strong></article>`).join('')}</div><h4 class="seed-table-title" data-source-content>${e(sheet.tableTitle)}</h4>` : ''}
       ${sheetTable(sheet)}
     </div>`).join('')}
-    <p class="seed-source">${t(seedInstructorStore.mode === 'demo' ? '演示模式：修改仅保存在此浏览器。' : '修改保存到共享数据库，两张工作表同步更新。')} ${t('初始数据来自 Excel：')}<span data-source-content>${e(seedInstructors.source)}</span></p>
   </section>`;
 }
 
@@ -93,9 +92,8 @@ function editorForm() {
     <div class="module-editor-fields seed-editor-fields"><label>${t('部门')}<input class="form-control" name="department" value="${e(row.department)}" required maxlength="100"></label>
     ${seedFields.map((field, index) => `<label><span data-source-content>${e(labels[index + 1])}</span><input class="form-control" type="number" inputmode="numeric" name="${field}" min="0" max="1000000" step="1" value="${row[field] ?? ''}"></label>`).join('')}
     <label class="seed-editor-notes"><span data-source-content>${e(labels[7])}</span><textarea class="form-control" name="notes" rows="4" maxlength="2000">${e(row.notes)}</textarea></label>
-    <p class="form-hint seed-editor-notes">${t('空白表示未提供；0 表示实际为零。')} ${t('两张工作表共用数据，合计与培养进度自动更新。')}</p>
     <div class="auth-feedback error seed-editor-notes" data-seed-error role="alert" hidden></div></div>
-    <div class="staffing-editor-footer"><p>${t(seedInstructorStore.mode === 'demo' ? '记录保存在此浏览器。' : '记录共享保存，重新打开仍可查看。')}</p><div><button type="button" class="btn btn-light" data-seed-cancel>${t('取消')}</button><button type="submit" class="btn btn-primary"><span data-seed-save-label>${t('保存记录')}</span></button></div></div></form>`;
+    <div class="staffing-editor-footer seed-editor-footer"><div><button type="button" class="btn btn-light" data-seed-cancel>${t('取消')}</button><button type="submit" class="btn btn-primary"><span data-seed-save-label>${t('保存记录')}</span></button></div></div></form>`;
 }
 
 function syncEditor() {
