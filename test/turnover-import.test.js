@@ -191,13 +191,13 @@ test('import UI reads both files, previews a week, saves and reloads, opens requ
     await openTurnoverDetails('2026-11-28','周边');assert.match(document.querySelector('#turnover-details').textContent,/暂无数据/);
     closeTurnoverDialogs();
     now='2026-12-06T18:00:00Z';
-    await prepare();assert.equal(document.querySelector('[data-turnover-period]').textContent,'01/12/2026 – 07/12/2026');
+    await prepare();assert.equal(document.querySelector('[data-turnover-period]').textContent,'2026/12/01 – 2026/12/07');
     assert.equal(document.querySelector('[name="replace"]'),null);
     submit();await tick();assert.equal(turnoverImportStore.weeks.length,2);
     turnoverImportStore.configure({mode:'demo'});await turnoverImportStore.load();
     assert.deepEqual(turnoverImportStore.weeks.map(row=>row.start),['2026-12-01','2026-11-28']);
     await openTurnoverDetails('2026-12-01','BU3');
-    assert.equal(document.querySelector('#turnover-details .turnover-details-body > p').textContent,'01/12/2026 – 07/12/2026');
+    assert.equal(document.querySelector('#turnover-details .turnover-details-body > p').textContent,'2026/12/01 – 2026/12/07');
     assert.equal(document.querySelectorAll('#turnover-details tbody tr').length,2);
     closeTurnoverDialogs();turnoverImportStore.clear();assert.equal(document.querySelector('#turnover-details').open,false);assert.equal(turnoverImportStore.details.size,0);
   } finally {
