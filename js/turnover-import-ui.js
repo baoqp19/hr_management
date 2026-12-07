@@ -1,10 +1,8 @@
 import {turnoverImportStore} from './turnover-import-store.js';
 import {readTurnoverFile} from './turnover-file-reader.js';
-import {detectHeader,mapRoster,employeeFields,fieldNames,canonicalGroup,turnoverGroups,buildTurnoverWeek,turnoverSummary} from './turnover-import-model.js';
-import {defaultReportWeek} from './report-period.js';
-import {dlWeek} from './dl-weekly-data.js';
+import {detectHeader,mapRoster,employeeFields,fieldNames,canonicalGroup,turnoverGroups,buildTurnoverWeek,turnoverSummary,recentTurnoverPeriod} from './turnover-import-model.js';
 import {turnoverRate} from './idl-turnover-data.js';
-import {escapeHtml as e,dateLabel,number,percent} from './utils.js';
+import {escapeHtml as e,dateLabel,dateOffset,number,percent} from './utils.js';
 import {t,getLocale,localize} from './i18n.js';
 
 let draft=null,details=null,importLocale,detailsLocale,onSaved;
@@ -26,8 +24,7 @@ export function closeTurnoverDialogs() {
 }
 export function openTurnoverImport(saved) {
   if(turnoverImportStore.status!=='ready')return;
-  const week=defaultReportWeek();
-  draft={date:week.start,snapshotDate:week.end,files:{active:null,leavers:null},configs:{},jobs:{},preview:null,replace:false,error:null};onSaved=saved;renderImport(true);
+  draft={period:recentTurnoverPeriod(),files:{active:null,leavers:null},configs:{},jobs:{},preview:null,replace:false,error:null};onSaved=saved;renderImport(true);
 }
 function tableFor(kind) {const file=draft.files[kind];return file?.sheets[draft.configs[kind]?.sheet||0];}
 function configureFile(kind,sheet=0) {
@@ -55,8 +52,8 @@ function renderImport(force=false) {
   const modal=getDialog('turnover-import','turnover-import-title');
   const busy=turnoverImportStore.status==='saving'||Object.keys(draft.jobs).length>0;
   if(force||!modal.querySelector('form')||importLocale!==getLocale()) {
-    importLocale=getLocale();const week=dlWeek(draft.date);
-    modal.innerHTML=`<form data-turnover-import-form><div class="staffing-editor-heading"><h2 id="turnover-import-title">${t('导入周数据')}</h2><button type="button" class="btn-close" data-turnover-close aria-label="${t('关闭')}"></button></div><div class="turnover-import-body"><div class="turnover-date-fields"><label>${t('报告周')}<input class="form-control" type="date" name="date" value="${draft.date}" required><span data-turnover-period>${period(week)}</span></label><label>${t('在职截止日期')}<input class="form-control" type="date" name="snapshotDate" min="${week.start}" max="${week.end}" value="${draft.snapshotDate}" required></label></div><div class="turnover-files">${sourceForm('active')}${sourceForm('leavers')}</div><div class="auth-feedback error" data-turnover-import-error role="alert" hidden></div>${previewHtml()}</div><div class="staffing-editor-footer"><div><button type="button" class="btn btn-light" data-turnover-close>${t('取消')}</button><button type="button" class="btn btn-light" data-turnover-preview>${t('预览')}</button><button type="submit" class="btn btn-primary" data-turnover-save>${t('保存记录')}</button></div></div></form>`;
+    importLocale=getLocale();
+    modal.innerHTML=`<form data-turnover-import-form><div class="staffing-editor-heading"><h2 id="turnover-import-title">${t('导入周数据')}</h2><button type="button" class="btn-close" data-turnover-close aria-label="${t('关闭')}"></button></div><div class="turnover-import-body"><p class="turnover-import-period" data-turnover-period>${period(draft.period)}</p><div class="turnover-files">${sourceForm('active')}${sourceForm('leavers')}</div><div class="auth-feedback error" data-turnover-import-error role="alert" hidden></div>${previewHtml()}</div><div class="staffing-editor-footer"><div><button type="button" class="btn btn-light" data-turnover-close>${t('取消')}</button><button type="button" class="btn btn-light" data-turnover-preview>${t('预览')}</button><button type="submit" class="btn btn-primary" data-turnover-save>${t('保存记录')}</button></div></div></form>`;
     bindImportForm(modal);
   }
   modal.querySelectorAll('input,select,button').forEach(control=>{control.disabled=busy;});
@@ -64,7 +61,7 @@ function renderImport(force=false) {
   modal.querySelector('[data-turnover-save]').disabled=busy||!draft.preview||Boolean(draft.preview.revision&&!draft.replace)||turnoverImportStore.status!=='ready';
   modal.querySelector('[data-turnover-save]').textContent=t(busy?'正在处理…':'保存记录');
   const error=modal.querySelector('[data-turnover-import-error]');error.hidden=!draft.error;error.textContent=draft.error?errorText(draft.error):'';
-  localize(modal);if(!modal.open){modal.showModal();modal.querySelector('[name="date"]').focus();}
+  localize(modal);if(!modal.open){modal.showModal();modal.querySelector('[data-turnover-file]').focus();}
 }
 function bindImportForm(modal) {
   modal.querySelectorAll('[data-turnover-close]').forEach(button=>button.addEventListener('click',()=>{if(turnoverImportStore.status!=='saving')modal.close();}));
@@ -79,9 +76,7 @@ function bindImportForm(modal) {
   modal.querySelector('form').addEventListener('change',event=>{
     if(!draft)return;const input=event.target;
     if(input.name==='replace'){draft.replace=input.checked;renderImport();return;}
-    if(input.name==='date'){if(!input.value)return;draft.date=input.value;draft.snapshotDate=dlWeek(input.value).end;}
-    else if(input.name==='snapshotDate')draft.snapshotDate=input.value;
-    else if(input.dataset.turnoverSource) {
+    if(input.dataset.turnoverSource) {
       const kind=input.dataset.turnoverSource,config=draft.configs[kind];
       if(input.dataset.sourceOption==='sheet')configureFile(kind,Number(input.value));
       else if(input.dataset.sourceOption==='headerRow'){const index=Number(input.value)-1;config.headerRow=index;config.mapping=detectHeader([tableFor(kind).rows[index]||[]],kind).mapping;}
@@ -94,8 +89,9 @@ function bindImportForm(modal) {
     if(!modal.querySelector('form').reportValidity())return;
     try {
       const active=mapRoster(tableFor('active'),{kind:'active',...draft.configs.active}),leavers=mapRoster(tableFor('leavers'),{kind:'leavers',...draft.configs.leavers});
-      const week=dlWeek(draft.date),existing=turnoverImportStore.weeks.find(row=>row.start===week.start);
-      draft.preview=buildTurnoverWeek({date:draft.date,snapshotDate:draft.snapshotDate,active:active.records,leavers:leavers.records,source:{active:draft.files.active.name,leavers:draft.files.leavers.name},revision:existing?.revision||null});
+      draft.period=recentTurnoverPeriod();
+      const existing=turnoverImportStore.weeks.find(row=>row.start===draft.period.start);
+      draft.preview=buildTurnoverWeek({date:draft.period.end,active:active.records,leavers:leavers.records,source:{active:draft.files.active.name,leavers:draft.files.leavers.name},revision:existing?.revision||null});
       draft.duplicates=active.duplicates+leavers.duplicates;draft.error=null;draft.replace=false;
     }catch(error){draft.error=error;draft.preview=null;}
     renderImport(true);
@@ -119,7 +115,7 @@ function renderDetails(force=false) {
   if(force||!modal.hasChildNodes()||detailsLocale!==getLocale()) {
     detailsLocale=getLocale();const rows=(details.record?.leavers||[]).filter(row=>!details.group||row.group===details.group);
     const fields=['employeeId','name','group','department','supervisor','grade','reason','departureDate'];
-    modal.innerHTML=`<div class="staffing-editor-heading"><h2 id="turnover-details-title">${t('离职人员明细')}${details.group?` · <span data-source-content>${e(details.group)}</span>`:''}</h2><button type="button" class="btn-close" data-turnover-details-close aria-label="${t('关闭')}"></button></div><div class="turnover-details-body"><p>${dateLabel(details.start)} – ${dateLabel(dlWeek(details.start).end)}</p>${details.status==='loading'?`<p role="status">${t('正在加载…')}</p>`:details.error?`<p class="auth-feedback error" role="alert">${errorText(details.error)}</p>`:`<div class="table-responsive"><table class="table turnover-details-table"><thead><tr>${fields.map(field=>`<th scope="col">${t(fieldNames[field])}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr>${fields.map(field=>`<td data-user-content>${field==='departureDate'?dateLabel(row[field]):e(row[field]||'—')}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="8" class="text-center py-4">${t('暂无数据')}</td></tr>`}</tbody></table></div>`}</div>`;
+    modal.innerHTML=`<div class="staffing-editor-heading"><h2 id="turnover-details-title">${t('离职人员明细')}${details.group?` · <span data-source-content>${e(details.group)}</span>`:''}</h2><button type="button" class="btn-close" data-turnover-details-close aria-label="${t('关闭')}"></button></div><div class="turnover-details-body"><p>${dateLabel(details.start)} – ${dateLabel(dateOffset(6,details.start))}</p>${details.status==='loading'?`<p role="status">${t('正在加载…')}</p>`:details.error?`<p class="auth-feedback error" role="alert">${errorText(details.error)}</p>`:`<div class="table-responsive"><table class="table turnover-details-table"><thead><tr>${fields.map(field=>`<th scope="col">${t(fieldNames[field])}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr>${fields.map(field=>`<td data-user-content>${field==='departureDate'?dateLabel(row[field]):e(row[field]||'—')}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="8" class="text-center py-4">${t('暂无数据')}</td></tr>`}</tbody></table></div>`}</div>`;
     modal.querySelector('[data-turnover-details-close]').addEventListener('click',()=>modal.close());
   }
   localize(modal);if(!modal.open){modal.showModal();modal.querySelector('button').focus();}

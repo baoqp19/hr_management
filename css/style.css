@@ -25,9 +25,9 @@
 .turnover-modal > form { display:flex; flex-direction:column; min-height:0; max-height:calc(100dvh - 64px) }
 .turnover-details-modal[open] { display:flex; flex-direction:column }
 .turnover-import-body,.turnover-details-body { overflow:auto; padding:20px 24px; min-height:0 }
-.turnover-date-fields,.turnover-source-options { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px }
-.turnover-date-fields label,.turnover-source-options label,.turnover-column-grid label,.turnover-group-grid label { display:grid; gap:5px; font-size:13px }
-.turnover-date-fields span { color:var(--muted); font-size:12px }
+.turnover-source-options { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px }
+.turnover-source-options label,.turnover-column-grid label,.turnover-group-grid label { display:grid; gap:5px; font-size:13px }
+.turnover-import-period { margin:0 0 16px; font-weight:600 }
 .turnover-files { display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:16px }
 .turnover-file-panel { padding:16px; border:1px solid var(--border); border-radius:12px; min-width:0 }
 .turnover-file-panel legend { float:none; width:auto; padding:0 6px; margin:0; font-size:16px; font-weight:600 }

@@ -1,5 +1,4 @@
-import { dateOffset } from './utils.js';
-import { dlWeek } from './dl-weekly-data.js';
+import { dateOffset, today } from './utils.js';
 
 export const turnoverGroups = ['BU1','BU3','周边'];
 export const employeeFields = ['employeeId','name','group','department','supervisor','grade','reason','departureDate'];
@@ -17,6 +16,10 @@ export const fieldAliases = {
 export const normalizeHeader = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[\s_\-()（）.:：/]+/g,'');
 export function validTurnoverDate(value) {
   return typeof value === 'string' && /^20\d{2}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
+}
+export function recentTurnoverPeriod(asOf=today()) {
+  if(!validTurnoverDate(asOf))fail('INVALID_TURNOVER_WEEK');
+  return {start:dateOffset(-6,asOf),end:asOf};
 }
 export function parseDepartureDate(value, date1904 = false) {
   if (value instanceof Date && Number.isFinite(value.getTime())) return value.toISOString().slice(0,10);
@@ -93,7 +96,7 @@ function cleanText(value, max, required=false) {
   return value.trim();
 }
 export function validateTurnoverWeek(input,{remote=false}={}) {
-  if(!input || !validTurnoverDate(input.start) || dlWeek(input.start).start!==input.start || input.end!==dateOffset(6,input.start)
+  if(!input || !validTurnoverDate(input.start) || input.end!==dateOffset(6,input.start)
     || input.id!==`week-${input.start}` || !validTurnoverDate(input.snapshotDate) || input.snapshotDate<input.start || input.snapshotDate>input.end)fail('INVALID_TURNOVER_WEEK');
   const active={};
   for(const group of turnoverGroups) {
@@ -116,8 +119,8 @@ export function validateTurnoverWeek(input,{remote=false}={}) {
   const source={active:cleanText(input.source?.active??'',200),leavers:cleanText(input.source?.leavers??'',200)};
   return {id:input.id,start:input.start,end:input.end,snapshotDate:input.snapshotDate,active,leavers,source,revision,...(remote?{updatedAt:input.updatedAt}:{})};
 }
-export function buildTurnoverWeek({date,snapshotDate,active,leavers,source,revision=null}) {
-  const {start,end}=dlWeek(date);
+export function buildTurnoverWeek({date=today(),snapshotDate=date,active,leavers,source,revision=null}) {
+  const {start,end}=recentTurnoverPeriod(date);
   const counts=Object.fromEntries(turnoverGroups.map(group=>[group,active.filter(row=>row.group===group).length]));
   return validateTurnoverWeek({id:`week-${start}`,start,end,snapshotDate,active:counts,leavers:leavers.filter(row=>row.departureDate>=start&&row.departureDate<=end),source,revision});
 }
@@ -128,7 +131,7 @@ export function turnoverSummary(input) {
   return {id:record.id,start:record.start,end:record.end,snapshotDate:record.snapshotDate,records,revision:record.revision,updatedAt:record.updatedAt};
 }
 export function validateTurnoverSummary(input) {
-  if(!input||!validTurnoverDate(input.start)||dlWeek(input.start).start!==input.start||input.id!==`week-${input.start}`||input.end!==dateOffset(6,input.start)
+  if(!input||!validTurnoverDate(input.start)||input.id!==`week-${input.start}`||input.end!==dateOffset(6,input.start)
     || !validTurnoverDate(input.snapshotDate)||input.snapshotDate<input.start||input.snapshotDate>input.end||!input.revision||typeof input.revision!=='string'
     || !Number.isFinite(Date.parse(input.updatedAt))||!Array.isArray(input.records)||input.records.length!==4)fail('INVALID_TURNOVER_RESPONSE');
   const groups=[...turnoverGroups,'合计'];

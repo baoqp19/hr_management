@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as XLSX from 'xlsx';
 import {parseHTML} from 'linkedom';
 import {readTurnoverFile} from '../js/turnover-file-reader.js';
-import {detectHeader,mapRoster,parseDepartureDate,buildTurnoverWeek,validateTurnoverWeek,turnoverSummary,validateTurnoverSummary} from '../js/turnover-import-model.js';
+import {detectHeader,mapRoster,parseDepartureDate,buildTurnoverWeek,validateTurnoverWeek,turnoverSummary,validateTurnoverSummary,recentTurnoverPeriod} from '../js/turnover-import-model.js';
 import {TurnoverImportStore,turnoverImportStore} from '../js/turnover-import-store.js';
 import {createTurnoverImportHandler,createTurnoverDatabase} from '../server/turnover-import-handler.js';
 import {HttpError} from '../server/auth.js';
@@ -15,7 +15,7 @@ const activeRows=[['Báo cáo IDL'],['Mã nhân viên','BU','Other'],['001','BU1
 const headers=['工号','姓名','BU','部门','主管','职级','离职原因','离职日期'];
 const leaverRows=[headers,['101','Start Name','BU1','Department A','Manager A','L3','Reason A','28/11/2026'],['102','End Name','BU3','Department B','Manager B','L4','Reason B\nLine 2','04/12/2026'],['103','Old','BU1','','','','','27/11/2026'],['104','Future','BU3','','','','','05/12/2026']];
 function mapped(rows,kind){return mapRoster({rows},{kind,...detectHeader(rows,kind)});}
-function weekInput(date='2026-12-01') {
+function weekInput(date='2026-12-04') {
   return buildTurnoverWeek({date,snapshotDate:'2026-12-04',active:mapped(activeRows,'active').records,leavers:mapped(leaverRows,'leavers').records,source:{active:'active.xlsx',leavers:'leavers.xlsx'}});
 }
 const remote=record=>({...record,revision:'version-1',updatedAt:'2026-12-05T03:00:00Z'});
@@ -48,7 +48,7 @@ test('Excel, legacy XLS and CSV read real bytes; header detection recognizes Chi
   await assert.rejects(readTurnoverFile(new File(['bad'],'bad.xlsx'),null),/TURNOVER_READER/);
 });
 
-test('imports count unique active IDL staff and select departures inclusively from Saturday through Friday',()=>{
+test('imports count unique active IDL staff and select departures inclusively over the latest seven days',()=>{
   const input=weekInput(),summary=turnoverSummary(remote(input));
   assert.equal(input.start,'2026-11-28');assert.equal(input.end,'2026-12-04');
   assert.deepEqual(input.leavers.map(row=>row.employeeId),['101','102']);
@@ -59,6 +59,20 @@ test('imports count unique active IDL staff and select departures inclusively fr
   const empty=remote({...input,leavers:[]});delete empty.leavers;
   assert.deepEqual(validateTurnoverWeek(empty,{remote:true}).leavers,[]);
   assert.equal(turnoverSummary(empty).records.at(-1).resignations,0);
+});
+
+test('seven-day periods roll with the import date across weekdays, months, years and leap days',()=>{
+  for(const [end,start] of [['2026-12-07','2026-12-01'],['2027-01-01','2026-12-26'],['2028-03-02','2028-02-25']]) {
+    assert.deepEqual(recentTurnoverPeriod(end),{start,end});
+    const dates=[new Date(Date.parse(start)-86400000).toISOString().slice(0,10),start,end,new Date(Date.parse(end)+86400000).toISOString().slice(0,10)];
+    const leavers=dates.map((departureDate,index)=>({...weekInput().leavers[0],employeeId:String(index),departureDate}));
+    const record=buildTurnoverWeek({date:end,active:[],leavers,source:{}});
+    assert.equal(record.snapshotDate,end);
+    assert.deepEqual(record.leavers.map(row=>row.departureDate),[start,end]);
+    assert.deepEqual(validateTurnoverSummary(turnoverSummary(remote(record))).start,start);
+  }
+  assert.throws(()=>recentTurnoverPeriod('2026-02-30'),/INVALID_TURNOVER_WEEK/);
+  assert.throws(()=>validateTurnoverWeek({...weekInput(),end:'2026-12-05'}),/INVALID_TURNOVER_WEEK/);
 });
 
 test('dates, unknown groups, missing IDs, ambiguous headers and conflicting duplicates cannot silently alter headcount',()=>{
@@ -141,20 +155,26 @@ function enableDialogs(document,DOMEvent) {
   document.createElement=(name,...args)=>{const element=create(name,...args);if(name==='dialog'){Object.defineProperty(element,'open',{get:()=>element.hasAttribute('open')});element.showModal=()=>element.setAttribute('open','');element.close=()=>{if(element.open){element.removeAttribute('open');element.dispatchEvent(new DOMEvent('close'));}};}return element;};
 }
 test('import UI reads both files, previews a week, saves and reloads, opens requested employee fields, and confirms replacements',async()=>{
-  const original={document:globalThis.document,window:globalThis.window,localStorage:globalThis.localStorage,XLSX:globalThis.XLSX},locale=getLocale();
+  const original={document:globalThis.document,window:globalThis.window,localStorage:globalThis.localStorage,XLSX:globalThis.XLSX,Date:globalThis.Date},locale=getLocale();
+  let now='2026-12-03T18:00:00Z';
+  globalThis.Date=class extends original.Date {
+    constructor(...args){super(...(args.length?args:[now]));}
+    static now(){return original.Date.parse(now);}
+  };
   const {document,Event:DOMEvent}=parseHTML('<html><body><main id="view"></main></body></html>').window;
   globalThis.document=document;globalThis.window={dispatchEvent(){}};globalThis.XLSX=XLSX;
   const values=new Map();let fail=false;
   globalThis.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>{if(fail)throw new Error('quota');values.set(key,value);}};
   enableDialogs(document,DOMEvent);
   const render=()=>{document.querySelector('#view').innerHTML=renderIDLTurnover();bindIDLTurnover(document);};
-  const change=(name,value)=>{const field=document.querySelector(`#turnover-import [name="${name}"]`);field.value=value;field.dispatchEvent(new DOMEvent('change',{bubbles:true}));};
   const upload=async(kind,file)=>{const input=document.querySelector(`[data-turnover-file="${kind}"]`);Object.defineProperty(input,'files',{value:[file]});input.dispatchEvent(new DOMEvent('change',{bubbles:true}));await tick();};
-  const prepare=async()=>{openTurnoverImport();change('date','2026-12-01');await upload('active',fileFor(activeRows,'active.xlsx'));await upload('leavers',fileFor(leaverRows,'leavers.xlsx'));document.querySelector('[data-turnover-import-form]').reportValidity=()=>true;document.querySelector('[data-turnover-preview]').click();};
+  const prepare=async()=>{openTurnoverImport();await upload('active',fileFor(activeRows,'active.xlsx'));await upload('leavers',fileFor(leaverRows,'leavers.xlsx'));document.querySelector('[data-turnover-import-form]').reportValidity=()=>true;document.querySelector('[data-turnover-preview]').click();};
   const submit=()=>document.querySelector('[data-turnover-import-form]').dispatchEvent(new DOMEvent('submit',{bubbles:true,cancelable:true}));
   try {
     setLocale('vi-VN');resetIDLTurnover();turnoverImportStore.configure({mode:'demo'});render();await turnoverImportStore.load();
     await prepare();assert.equal(document.querySelectorAll('.turnover-preview tbody tr').length,4);
+    assert.equal(document.querySelector('#turnover-import input[type="date"]'),null);
+    assert.equal(document.querySelector('[data-turnover-period]').textContent,'28/11/2026 – 04/12/2026');
     assert.match(document.querySelector('.turnover-preview').textContent,/40%/);
     fail=true;submit();await tick();assert.equal(document.querySelector('#turnover-import').open,true);assert.equal(document.querySelector('[data-turnover-import-error]').hidden,false);
     setLocale('zh-CN');syncTurnoverDialogs();assert.equal(document.querySelectorAll('.turnover-preview tbody tr').length,4);
@@ -169,6 +189,16 @@ test('import UI reads both files, previews a week, saves and reloads, opens requ
     const checkbox=document.querySelector('[name="replace"]');checkbox.checked=true;checkbox.dispatchEvent(new DOMEvent('change',{bubbles:true}));assert.equal(document.querySelector('[data-turnover-save]').disabled,false);
     submit();await tick();assert.equal(turnoverImportStore.weeks.length,1);
     await openTurnoverDetails('2026-11-28','周边');assert.match(document.querySelector('#turnover-details').textContent,/暂无数据/);
+    closeTurnoverDialogs();
+    now='2026-12-06T18:00:00Z';
+    await prepare();assert.equal(document.querySelector('[data-turnover-period]').textContent,'01/12/2026 – 07/12/2026');
+    assert.equal(document.querySelector('[name="replace"]'),null);
+    submit();await tick();assert.equal(turnoverImportStore.weeks.length,2);
+    turnoverImportStore.configure({mode:'demo'});await turnoverImportStore.load();
+    assert.deepEqual(turnoverImportStore.weeks.map(row=>row.start),['2026-12-01','2026-11-28']);
+    await openTurnoverDetails('2026-12-01','BU3');
+    assert.equal(document.querySelector('#turnover-details .turnover-details-body > p').textContent,'01/12/2026 – 07/12/2026');
+    assert.equal(document.querySelectorAll('#turnover-details tbody tr').length,2);
     closeTurnoverDialogs();turnoverImportStore.clear();assert.equal(document.querySelector('#turnover-details').open,false);assert.equal(turnoverImportStore.details.size,0);
   } finally {
     closeTurnoverDialogs();document.querySelector('#view').replaceChildren();turnoverImportStore.clear();setLocale(locale);
