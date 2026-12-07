@@ -23,11 +23,11 @@ function sheetTable(sheet) {
   const rowHtml = (row, index) => `<tr>${row.map((value, column) => {
     const tag = column === 0 ? 'th' : 'td';
     return `<${tag}${column === 0 ? ' scope="row"' : ''}${typeof value === 'number' ? ' class="seed-number"' : ''}${column === 7 ? ' class="seed-notes"' : ''}>${value == null ? '—' : typeof value === 'number' ? number(value) : e(value)}</${tag}>`;
-  }).join('')}<td>${index === undefined ? '' : `<button class="btn btn-light" data-seed-edit="${e(seedInstructorStore.current().rows[index].id)}" ${writable ? '' : 'disabled'} aria-label="${e(t('编辑 {title}', {title:row[0]}))}">${icon('pencil-square')}${t('编辑')}</button>`}</td></tr>`;
+  }).join('')}<td>${index === undefined ? '' : `<div class="seed-row-actions"><button class="btn btn-light" data-seed-edit="${e(seedInstructorStore.current().rows[index].id)}" ${writable ? '' : 'disabled'} aria-label="${e(t('编辑 {title}', {title:row[0]}))}">${icon('pencil-square')}${t('编辑')}</button><button class="btn btn-outline-danger" data-seed-delete="${e(seedInstructorStore.current().rows[index].id)}" ${writable ? '' : 'disabled'} aria-label="${e(t('删除 {title}', {title:row[0]}))}">${icon('trash')}${t('删除')}</button></div>`}</td></tr>`;
   return `<div class="table-responsive seed-table-scroll"><table class="table seed-table" data-source-content>
     <caption class="visually-hidden">${e(sheet.name)} — ${e(sheet.tableTitle || sheet.title)}</caption>
     <thead><tr>${sheet.columns.map(label => `<th scope="col">${e(label)}</th>`).join('')}<th scope="col">${t('操作')}</th></tr></thead>
-    <tbody>${sheet.rows.slice(0, -1).map((row, index) => rowHtml(row, index)).join('')}</tbody>
+    <tbody>${sheet.rows.length > 1 ? sheet.rows.slice(0, -1).map((row, index) => rowHtml(row, index)).join('') : `<tr><td colspan="${sheet.columns.length + 1}" class="text-center py-4 text-secondary">${t('暂无数据')}</td></tr>`}</tbody>
     <tfoot>${rowHtml(sheet.rows.at(-1))}</tfoot>
   </table></div>`;
 }
@@ -38,7 +38,7 @@ export function renderSeedInstructors() {
   return `<section class="panel seed-instructors" aria-labelledby="seed-instructors-title" data-seed-instructors>
     <div class="panel-head"><div class="seed-heading"><span class="kpi-icon purple">${icon('mortarboard')}</span><div>
       <h2 id="seed-instructors-title" data-source-content>种子教官</h2>
-    </div></div><div class="seed-actions"><span class="tag purple">BU3</span><button class="btn btn-light" data-seed-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button></div></div>
+    </div></div><div class="seed-actions"><span class="tag purple">BU3</span><button class="btn btn-light" data-seed-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-seed-new ${seedInstructorStore.status === 'ready' && seedInstructorStore.current().rows.length < 100 ? '' : 'disabled'}>${icon('plus-lg')}${t('新增部门')}</button></div></div>
     ${seedInstructorStore.error ? `<div class="auth-feedback error seed-feedback" role="alert">${errorText()}</div>` : ''}
     ${message ? `<div class="auth-feedback success seed-feedback" role="status">${t(message)}</div>` : ''}
     ${!seedInstructorStore.loaded ? `<p class="seed-load-hint" role="status">${t(busy ? '正在加载已保存的数据…' : '尚未加载已保存的数据；当前显示 Excel 初始值。')}</p>` : ''}
@@ -75,10 +75,21 @@ export function bindSeedInstructors(root) {
     });
   });
   section.querySelector('[data-seed-refresh]').addEventListener('click', () => { message = ''; seedInstructorStore.load({refresh:true}); });
-  section.querySelectorAll('[data-seed-edit]').forEach(button => button.addEventListener('click', () => {
+  section.querySelector('[data-seed-new]').addEventListener('click', () => {
+    if (seedInstructorStore.status !== 'ready' || seedInstructorStore.current().rows.length >= 100) return;
+    const record = structuredClone(seedInstructorStore.current());
+    const row = {id:`department-${crypto.randomUUID()}`, department:'', notes:'', ...Object.fromEntries(seedFields.map(field => [field,null]))};
+    record.rows.push(row);
+    returnFocus = '[data-seed-new]';
+    draft = {record, rowId:row.id, action:'add'};
+    editorError = ''; message = ''; syncEditor();
+  });
+  section.querySelectorAll('[data-seed-edit], [data-seed-delete]').forEach(button => button.addEventListener('click', () => {
     if (seedInstructorStore.status !== 'ready') return;
-    returnFocus = `#seed-panel-${selectedSheet} [data-seed-edit="${button.dataset.seedEdit}"]`;
-    draft = { record:structuredClone(seedInstructorStore.current()), rowId:button.dataset.seedEdit };
+    const deleting = button.hasAttribute('data-seed-delete');
+    const rowId = button.dataset.seedDelete || button.dataset.seedEdit;
+    returnFocus = deleting ? '[data-seed-new]' : `#seed-panel-${selectedSheet} [data-seed-edit="${rowId}"]`;
+    draft = { record:structuredClone(seedInstructorStore.current()), rowId, action:deleting ? 'delete' : 'edit' };
     editorError = ''; message = ''; syncEditor();
   }));
   syncEditor();
@@ -88,7 +99,8 @@ export function bindSeedInstructors(root) {
 function editorForm() {
   const row = draft.record.rows.find(item => item.id === draft.rowId);
   const labels = seedInstructors.sheets[1].columns;
-  return `<form data-seed-form><div class="staffing-editor-heading"><h2 id="seed-editor-title">${t('编辑种子教官数据')}</h2><button type="button" class="btn-close" data-seed-cancel aria-label="${e(t('关闭'))}"></button></div>
+  if (draft.action === 'delete') return `<form data-seed-form><div class="staffing-editor-heading"><h2 id="seed-editor-title">${t('删除部门')}</h2><button type="button" class="btn-close" data-seed-cancel aria-label="${e(t('关闭'))}"></button></div><div class="seed-editor-fields"><p data-user-content>${e(row.department)}</p><div class="auth-feedback error" data-seed-error role="alert" hidden></div></div><div class="staffing-editor-footer seed-editor-footer"><div><button type="button" class="btn btn-light" data-seed-cancel>${t('取消')}</button><button type="submit" class="btn btn-danger"><span data-seed-save-label>${t('删除')}</span></button></div></div></form>`;
+  return `<form data-seed-form><div class="staffing-editor-heading"><h2 id="seed-editor-title">${t(draft.action === 'add' ? '新增部门' : '编辑种子教官数据')}</h2><button type="button" class="btn-close" data-seed-cancel aria-label="${e(t('关闭'))}"></button></div>
     <div class="module-editor-fields seed-editor-fields"><label>${t('部门')}<input class="form-control" name="department" value="${e(row.department)}" required maxlength="100"></label>
     ${seedFields.map((field, index) => `<label><span data-source-content>${e(labels[index + 1])}</span><input class="form-control" type="number" inputmode="numeric" name="${field}" min="0" max="1000000" step="1" value="${row[field] ?? ''}"></label>`).join('')}
     <label class="seed-editor-notes"><span data-source-content>${e(labels[7])}</span><textarea class="form-control" name="notes" rows="4" maxlength="2000">${e(row.notes)}</textarea></label>
@@ -127,9 +139,10 @@ function syncEditor() {
       const submitted = draft; const epoch = seedInstructorStore.epoch;
       editorError = '';
       try {
-        const saved = await seedInstructorStore.save(submitted.record);
+        const record = submitted.action === 'delete' ? {...submitted.record, rows:submitted.record.rows.filter(row => row.id !== submitted.rowId)} : submitted.record;
+        const saved = await seedInstructorStore.save(record);
         if (!saved || draft !== submitted || epoch !== seedInstructorStore.epoch) return;
-        message = '种子教官数据已保存'; closeSeedInstructorEditor(); updateSection();
+        message = submitted.action === 'delete' ? '部门已删除' : '种子教官数据已保存'; closeSeedInstructorEditor(); updateSection();
       } catch (error) {
         if (draft !== submitted || epoch !== seedInstructorStore.epoch) return;
         editorError = error.code || error.message || 'SEED_UNAVAILABLE'; syncEditor();
@@ -139,11 +152,11 @@ function syncEditor() {
   const saving = seedInstructorStore.status === 'saving';
   modal.querySelectorAll('input, textarea, button').forEach(control => { control.disabled = saving; });
   modal.querySelector('[type="submit"]').disabled = seedInstructorStore.status !== 'ready';
-  modal.querySelector('[data-seed-save-label]').textContent = t(saving ? '正在保存…' : '保存记录');
+  modal.querySelector('[data-seed-save-label]').textContent = t(saving ? '正在保存…' : draft.action === 'delete' ? '删除' : '保存记录');
   const error = modal.querySelector('[data-seed-error]');
   error.hidden = !editorError; error.textContent = editorError ? errorText(editorError) : '';
   localize(modal);
-  if (!modal.open) { modal.showModal(); modal.querySelector('[name="department"]').focus(); }
+  if (!modal.open) { modal.showModal(); modal.querySelector(draft.action === 'delete' ? '[data-seed-cancel]' : '[name="department"]').focus(); }
 }
 
 export function closeSeedInstructorEditor(page) {

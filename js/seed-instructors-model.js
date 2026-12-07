@@ -11,9 +11,11 @@ export function initialSeedRecord() {
 }
 
 export function validateSeedRecord(input, { remote = false } = {}) {
-  if (!input || input.id !== 'bu3' || !Array.isArray(input.rows) || input.rows.length < 1 || input.rows.length > 100) throw new Error('INVALID_SEED_DATA');
+  // Firebase omits empty arrays. An existing empty record must stay empty after reload.
+  const inputRows = input?.rows ?? (remote ? [] : null);
+  if (!input || input.id !== 'bu3' || !Array.isArray(inputRows) || inputRows.length > 100) throw new Error('INVALID_SEED_DATA');
   const ids = new Set();
-  const rows = input.rows.map(row => {
+  const rows = inputRows.map(row => {
     if (!row || !validId(row.id) || ids.has(row.id) || typeof row.department !== 'string' || !row.department.trim() || row.department.length > 100) throw new Error('INVALID_SEED_DATA');
     ids.add(row.id);
     const clean = { id:row.id, department:row.department.trim() };

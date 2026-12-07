@@ -1,5 +1,6 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '新增部门': 'Thêm bộ phận', '删除部门': 'Xóa bộ phận', '部门已删除': 'Đã xóa bộ phận', '删除 {title}': 'Xóa {title}',
   '编辑种子教官数据': 'Chỉnh sửa dữ liệu 种子教官',
   '种子教官数据已保存': 'Đã lưu dữ liệu 种子教官',
   '数据已被其他成员修改，请取消编辑、刷新后重新编辑。': 'Dữ liệu đã được người khác sửa. Hãy hủy, tải lại rồi mở chỉnh sửa lần nữa.',

@@ -43,13 +43,50 @@ test('seed data validates and cleans every editable field; missing counts stay m
     const invalid = initialSeedRecord(); invalid.rows[0].participants = value;
     assert.throws(() => validateSeedRecord(invalid), /INVALID_SEED_DATA/);
   }
-  for (const patch of [{id:'../tasks'}, {rows:[]}, {revision:'../../x'}]) assert.throws(() => validateSeedRecord({...initialSeedRecord(),...patch}));
+  for (const patch of [{id:'../tasks'}, {rows:{}}, {revision:'../../x'}]) assert.throws(() => validateSeedRecord({...initialSeedRecord(),...patch}));
   const duplicate = initialSeedRecord(); duplicate.rows[1].id = duplicate.rows[0].id;
   assert.throws(() => validateSeedRecord(duplicate));
   for (const patch of [{department:' '},{notes:'x'.repeat(2001)}]) {
     const invalid = initialSeedRecord(); Object.assign(invalid.rows[0],patch);
     assert.throws(() => validateSeedRecord(invalid));
   }
+});
+
+test('empty records survive Firebase omitted arrays and do not restore deleted departments', () => {
+  const empty = validateSeedRecord({id:'bu3',rows:[],revision:null});
+  const firebase = remote(empty); delete firebase.rows;
+  const restored = validateSeedRecord(firebase,{remote:true});
+  assert.deepEqual(restored.rows,[]);
+  assert.deepEqual(seedTotals(restored.rows),[0,0,0,0,0,0]);
+  for (const sheet of seedInstructors.sheets) {
+    const view = seedSheetView(sheet,restored);
+    assert.equal(view.rows.length,1);
+    assert.deepEqual(view.rows[0].slice(1,7),[0,0,0,0,0,0]);
+  }
+  assert.throws(()=>validateSeedRecord({id:'bu3',revision:null}),/INVALID_SEED_DATA/);
+});
+
+test('live additions and deletions persist across independent clients, including deleting the last row', async () => {
+  const database = memoryDatabase();
+  const handler = createSeedInstructorHandler({env:{DATA_MODE:'live'},requireUser:async()=>({}),database});
+  const call = async (method,body) => {
+    const res=response(); await handler(request(method,body),res);
+    if(res.statusCode>=400)throw Object.assign(new Error(res.body.code),{code:res.body.code});
+    return res.body.record;
+  };
+  const make = () => {
+    const store=new SeedInstructorStore({fetchRecord:()=>call('GET'),saveRecord:record=>call('PUT',record),authenticated:()=>true});
+    store.configure({mode:'live'});return store;
+  };
+  const a=make();await a.load();
+  const input=a.current();const row={...input.rows[0],id:'new-department',department:'New department',notes:'New notes'};
+  input.rows.push(row);await a.save(input);
+  const b=make();await b.load();assert.deepEqual(b.current().rows.at(-1),row);
+  const deleteAll=structuredClone(b.current());deleteAll.rows=[];await b.save(deleteAll);
+  await assert.rejects(a.save(a.current()),/SEED_CONFLICT/);
+  const c=make();await c.load();assert.deepEqual(c.current().rows,[]);
+  const addAgain=structuredClone(c.current());addAgain.rows.push(row);await c.save(addAgain);
+  await b.load({refresh:true});assert.deepEqual(b.current().rows,[row]);
 });
 
 test('authenticated API and two live clients persist all fields, survive reload, and reject stale and simultaneous writes', async () => {
@@ -204,5 +241,63 @@ test('both tabs edit and persist values, notes and names; totals update, failed 
     clearSeedInstructors();assert.equal(document.querySelector('#seed-editor').open,false);assert.equal(seedInstructorStore.record,null);
   } finally {
     closeSeedInstructorEditor(); globalThis.document=originalDocument;globalThis.localStorage=originalStorage;setLocale(locale);seedInstructorStore.clear();
+  }
+});
+
+test('UI creates, edits, cancels and deletes departments in both tabs; failed deletions retain the row and can retry', async () => {
+  const originalDocument=globalThis.document,originalStorage=globalThis.localStorage,locale=getLocale();
+  const values=new Map();let fail=false;
+  const {document,Event:DOMEvent}=parseHTML('<html><body><div id="view"></div></body></html>').window;
+  globalThis.document=document;
+  globalThis.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>{if(fail)throw new Error('quota');values.set(key,value);}};
+  enableDialogs(document,DOMEvent);
+  const render=()=>{document.querySelector('#view').innerHTML=renderSeedInstructors();bindSeedInstructors(document);};
+  const fill=(name,value)=>{const field=document.querySelector(`#seed-editor [name="${name}"]`);field.value=String(value);field.dispatchEvent(new DOMEvent('input',{bubbles:true}));};
+  const submit=()=>document.querySelector('[data-seed-form]').dispatchEvent(new DOMEvent('submit',{bubbles:true,cancelable:true}));
+  try {
+    setLocale('vi-VN');configureSeedInstructors({mode:'demo'});render();await seedInstructorStore.load();
+    document.querySelector('[data-seed-new]').click();
+    fill('department','Canceled new row');document.querySelector('[data-seed-cancel]').click();
+    assert.equal(seedInstructorStore.current().rows.length,6);assert.equal(values.has(seedDemoKey),false);
+    document.querySelector('[data-seed-new]').click();
+    assert.match(document.querySelector('#seed-editor-title').textContent,/Thêm bộ phận/);
+    const name='<img src=x onerror=alert(1)>New department';
+    fill('department',name);fill('participants',10);fill('juniorInProgress',0);fill('juniorCompleted',10);fill('intermediateInProgress',0);fill('intermediateCompleted',0);fill('resigned',0);fill('notes','Added notes\nMore notes');
+    submit();await tick();
+    const id=seedInstructorStore.current().rows.at(-1).id;
+    assert.equal(seedInstructorStore.current().rows.length,7);
+    assert.equal(document.querySelector('#seed-panel-bu3 tbody tr:last-child th').textContent,name);
+    assert.equal(document.querySelector('#seed-panel-bu3 tbody img'),null);
+    assert.equal(document.querySelector('#seed-panel-bu3 tfoot td').textContent,'229');
+    document.querySelector('#seed-tab-departments').click();
+    assert.equal(document.querySelector('#seed-panel-departments tbody tr:last-child .seed-notes').textContent,'Added notes\nMore notes');
+    document.querySelector(`#seed-panel-departments [data-seed-edit="${id}"]`).click();fill('participants',11);submit();await tick();
+    assert.equal(document.querySelector('#seed-panel-bu3 tfoot td').textContent,'230');
+    document.querySelector(`#seed-panel-departments [data-seed-delete="${id}"]`).click();
+    assert.match(document.querySelector('#seed-editor-title').textContent,/Xóa bộ phận/);
+    assert.equal(document.querySelector('#seed-editor [data-user-content]').textContent,name);
+    document.querySelector('[data-seed-cancel]').click();assert.equal(seedInstructorStore.current().rows.length,7);
+    document.querySelector(`#seed-panel-departments [data-seed-delete="${id}"]`).click();
+    fail=true;submit();await tick();
+    assert.equal(document.querySelector('#seed-editor').open,true);assert.equal(seedInstructorStore.current().rows.length,7);
+    assert.equal(document.querySelector('[data-seed-error]').hidden,false);
+    fail=false;submit();await tick();assert.equal(seedInstructorStore.current().rows.length,6);
+    assert.equal(document.querySelector(`#seed-panel-bu3 [data-seed-edit="${id}"]`),null);
+    assert.equal(document.querySelector('#seed-panel-bu3 tfoot td').textContent,'219');
+    configureSeedInstructors({mode:'demo'});render();await seedInstructorStore.load();
+    assert.equal(seedInstructorStore.current().rows.some(row=>row.id===id),false);
+    const single=structuredClone(seedInstructorStore.current());single.rows=single.rows.slice(0,1);await seedInstructorStore.save(single);
+    document.querySelector('#seed-panel-departments [data-seed-delete]').click();submit();await tick();
+    assert.deepEqual(seedInstructorStore.current().rows,[]);
+    configureSeedInstructors({mode:'demo'});render();await seedInstructorStore.load();
+    assert.deepEqual(seedInstructorStore.current().rows,[]);
+    assert.equal(document.querySelectorAll('[data-seed-edit]').length,0);
+    assert.equal(document.querySelector('#seed-panel-bu3 tfoot td').textContent,'0');
+    document.querySelector('[data-seed-new]').click();fill('department','First after empty');submit();await tick();
+    assert.equal(seedInstructorStore.current().rows.length,1);
+    assert.equal(seedInstructorStore.current().rows[0].participants,null);
+    assert.equal(document.querySelector('#seed-panel-bu3 tfoot td').textContent,'—');
+  } finally {
+    closeSeedInstructorEditor();globalThis.document=originalDocument;globalThis.localStorage=originalStorage;setLocale(locale);seedInstructorStore.clear();
   }
 });

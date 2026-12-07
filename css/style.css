@@ -39,12 +39,12 @@
 .seed-table .seed-number { text-align:right; font-variant-numeric:tabular-nums }
 .seed-table tfoot > tr > * { background:#f1edfb; font-weight:700; border-top:2px solid #d9cfee }
 .seed-table .seed-notes,.seed-table:has(.seed-notes) thead th:nth-child(8) { min-width:300px; max-width:400px; overflow-wrap:anywhere }
-.seed-actions { display:flex; align-items:center; gap:10px }
+.seed-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
 .seed-feedback,.seed-load-hint { margin:12px 20px; font-size:13px }
 .seed-editor-fields { padding:20px }
 .seed-editor-footer { justify-content:flex-end }
 .seed-editor-notes { grid-column:1 / -1; white-space:pre-line }
-.seed-table [data-seed-edit] { white-space:nowrap }
+.seed-row-actions { display:flex; gap:8px; white-space:nowrap }
 @media(max-width:1199px) { .seed-summary { grid-template-columns:repeat(3,minmax(0,1fr)) } }
 @media(max-width:575px) {
   .seed-summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:12px }
