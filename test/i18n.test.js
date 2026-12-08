@@ -27,7 +27,7 @@ test('switches and persists supported locales; domain keys and values remain sta
   setLocale('vi-VN');
   assert.equal(storage.get(languageStorageKey), 'vi-VN');
   assert.equal(labels.pages.visas, 'Quản lý visa cán bộ');
-  assert.equal(zh.pages.visas, '干部签证管理');
+  assert.equal(zh.pages.visas, '中干签证管理');
   assert.deepEqual(Object.keys(labels.categories), Object.keys(zh.categories));
   assert.equal((await import('../js/i18n.js?rehydrated')).getLocale(), 'vi-VN');
   assert.equal(number(1234.5), '1.234,5');
@@ -36,7 +36,7 @@ test('switches and persists supported locales; domain keys and values remain sta
   assert.equal(translateText('显示 5 项 / 共 12 项任务'), 'Hiển thị 5 / 12 nhiệm vụ');
   assert.equal(resolveLocale('invalid'), 'zh-CN');
   setLocale('zh-CN');
-  assert.equal(labels.pages.visas, '干部签证管理');
+  assert.equal(labels.pages.visas, '中干签证管理');
   assert.equal(number(1234.5), '1,234.5');
 });
 

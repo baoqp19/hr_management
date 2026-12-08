@@ -37,9 +37,9 @@ Công thức: **离职率 = 离职 ÷ (在职 + 离职) × 100%**; mẫu số b�
 
 API `/api/idl-turnover` dùng phiên đăng nhập và cấu hình Firebase hiện có, lưu mỗi tuần riêng tại `/vnhr/idlTurnoverWeeks/week-YYYY-MM-DD`. Lịch sử trả số tổng hợp; chỉ đọc thông tin nhân viên khi mở chi tiết tuần. Không lưu danh sách đang làm: chỉ giữ số lượng theo BU cùng người nghỉ thuộc tuần được nhập. File đọc trong trình duyệt; chỉ gửi các trường đã chọn, không tải toàn bộ file lên server. Thay thế tuần đã nhập cần chọn xác nhận trong xem trước và đúng phiên bản/ETag; dữ liệu các tuần khác được giữ nguyên. Lưu lỗi giữ bản nháp, tải lại lỗi giữ số gần nhất và báo lỗi. Đăng xuất xóa lịch sử, chi tiết và bản nháp khỏi bộ nhớ; yêu cầu đến muộn bị bỏ. Bản live không lưu dữ liệu cá nhân vào LocalStorage; bản demo có kho riêng `vnhr.demo.idl-turnover.v1`. Mục này có nút làm mới riêng và được làm mới khi đăng nhập, mở lại trang hoặc làm mới tổng quan. Phần tuyển dụng IDL vẫn đọc Google Sheets; nguồn nghỉ việc Google Sheets cũ không còn được gọi. Bộ đọc Excel dùng [SheetJS CE 0.20.3](https://docs.sheetjs.com/docs/getting-started/installation/standalone/), đóng gói cục bộ cùng website.
 
-## 干部签证管理
+## 中干签证管理
 
-Mở **干部签证管理 / Quản lý visa cán bộ** để xem mặc định những visa hết hạn từ hôm nay đến 10 ngày tới, gồm hôm nay và ngày thứ 10, theo giờ Việt Nam. Danh sách sắp ngày hết hạn gần nhất lên đầu. Có bộ lọc toàn bộ, đã hết hạn, còn hạn, thiếu ngày hết hạn; tìm theo tên, mã nhân viên, hộ chiếu hoặc bộ phận và phân trang 50 dòng.
+Mở **中干签证管理 / Quản lý visa cán bộ** để xem mặc định những visa hết hạn từ hôm nay đến 10 ngày tới, gồm hôm nay và ngày thứ 10, theo giờ Việt Nam. Danh sách sắp ngày hết hạn gần nhất lên đầu. Có bộ lọc toàn bộ, đã hết hạn, còn hạn, thiếu ngày hết hạn; tìm theo tên, mã nhân viên, hộ chiếu hoặc bộ phận và phân trang 50 dòng.
 
 Bên dưới danh sách có tùy chọn **Hiện/Ẩn dữ liệu Excel**, mặc định thu gọn và ghi nhớ lựa chọn trong trình duyệt. Khi mở, bảng hiển thị toàn bộ hồ sơ đã lưu với đầy đủ các cột từ Excel, gồm các chỉnh sửa đã lưu; có phân trang riêng và nút sửa từng dòng. Bộ lọc visa sắp hết hạn phía trên không giới hạn bảng này.
 
