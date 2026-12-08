@@ -2164,6 +2164,13 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .visa-toolbar h2 { font-size:18px; margin-bottom:8px }
 .visa-search { margin-left:auto; width:min(350px,100%) }
 .visa-source { padding:0 20px; font-size:13px; overflow-wrap:anywhere }
+.visa-source-panel .visa-toolbar { justify-content:space-between }
+.visa-source-panel .visa-toolbar h2 { margin:0 }
+.visa-source-switch { display:flex; align-items:center; gap:10px; margin:0 }
+.visa-source-scroll { max-height:560px }
+.visa-source-table { min-width:2600px }
+.visa-source-table th { position:sticky; top:0; background:#f4f7fb; z-index:1 }
+.visa-source-table .visa-source-notes { min-width:260px; max-width:360px; white-space:pre-wrap; overflow-wrap:anywhere }
 .visa-table { min-width:1100px; margin:0 }
 .visa-table td { vertical-align:middle; padding:14px 16px }
 .visa-table th { padding:14px 16px; white-space:nowrap }

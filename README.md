@@ -41,6 +41,8 @@ API `/api/idl-turnover` dùng phiên đăng nhập và cấu hình Firebase hi�
 
 Mở **干部签证管理 / Quản lý visa cán bộ** để xem mặc định những visa hết hạn từ hôm nay đến 10 ngày tới, gồm hôm nay và ngày thứ 10, theo giờ Việt Nam. Danh sách sắp ngày hết hạn gần nhất lên đầu. Có bộ lọc toàn bộ, đã hết hạn, còn hạn, thiếu ngày hết hạn; tìm theo tên, mã nhân viên, hộ chiếu hoặc bộ phận và phân trang 50 dòng.
 
+Bên dưới danh sách có tùy chọn **Hiện/Ẩn dữ liệu Excel**, mặc định thu gọn và ghi nhớ lựa chọn trong trình duyệt. Khi mở, bảng hiển thị toàn bộ hồ sơ đã lưu với đầy đủ các cột từ Excel, gồm các chỉnh sửa đã lưu; có phân trang riêng và nút sửa từng dòng. Bộ lọc visa sắp hết hạn phía trên không giới hạn bảng này.
+
 Dữ liệu khởi tạo gồm 761 dòng từ file `立铠-义安外干明细表及签证登记.xlsx`, nằm tại `server/visa-seed.js`, không đưa vào bản frontend công khai. Sáu dòng thiếu tên vẫn giữ nguyên; tám ô ngày không hợp lệ được để trống và giữ giá trị gốc trong ghi chú, không tự đoán ngày. Hai dòng thiếu ngày hết hạn được tách vào bộ lọc tương ứng.
 
 Chọn **Thêm visa / Sửa** để chỉnh tất cả các cột gốc, ngày hết hạn và ghi chú. Chọn **Nhập Excel** để chọn file `.xlsx`/`.xls` tối đa 10 MB, chọn trang tính, xem trước rồi xác nhận thay toàn bộ danh sách. Việc nhập giữ số 0 đầu mã nhân viên, đọc được hệ ngày Excel 1900/1904, giữ riêng từng dòng nguồn kể cả cùng người; không tự loại các lần đăng ký visa. **Xuất CSV** xuất toàn bộ danh sách đã lưu, có BOM UTF-8 và chống công thức chèn trong ô. Lưu trên website không sửa ngược file Excel gốc.

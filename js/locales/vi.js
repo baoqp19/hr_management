@@ -348,4 +348,6 @@ export const vi = {
   'Excel读取工具未加载，请刷新页面。': 'Chưa tải được công cụ đọc Excel, vui lòng tải lại trang.', '操作失败，请重试。': 'Thao tác thất bại, vui lòng thử lại.',
   '签证记录已保存': 'Đã lưu hồ sơ visa',
   '签证数据尚未加载，请刷新重试。': 'Chưa tải được dữ liệu visa, hãy tải lại để thử tiếp.',
+  'Excel文件数据': 'Dữ liệu file Excel', '显示Excel数据': 'Hiện dữ liệu Excel', '隐藏Excel数据': 'Ẩn dữ liệu Excel', 'Excel数据表': 'Bảng dữ liệu Excel',
+  '显示全部已保存记录及Excel原有列，不受上方到期筛选影响。': 'Hiển thị toàn bộ hồ sơ đã lưu và các cột từ Excel, gồm cả những cập nhật đã chỉnh sửa.',
 };
