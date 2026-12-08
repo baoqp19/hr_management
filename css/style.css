@@ -2179,10 +2179,11 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .visa-expired { background:#ffebeb; color:#ad2828 }
 .visa-valid { background:#e7f5ed; color:#236541 }
 .visa-pagination { padding:16px 20px; display:flex; justify-content:space-between; gap:10px; align-items:center; border-top:1px solid #e9eef4 }
-.visa-editor { width:min(900px,calc(100vw - 32px)); max-height:90vh; padding:0; border:0; border-radius:16px }
+.visa-editor { width:min(900px,calc(100vw - 32px)); max-height:90vh; max-height:min(90dvh,calc(100dvh - 24px)); padding:0; border:0; border-radius:16px }
 .visa-editor::backdrop { background:#14283d66 }
-.visa-editor-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:20px }
+.visa-editor > form { display:flex; flex-direction:column; min-height:0; max-height:90vh; max-height:min(90dvh,calc(100dvh - 24px)); overflow:hidden }
+.visa-editor-fields { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scroll-padding-block:20px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:20px }
 .visa-editor-fields label { display:flex; flex-direction:column; gap:7px; min-width:0 }
 .visa-full { grid-column:1/-1 }
-.visa-editor .staffing-editor-footer { display:flex; justify-content:flex-end; gap:10px; position:sticky; bottom:0; background:white; padding:16px 20px; border-top:1px solid #e9eef4 }
+.visa-editor .staffing-editor-footer { display:flex; justify-content:flex-end; gap:10px; flex-shrink:0; position:static; background:white; padding:16px 20px; border-top:1px solid #e9eef4 }
 @media(max-width:700px) { .visa-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px } .visa-summary { padding:14px } .visa-editor-fields { grid-template-columns:1fr } .visa-search { margin-left:0; width:100% } .visa-toolbar { align-items:stretch } }
