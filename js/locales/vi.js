@@ -324,7 +324,6 @@ export const vi = {
   '刷新': 'Tải lại', '备注': 'Ghi chú',
   '输入密码以管理干部签证': 'Nhập mật khẩu để quản lý visa cán bộ',
   '10天内到期': 'Hết hạn trong 10 ngày', '已过期': 'Đã hết hạn', '有效签证': 'Visa còn hạn', '缺少到期日': 'Thiếu ngày hết hạn', '全部签证': 'Tất cả visa',
-  '打开本页默认显示今天起10天内到期的签证，含今天及第10天。': 'Mở mục này sẽ hiện visa hết hạn từ hôm nay đến 10 ngày tới, gồm cả hai ngày đầu và cuối.',
   '新增签证': 'Thêm visa', '编辑签证': 'Chỉnh sửa visa', '导入Excel': 'Nhập Excel', '导出CSV': 'Xuất CSV',
   '示例模式：签证记录仅保存在当前浏览器。真实文件数据请登录后查看。': 'Chế độ mẫu: visa chỉ lưu trong trình duyệt này. Đăng nhập bản chính thức để xem dữ liệu từ file đã cung cấp.',
   '签证登记表': 'Danh sách đăng ký visa', '提醒日期范围': 'Khoảng ngày cảnh báo', '搜索签证记录': 'Tìm hồ sơ visa',
