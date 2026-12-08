@@ -56,15 +56,15 @@ function updateSourceTable() {
 }
 export function renderVisas() {
   const rows=visaStore.current().rows,today=visaToday();
-  const end=new Date(Date.parse(today)+10*86400000).toISOString().slice(0,10);
   const busy=visaStore.status!=='ready';
   const cards=['soon','expired','all','missing'].map(status=>`<button class="visa-summary ${filters.status===status?'selected':''}" data-visa-status="${status}" aria-pressed="${filters.status===status}"><span>${t(statusLabels[status])}</span><strong>${!visaStore.loaded?'—':status==='all'?rows.length:rows.filter(row=>visaStatus(row,today)===status).length}</strong></button>`).join('');
-  return `<section data-visas>${heading(t('干部签证管理'),t('打开本页默认显示今天起10天内到期的签证，含今天及第10天。'),`<button class="btn btn-light" data-visa-refresh ${['loading','saving'].includes(visaStore.status)?'disabled':''}>${icon('arrow-clockwise')} ${t('刷新')}</button><button class="btn btn-light" data-visa-export ${!visaStore.loaded?'disabled':''}>${icon('download')} ${t('导出CSV')}</button><button class="btn btn-light" data-visa-import ${busy?'disabled':''}>${icon('file-earmark-excel')} ${t('导入Excel')}</button><button class="btn btn-primary" data-visa-add ${busy?'disabled':''}>${icon('plus-lg')} ${t('新增签证')}</button>`)}
+  return `<section data-visas>${heading(t('干部签证管理'),'',`<button class="btn btn-light" data-visa-refresh ${['loading','saving'].includes(visaStore.status)?'disabled':''}>${icon('arrow-clockwise')} ${t('刷新')}</button><button class="btn btn-light" data-visa-export ${!visaStore.loaded?'disabled':''}>${icon('download')} ${t('导出CSV')}</button><button class="btn btn-light" data-visa-import ${busy?'disabled':''}>${icon('file-earmark-excel')} ${t('导入Excel')}</button><button class="btn btn-primary" data-visa-add ${busy?'disabled':''}>${icon('plus-lg')} ${t('新增签证')}</button>`)}
     ${visaStore.mode==='demo'?`<div class="alert alert-info">${t('示例模式：签证记录仅保存在当前浏览器。真实文件数据请登录后查看。')}</div>`:''}
+    ${visaStore.current().updatedAt?`<p class="text-muted small" data-visa-saved-at>${t('最近保存时间')} <time datetime="${e(visaStore.current().updatedAt)}" data-source-content>${e(new Intl.DateTimeFormat(getLocale(),{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'short',timeStyle:'short'}).format(new Date(visaStore.current().updatedAt)))}</time></p>`:''}
     ${visaStore.error?`<div class="alert alert-danger" role="alert">${e(errorText(visaStore.error))}</div>`:''}
     ${message?`<div class="alert alert-success" role="status">${e(t(message))}</div>`:''}
     <div class="visa-summary-grid">${cards}</div>
-    <div class="panel mt-3"><div class="visa-toolbar"><div><h2>${t('签证登记表')}</h2><p class="text-muted mb-0">${t('提醒日期范围')} <span data-source-content>${today} → ${end}</span></p></div><label class="visa-search"><span class="visually-hidden">${t('搜索签证记录')}</span><input class="form-control" data-visa-search type="search" value="${e(filters.search)}" placeholder="${t('搜索姓名、工号、护照或部门')}"></label><label><span class="visually-hidden">${t('签证状态')}</span><select class="form-select" data-visa-filter>${Object.entries(statusLabels).map(([key,label])=>`<option value="${key}" ${filters.status===key?'selected':''}>${t(label)}</option>`).join('')}</select></label></div>
+    <div class="panel mt-3"><div class="visa-toolbar"><div><h2>${t('签证登记表')}</h2></div><label class="visa-search"><span class="visually-hidden">${t('搜索签证记录')}</span><input class="form-control" data-visa-search type="search" value="${e(filters.search)}" placeholder="${t('搜索姓名、工号、护照或部门')}"></label><label><span class="visually-hidden">${t('签证状态')}</span><select class="form-select" data-visa-filter>${Object.entries(statusLabels).map(([key,label])=>`<option value="${key}" ${filters.status===key?'selected':''}>${t(label)}</option>`).join('')}</select></label></div>
     <div data-visa-results>${tableMarkup()}</div></div>${sourcePanelMarkup()}</section>`;
 }
 function bindTable(root) {
@@ -157,13 +157,16 @@ function syncEditor() {
       if(active.kind==='import'&&(!active.preview||!modal.querySelector('[data-visa-replace]')?.checked))return;
       const record=active.kind==='import'?{...active.record,rows:active.preview.rows,source:active.file.name}:active.deleting?{...active.record,rows:active.record.rows.filter(row=>row.id!==active.rowId)}:active.record;
       active.error='';
-      try{const saved=await visaStore.save(record);if(saved&&draft===active&&epoch===visaStore.epoch){message='签证记录已保存';closeVisaEditor();updateView();}}
+      try{const saved=await visaStore.save(record);if(saved&&draft===active&&epoch===visaStore.epoch){message=active.kind==='import'?'Excel数据已保存':'签证记录已保存';closeVisaEditor();updateView();}}
       catch(error){if(draft===active&&epoch===visaStore.epoch){active.error=errorText(error);syncEditor();}}
     });
   }
   const busy=visaStore.status==='saving'||draft.reading;
   modal.querySelectorAll('input,textarea,select,button').forEach(el=>{el.disabled=Boolean(busy);});
-  modal.querySelector('[type="submit"]').disabled=Boolean(busy||visaStore.status!=='ready'||(draft.kind==='import'&&!draft.preview));
+  const saveButton=modal.querySelector('[type="submit"]');
+  saveButton.disabled=Boolean(busy||visaStore.status!=='ready'||(draft.kind==='import'&&!draft.preview));
+  saveButton.textContent=t(draft.reading?'正在读取Excel…':visaStore.status==='saving'?'正在保存…':draft.kind==='import'?'保存Excel数据':'保存记录');
+  modal.querySelector('form').setAttribute('aria-busy',String(Boolean(busy)));
   const error=modal.querySelector('[data-visa-error]');error.hidden=!draft.error;error.textContent=draft.error;
   localize(modal);
   if(!modal.open){modal.showModal();modal.querySelector('input')?.focus();}

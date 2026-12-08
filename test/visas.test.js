@@ -75,12 +75,12 @@ test('live API bootstraps privately, persists edits across clients and rejects s
   const make=()=>{const s=new VisaStore({fetchRecord:()=>call('GET'),saveRecord:r=>call('PUT',r),authenticated:()=>true,storage:()=>{throw new Error('Live must not use local storage');}});s.configure({mode:'live'});return s;};
   const a=make(),b=make();await Promise.all([a.load(),b.load()]);
   assert.equal(a.current().rows[0].visaExpiry,'2026-12-10');
-  const edit=structuredClone(a.current());edit.rows[0].visaExpiry='2027-03-01';edit.rows[0].notes='Renewed';await a.save(edit);
+  const edit=structuredClone(a.current());edit.rows[0].visaExpiry='2027-03-01';edit.rows[0].notes='Renewed';edit.source='updated.xlsx';await a.save(edit);
   await assert.rejects(b.save(b.current()),/VISA_CONFLICT/);
   await b.load({refresh:true});assert.deepEqual(b.current(),a.current());
   const outcomes=await Promise.allSettled([a.save(a.current()),b.save(b.current())]);
   assert.equal(outcomes.filter(r=>r.status==='fulfilled').length,1);
-  const reload=make();await reload.load();assert.equal(reload.current().rows[0].notes,'Renewed');
+  const reload=make();await reload.load();assert.equal(reload.current().rows[0].notes,'Renewed');assert.equal(reload.current().source,'updated.xlsx');assert.ok(reload.current().updatedAt);
   const empty={...reload.current(),rows:[]};await reload.save(empty);
   const again=make();await again.load();assert.deepEqual(again.current().rows,[]);
 });
@@ -189,5 +189,8 @@ test('Excel import previews a chosen sheet and preserves the current register un
     submit();await tick();assert.equal(visaStore.current().rows[0].id,'original');
     document.querySelector('[data-visa-replace]').checked=true;submit();await tick();assert.equal(document.querySelector('#visa-editor').open,false);
     assert.equal(visaStore.current().rows[0].name,'Imported');assert.equal(visaStore.current().rows[0].employeeId,'00124');assert.match(visaStore.current().rows[0].notes,/2026\/20\/26/);assert.equal(visaStore.current().source,'test.xlsx');
+    const saved=structuredClone(visaStore.current());visaStore.clear();await visaStore.load();
+    assert.deepEqual(visaStore.current(),saved);
+    assert.equal(document.querySelector('[data-visa-saved-at] time').getAttribute('datetime'),saved.updatedAt);
   }finally{resetVisas();Object.assign(globalThis,originals);visaStore.clear();}
 });

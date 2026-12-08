@@ -347,6 +347,7 @@ export const vi = {
   '工作表没有可导入的人员。': 'Trang tính không có hồ sơ để nhập.', '无法读取文件，请选择不超过10 MB的Excel文件。': 'Không đọc được file, hãy chọn file Excel tối đa 10 MB.',
   'Excel读取工具未加载，请刷新页面。': 'Chưa tải được công cụ đọc Excel, vui lòng tải lại trang.', '操作失败，请重试。': 'Thao tác thất bại, vui lòng thử lại.',
   '签证记录已保存': 'Đã lưu hồ sơ visa',
+  '最近保存时间': 'Lưu gần nhất:', '保存Excel数据': 'Lưu dữ liệu Excel', 'Excel数据已保存': 'Đã lưu dữ liệu Excel', '正在读取Excel…': 'Đang đọc Excel…',
   '签证数据尚未加载，请刷新重试。': 'Chưa tải được dữ liệu visa, hãy tải lại để thử tiếp.',
   'Excel文件数据': 'Dữ liệu file Excel', '显示Excel数据': 'Hiện dữ liệu Excel', '隐藏Excel数据': 'Ẩn dữ liệu Excel', 'Excel数据表': 'Bảng dữ liệu Excel',
   '显示全部已保存记录及Excel原有列，不受上方到期筛选影响。': 'Hiển thị toàn bộ hồ sơ đã lưu và các cột từ Excel, gồm cả những cập nhật đã chỉnh sửa.',
