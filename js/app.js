@@ -1,21 +1,23 @@
 import { appConfig } from '../config/app.config.js';
 import { getRuntimeConfig } from './api.js';
 import { SyncController } from './sync.js';
-import { configureTasks, startTaskSync, stopTaskSync, getTasks, taskStats, getStorageError, taskWriteError, importLegacyTasks, legacyTasks } from './task-store.js';
+import { configureTasks, startTaskSync, stopTaskSync, getTasks, getStorageError, taskWriteError, importLegacyTasks, legacyTasks } from './task-store.js';
 import { taskConnectionStrip } from './task-connection.js';
-import { initNavigation, getPage, navigate } from './navigation.js';
+import { initNavigation, getPage } from './navigation.js';
 import { renderDashboard, bindDashboard, updateReportCapture } from './dashboard.js';
 import { mountPageMotion, stopPageMotion } from './page-motion.js';
 import { configureStaffing, clearStaffing, bindStaffing, closeStaffingEditor } from './staffing-ui.js';
 import {relationsSummaryStore} from './relations-summary-store.js';
 import {bindRelationsSummary,resetRelationsSummary} from './relations-summary.js';
 import { resetStaffingMotion } from './staffing-motion.js';
-import { renderTasks, bindTaskFilters, initTaskActions, openTask, exportTasks, setTaskFilters } from './tasks.js';
+import { initTaskActions, openTask, exportTasks } from './tasks.js';
 import { renderDL, mountDLCharts } from './dl-recruitment.js';
 import { renderIDL, mountIDLCharts } from './idl-recruitment.js';
 import { renderBasicModule, renderModules, configureBasicModules, clearBasicModules, bindBasicModule, closeBasicModuleEditor } from './modules.js';
 import { moduleStore } from './module-store.js';
 import { seedInstructorStore } from './seed-instructors-store.js';
+import { visaStore } from './visa-store.js';
+import { renderVisas, bindVisas, enterVisas, resetVisas, closeVisaEditor } from './visas.js';
 import { turnoverImportStore } from './turnover-import-store.js';
 import { bindIDLTurnover, resetIDLTurnover } from './idl-turnover.js';
 import { closeTurnoverDialogs } from './turnover-import-ui.js';
@@ -28,12 +30,6 @@ import { getLocale, setLocale, localize, labels, languageStorageKey, t } from '.
 let runtime;
 let sync;
 let pageEnteredAt;
-function updateTaskCounts() {
-  const stats = taskStats();
-  document.querySelector('#nav-task-count').textContent = stats.total;
-  document.querySelector('#notification-dot').hidden = stats.overdue === 0;
-  document.querySelector('#due-notification').setAttribute('aria-label', `查看 ${stats.overdue} 项逾期任务`);
-}
 function render({ enter = false } = {}) {
   if (!sync) return;
   stopPageMotion();
@@ -41,21 +37,23 @@ function render({ enter = false } = {}) {
   const page = getPage();
   updateReportCapture(page === 'dashboard');
   closeBasicModuleEditor(page);
+  closeVisaEditor(page);
   if (page !== 'idl') { closeStaffingEditor(); resetStaffingMotion(); closeTurnoverDialogs(); }
   const view = document.querySelector('#app-view');
   view.classList.toggle('dashboard-view', page === 'dashboard');
   view.classList.toggle('recruitment-view', ['dl', 'idl'].includes(page));
   view.classList.toggle('motion-view', ['dashboard', 'dl', 'idl'].includes(page));
   if (enter) pageEnteredAt = performance.now();
-  if (['dl', 'idl', 'tasks', 'training', 'relations'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
-    view.innerHTML = loginWall(page === 'tasks' ? 'tasks' : ['training', 'relations'].includes(page) ? 'modules' : 'recruitment'); localize(view); renderPinForm('pin-login'); return;
+  if (['dl', 'idl', 'training', 'relations', 'visas'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
+    view.innerHTML = loginWall(page === 'visas' ? 'visas' : ['training', 'relations'].includes(page) ? 'modules' : 'recruitment'); localize(view); renderPinForm('pin-login'); return;
   }
-  const renders = { dashboard: () => renderDashboard(sync), tasks: renderTasks, dl: () => renderDL(sync), idl: () => renderIDL(sync), training: () => renderBasicModule('training'), relations: () => renderBasicModule('relations'), modules: renderModules, analytics: renderAnalytics };
+  if (page === 'visas' && enter) enterVisas();
+  const renders = { dashboard: () => renderDashboard(sync), dl: () => renderDL(sync), idl: () => renderIDL(sync), training: () => renderBasicModule('training'), relations: () => renderBasicModule('relations'), visas: renderVisas, modules: renderModules, analytics: renderAnalytics };
   view.innerHTML = renders[page]();
   if (page === 'dashboard') {
     bindDashboard(render, sync);
   }
-  if (page === 'tasks') bindTaskFilters();
+  if (page === 'visas') bindVisas();
   if (['training', 'relations'].includes(page)) bindBasicModule(page);
   if (page==='relations') bindRelationsSummary(render);
   if (page === 'dl') { mountDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('dl', render); }
@@ -105,15 +103,16 @@ async function start() {
   document.querySelector('#settings-modal').addEventListener('shown.bs.modal', () => document.querySelector('#pin-settings-login input:not(:disabled)')?.focus());
   try { runtime = await getRuntimeConfig(); }
   catch { runtime = { mode: 'unavailable', accessConfigured: false }; }
-  configureTasks(runtime); updateTaskCounts();
+  configureTasks(runtime);
   configureStaffing(runtime);
   configureBasicModules(runtime);
+  visaStore.configure(runtime); resetVisas();
   turnoverImportStore.configure(runtime);resetIDLTurnover();
   relationsSummaryStore.configure(runtime);resetRelationsSummary();
   sync = new SyncController({ mode: runtime.mode });
   if (runtime.mode === 'unavailable') for (const module of ['dl', 'idl']) { sync.entries[module].status = 'error'; sync.entries[module].error = 'NETWORK'; }
   configureAuth(runtime, () => { render(); localize(document); sync.start(); startTaskSync(); moduleStore.load({refresh:true}); relationsSummaryStore.start(); turnoverImportStore.load({refresh:true}); }, () => {
-    stopTaskSync(); clearStaffing(); clearBasicModules(); resetIDLTurnover();turnoverImportStore.clear(); sync.clear(); relationsSummaryStore.clear();resetRelationsSummary();
+    stopTaskSync(); clearStaffing(); clearBasicModules(); resetVisas();visaStore.clear(); resetIDLTurnover();turnoverImportStore.clear(); sync.clear(); relationsSummaryStore.clear();resetRelationsSummary();
     for (const id of ['task-modal', 'confirm-modal']) window.bootstrap.Modal.getInstance(document.getElementById(id))?.hide();
     document.querySelector('#task-form').reset();
     render(); localize(document);
@@ -125,6 +124,7 @@ async function start() {
   relationsSummaryStore.addEventListener('change',()=>{if(['dashboard','relations'].includes(getPage()))render();});
   relationsSummaryStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
   seedInstructorStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
+  visaStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
   turnoverImportStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
   turnoverImportStore.addEventListener('change',()=>{if(getPage()==='dashboard')render();});
   window.addEventListener('auth-changed', () => {
@@ -148,7 +148,7 @@ async function start() {
   initNavigation(() => render({ enter: true }));
   refreshLanguage();
   if (runtime.mode === 'demo') { sync.start(); moduleStore.load(); relationsSummaryStore.start(); turnoverImportStore.load(); }
-  window.addEventListener('tasks-changed', () => { updateTaskCounts(); render(); localize(document.querySelector('#due-notification')); });
+  window.addEventListener('tasks-changed', () => render());
   window.addEventListener('tasks-status-changed', () => {
     document.querySelectorAll('[data-task-connection]').forEach(element => { element.outerHTML = taskConnectionStrip(); });
     updateTaskControls();
@@ -156,7 +156,6 @@ async function start() {
     localize(document);
   });
   window.addEventListener('tasks-auth-expired', event => signOut(event.detail?.code || 'SESSION_EXPIRED'));
-  document.querySelector('#due-notification').addEventListener('click', () => { setTaskFilters({ status: 'overdue' }); navigate('tasks'); });
   document.addEventListener('click', async event => {
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (action === 'new-task') openTask();

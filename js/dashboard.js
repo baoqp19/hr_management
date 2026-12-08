@@ -72,7 +72,7 @@ export function renderDashboard(sync, {asOf = today()} = {}) {
   report.weeks=[...new Set([...report.weeks,...(relationsSummaryStore.data?.weeks || []).map(row=>row.start)])].sort().reverse();
   const refreshing = ['dl','idl'].some(module=>sync.get(module).status === 'loading') || ['loading','saving'].includes(moduleStore.status);
   const activityStatus = moduleStore.error ? '同步失败' : ['loading','saving'].includes(moduleStore.status) ? '正在加载…' : moduleStore.loaded ? '已加载活动' : '正在加载…';
-  return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button><button class="btn btn-light" data-action="export-all">${icon('download')}${t('导出任务')}</button><button class="btn btn-primary" data-action="new-task">${icon('plus-lg')}${t('新建任务')}</button>`) + renderOverview(report,sync) + renderReportToolbar(report,refreshing) + `
+  return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button>`) + renderOverview(report,sync) + renderReportToolbar(report,refreshing) + `
     <article class="weekly-report" id="weekly-report">
     ${renderCompletedActivities({week:report.start,asOf,reportMode:true})}
     <footer class="weekly-report-footer"><span class="ms-auto">${t('数据状态')} · ${t(activityStatus)}</span></footer></article>`;

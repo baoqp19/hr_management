@@ -116,8 +116,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.ok(document.querySelector('[data-overview="cases"] canvas#overview-business-types'));
     assert.match(document.querySelector('[data-overview="cases"] .relations-pie-legend').textContent,/人事服务266,67%其他133,33%/);
     assert.equal(document.querySelector('[data-overview="cases"]').getAttribute('href'),'#relations');
-    assert.ok(document.querySelector('[data-action="export-all"]'));
-    assert.ok(document.querySelector('[data-action="new-task"]'));
+    assert.equal(document.querySelector('[data-action="export-all"], [data-action="new-task"]'), null);
     assert.ok(document.querySelector('.dashboard-overview + .weekly-report-toolbar + .weekly-report'));
     assert.equal(document.querySelectorAll('[data-report-week]').length,1);
     assert.equal(document.querySelector('[data-completed-week]'),null);

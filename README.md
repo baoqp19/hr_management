@@ -37,6 +37,24 @@ Công thức: **离职率 = 离职 ÷ (在职 + 离职) × 100%**; mẫu số b�
 
 API `/api/idl-turnover` dùng phiên đăng nhập và cấu hình Firebase hiện có, lưu mỗi tuần riêng tại `/vnhr/idlTurnoverWeeks/week-YYYY-MM-DD`. Lịch sử trả số tổng hợp; chỉ đọc thông tin nhân viên khi mở chi tiết tuần. Không lưu danh sách đang làm: chỉ giữ số lượng theo BU cùng người nghỉ thuộc tuần được nhập. File đọc trong trình duyệt; chỉ gửi các trường đã chọn, không tải toàn bộ file lên server. Thay thế tuần đã nhập cần chọn xác nhận trong xem trước và đúng phiên bản/ETag; dữ liệu các tuần khác được giữ nguyên. Lưu lỗi giữ bản nháp, tải lại lỗi giữ số gần nhất và báo lỗi. Đăng xuất xóa lịch sử, chi tiết và bản nháp khỏi bộ nhớ; yêu cầu đến muộn bị bỏ. Bản live không lưu dữ liệu cá nhân vào LocalStorage; bản demo có kho riêng `vnhr.demo.idl-turnover.v1`. Mục này có nút làm mới riêng và được làm mới khi đăng nhập, mở lại trang hoặc làm mới tổng quan. Phần tuyển dụng IDL vẫn đọc Google Sheets; nguồn nghỉ việc Google Sheets cũ không còn được gọi. Bộ đọc Excel dùng [SheetJS CE 0.20.3](https://docs.sheetjs.com/docs/getting-started/installation/standalone/), đóng gói cục bộ cùng website.
 
+## 干部签证管理
+
+Mở **干部签证管理 / Quản lý visa cán bộ** để xem mặc định những visa hết hạn từ hôm nay đến 10 ngày tới, gồm hôm nay và ngày thứ 10, theo giờ Việt Nam. Danh sách sắp ngày hết hạn gần nhất lên đầu. Có bộ lọc toàn bộ, đã hết hạn, còn hạn, thiếu ngày hết hạn; tìm theo tên, mã nhân viên, hộ chiếu hoặc bộ phận và phân trang 50 dòng.
+
+Dữ liệu khởi tạo gồm 761 dòng từ file `立铠-义安外干明细表及签证登记.xlsx`, nằm tại `server/visa-seed.js`, không đưa vào bản frontend công khai. Sáu dòng thiếu tên vẫn giữ nguyên; tám ô ngày không hợp lệ được để trống và giữ giá trị gốc trong ghi chú, không tự đoán ngày. Hai dòng thiếu ngày hết hạn được tách vào bộ lọc tương ứng.
+
+Chọn **Thêm visa / Sửa** để chỉnh tất cả các cột gốc, ngày hết hạn và ghi chú. Chọn **Nhập Excel** để chọn file `.xlsx`/`.xls` tối đa 10 MB, chọn trang tính, xem trước rồi xác nhận thay toàn bộ danh sách. Việc nhập giữ số 0 đầu mã nhân viên, đọc được hệ ngày Excel 1900/1904, giữ riêng từng dòng nguồn kể cả cùng người; không tự loại các lần đăng ký visa. **Xuất CSV** xuất toàn bộ danh sách đã lưu, có BOM UTF-8 và chống công thức chèn trong ô. Lưu trên website không sửa ngược file Excel gốc.
+
+Bản live sử dụng phiên đăng nhập và cấu hình Firebase hiện có, qua `/api/visas`, lưu tại `/vnhr/chineseStaffVisas/registry`. Khi chưa có bản lưu, API trả dữ liệu khởi tạo; lần lưu đầu tạo bản dữ liệu dùng chung. Bản lưu rỗng được giữ nguyên, không khôi phục dữ liệu gốc. Ghi có kiểm tra revision và ETag để tránh ghi đè chỉnh sửa đồng thời. Lỗi lưu giữ bản nháp; xung đột cần đóng form, tải lại rồi mở sửa. Đăng xuất xóa dữ liệu khỏi bộ nhớ và bỏ các phản hồi đến muộn. Mỗi lần mở lại mục này sẽ tải bản dùng chung và đặt lại bộ lọc 10 ngày. Bản demo bắt đầu trống, lưu riêng trong trình duyệt tại `vnhr.demo.visas.v1`.
+
+Để đọc lại file nguồn thành dữ liệu khởi tạo phía máy chủ trước khi triển khai:
+
+```sh
+node scripts/import-visa.mjs "đường-dẫn-file.xlsx"
+```
+
+Lệnh này không ghi Firebase và không ghi đè dữ liệu live đã lưu. Chạy `npm run dev:local` để kiểm tra đầy đủ API bằng cấu hình live; `npm run dev` chỉ chạy bản demo. Cần triển khai bản mã mới để mục này xuất hiện trên website đang dùng.
+
 ## Bật nhiệm vụ realtime
 
 Trong **Đào tạo / 培训管理**, mục **种子教官** có hai tab giữ nguyên tên sheet: **种子教官专案BU3** (tiến độ và bảng theo bộ phận), **部门明细** (chi tiết, gồm ghi chú lý do nghỉ việc). Dữ liệu ban đầu nhập từ `种子教官专案BU3_数据整理.xlsx`, giữ trong `data/seed-instructors.js` để khởi tạo khi chưa có bản đã lưu.

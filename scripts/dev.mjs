@@ -13,6 +13,7 @@ const apiHandlers = withApi ? {
   '/api/staffing': (await import('../api/staffing.js')).default,
   '/api/modules': (await import('../api/modules.js')).default,
   '/api/seed-instructors': (await import('../api/seed-instructors.js')).default,
+  '/api/visas': (await import('../api/visas.js')).default,
   '/api/idl-turnover': (await import('../api/idl-turnover.js')).default,
   '/api/relations-summary': (await import('../api/relations-summary.js')).default,
 } : {};

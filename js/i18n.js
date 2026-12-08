@@ -40,7 +40,7 @@ export function t(message, values = {}) {
 }
 // Legacy export retains the Chinese vocabulary; domain keys never depend on UI language.
 export const zh = {
-  pages: { dashboard: '工作总览', dl: 'DL 招募', idl: 'IDL 招募', training: '培训管理', relations: '员工关系', tasks: '工作任务', modules: '职能模块', analytics: '工作分析' },
+  pages: { dashboard: '工作总览', dl: 'DL 招募', idl: 'IDL 招募', training: '培训管理', relations: '员工关系', visas: '干部签证管理', modules: '职能模块', analytics: '工作分析' },
   categories: { recruitment: '招募管理', training: '培训管理', relations: '员工关系', operations: '人事运营' },
   statuses: { todo: '未开始', inprogress: '进行中', done: '已完成', overdue: '已逾期' },
   priorities: { high: '高', medium: '中', low: '低' },

@@ -40,7 +40,7 @@ export function initNavigation(callback) {
     document.querySelector('#menu-toggle').setAttribute('aria-expanded', String(expanded));
   });
   document.querySelector('#sidebar-scrim').addEventListener('click', closeSidebar);
-  document.querySelectorAll('[data-page="dashboard"], [data-page="dl"], [data-page="idl"]').forEach(link => link.addEventListener('click', event => {
+  document.querySelectorAll('[data-page="dashboard"], [data-page="dl"], [data-page="idl"], [data-page="visas"]').forEach(link => link.addEventListener('click', event => {
     if (event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     if (currentPage === link.dataset.page && (location.hash === `#${currentPage}` || (!location.hash && currentPage === 'dashboard'))) {
       event.preventDefault();
