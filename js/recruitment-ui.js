@@ -1,10 +1,13 @@
-import { labels } from './i18n.js';
+import { labels, t } from './i18n.js';
 import { escapeHtml as e, icon, iconBadge, timeLabel, heading, number, percent, dateLabel, empty } from './utils.js';
 import { filterRecords, sourceSummary } from './recruitment-data.js';
-const filters = { dl: { group: '', from: '', to: '', week: '' }, idl: { group: '', from: '', to: '' } };
+import { idlMonthContext, recruitmentMonthEnd } from './idl-recruitment-data.js';
+const filters = { dl: { group: '', from: '', to: '', week: '' }, idl: { group: '', from: '', to: '', month: '' } };
 export const recruitmentFilters = module => ({ ...filters[module] });
 export function recruitmentContext(module, sync) {
   const state = sync.get(module);
+  const monthly = module === 'idl' && idlMonthContext(state.data, filters.idl);
+  if (monthly) return { state, ...monthly };
   return { state, records: filterRecords(state.data?.records, filters[module]), summary: sourceSummary(filterRecords(state.data?.records, filters[module])) };
 }
 export function syncLabel(module, sync) {
@@ -20,14 +23,23 @@ export function recruitmentHeading(module, sync, {compact = false} = {}) {
 export function filterBar(module, sync) {
   const groups = [...new Set(sync.get(module).data?.records.map(row => row.group) || [])];
   const filter = filters[module];
+  if (module === 'idl') {
+    const context = recruitmentContext(module, sync);
+    const scope = context.cutoff
+      ? `${t('截至 {date}', { date: dateLabel(context.cutoff) })} · ${t(context.cumulative ? '按需求开始日期累计；已入职、待招募为当前值。达成率 = 已入职 ÷ 招募需求。' : '显示该月底前最新的源表快照。')}`
+      : t('全部需求 · 源表当前数据');
+    const undated = context.undated ? `<span role="status">${t('{count} 项需求无有效开始日期，未计入本月累计。', { count: number(context.undated) })}</span>` : '';
+    return `<section class="panel mb-4 idl-month-filter"><div class="filters"><label class="date-filter">${icon('calendar3')} ${t('截至月份')}<input type="month" class="form-control" data-recruit-filter="month" aria-label="截至月份" value="${e(filter.month)}" min="1900-01" max="2100-12"></label><select class="form-select" data-recruit-filter="group" aria-label="业务组别"><option value="">全部组别</option>${groups.filter(group => !sync.get(module).data?.records.some(row => row.group === group && row.isTotal)).map(group => `<option data-source-content value="${e(group)}" ${filter.group === group ? 'selected' : ''}>${e(group)}</option>`).join('')}</select><button class="filter-reset" id="reset-recruit-filters">重置筛选</button></div><p class="idl-month-note">${scope} ${undated}</p></section>`;
+  }
   return `<section class="panel mb-4"><div class="filters"><div class="date-filter"><span>${icon('calendar3')} 日期</span><input type="date" class="form-control" data-recruit-filter="from" aria-label="起始日期" value="${e(filter.from)}"><span>至</span><input type="date" class="form-control" data-recruit-filter="to" aria-label="结束日期" value="${e(filter.to)}"></div><select class="form-select" data-recruit-filter="group" aria-label="业务组别"><option value="">全部组别</option>${groups.map(group => `<option data-source-content value="${e(group)}" ${filter.group === group ? 'selected' : ''}>${e(group)}</option>`).join('')}</select><button class="filter-reset" id="reset-recruit-filters">重置筛选</button></div></section>`;
 }
 export function bindRecruitmentFilters(module, render) {
   document.querySelectorAll('[data-recruit-filter]').forEach(input => input.addEventListener('change', () => {
+    if (input.dataset.recruitFilter === 'month' && input.value && !recruitmentMonthEnd(input.value)) return;
     filters[module][input.dataset.recruitFilter] = input.value;
     render();
   }));
-  document.querySelector('#reset-recruit-filters')?.addEventListener('click', () => { filters[module] = { group: '', from: '', to: '', ...(module === 'dl' ? { week: '' } : {}) }; render(); });
+  document.querySelector('#reset-recruit-filters')?.addEventListener('click', () => { filters[module] = { group: '', from: '', to: '', ...(module === 'dl' ? { week: '' } : { month: '' }) }; render(); });
 }
 export function chartPanel(id, title, subtitle, legend = '') {
   const symbol = id.endsWith('daily') ? 'graph-up-arrow' : id.endsWith('weekly') ? 'calendar-week' : 'bar-chart-line';

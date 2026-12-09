@@ -12,7 +12,7 @@ import {bindRelationsSummary,resetRelationsSummary} from './relations-summary.js
 import { resetStaffingMotion } from './staffing-motion.js';
 import { initTaskActions, openTask, exportTasks } from './tasks.js';
 import { renderDL, mountDLCharts } from './dl-recruitment.js';
-import { renderIDL, mountIDLCharts } from './idl-recruitment.js';
+import { renderIDL, mountIDLCharts, bindIDLRecruitment, closeIDLPositions } from './idl-recruitment.js';
 import { renderBasicModule, renderModules, configureBasicModules, clearBasicModules, bindBasicModule, closeBasicModuleEditor } from './modules.js';
 import { moduleStore } from './module-store.js';
 import { seedInstructorStore } from './seed-instructors-store.js';
@@ -35,6 +35,7 @@ function render({ enter = false } = {}) {
   stopPageMotion();
   destroyCharts();
   const page = getPage();
+  if (page !== 'idl' || (runtime.mode === 'live' && !isSignedIn())) closeIDLPositions();
   updateReportCapture(page === 'dashboard');
   closeBasicModuleEditor(page);
   closeVisaEditor(page);
@@ -57,7 +58,7 @@ function render({ enter = false } = {}) {
   if (['training', 'relations'].includes(page)) bindBasicModule(page);
   if (page==='relations') bindRelationsSummary(render);
   if (page === 'dl') { mountDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('dl', render); }
-  if (page === 'idl') { mountIDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('idl', render); bindStaffing(); bindIDLTurnover(); }
+  if (page === 'idl') { mountIDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('idl', render); bindIDLRecruitment(sync); bindStaffing(); bindIDLTurnover(); }
   if (page === 'analytics') mountAnalyticsCharts();
   if (['dashboard', 'dl', 'idl'].includes(page)) mountPageMotion(pageEnteredAt);
   localize(view);

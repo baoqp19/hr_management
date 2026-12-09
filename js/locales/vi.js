@@ -1,5 +1,14 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '截至月份':'Tính đến tháng', '截至 {date}':'Tính đến {date}',
+  '全部需求 · 源表当前数据':'Tất cả yêu cầu · Số liệu hiện tại',
+  '按需求开始日期累计':'Cộng dồn theo ngày mở yêu cầu',
+  '按需求开始日期累计；已入职、待招募为当前值。达成率 = 已入职 ÷ 招募需求。':'Cộng dồn theo ngày mở yêu cầu; đã nhận việc và còn cần tuyển dùng số hiện tại. Tỷ lệ đạt = Đã nhận việc ÷ Nhu cầu tuyển.',
+  '显示该月底前最新的源表快照。':'Hiển thị số liệu nguồn mới nhất đến cuối tháng đã chọn.',
+  '{count} 项需求无有效开始日期，未计入本月累计。':'Có {count} yêu cầu thiếu ngày bắt đầu hợp lệ, chưa được tính vào số cộng dồn.',
+  '已入职、待招募为当前值':'Đã nhận việc và còn cần tuyển dùng số hiện tại',
+  '点击查看在招岗位':'Bấm để xem các vị trí đang tuyển',
+  '查看待招募岗位':'Xem các vị trí còn cần tuyển', '待招募岗位':'Các vị trí còn cần tuyển',
   '导入周数据':'Nhập dữ liệu tuần', '在职截止日期':'Ngày chốt tại chức', '离职周数据加载失败，请重试。':'Chưa tải được dữ liệu nghỉ việc theo tuần. Hãy thử lại.',
   '查看 {group} 离职人员':'Xem người nghỉ việc {group}', '在职人员文件':'File người đang làm', '离职人员文件':'File người đã nghỉ',
   '选择文件':'Chọn file', '工作表':'Sheet', '标题行':'Dòng tiêu đề', '工号':'Mã nhân viên', '姓名':'Họ tên', '主管':'Chủ quản', '职级':'Cấp bậc', '离职原因':'Lý do nghỉ việc', '离职日期':'Ngày nghỉ việc',

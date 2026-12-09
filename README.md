@@ -170,7 +170,11 @@ Bảng DL phẳng cũ vẫn được nhận diện và xử lý theo quy tắc b
 
 ### Định dạng IDL chi tiết theo HR.xlsx
 
-IDL tự nhận cấu trúc chi tiết có cột `招募需求`: BU, 部门, 课别, 岗位, 职级, 招募需求, 流程中, 已入职, 待招募, 招募达成率, 增补单号, 开始日期. Nhãn ô gộp được nối tiếp trong cùng BU/bộ phận; không điền số cho ô chỉ số trống. Dòng `小计` gắn với BU phía trên; `合计` là tổng nguồn. KPI dùng tổng nguồn, biểu đồ BU dùng các dòng cộng theo BU, bảng giữ nguyên chi tiết và dòng tổng; không cộng lặp hay tính lại tỷ lệ. `已入职` là **đã nhận việc**, không phải số đang tại chức. Ngày bắt đầu của yêu cầu không được coi là ngày snapshot mới nhất; bộ lọc ngày áp dụng theo ngày bắt đầu, không tự tổng hợp những dòng chi tiết được lọc.
+IDL tự nhận cấu trúc chi tiết có cột `招募需求`: BU, 部门, 课别, 岗位, 职级, 招募需求, 流程中, 已入职, 待招募, 招募达成率, 增补单号, 开始日期. Nhãn ô gộp được nối tiếp trong cùng BU/bộ phận; không điền số cho ô chỉ số trống. Dòng `小计` gắn với BU phía trên; `合计` là tổng nguồn. Khi chưa chọn tháng, KPI dùng tổng nguồn và biểu đồ BU dùng các dòng cộng theo BU, giữ nguyên tỷ lệ nguồn. `已入职` là **đã nhận việc**, không phải số đang tại chức.
+
+Bộ chọn **截至月份** cộng dồn các yêu cầu có `开始日期` hợp lệ đến hết tháng được chọn, kể cả yêu cầu từ các năm trước; bộ lọc BU áp dụng cùng phạm vi. Chỉ cộng các dòng chi tiết, loại dòng tổng/cộng BU để không đếm lặp; chỉ số thiếu giữ `—`, số 0 giữ nguyên. Tỷ lệ cộng dồn = tổng đã nhận việc / tổng nhu cầu; nhu cầu bằng 0 thì tỷ lệ là `—`. **Số đã nhận việc/còn tuyển dùng giá trị hiện tại của các yêu cầu**, không phải trạng thái lịch sử tại cuối tháng. Yêu cầu thiếu hoặc sai ngày bắt đầu không nằm trong số cộng dồn và có thông báo số lượng. Đặt lại bộ lọc để trở về tổng nguồn hiện tại.
+
+Bấm ô **待招募** mở hộp chi tiết các yêu cầu còn tuyển trong đúng phạm vi tháng/BU đang chọn, gồm BU, bộ phận, tên vị trí, cấp bậc và số còn tuyển. Danh sách cập nhật theo đồng bộ, đóng bằng nút đóng hoặc Esc; rời trang hoặc đăng xuất xóa hộp chi tiết. Khung **在招岗位** riêng đã được bỏ.
 
 File Excel cục bộ dùng để đối chiếu định dạng. Đồng bộ thật vẫn đọc tab IDL trong Google Sheets theo cấu hình hiện tại; khi tab đó dùng định dạng chi tiết này, API và giao diện tự nhận diện. Nguồn DL và định dạng IDL bảng phẳng cũ vẫn được hỗ trợ.
 

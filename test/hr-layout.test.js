@@ -5,7 +5,8 @@ import { mapSheet } from '../server/data-mapper.js';
 import { getSheetConfig } from '../config/sheets.config.js';
 import { sourceSummary, groupSnapshots, filterRecords } from '../js/recruitment-data.js';
 import { validateResponse } from '../js/api.js';
-import { renderIDL, mountIDLCharts } from '../js/idl-recruitment.js';
+import { renderIDL, mountIDLCharts, renderIDLPositions, bindIDLRecruitment, closeIDLPositions } from '../js/idl-recruitment.js';
+import { bindRecruitmentFilters } from '../js/recruitment-ui.js';
 import { destroyCharts } from '../js/charts.js';
 import { setLocale, localize } from '../js/i18n.js';
 
@@ -118,28 +119,101 @@ test('IDL open positions use only named detail requests with explicit remaining 
   ];
   const render = records => {
     const sync={mode:'live',interval:60000,get:()=>({status:'success', data:{...mapped,records}})};
-    return parseHTML(`<html><body>${renderIDL(sync)}</body></html>`).document.querySelector('.idl-open-positions');
+    const page=parseHTML(`<html><body>${renderIDL(sync)}</body></html>`).document;
+    assert.equal(page.querySelector('.idl-open-positions'),null);
+    assert.ok(page.querySelector('[data-idl-open-positions]'));
+    return parseHTML(`<html><body>${renderIDLPositions(records)}</body></html>`).document.body;
   };
   const panel=render(records);
-  assert.equal(panel.querySelectorAll('.idl-open-position').length,2);
+  assert.equal(panel.querySelectorAll('tbody tr').length,2);
   assert.equal(panel.querySelectorAll('img').length,0);
   assert.match(panel.textContent, /<img src=x onerror=alert\(1\)>/);
   assert.match(panel.textContent, /Specialist/);
-  assert.equal(panel.querySelector('.idl-open-position-count strong').textContent,'1');
-  assert.equal(render(filterRecords(records,{group:'BU3'})).querySelectorAll('.idl-open-position').length,1);
+  assert.equal(panel.querySelector('tbody tr td:last-child').textContent,'1');
+  assert.equal(render(filterRecords(records,{group:'BU3'})).querySelectorAll('tbody tr').length,1);
   const dateFiltered=render(filterRecords(records,{from:'2026-07-01',to:'2026-07-31'}));
   assert.match(dateFiltered.textContent,/Specialist/);
   assert.doesNotMatch(dateFiltered.textContent,/REQ-2/);
   const emptyPanel=render([closed,{...otherBU,pending:0}]);
-  assert.equal(emptyPanel.querySelectorAll('.idl-open-position').length,0);
+  assert.equal(emptyPanel.querySelectorAll('tbody tr').length,0);
   assert.ok(emptyPanel.querySelector('.empty-state'));
   setLocale('vi-VN');
   try {
     localize(panel);
-    assert.match(panel.textContent,/Vị trí đang tuyển/);
+    assert.match(panel.textContent,/Bộ phận/);
+    assert.match(panel.textContent,/Vị trí/);
+    assert.match(panel.textContent,/Cấp bậc/);
     assert.match(panel.textContent,/Còn cần tuyển/);
     assert.match(panel.textContent,/2 yêu cầu đang tuyển/);
   } finally { setLocale('zh-CN'); }
+});
+
+test('IDL month, group and reset share KPI/chart/drilldown data; dialog refreshes and clears on leaving', () => {
+  const original = { document:globalThis.document, window:globalThis.window };
+  const mapped = mapSheet(values, config);
+  const sync = {mode:'live',interval:60000,get:()=>({status:'success',data:mapped})};
+  const charts = new Map();
+  globalThis.document = parseHTML('<html><body><div id="view"></div></body></html>').document;
+  globalThis.window = {dispatchEvent(){},Chart:class {
+    static defaults={font:{}};
+    constructor(canvas,config){charts.set(canvas.id,config);}
+    destroy(){}
+  }};
+  const create = document.createElement.bind(document);
+  document.createElement = name => {
+    const element = create(name);
+    if(name==='dialog') {
+      element.showModal=()=>{element.open=true;};
+      element.close=()=>{element.open=false;};
+    }
+    return element;
+  };
+  const render = () => {
+    document.querySelector('#view').innerHTML=renderIDL(sync);
+    bindRecruitmentFilters('idl',render);bindIDLRecruitment(sync);mountIDLCharts(sync);
+  };
+  const change = (key,value) => {
+    const field=document.querySelector(`[data-recruit-filter="${key}"]`);
+    if(field.tagName==='SELECT')Object.defineProperty(field,'value',{configurable:true,value});
+    else field.value=value;
+    field.dispatchEvent(new document.defaultView.Event('change'));
+  };
+  try {
+    render();
+    assert.equal(document.querySelector('input[type="date"]'),null);
+    assert.equal(document.querySelectorAll('.idl-summary-grid .kpi-card').length,5);
+    change('month','2026-06');
+    assert.deepEqual(charts.get('idl-headcount').data.datasets[0].data,[10]);
+    assert.deepEqual(charts.get('idl-headcount').data.datasets[1].data,[8]);
+    assert.match(document.querySelector('.idl-month-note').textContent,/2026\/06\/30/);
+    document.querySelector('[data-idl-open-positions]').click();
+    const dialog=document.querySelector('#idl-positions-dialog');
+    assert.equal(dialog.open,true);
+    assert.equal(dialog.querySelectorAll('tbody tr').length,1);
+    assert.match(dialog.textContent,/Engineer/);
+    assert.doesNotMatch(dialog.textContent,/Specialist/);
+    assert.deepEqual([...dialog.querySelectorAll('thead th')].map(cell=>cell.textContent),['BU','部门','岗位','职级','待招募']);
+    // Automatic refresh updates the open dialog, rather than retaining stale rows.
+    mapped.records[1].pending=0;render();
+    assert.equal(dialog.open,true);assert.equal(dialog.querySelectorAll('tbody tr').length,0);
+    mapped.records[1].pending=1;
+    change('month','2026-07');change('group','BU3');
+    assert.deepEqual(charts.get('idl-headcount').data.datasets[0].data,[4]);
+    assert.match(dialog.textContent,/Specialist/);assert.doesNotMatch(dialog.textContent,/Engineer/);
+    document.querySelector('[data-idl-positions-close]').click();assert.equal(dialog.open,false);
+    document.querySelector('[data-idl-open-positions]').click();assert.equal(dialog.open,true);
+    setLocale('vi-VN');render();localize(document);
+    assert.match(dialog.textContent,/Các vị trí còn cần tuyển/);
+    assert.match(document.querySelector('.idl-month-note').textContent,/Cộng dồn/);
+    document.querySelector('#reset-recruit-filters').click();
+    assert.equal(document.querySelector('[data-recruit-filter="month"]').value,'');
+    assert.deepEqual(charts.get('idl-headcount').data.datasets[0].data,[10,4]);
+    closeIDLPositions();assert.equal(document.querySelector('#idl-positions-dialog'),null);
+  } finally {
+    document.querySelector('#reset-recruit-filters')?.click();closeIDLPositions();
+    setLocale('zh-CN');destroyCharts();
+    for(const key of ['document','window']) if(original[key]===undefined)delete globalThis[key];else globalThis[key]=original[key];
+  }
 });
 
 test('detail API data and bilingual IDL summary remain available without the detail panel', () => {
