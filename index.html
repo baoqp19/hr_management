@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2454F5">
+  <meta name="theme-color" content="#6374AC">
   <meta name="description" content="VN-HR工作台 — 人力资源团队工作、招聘与协作管理平台">
   <title>工作总览 · VN-HR工作台</title>
   <link rel="icon" href="assets/images/mascot-original.png" type="image/png">
@@ -20,28 +20,25 @@
 </head>
 <body>
   <a href="#main-content" class="skip-link">跳转至主要内容</a>
-  <button class="sidebar-scrim" id="sidebar-scrim" aria-label="关闭导航"></button>
-  <aside class="sidebar" id="sidebar" aria-label="主导航">
+  <header class="sidebar" id="sidebar" aria-label="主导航">
     <a class="brand" href="#dashboard"><img src="assets/images/mascot-original.png" width="56" height="56" alt=""><span>VN-HR<span class="brand-cn">工作台</span><small>HUMAN RESOURCES</small></span></a>
-    <div class="nav-caption">工作空间</div>
-    <nav id="navigation">
+    <nav id="navigation" aria-label="工作空间">
       <a class="nav-item" href="#dashboard" data-page="dashboard"><i class="bi bi-house-door-fill"></i><span>工作总览</span></a>
-      <button class="nav-item recruitment-toggle" id="recruitment-toggle" aria-expanded="true" aria-controls="recruitment-nav"><i class="bi bi-person-plus"></i><span>招募管理</span><i class="bi bi-chevron-down nav-chevron"></i></button>
-      <div class="sub-nav" id="recruitment-nav"><a href="#dl" data-page="dl"><span class="sub-line"></span>DL 招募<span class="nav-tag">DL</span></a><a href="#idl" data-page="idl"><span class="sub-line"></span>IDL 招募<span class="nav-tag">IDL</span></a></div>
+      <a class="nav-item" href="#dl" data-page="dl"><i class="bi bi-person-plus"></i><span>DL 招募</span></a>
+      <a class="nav-item" href="#idl" data-page="idl"><i class="bi bi-person-badge"></i><span>IDL 招募</span></a>
       <a class="nav-item" href="#training" data-page="training"><i class="bi bi-mortarboard"></i><span>培训管理</span></a>
       <a class="nav-item" href="#relations" data-page="relations"><i class="bi bi-people"></i><span>员工关系</span></a>
       <a class="nav-item" href="#visas" data-page="visas"><i class="bi bi-passport"></i><span>中干签证管理</span></a>
       <div data-management-nav hidden>
-        <div class="nav-caption secondary-caption">管理与洞察</div>
         <a class="nav-item" href="#modules" data-page="modules"><i class="bi bi-boxes"></i><span>职能模块</span></a>
         <a class="nav-item" href="#analytics" data-page="analytics"><i class="bi bi-bar-chart-line"></i><span>工作分析</span></a>
       </div>
     </nav>
-    <div class="sidebar-bottom"><button class="nav-item" data-action="settings"><i class="bi bi-sliders2"></i><span>工作台设置</span></button><div class="profile"><span class="avatar">HR</span><div><strong id="profile-name">人力资源团队</strong><small id="profile-role">示例工作区</small></div><button class="icon-button light" data-action="settings" aria-label="账户与设置"><i class="bi bi-three-dots"></i></button></div></div>
-  </aside>
+    <div class="sidebar-bottom"><button class="nav-item navigation-settings" data-action="settings" aria-label="工作台设置" title="工作台设置"><i class="bi bi-sliders2"></i></button><div class="profile"><span class="avatar">HR</span><div><strong id="profile-name">人力资源团队</strong><small id="profile-role">示例工作区</small></div><button class="icon-button light" data-action="settings" aria-label="账户与设置"><i class="bi bi-three-dots"></i></button></div></div>
+  </header>
   <div class="app-shell">
     <header class="topbar">
-      <div class="header-left"><button class="icon-button menu-toggle" id="menu-toggle" aria-label="展开导航" aria-expanded="false"><i class="bi bi-list"></i></button><div class="breadcrumb-label">工作空间 <span>/</span> <strong id="breadcrumb-title">工作总览</strong></div></div>
+      <div class="header-left"><div class="breadcrumb-label">工作空间 <span>/</span> <strong id="breadcrumb-title">工作总览</strong></div></div>
       <div class="header-right"><time id="header-date"></time><label data-no-translate class="language-switcher" for="language-select"><i class="bi bi-translate" aria-hidden="true"></i><span class="visually-hidden">语言 / Ngôn ngữ</span><select class="form-select" id="language-select" aria-label="语言 / Ngôn ngữ" data-no-translate><option value="zh-CN">简体中文</option><option value="vi-VN">Tiếng Việt</option></select></label><span class="header-divider"></span><button class="icon-button" data-action="settings" aria-label="帮助与数据连接"><i class="bi bi-question-circle"></i></button><button class="btn btn-light btn-sm account-button" id="account-action" data-action="account" aria-label="登录" hidden><i class="bi bi-person-circle" aria-hidden="true"></i><span>登录</span></button></div>
     </header>
     <main id="main-content" tabindex="-1"><div id="app-view"><div class="empty-state">正在加载工作台…</div></div></main>
