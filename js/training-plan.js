@@ -25,7 +25,7 @@ export function renderTrainingPlan() {
     let months='';
     for(let month=1;month<=12;month++) {
       if(month===row.startMonth) {
-        months+=`<td colspan="${row.endMonth-row.startMonth+1}" class="training-gantt-span"><button type="button" class="training-gantt-bar" style="--gantt-color:${organizerColor(row.organizer)}" data-training-edit="${e(row.id)}" aria-label="${e(t('编辑 {title}',{title:row.title}))}" title="${e(`${row.title} · ${period(row)}${row.notes?' · '+row.notes:''}`)}" ${writable?'':'disabled'}><span>${period(row)}</span></button></td>`;
+        months+=`<td colspan="${row.endMonth-row.startMonth+1}" class="training-gantt-span"><button type="button" class="training-gantt-bar" style="--gantt-color:${organizerColor(row.organizer)}" data-training-edit="${e(row.id)}" aria-label="${e(t('编辑 {title}',{title:row.title}))}" title="${e(`${row.title} · ${period(row)}${row.notes?' · '+row.notes:''}`)}" ${writable?'':'disabled'}><span data-source-content>${e(row.title)}</span></button></td>`;
         month=row.endMonth;
       } else months+='<td class="training-gantt-empty" aria-hidden="true"></td>';
     }

@@ -73,7 +73,7 @@
 }
 
 /* Annual training planning is independent of completed training activities. */
-.training-year-plan { margin-bottom:24px }
+.training-year-plan { margin:24px 0 }
 .training-year-plan > .panel-head { padding:20px 22px; flex-wrap:wrap; align-items:center }
 .training-plan-actions { display:flex; flex-wrap:wrap; gap:8px }
 .training-plan-summary { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; padding:16px 22px; border-top:1px solid var(--border); color:var(--muted); font-size:15px }
@@ -97,9 +97,9 @@
 .table.training-gantt .training-gantt-name { position:sticky; left:44px; z-index:1; background:var(--surface); text-align:left; padding:14px; font-size:16px; font-weight:600; overflow-wrap:anywhere; box-shadow:1px 0 var(--border) }
 .training-gantt-name small { display:block; margin-top:6px; font-size:13px; color:var(--muted); font-weight:400 }
 .table.training-gantt .training-gantt-span { padding:8px 4px; background-image:linear-gradient(180deg,#f8fbf9,#fff) }
-.training-gantt-bar { display:flex; align-items:center; justify-content:center; width:100%; min-height:34px; padding:5px 2px; border:0; border-radius:7px; background:var(--gantt-color); color:#172c26; font:600 14px var(--font-family); cursor:pointer; box-shadow:0 2px 5px rgb(20 55 35 / 12%); transition:filter .15s }
+.training-gantt-bar { display:flex; align-items:center; justify-content:center; width:100%; min-height:40px; padding:6px 3px; border:0; border-radius:7px; background:var(--gantt-color); color:#172c26; font:600 14px var(--font-family); cursor:pointer; box-shadow:0 2px 5px rgb(20 55 35 / 12%); transition:filter .15s }
 .training-gantt-bar:hover { filter:brightness(.93) }
-.training-gantt-bar span { background:rgb(255 255 255 / 90%); padding:1px 3px; border-radius:4px; white-space:nowrap }
+.training-gantt-bar span { min-width:0; max-width:100%; background:rgb(255 255 255 / 90%); padding:2px 4px; border-radius:4px; white-space:normal; overflow-wrap:anywhere; line-height:1.45 }
 .training-gantt-bar:disabled { cursor:default; opacity:.65 }
 .training-plan-editor { width:min(720px,calc(100vw - 32px)) }
 .training-plan-editor > form { display:flex; flex-direction:column; max-height:calc(100dvh - 42px); min-height:0 }

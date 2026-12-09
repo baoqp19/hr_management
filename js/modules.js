@@ -38,11 +38,11 @@ export function renderBasicModule(type) {
     { label: '待开展 / 进行中', value: rows.length - done, icon: 'clock-history', color: 'orange' },
     { label: '已完成', value: done, icon: 'check2-circle', color: 'green' },
   ].map(data => kpi({ ...data, value:moduleStore.loaded ? data.value : '—', unit: '项', meta: t('当前计划') })).join('')}</div>
-    ${training ? renderTrainingPlan() + renderSeedInstructors() : ''}
+    ${training ? renderSeedInstructors() : ''}
     <section class="panel"><div class="panel-head"><h2>${t(training ? '培训计划清单' : '员工关系工作清单')}</h2><span class="tag blue">${t(moduleStore.mode === 'demo' ? '示例工作区' : '共享团队工作区')}</span></div>
     <div class="table-responsive mt-3"><table class="table basic-module-table"><caption class="visually-hidden">${t(training ? '培训计划清单' : '员工关系工作清单')}</caption>
     <thead><tr>${[training ? '培训项目' : '工作事项', '类别', '责任人', ...(training ? ['计划人数', '完成日期'] : ['计划日期']), '状态', '活动照片', '操作'].map(label => `<th scope="col">${t(label)}</th>`).join('')}</tr></thead>
-    <tbody>${rows.length ? rows.map(row => moduleRow(row, training, writable)).join('') : `<tr><td colspan="${training ? 8 : 7}" class="text-center py-5 text-secondary">${t(busy ? '正在加载…' : '暂无数据')}</td></tr>`}</tbody></table></div></section></div>`;
+    <tbody>${rows.length ? rows.map(row => moduleRow(row, training, writable)).join('') : `<tr><td colspan="${training ? 8 : 7}" class="text-center py-5 text-secondary">${t(busy ? '正在加载…' : '暂无数据')}</td></tr>`}</tbody></table></div></section>${training ? renderTrainingPlan() : ''}</div>`;
 }
 
 function modulePhotoCell(row, writable) {

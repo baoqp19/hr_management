@@ -2,6 +2,7 @@ import { createModuleHandler } from './module-handler.js';
 import { createSeedInstructorHandler } from './seed-instructors-handler.js';
 import { createTrainingPlanHandler } from './training-plan-handler.js';
 
+
 // Keep the public URLs stable while bundling training APIs into one Function.
 export function createTrainingRouter(handlers = {
   modules: createModuleHandler(),
@@ -19,3 +20,4 @@ export function createTrainingRouter(handlers = {
     return res.status(404).json({code:'NOT_FOUND'});
   };
 }
+
