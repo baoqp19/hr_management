@@ -124,7 +124,7 @@ export async function downloadReportImage(source,{
     const width=1600;
     const height=Math.ceil(Math.max(job.stage.scrollHeight,job.stage.getBoundingClientRect().height));
     const blob=await renderImage(job.stage,{
-      ...reportImageSize(width,height),backgroundColor:'#e5e8f2',fontEmbedCSS,skipAutoScale:true,
+      ...reportImageSize(width,height),backgroundColor:'#f4f7fd',fontEmbedCSS,skipAutoScale:true,
       style:{position:'relative',left:'0',top:'0',margin:'0',transform:'none',zIndex:'0'},
     });
     if (!active()) return false;
