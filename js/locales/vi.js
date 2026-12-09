@@ -1,5 +1,6 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '筛选':'Bộ lọc', '数据说明':'Thông tin dữ liệu',
   '2027年培训规划':'Kế hoạch đào tạo năm 2027', '甘特图':'Biểu đồ Gantt',
   '甘特图 · 点击色条可编辑培训安排':'Biểu đồ Gantt · Bấm vào thanh màu để sửa lịch đào tạo',
   '举办方':'Đơn vị tổ chức', '开始月份':'Tháng bắt đầu', '结束月份':'Tháng kết thúc',
