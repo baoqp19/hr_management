@@ -2,7 +2,7 @@ import { getLocale, t } from './i18n.js';
 const charts = new Map();
 export const fontFamily = '"Microsoft YaHei","微软雅黑","Segoe UI","PingFang SC",sans-serif';
 // Keep chart and canvas colors aligned with the brand tokens in css/style.css.
-export const colors = { blue: '#6374ac', purple: '#807ca5', coral: '#b8acc4', coralText: '#6f617e', orange: '#b8acc4', green: '#55796f', red: '#9d6174', grey: '#e8edf6', text: '#414b62', muted: '#6b758a', grid: '#f2f5fb' };
+export const colors = { blue: '#4c67b3', purple: '#7855ab', coral: '#b18aa6', coralText: '#825674', orange: '#b18aa6', green: '#297d69', red: '#9d6174', grey: '#cdd8ee', text: '#2d3c56', muted: '#566581', grid: '#e6ecf7' };
 export function destroyCharts() { charts.forEach(chart => chart.destroy()); charts.clear(); }
 export function chart(id, type, labels, datasets, options = {}) {
   const canvas = document.getElementById(id);

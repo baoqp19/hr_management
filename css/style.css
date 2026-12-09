@@ -4,35 +4,35 @@
   --bs-body-font-family:var(--font-family);
   --bs-body-font-size:18px;
   /* Soft periwinkle, misty lavender and white from the reference. */
-  --navy:#343e58;
-  --navy-light:#515d78;
-  --blue:#6374ac;
-  --blue-hover:#506196;
-  --blue-soft:#f6f8ff;
-  --purple:#807ca5;
-  --purple-hover:#6e698f;
-  --purple-soft:#f8f7fc;
-  --coral:#b8acc4;
-  --coral-soft:#fcf9f4;
+  --navy:#283750;
+  --navy-light:#425577;
+  --blue:#4c67b3;
+  --blue-hover:#3c5598;
+  --blue-soft:#e5ecfc;
+  --purple:#7855ab;
+  --purple-hover:#62418f;
+  --purple-soft:#eee7fa;
+  --coral:#b18aa6;
+  --coral-soft:#f8eedb;
   --background:#f4f7fd;
   --surface:#ffffff;
-  --text:#414b62;
-  --muted:#6b758a;
-  --border:#e8edf6;
-  --green:#55796f;
+  --text:#2d3c56;
+  --muted:#566581;
+  --border:#cdd8ee;
+  --green:#297d69;
   --orange:#806a4d;
   --red:#9d6174;
-  --card-shadow:0 4px 18px rgb(75 85 120 / 4%);
-  --bs-primary:#6374ac;
-  --bs-primary-rgb:99,116,172;
+  --card-shadow:0 5px 20px rgb(60 85 145 / 8%);
+  --bs-primary:#4c67b3;
+  --bs-primary-rgb:76,103,179;
   --bs-link-color:var(--blue);
-  --bs-link-color-rgb:99,116,172;
+  --bs-link-color-rgb:76,103,179;
   --bs-link-hover-color:var(--blue-hover);
-  --bs-link-hover-color-rgb:80,97,150;
+  --bs-link-hover-color-rgb:60,85,152;
   --bs-body-color:var(--text);
   --bs-body-bg:var(--background);
   --bs-border-color:var(--border);
-  --bs-focus-ring-color:rgb(99 116 172 / 22%);
+  --bs-focus-ring-color:rgb(76 103 179 / 22%);
 }
 
 .turnover-toolbar { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin:20px 0 12px }
@@ -168,7 +168,7 @@ h3 {
   position:sticky;
   top:0;
   width:100%;
-  background:var(--surface);
+  background:#eaf0fc;
   border-bottom:1px solid var(--border);
   box-shadow:0 3px 16px rgb(75 85 120 / 4%);
   color:var(--text);
@@ -240,7 +240,7 @@ h3 {
   width:auto;
   flex:none;
   border:0;
-  color:var(--muted);
+  color:var(--navy-light);
   background:transparent;
   display:flex;
   align-items:center;
@@ -604,7 +604,7 @@ main {
   --bs-btn-active-border-color:var(--blue-hover);
   --bs-btn-disabled-bg:var(--blue);
   --bs-btn-disabled-border-color:var(--blue);
-  --bs-btn-focus-shadow-rgb:99,116,172
+  --bs-btn-focus-shadow-rgb:76,103,179
 }
 
 .btn-light,.btn-outline-secondary {
@@ -672,6 +672,7 @@ main {
   --card-accent:var(--blue);
   background:var(--surface);
   border:1px solid var(--border);
+  border-top:3px solid var(--card-accent);
   border-radius:15px;
   padding:20px 21px 16px;
   min-width:0;
@@ -777,6 +778,7 @@ main {
 }
 
 .panel-head {
+  background:linear-gradient(180deg,var(--blue-soft),var(--surface));
   padding:20px 23px 0;
   display:flex;
   align-items:center;
@@ -785,6 +787,7 @@ main {
 }
 
 .panel-head h2 {
+  color:var(--blue-hover);
   margin:0;
   display:flex;
   gap:9px;
@@ -956,6 +959,7 @@ main {
   padding:18px 20px 15px;
   background:#fff;
   border:1px solid var(--border);
+  border-top:3px solid var(--blue);
   border-radius:16px;
   display:block;
   color:var(--text);
@@ -986,7 +990,7 @@ main {
 }
 
 .module-card:is([data-overview="dl-turnover"],[data-overview="idl-turnover"],[data-overview="relations"]) {
-  border-top:1px solid var(--border)
+  border-top:3px solid var(--purple)
 }
 
 .module-card-top {
@@ -1033,7 +1037,7 @@ main {
   padding:10px;
   border:1px solid var(--border);
   border-radius:10px;
-  background:var(--background)
+  background:var(--blue-soft)
 }
 
 .module-data strong {
@@ -1166,9 +1170,9 @@ main {
 }
 
 .table thead th {
-  font-weight:400;
+  font-weight:600;
   color:#93a0b1;
-  background:#fafbfd;
+  background:var(--blue-soft);
   font-size:14px;
   padding-top:12px;
   padding-bottom:12px
