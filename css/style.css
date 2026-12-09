@@ -83,19 +83,14 @@
 .training-plan-legend b { width:12px; height:12px; border-radius:4px }
 .training-year-plan > .auth-feedback { margin:0 22px 16px }
 .training-gantt-scroll { max-height:720px; scrollbar-width:thin; overscroll-behavior:contain }
-.training-gantt { min-width:1240px; width:100%; table-layout:fixed; margin:0 }
-.training-gantt-index-col { width:44px }
-.training-gantt-name-col { width:320px }
+.training-gantt { min-width:1100px; width:100%; table-layout:fixed; margin:0 }
 .training-gantt-organizer-col { width:90px }
-.training-gantt-month-col { width:56px }
+.training-gantt-month-col { width:76px }
 .training-gantt-action-col { width:96px }
 .table.training-gantt th,.table.training-gantt td { padding:10px 6px; text-align:center; vertical-align:middle; border:1px solid var(--border); white-space:normal }
 .table.training-gantt thead th { background:var(--blue-soft); color:var(--navy); font-weight:700 }
 .table.training-gantt thead tr:first-child th { border-bottom-color:#b9d6c5 }
 .training-gantt tbody tr:nth-child(even) > * { background:#f8fbf9 }
-.training-gantt .training-gantt-index { position:sticky; left:0; z-index:1; background:var(--surface) }
-.table.training-gantt .training-gantt-name { position:sticky; left:44px; z-index:1; background:var(--surface); text-align:left; padding:14px; font-size:16px; font-weight:600; overflow-wrap:anywhere; box-shadow:1px 0 var(--border) }
-.training-gantt-name small { display:block; margin-top:6px; font-size:13px; color:var(--muted); font-weight:400 }
 .table.training-gantt .training-gantt-span { padding:8px 4px; background-image:linear-gradient(180deg,#f8fbf9,#fff) }
 .training-gantt-bar { display:flex; align-items:center; justify-content:center; width:100%; min-height:40px; padding:6px 3px; border:0; border-radius:7px; background:var(--gantt-color); color:#172c26; font:600 14px var(--font-family); cursor:pointer; box-shadow:0 2px 5px rgb(20 55 35 / 12%); transition:filter .15s }
 .training-gantt-bar:hover { filter:brightness(.93) }
@@ -112,10 +107,6 @@
   .training-plan-summary { padding:14px 16px }
   .training-plan-summary > :last-child { margin-left:0; width:100% }
   .training-plan-fields { padding:16px }
-  .training-gantt { min-width:1130px }
-  .training-gantt-index-col { width:36px }
-  .training-gantt-name-col { width:220px }
-  .table.training-gantt .training-gantt-name { left:36px; padding:10px; font-size:15px }
 }
 
 /* Seed instructor workbook, nested under Training. */
