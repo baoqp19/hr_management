@@ -57,6 +57,18 @@ node scripts/import-visa.mjs "đường-dẫn-file.xlsx"
 
 Lệnh này không ghi Firebase và không ghi đè dữ liệu live đã lưu. Chạy `npm run dev:local` để kiểm tra đầy đủ API bằng cấu hình live; `npm run dev` chỉ chạy bản demo. Cần triển khai bản mã mới để mục này xuất hiện trên website đang dùng.
 
+## 2027年培训规划
+
+Trong **培训管理**, mục **2027年培训规划** hiển thị 11 chương trình từ ảnh bằng biểu đồ Gantt 12 tháng. Bấm thanh màu hoặc **Sửa** để chỉnh tên chương trình, đơn vị tổ chức, tháng bắt đầu/kết thúc và ghi chú; có thể thêm hoặc xóa chương trình. Dòng nguồn ghi “9-8月” được biểu diễn từ tháng 8 đến tháng 9 và giữ ghi chú nguyên bản để đối chiếu.
+
+Bản live dùng phiên đăng nhập và Firebase hiện có, lưu qua `/api/training-plan` tại `/vnhr/trainingPlans/2027`. Mở lại trang hoặc bấm **Tải lại** sẽ đọc dữ liệu dùng chung. Lưu có kiểm tra phiên bản để tránh ghi đè chỉnh sửa đồng thời; lỗi giữ bản nháp để thử lại. Danh sách đã xóa hết vẫn được lưu rỗng. Bản demo lưu riêng trong trình duyệt tại `vnhr.demo.training-plan-2027.v1`. Kế hoạch năm được quản lý riêng với các hoạt động đào tạo thực tế.
+
+Khởi tạo dữ liệu ảnh trên Firebase và đọc lại kiểm tra bằng lệnh dưới đây; nếu đã có bản lưu, lệnh giữ nguyên dữ liệu hiện có:
+
+```sh
+node --env-file-if-exists=.env scripts/initialize-training-plan.mjs
+```
+
 ## Bật nhiệm vụ realtime
 
 Trong **Đào tạo / 培训管理**, mục **种子教官** có hai tab giữ nguyên tên sheet: **种子教官专案BU3** (tiến độ và bảng theo bộ phận), **部门明细** (chi tiết, gồm ghi chú lý do nghỉ việc). Dữ liệu ban đầu nhập từ `种子教官专案BU3_数据整理.xlsx`, giữ trong `data/seed-instructors.js` để khởi tạo khi chưa có bản đã lưu.

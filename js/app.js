@@ -16,6 +16,7 @@ import { renderIDL, mountIDLCharts, bindIDLRecruitment, closeIDLPositions } from
 import { renderBasicModule, renderModules, configureBasicModules, clearBasicModules, bindBasicModule, closeBasicModuleEditor } from './modules.js';
 import { moduleStore } from './module-store.js';
 import { seedInstructorStore } from './seed-instructors-store.js';
+import { trainingPlanStore } from './training-plan-store.js';
 import { visaStore } from './visa-store.js';
 import { renderVisas, bindVisas, enterVisas, resetVisas, closeVisaEditor } from './visas.js';
 import { turnoverImportStore } from './turnover-import-store.js';
@@ -125,6 +126,7 @@ async function start() {
   relationsSummaryStore.addEventListener('change',()=>{if(['dashboard','relations'].includes(getPage()))render();});
   relationsSummaryStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
   seedInstructorStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
+  trainingPlanStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
   visaStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
   turnoverImportStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
   turnoverImportStore.addEventListener('change',()=>{if(getPage()==='dashboard')render();});

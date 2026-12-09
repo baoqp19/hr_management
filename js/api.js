@@ -4,6 +4,7 @@ import { validateModuleEntry, validateModuleEntries } from './module-model.js';
 import { validateIDLTurnover } from './idl-turnover-data.js';
 import {validateRelationsSummary} from './relations-summary-model.js';
 import { validateSeedRecord } from './seed-instructors-model.js';
+import { validateTrainingPlan } from './training-plan-model.js';
 import { validateVisaRecord } from './visa-model.js';
 import { validateTurnoverWeek, validateTurnoverSummary } from './turnover-import-model.js';
 export class ApiError extends Error {
@@ -116,6 +117,18 @@ export async function fetchSeedInstructors() {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
   const result = await fetchJson('/api/seed-instructors');
   try { return result.record === null ? null : validateSeedRecord(result.record, {remote:true}); }
+  catch { throw new ApiError('INVALID_RESPONSE'); }
+}
+export async function fetchTrainingPlan() {
+  if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  const result = await fetchJson('/api/training-plan');
+  try { return result.record === null ? null : validateTrainingPlan(result.record, {remote:true}); }
+  catch { throw new ApiError('INVALID_RESPONSE'); }
+}
+export async function saveTrainingPlan(record) {
+  if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  const result = await fetchJson('/api/training-plan', {'Content-Type':'application/json','X-VNHR-Request':'1'}, {method:'PUT',body:JSON.stringify(record)});
+  try { return validateTrainingPlan(result.record, {remote:true}); }
   catch { throw new ApiError('INVALID_RESPONSE'); }
 }
 export async function fetchVisas() {

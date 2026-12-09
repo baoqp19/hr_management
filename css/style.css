@@ -72,6 +72,52 @@
   .turnover-import-body,.turnover-details-body { padding:16px }
 }
 
+/* Annual training planning is independent of completed training activities. */
+.training-year-plan { margin-bottom:24px }
+.training-year-plan > .panel-head { padding:20px 22px; flex-wrap:wrap; align-items:center }
+.training-plan-actions { display:flex; flex-wrap:wrap; gap:8px }
+.training-plan-summary { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; padding:16px 22px; border-top:1px solid var(--border); color:var(--muted); font-size:15px }
+.training-plan-summary > :last-child { margin-left:auto }
+.training-plan-legend { display:flex; flex-wrap:wrap; gap:16px }
+.training-plan-legend span { display:inline-flex; align-items:center; gap:7px }
+.training-plan-legend b { width:12px; height:12px; border-radius:4px }
+.training-year-plan > .auth-feedback { margin:0 22px 16px }
+.training-gantt-scroll { max-height:720px; scrollbar-width:thin; overscroll-behavior:contain }
+.training-gantt { min-width:1240px; width:100%; table-layout:fixed; margin:0 }
+.training-gantt-index-col { width:44px }
+.training-gantt-name-col { width:320px }
+.training-gantt-organizer-col { width:90px }
+.training-gantt-month-col { width:56px }
+.training-gantt-action-col { width:96px }
+.table.training-gantt th,.table.training-gantt td { padding:10px 6px; text-align:center; vertical-align:middle; border:1px solid var(--border); white-space:normal }
+.table.training-gantt thead th { background:var(--blue-soft); color:var(--navy); font-weight:700 }
+.table.training-gantt thead tr:first-child th { border-bottom-color:#b9d6c5 }
+.training-gantt tbody tr:nth-child(even) > * { background:#f8fbf9 }
+.training-gantt .training-gantt-index { position:sticky; left:0; z-index:1; background:var(--surface) }
+.table.training-gantt .training-gantt-name { position:sticky; left:44px; z-index:1; background:var(--surface); text-align:left; padding:14px; font-size:16px; font-weight:600; overflow-wrap:anywhere; box-shadow:1px 0 var(--border) }
+.training-gantt-name small { display:block; margin-top:6px; font-size:13px; color:var(--muted); font-weight:400 }
+.table.training-gantt .training-gantt-span { padding:8px 4px; background-image:linear-gradient(180deg,#f8fbf9,#fff) }
+.training-gantt-bar { display:flex; align-items:center; justify-content:center; width:100%; min-height:34px; padding:5px 2px; border:0; border-radius:7px; background:var(--gantt-color); color:#172c26; font:600 14px var(--font-family); cursor:pointer; box-shadow:0 2px 5px rgb(20 55 35 / 12%); transition:filter .15s }
+.training-gantt-bar:hover { filter:brightness(.93) }
+.training-gantt-bar span { background:rgb(255 255 255 / 90%); padding:1px 3px; border-radius:4px; white-space:nowrap }
+.training-gantt-bar:disabled { cursor:default; opacity:.65 }
+.training-plan-editor { width:min(720px,calc(100vw - 32px)) }
+.training-plan-editor > form { display:flex; flex-direction:column; max-height:calc(100dvh - 42px); min-height:0 }
+.training-plan-fields { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:22px; overflow:auto; min-height:0 }
+.training-plan-fields label { display:grid; gap:6px; min-width:0 }
+.training-plan-full { grid-column:1 / -1 }
+.training-plan-fields [hidden] { display:none }
+@media(max-width:767px) {
+  .training-year-plan > .panel-head { padding:16px }
+  .training-plan-summary { padding:14px 16px }
+  .training-plan-summary > :last-child { margin-left:0; width:100% }
+  .training-plan-fields { padding:16px }
+  .training-gantt { min-width:1130px }
+  .training-gantt-index-col { width:36px }
+  .training-gantt-name-col { width:220px }
+  .table.training-gantt .training-gantt-name { left:36px; padding:10px; font-size:15px }
+}
+
 /* Seed instructor workbook, nested under Training. */
 .seed-instructors { margin-bottom:24px; overflow:hidden }
 .seed-heading { display:flex; align-items:center; gap:12px; min-width:0 }
