@@ -18,9 +18,9 @@
 }
 
 @media(max-width:1250px) {
-  .sidebar { padding:12px 24px; grid-template-columns:minmax(0,1fr) auto; gap:12px 20px }
-  #navigation { grid-column:1 / -1; grid-row:2; padding-bottom:4px }
-  .sidebar-bottom { grid-column:2; grid-row:1 }
+  .sidebar { padding:12px 24px; grid-template-columns:minmax(0,1fr); gap:12px }
+  .sidebar .brand { justify-self:center }
+  #navigation { grid-column:1; grid-row:2; padding-bottom:4px }
   .brand {
     font-size:21px
   }
@@ -93,6 +93,8 @@
   .sidebar .nav-item { padding:8px 10px }
   .sidebar .navigation-settings { padding:8px }
   #navigation { gap:6px; margin-inline:-4px; padding-inline:4px }
+  #navigation .nav-item { flex-basis:145px; min-height:56px; font-size:18px; padding:10px 12px }
+  #navigation .nav-item > .bi { width:34px; height:34px; font-size:23px }
   .sidebar .brand img { width:42px; height:42px }
   .sidebar .brand small { letter-spacing:1.2px }
   main {
