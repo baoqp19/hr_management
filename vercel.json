@@ -3,6 +3,11 @@
   "buildCommand": "npm run build",
   "outputDirectory": "public",
   "functions": { "api/*.js": { "maxDuration": 30 } },
+  "rewrites": [
+    { "source": "/api/modules", "destination": "/api/training?section=modules" },
+    { "source": "/api/seed-instructors", "destination": "/api/training?section=seed-instructors" },
+    { "source": "/api/training-plan", "destination": "/api/training?section=training-plan" }
+  ],
   "headers": [{
     "source": "/(.*)",
     "headers": [

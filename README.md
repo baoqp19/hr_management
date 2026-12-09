@@ -122,6 +122,8 @@ Chỉ báo **Đã kết nối thời gian thực** sau khi nhận được snaps
 
 ## Chạy toàn bộ API bằng Vercel CLI
 
+Trên Vercel, `/api/modules`, `/api/seed-instructors` và `/api/training-plan` được rewrite nội bộ vào một Function `api/training.js`; đường dẫn frontend, kiểm tra phiên đăng nhập và các kho Firebase giữ nguyên. Dự án hiện tạo 11 Functions, trong giới hạn 12 của gói Hobby cho API không dùng framework. Khi thêm API mới, ưu tiên mở rộng bộ định tuyến phù hợp thay vì tạo mỗi chức năng một file trong `api/`. Chạy `npm test` để kiểm tra định tuyến và giới hạn số Function trước khi triển khai.
+
 Để chạy frontend và chính các API của dự án trên máy mà không cần Vercel CLI, sau khi điền `.env` hoặc `.env.local`, dùng:
 
 ```sh
