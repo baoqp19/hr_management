@@ -1,8 +1,10 @@
 import { getLocale, t } from './i18n.js';
 const charts = new Map();
 export const fontFamily = '"Microsoft YaHei","微软雅黑","Segoe UI","PingFang SC",sans-serif';
-// Keep chart and canvas colors aligned with the brand tokens in css/style.css.
-export const colors = { blue: '#00b14f', purple: '#008b70', coral: '#e4ad42', coralText: '#956714', orange: '#e4ad42', green: '#006b45', red: '#bd4750', grey: '#dce7e0', text: '#303d49', muted: '#65727e', grid: '#edf2ef' };
+// Chart series use a separate palette; the application keeps its green theme.
+// Keep the series swatches aligned with --chart-* tokens in css/style.css.
+export const colors = { blue: '#3b82f6', purple: '#8b5cf6', coral: '#f9735b', coralText: '#b7482d', orange: '#f5a623', green: '#00b14f', pink: '#ec4899', teal: '#14b8a6', red: '#e45864', grey: '#dce7e0', text: '#303d49', muted: '#65727e', grid: '#edf2ef' };
+export const chartPalette = [colors.green, colors.blue, colors.purple, colors.orange, colors.pink, colors.teal, colors.coral, '#6366f1', '#84cc16', '#c084fc'];
 export function destroyCharts() { charts.forEach(chart => chart.destroy()); charts.clear(); }
 export function chart(id, type, labels, datasets, options = {}) {
   const canvas = document.getElementById(id);
@@ -30,6 +32,6 @@ export function chart(id, type, labels, datasets, options = {}) {
 }
 export function barSet(label, data, color = colors.blue) { return { label: t(label), data, backgroundColor: color, borderRadius: 4, maxBarThickness: 26, categoryPercentage: .55, barPercentage: .8 }; }
 export function lineSet(label, data, color = colors.blue) { return { label: t(label), data, borderColor: color, backgroundColor: `${color}13`, pointBackgroundColor: color, pointRadius: 3, tension: .3, fill: true, borderWidth: 2, spanGaps: false }; }
-export function donut(id, labels, values, palette = [colors.blue, colors.green, colors.grey], options = {}) {
+export function donut(id, labels, values, palette = [colors.green, colors.blue, colors.grey], options = {}) {
   return chart(id, 'doughnut', labels.map(label => t(label)), [{ data: values.some(value => value > 0) ? values : values.map(() => null), backgroundColor: palette, borderWidth: 0, hoverOffset: 2 }], options);
 }

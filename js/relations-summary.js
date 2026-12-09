@@ -1,13 +1,13 @@
 import {relationsSummaryStore as store} from './relations-summary-store.js';
 import {relationsWeek} from './relations-summary-model.js';
 import {defaultReportWeek} from './report-period.js';
-import {chart,colors,fontFamily} from './charts.js';
+import {chart,colors,fontFamily,chartPalette} from './charts.js';
 import {t,getLocale} from './i18n.js';
 import {icon,iconBadge,number,dateLabel,today,escapeHtml as e} from './utils.js';
 
 let selectedWeek='';
 const fields=[['classification','分类'],['businessTypes','业务类型'],['issueTypes','问题类型']];
-const palette=[colors.blue,colors.purple,colors.coral,colors.green,colors.red,'#58a786','#82b8a5','#6299a0','#a39169','#7f9a50'];
+const palette=chartPalette;
 const percentage=(count,total)=>`${new Intl.NumberFormat(getLocale(),{maximumFractionDigits:2}).format(total ? count/total*100 : 0)}%`;
 export function resetRelationsSummary(){selectedWeek='';}
 export function currentRelationsSummary({week=selectedWeek,asOf=today()}={}) {

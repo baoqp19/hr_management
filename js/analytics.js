@@ -22,5 +22,5 @@ export function mountAnalyticsCharts() {
   const keys = Object.keys(labels.categories);
   const owners = [...new Set(tasks.map(task => task.owner))];
   chart('analytics-category', 'bar', Object.values(labels.categories), [barSet('全部任务', keys.map(key => tasks.filter(task => task.category === key).length)), barSet('已完成', keys.map(key => tasks.filter(task => task.category === key && task.status === 'done').length), colors.green)], { plugins: { legend: { display: true, position: 'bottom', labels: { usePointStyle: true, padding: 20 } } } });
-  chart('analytics-owner', 'bar', owners, [barSet('全部任务', owners.map(owner => tasks.filter(task => task.owner === owner).length)), barSet('逾期任务', owners.map(owner => tasks.filter(task => task.owner === owner && isOverdue(task)).length), colors.orange)], { plugins: { legend: { display: true, position: 'bottom', labels: { usePointStyle: true, padding: 20 } } } });
+  chart('analytics-owner', 'bar', owners, [barSet('全部任务', owners.map(owner => tasks.filter(task => task.owner === owner).length), colors.purple), barSet('逾期任务', owners.map(owner => tasks.filter(task => task.owner === owner && isOverdue(task)).length), colors.orange)], { plugins: { legend: { display: true, position: 'bottom', labels: { usePointStyle: true, padding: 20 } } } });
 }

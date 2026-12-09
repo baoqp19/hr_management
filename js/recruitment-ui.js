@@ -76,4 +76,4 @@ export function mappingNotice(module, sync) {
   const warnings = sync.get(module).data?.warnings || [];
   return warnings.length ? `<div class="info-note mb-3">${icon('info-circle')} 数据映射提示：${warnings.length} 类字段缺失或格式问题。未提供的指标显示为“—”，请核对服务端列映射。</div>` : '';
 }
-export const legend = (first, second) => `<div class="chart-legend"><span><b class="legend-dot"></b>${first}</span><span><b class="legend-dot green"></b>${second}</span></div>`;
+export const legend = (first, second, firstColor = 'blue', secondColor = 'green') => `<div class="chart-legend"><span><b class="legend-dot ${e(firstColor)}"></b>${first}</span><span><b class="legend-dot ${e(secondColor)}"></b>${second}</span></div>`;

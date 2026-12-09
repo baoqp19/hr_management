@@ -5,6 +5,11 @@
   --bs-body-font-size:18px;
   /* TopCV-inspired green accents, white surfaces and light grey canvas. */
   --brand-green:#00b14f;
+  --chart-blue:#3b82f6;
+  --chart-green:#00b14f;
+  --chart-purple:#8b5cf6;
+  --chart-orange:#f5a623;
+  --chart-coral:#f9735b;
   --navy:#212f3f;
   --navy-light:#35434f;
   --blue:#008a3e;
@@ -855,18 +860,21 @@ main {
   display:inline-block;
   width:8px;
   height:8px;
-  background:var(--brand-green);
+  background:var(--chart-blue);
   border-radius:2px;
   margin-right:6px
 }
 
 .legend-dot.green {
-  background:#006b45
+  background:var(--chart-green)
 }
 
 .legend-dot.orange {
-  background:var(--coral)
+  background:var(--chart-orange)
 }
+
+.legend-dot.coral { background:var(--chart-coral) }
+.legend-dot.purple { background:var(--chart-purple) }
 
 .legend-dot.grey {
   background:var(--border)
@@ -1505,7 +1513,7 @@ body:has(.idl-positions-dialog[open]) { overflow:hidden }
   display:inline-block;
   width:18px;
   height:3px;
-  background:var(--coral);
+  background:var(--chart-coral);
   border-radius:2px;
   margin-right:6px;
   vertical-align:middle
@@ -1521,7 +1529,7 @@ body:has(.idl-positions-dialog[open]) { overflow:hidden }
 
 .recruitment-data-panel > .panel-head { padding:20px 23px; background:linear-gradient(115deg,#fff,var(--blue-soft)); border-bottom:1px solid var(--border); flex-wrap:wrap }
 .recruitment-source-badge { display:inline-flex; align-items:center; gap:7px; padding:7px 11px; border:1px solid var(--border); border-radius:10px; color:var(--blue); background:var(--blue-soft); font-size:15px }
-.legend-line.purple { background:var(--purple) }
+.legend-line.purple { background:var(--chart-purple) }
 .recruitment-source-badge .bi { color:var(--blue); font-size:17px }
 .recruitment-detail-scroll { max-height:620px }
 .table.recruitment-detail-table { font-size:16px; font-variant-numeric:tabular-nums }
