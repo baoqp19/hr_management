@@ -1,13 +1,13 @@
 import {relationsSummaryStore as store} from './relations-summary-store.js';
 import {relationsWeek} from './relations-summary-model.js';
 import {defaultReportWeek} from './report-period.js';
-import {chart} from './charts.js';
+import {chart,colors,fontFamily} from './charts.js';
 import {t,getLocale} from './i18n.js';
 import {icon,iconBadge,number,dateLabel,today,escapeHtml as e} from './utils.js';
 
 let selectedWeek='';
 const fields=[['classification','分类'],['businessTypes','业务类型'],['issueTypes','问题类型']];
-const palette=['#368cf0','#24ac91','#edac30','#9173dc','#dc5b59','#3e9eac','#a07d55','#778ba8','#bc72a8','#7da64d'];
+const palette=[colors.blue,colors.purple,colors.coral,colors.green,colors.red,'#4668c5','#b05bb4','#4c788d','#a06536','#637044'];
 const percentage=(count,total)=>`${new Intl.NumberFormat(getLocale(),{maximumFractionDigits:2}).format(total ? count/total*100 : 0)}%`;
 export function resetRelationsSummary(){selectedWeek='';}
 export function currentRelationsSummary({week=selectedWeek,asOf=today()}={}) {
@@ -62,12 +62,12 @@ const pieLabels={id:'relationsPieLabels',afterDatasetsDraw(chart){
   const total=counts.reduce((sum,value)=>sum+(value || 0),0);
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
   const centerX=(chartArea.left+chartArea.right)/2,centerY=(chartArea.top+chartArea.bottom)/2;
-  ctx.fillStyle='#22344d';ctx.font='700 26px Segoe UI, sans-serif';ctx.fillText(number(total),centerX,centerY-8);
-  ctx.fillStyle='#71839a';ctx.font='12px Segoe UI, sans-serif';ctx.fillText(t('总数'),centerX,centerY+17);
+  ctx.fillStyle=colors.text;ctx.font=`700 28px ${fontFamily}`;ctx.fillText(number(total),centerX,centerY-8);
+  ctx.fillStyle=colors.muted;ctx.font=`14px ${fontFamily}`;ctx.fillText(t('总数'),centerX,centerY+17);
   chart.getDatasetMeta(0).data.forEach((arc,index)=>{
     if(!counts[index] || counts[index]/total<(chart.width<200 ? .12 : .06))return;
     const angle=(arc.startAngle+arc.endAngle)/2,radius=(arc.innerRadius+arc.outerRadius)/2;
-    ctx.fillStyle='#fff';ctx.font='600 11px Segoe UI, sans-serif';
+    ctx.fillStyle=palette[index%palette.length]===colors.coral ? colors.text : '#fff';ctx.font=`600 13px ${fontFamily}`;
     ctx.fillText(percentage(counts[index],total),arc.x+Math.cos(angle)*radius,arc.y+Math.sin(angle)*radius);
   });ctx.restore();
 }};

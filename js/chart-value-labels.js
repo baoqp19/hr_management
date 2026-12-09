@@ -1,13 +1,14 @@
 import { number } from './utils.js';
+import { colors, fontFamily } from './charts.js';
 
 export const valueLabels = {
   id: 'valueLabels',
   afterDatasetsDraw(chart) {
     const { ctx, chartArea } = chart;
     const occupied = [];
-    const fontSize = chart.width < 600 ? 11 : 12;
+    const fontSize = chart.width < 600 ? 13 : 14;
     ctx.save();
-    ctx.font = `600 ${fontSize}px Inter, Segoe UI, sans-serif`;
+    ctx.font = `600 ${fontSize}px ${fontFamily}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
@@ -29,7 +30,8 @@ export const valueLabels = {
         const minY = chartArea.top - 16;
         const maxY = chartArea.bottom - fontSize / 2;
         let y = Math.max(minY, Math.min(maxY, baseY));
-        for (const offset of [0, -16, -32, 16, 32]) {
+        const labelStep = fontSize + 4;
+        for (const offset of [0, -labelStep, -labelStep * 2, labelStep, labelStep * 2]) {
           const candidate = Math.max(minY, Math.min(maxY, baseY + offset));
           if (!occupied.some(box => Math.abs(box.x - x) < box.halfWidth + halfWidth && Math.abs(box.y - candidate) < fontSize + 3)) {
             y = candidate;
@@ -37,7 +39,7 @@ export const valueLabels = {
           }
         }
         occupied.push({ x, y, halfWidth });
-        ctx.fillStyle = percentage ? dataset.borderColor : '#43546c';
+        ctx.fillStyle = percentage ? (dataset.borderColor === colors.coral ? colors.coralText : dataset.borderColor) : colors.text;
         ctx.strokeText(text, x, y);
         ctx.fillText(text, x, y);
       });

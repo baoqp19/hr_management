@@ -29,10 +29,10 @@
     padding-right:12px
   }
   .brand {
-    font-size:19px
+    font-size:21px
   }
   .brand-cn {
-    font-size:15px
+    font-size:17px
   }
   .topbar {
     padding:0 24px
@@ -109,10 +109,10 @@
     padding-top:25px
   }
   .brand {
-    font-size:21px
+    font-size:23px
   }
   .brand-cn {
-    font-size:17px
+    font-size:19px
   }
 }
 
@@ -127,7 +127,7 @@
     gap:6px
   }
   .header-right time {
-    font-size:11px
+    font-size:13px
   }
   .header-divider,.header-right button[data-action="settings"] {
     display:none
@@ -137,7 +137,7 @@
     height:28px
   }
   .breadcrumb-label {
-    font-size:12px
+    font-size:14px
   }
   .breadcrumb-label span {
     margin:0 7px
@@ -149,10 +149,10 @@
     margin-bottom:20px
   }
   h1 {
-    font-size:23px
+    font-size:25px
   }
   .page-heading p {
-    font-size:13px
+    font-size:15px
   }
   .heading-actions {
     width:100%;
@@ -167,18 +167,18 @@
     padding:16px
   }
   .kpi-top {
-    font-size:12px
+    font-size:14px
   }
   .kpi-icon {
     width:31px;
     height:31px;
-    font-size:16px
+    font-size:18px
   }
   .kpi-value {
-    font-size:29px
+    font-size:31px
   }
   .kpi-meta {
-    font-size:11px
+    font-size:13px
   }
   .chart-row {
     grid-template-columns:1fr;
@@ -196,25 +196,25 @@
     margin-bottom:5px
   }
   .mode-strip {
-    font-size:11px;
+    font-size:13px;
     align-items:flex-start;
     padding:10px 12px;
     margin-bottom:18px
   }
   .mode-strip button {
-    font-size:11px
+    font-size:13px
   }
   .panel-head {
     padding:18px 18px 0
   }
   .panel-head h2 {
-    font-size:15px
+    font-size:17px
   }
   .panel-body {
     padding:18px
   }
   .chart-legend {
-    font-size:10px;
+    font-size:12px;
     gap:10px
   }
   .module-card {
@@ -227,19 +227,19 @@
     gap:9px
   }
   .module-card-top small {
-    font-size:9px
+    font-size:11px
   }
   .module-card h3 {
-    font-size:13px
-  }
-  .module-foot {
-    font-size:10px
-  }
-  .section-heading h2 {
     font-size:15px
   }
+  .module-foot {
+    font-size:12px
+  }
+  .section-heading h2 {
+    font-size:17px
+  }
   .section-heading>span {
-    font-size:10px
+    font-size:12px
   }
   .table>:not(caption)>*>* {
     padding-left:16px;
@@ -255,7 +255,7 @@
     padding:12px 17px
   }
   .app-footer {
-    font-size:10px;
+    font-size:12px;
     padding:12px 18px 20px;
     flex-wrap:wrap;
     gap:4px
@@ -272,7 +272,7 @@
   .filters .form-select {
     min-width:100px;
     flex:1;
-    font-size:12px
+    font-size:14px
   }
   .recruitment-chart-grid {
     grid-template-columns:1fr
@@ -285,7 +285,7 @@
     flex:1;
     min-width:120px;
     width:120px;
-    font-size:12px
+    font-size:14px
   }
   .date-filter~.form-select {
     max-width:none
@@ -303,10 +303,10 @@
     display:none
   }
   .basic-stat strong {
-    font-size:26px
+    font-size:28px
   }
   .basic-stat p {
-    font-size:12px
+    font-size:14px
   }
   .module-directory {
     grid-template-columns:1fr
@@ -315,10 +315,10 @@
     padding:24px
   }
   .panel-action {
-    font-size:12px
+    font-size:14px
   }
   .sync-line {
-    font-size:11px
+    font-size:13px
   }
   .modal-dialog {
     margin:16px
@@ -327,7 +327,7 @@
     width:28px
   }
   .panel-head .btn {
-    font-size:12px
+    font-size:14px
   }
   .header-right time {
     max-width:145px;
@@ -350,10 +350,10 @@
     display:none
   }
   .kpi-meta {
-    font-size:10px
+    font-size:12px
   }
   .btn {
-    font-size:13px;
+    font-size:15px;
     padding:8px 12px
   }
   .heading-actions {

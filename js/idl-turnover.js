@@ -22,7 +22,7 @@ function context() {
 const leaverButton=(count,group)=>`<button class="turnover-count" data-turnover-details="${e(group)}" aria-label="${e(t('查看 {group} 离职人员',{group:t(group||'合计')}))}">${number(count)}</button>`;
 export function renderIDLTurnover() {
   const {data,rows}=context(),busy=['loading','saving'].includes(turnoverImportStore.status);
-  const total=data?.records.find(row=>row.isTotal),legend=`<div class="chart-legend"><span><b class="legend-dot"></b>${t('在职')}</span><span><b class="legend-dot orange"></b>${t('离职')}</span><span><b class="legend-line red"></b>${t('离职率')}</span></div>`;
+  const total=data?.records.find(row=>row.isTotal),legend=`<div class="chart-legend"><span><b class="legend-dot"></b>${t('在职')}</span><span><b class="legend-dot orange"></b>${t('离职')}</span><span><b class="legend-line purple"></b>${t('离职率')}</span></div>`;
   return `<section class="idl-turnover-section" aria-label="${t('IDL离职情况')}">
     <div class="turnover-toolbar"><label>${t('报告周')}<select class="form-select" data-turnover-week ${turnoverImportStore.weeks.length?'':'disabled'}>${turnoverImportStore.weeks.length?turnoverImportStore.weeks.map(week=>`<option value="${week.start}" ${week.id===data?.id?'selected':''}>${turnoverPeriodLabel(week)}</option>`).join(''):`<option>${t('暂无数据')}</option>`}</select></label><div><button class="btn btn-light" data-turnover-refresh ${busy?'disabled':''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-turnover-import ${turnoverImportStore.status==='ready'?'':'disabled'}>${icon('upload')}${t('导入周数据')}</button></div></div>
     ${turnoverImportStore.error?`<p class="auth-feedback error" role="alert">${t('离职周数据加载失败，请重试。')}</p>`:''}
@@ -36,12 +36,12 @@ export function mountIDLTurnoverChart(_sync,{enteredAt}={}) {
   chart('idl-turnover','bar',rows.map(row=>row.group),[
     {...barSet('在职',rows.map(row=>row.active)),maxBarThickness:48,order:1},
     {...barSet('离职',rows.map(row=>row.resignations),colors.orange),maxBarThickness:48,order:1},
-    {...lineSet('离职率',rows.map(row=>{const rate=turnoverRate(row);return rate===null?null:rate*100;}),'#dc5b59'),type:'line',yAxisID:'achievement',order:0,fill:false,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#fff',pointBorderWidth:2,borderWidth:3,valueLabel:rateLabel},
+    {...lineSet('离职率',rows.map(row=>{const rate=turnoverRate(row);return rate===null?null:rate*100;}),colors.purple),type:'line',yAxisID:'achievement',order:0,fill:false,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#fff',pointBorderWidth:2,borderWidth:3,valueLabel:rateLabel},
   ],{
     inlinePlugins:[valueLabels],layout:{padding:{top:24}},animation:pageChartAnimation(enteredAt),interaction:{mode:'index',intersect:false},
     onClick:(_event,elements)=>{const hit=elements.find(item=>item.datasetIndex===1);if(hit)openTurnoverDetails(data.start,rows[hit.index].group);},
-    scales:{y:{beginAtZero:true,title:{display:true,text:t('人数')},ticks:{precision:0},grid:{color:'#f0f3f8'},border:{display:false}},achievement:{type:'linear',position:'right',beginAtZero:true,title:{display:true,text:t('离职率'),color:'#dc5b59'},ticks:{color:'#dc5b59',callback:rateLabel},grid:{drawOnChartArea:false},border:{display:false}}},
-    plugins:{tooltip:{backgroundColor:'#243c5b',padding:11,cornerRadius:6,callbacks:{label:context=>`${context.dataset.label}: ${context.dataset.yAxisID==='achievement'?rateLabel(context.parsed.y):number(context.parsed.y)}`}}},
+    scales:{y:{beginAtZero:true,title:{display:true,text:t('人数')},ticks:{precision:0},grid:{color:colors.grid},border:{display:false}},achievement:{type:'linear',position:'right',beginAtZero:true,title:{display:true,text:t('离职率'),color:colors.purple},ticks:{color:colors.purple,callback:rateLabel},grid:{drawOnChartArea:false},border:{display:false}}},
+    plugins:{tooltip:{backgroundColor:colors.text,padding:11,cornerRadius:6,callbacks:{label:context=>`${context.dataset.label}: ${context.dataset.yAxisID==='achievement'?rateLabel(context.parsed.y):number(context.parsed.y)}`}}},
   });chartEmpty('idl-turnover',true);
 }
 export function bindIDLTurnover(root=document,{load=true}={}) {
