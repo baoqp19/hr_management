@@ -51,6 +51,12 @@ export function createReportSnapshot({overview,report,week},doc=document) {
   period.className = 'report-export-period';
   period.textContent = `${t('报告周')} · ${dateLabel(week.start)} – ${dateLabel(week.end)}`;
   stage.append(period,cloneReportNode(overview,doc),cloneReportNode(report,doc));
+  // Export final values even if a counter is still moving on the live page.
+  stage.querySelectorAll('[data-count-value]').forEach(counter=>{
+    const display=counter.querySelector('[data-counter-display]');
+    if(display)display.textContent=counter.getAttribute('aria-label');
+  });
+  stage.querySelectorAll('[data-overview-fill]').forEach(fill=>{fill.style.transform='scaleX(1)';});
   // Copy a frozen report, never move or edit the live entries or saved photos.
   stage.querySelectorAll('dialog,.completed-activities-footer,.panel-head > a,[data-export-exclude]').forEach(node=>node.remove());
   stage.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));

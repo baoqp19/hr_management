@@ -1,0 +1,23 @@
+/* Visual cues for the existing overview metrics; no synthetic data or trends. */
+.dashboard-overview .module-card { position:relative; isolation:isolate; }
+.overview-watermark { position:absolute; right:18px; bottom:12px; font-size:76px; line-height:1; opacity:.045; pointer-events:none; z-index:-1; color:var(--blue); }
+.overview-metric-label { display:flex; align-items:center; gap:6px; }
+.overview-metric-label > .bi { color:var(--blue); opacity:.7; font-size:.9em; flex-shrink:0; }
+.dashboard-overview .module-data > div { background:linear-gradient(135deg,#1c2340e6,#171c35e6); transition:border-color .2s,background .2s; }
+.overview-meter { height:5px; margin-top:11px; overflow:hidden; border-radius:5px; background:#303856; }
+.overview-meter > span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#2864ff,#35d7f2); transform-origin:left; }
+[data-overview="idl"] .overview-meter > span { background:linear-gradient(90deg,#6a72ed,#a89df5); }
+:is([data-overview="training"],[data-overview="relations"]) .overview-meter > span { background:linear-gradient(90deg,#18b895,#34d399); }
+.dashboard-overview .module-card .kpi-icon { transition:transform .2s,box-shadow .2s; }
+.dashboard-overview .module-card .module-card-top > .bi { transition:transform .2s,color .2s; }
+.dashboard-overview .module-card:focus-visible { outline:2px solid var(--blue); outline-offset:4px; }
+@media(hover:hover) and (pointer:fine) {
+  .dashboard-overview .module-card:hover { box-shadow:0 10px 28px #03071666,0 0 0 1px #5364ff33; }
+  .dashboard-overview .module-card:hover .module-data > div { border-color:#424e78; }
+  .dashboard-overview .module-card:hover .kpi-icon { transform:rotate(-5deg) scale(1.05); box-shadow:0 0 18px #35d7f21f; }
+  .dashboard-overview .module-card:hover .module-card-top > .bi { transform:translateX(3px); color:var(--blue); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dashboard-overview .module-card:hover .kpi-icon,.dashboard-overview .module-card:hover .module-card-top > .bi { transform:none; }
+}
+.report-export-stage .overview-meter > span { transform:scaleX(1)!important; }

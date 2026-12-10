@@ -1,4 +1,4 @@
-import { icon, number, percent, dateLabel, dateOffset, today, escapeHtml as e } from './utils.js';
+import { icon, number, percent, dateLabel, dateOffset, today, animatedNumber, escapeHtml as e } from './utils.js';
 import { renderCompletedActivities, bindCompletedActivities } from './completed-activities.js';
 import { heading } from './utils.js';
 import { dashboardReport } from './weekly-report-data.js';
@@ -26,8 +26,15 @@ function overviewMetric(value,field) {
 }
 
 function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,content=''}) {
-  const values=`<div class="module-data">${metrics.map(([label,value,field])=>`<div><strong data-overview-metric="${field}">${overviewMetric(value,field)}</strong>${t(label)}</div>`).join('')}</div>`;
-  return `<a href="#${href}" class="module-card" data-overview="${key}"><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3>${subtitle ? `<small>${subtitle}</small>` : ''}</div>${icon('chevron-right')}</div>${content ? `<div class="module-card-body">${values}${content}</div>` : values}</a>`;
+  const symbols={hired:'person-check',demand:'people',achievement:'bullseye',pending:'hourglass-split',active:'person-badge',resignations:'person-dash',turnoverRate:'graph-down',plans:'journal-bookmark',done:'check2-circle',records:'calendar-event',consultations:'chat-dots',complaints:'chat-left-text'};
+  const values=`<div class="module-data">${metrics.map(([label,value,field])=>{
+    const percentage=['achievement','turnoverRate'].includes(field);
+    const total=metrics.find(([, ,name])=>['plans','records'].includes(name))?.[1];
+    const ratio=field==='achievement' ? value : field==='done' && typeof total==='number' && total>0 && typeof value==='number' ? value/total : null;
+    const meter=typeof ratio==='number' && Number.isFinite(ratio) ? `<div class="overview-meter" role="meter" aria-label="${e(t(label))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.max(0,ratio*100))}" aria-valuetext="${e(percent(ratio))}"><span data-overview-fill style="width:${Math.min(100,Math.max(0,ratio*100))}%"></span></div>` : '';
+    return `<div data-overview-cell><strong data-overview-metric="${field}" data-count-digits="${field==='turnoverRate'?2:1}">${animatedNumber(value,{format:percentage?'percent':'number',text:overviewMetric(value,field)})}</strong><span class="overview-metric-label">${icon(symbols[field] || 'bar-chart')}${t(label)}</span>${meter}</div>`;
+  }).join('')}</div>`;
+  return `<a href="#${href}" class="module-card" data-overview="${key}"><span class="overview-watermark" aria-hidden="true">${icon(symbol)}</span><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3>${subtitle ? `<small>${subtitle}</small>` : ''}</div>${icon('chevron-right')}</div>${content ? `<div class="module-card-body">${values}${content}</div>` : values}</a>`;
 }
 
 function renderOverview(report,sync) {
