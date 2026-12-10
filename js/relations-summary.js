@@ -68,7 +68,7 @@ const pieLabels={id:'relationsPieLabels',afterDatasetsDraw(chart){
     if(!counts[index] || counts[index]/total<(chart.width<200 ? .12 : .06))return;
     const angle=(arc.startAngle+arc.endAngle)/2,radius=(arc.innerRadius+arc.outerRadius)/2;
     ctx.fillStyle=colors.text;ctx.font=`600 13px ${fontFamily}`;
-    ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=3;ctx.lineJoin='round';
+    ctx.strokeStyle=colors.surface;ctx.lineWidth=3;ctx.lineJoin='round';
     const label=percentage(counts[index],total),x=arc.x+Math.cos(angle)*radius,y=arc.y+Math.sin(angle)*radius;
     ctx.strokeText(label,x,y);ctx.fillText(label,x,y);
   });ctx.restore();

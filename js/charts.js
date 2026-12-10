@@ -1,9 +1,8 @@
 import { getLocale, t } from './i18n.js';
 const charts = new Map();
 export const fontFamily = '"Microsoft YaHei","微软雅黑","Segoe UI","PingFang SC",sans-serif';
-// Chart series use a separate palette; the application keeps its green theme.
-// Keep the series swatches aligned with --chart-* tokens in css/style.css.
-export const colors = { blue: '#3b82f6', purple: '#8b5cf6', coral: '#f9735b', coralText: '#b7482d', orange: '#f5a623', green: '#00b14f', pink: '#ec4899', teal: '#14b8a6', red: '#e45864', grey: '#dce7e0', text: '#303d49', muted: '#65727e', grid: '#edf2ef' };
+// Keep series swatches aligned with the reference colours in css/dark-theme.css.
+export const colors = { blue: '#2864ff', purple: '#a394ee', coral: '#ff9852', coralText: '#ffb47d', orange: '#ffd15b', green: '#18d5a0', pink: '#ee4b83', teal: '#28d4ed', red: '#fa7196', grey: '#303957', text: '#eef2ff', muted: '#b7bdd6', grid: '#2a3151', surface: '#13162e' };
 export const chartPalette = [colors.green, colors.blue, colors.purple, colors.orange, colors.pink, colors.teal, colors.coral, '#6366f1', '#84cc16', '#c084fc'];
 export function destroyCharts() { charts.forEach(chart => chart.destroy()); charts.clear(); }
 export function chart(id, type, labels, datasets, options = {}) {
@@ -22,7 +21,7 @@ export function chart(id, type, labels, datasets, options = {}) {
     options: {
       locale: getLocale(),
       responsive: true, maintainAspectRatio: false, animation: false,
-      plugins: { legend: { display: false }, tooltip: { backgroundColor: colors.text, padding: 11, cornerRadius: 6 }, ...plugins },
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: '#202b49', titleColor: colors.text, bodyColor: colors.text, borderColor: '#415379', borderWidth: 1, padding: 11, cornerRadius: 6 }, ...plugins },
       ...(doughnut ? { cutout: '80%', borderWidth: 0 } : { scales: { x: { grid: { display: false }, border: { display: false }, ticks: { maxRotation: 0 } }, y: { beginAtZero: true, grid: { color: colors.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 10, precision: 0 } }, ...scales } }),
       ...rest,
     },

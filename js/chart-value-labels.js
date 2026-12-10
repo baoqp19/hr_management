@@ -13,7 +13,7 @@ export const valueLabels = {
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(255,255,255,.95)';
+    ctx.strokeStyle = colors.surface;
     // Place percentage labels first so bar labels can move clear of them.
     const datasets = chart.data.datasets.map((dataset, index) => ({ dataset, index }))
       .sort((a, b) => Number(b.dataset.yAxisID === 'achievement') - Number(a.dataset.yAxisID === 'achievement'));
