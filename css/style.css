@@ -1674,8 +1674,6 @@ body:has(.idl-positions-dialog[open]) { overflow:hidden }
 .staffing-meter > span { display:block; height:100%; background:currentColor; border-radius:inherit }
 .staffing-formula { color:var(--muted); font-size:14px; margin:12px 0 20px }
 .staffing-section > .panel > .panel-head { flex-wrap:wrap }
-.btn.staffing-edit-button { min-height:3rem; padding:12px 24px; font-size:calc(1.125rem + 2px); font-weight:700; gap:10px }
-.staffing-edit-button .bi { font-size:calc(1.25rem + 2px) }
 .staffing-table-wrap { margin-top:18px; max-height:720px }
 .staffing-table { min-width:1450px; margin:0; font-variant-numeric:tabular-nums }
 .staffing-table th,.staffing-table td { text-align:center; vertical-align:middle; padding:10px 12px; border:1px solid #e0e8f4; white-space:nowrap }

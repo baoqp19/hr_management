@@ -79,7 +79,6 @@ html[lang="vi-VN"] .profile strong { overflow-wrap: anywhere; }
 /* Keep existing prominent controls at their larger sizes. */
 .pin-form input { font-size: 20px; }
 .pin-form > .btn, .account-panel-action { font-size: 18px; }
-.btn.staffing-edit-button { font-size: 20px; }
 
 @media (max-width: 767px) {
   .breadcrumb-label { font-size: 16px; }
