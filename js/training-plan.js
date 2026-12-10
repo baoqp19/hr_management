@@ -9,8 +9,8 @@ const monthLabel=month=>t('{month}月',{month});
 const period=row=>row.startMonth===row.endMonth ? monthLabel(row.startMonth) : t('{start}—{end}月',{start:row.startMonth,end:row.endMonth});
 const palette=[colors.purple,colors.orange,colors.pink,colors.teal];
 function organizerColor(organizer) {
-  if(organizer==='立铠')return colors.green;
-  if(organizer==='园区')return colors.blue;
+  if(organizer==='立铠')return '#34D399';
+  if(organizer==='园区')return '#818CF8';
   return palette[[...organizer].reduce((sum,char)=>sum+char.codePointAt(0),0)%palette.length];
 }
 function errorText(code=store.error) {
