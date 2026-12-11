@@ -17,7 +17,8 @@ const apiHandlers = withApi ? {
   '/api/training': (await import('../api/training.js')).default,
   '/api/visas': (await import('../api/visas.js')).default,
   '/api/idl-turnover': (await import('../api/idl-turnover.js')).default,
-  '/api/relations-summary': (await import('../api/relations-summary.js')).default,
+  '/api/relations-summary': (await import('../api/training.js')).default,
+  '/api/relations-cases': (await import('../api/training.js')).default,
 } : {};
 const root = resolve('.');
 const allowed = ['/index.html', '/css/', '/js/', '/data/', '/assets/', '/config/app.config.js'];

@@ -1,5 +1,18 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '保存':'Lưu', '搜索':'Tìm kiếm', '保存成功':'Đã lưu thành công',
+  '编辑咨询 / 投诉':'Sửa tư vấn / khiếu nại', '咨询与投诉明细':'Chi tiết tư vấn và khiếu nại',
+  '新增咨询 / 投诉':'Thêm tư vấn / khiếu nại', '导入 Excel':'Nhập Excel', '其他原始字段':'Các trường khác từ file gốc',
+  '处理状态':'Tình trạng xử lý', '全部状态':'Tất cả trạng thái', '全部分类':'Tất cả phân loại', '全部记录':'Tất cả bản ghi',
+  '月份':'Tháng', '广区':'Khu vực', '受理渠道':'Kênh tiếp nhận', '程度':'Mức độ', '实名/匿名':'Có tên / Ẩn danh',
+  '账号':'Mã nhân viên', '处级':'Đơn vị cấp xứ', '性别':'Giới tính', '年龄':'Tuổi',
+  '反馈内容':'Nội dung phản ánh', '是否属实':'Kết quả xác minh', '问题处理结果':'Kết quả xử lý',
+  '完成日期':'Ngày hoàn thành', '进度':'Tiến độ', '处理人工号':'Mã người xử lý', '处理人姓名':'Người xử lý',
+  '确认导入':'Xác nhận nhập', '日期范围':'Khoảng ngày',
+  '第 {row} 行数据无效，请检查日期、分类和反馈内容。':'Dòng {row} không hợp lệ, kiểm tra ngày, phân loại và nội dung phản ánh.',
+  '无法读取文件，请选择包含日期、分类、业务类型、问题类型和进度的 Excel。':'Không đọc được file. Chọn Excel có ngày, phân loại, loại nghiệp vụ, loại vấn đề và tiến độ.',
+  '请检查日期、分类和反馈内容。':'Kiểm tra ngày, phân loại và nội dung phản ánh.',
+  '文件共 {total} 条，将新增 {count} 条；已存在的记录保留当前修改。':'File có {total} bản ghi, sẽ thêm {count} bản ghi; các bản ghi đã có sẽ giữ nội dung đang lưu.',
   '筛选':'Bộ lọc', '数据说明':'Thông tin dữ liệu',
   '2027年培训规划':'Kế hoạch đào tạo năm 2027', '甘特图':'Biểu đồ Gantt',
   '甘特图 · 点击色条可编辑培训安排':'Biểu đồ Gantt · Bấm vào thanh màu để sửa lịch đào tạo',

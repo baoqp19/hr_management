@@ -1,6 +1,7 @@
 import {relationsSummaryStore as store} from './relations-summary-store.js';
 import {relationsWeek} from './relations-summary-model.js';
 import {defaultReportWeek} from './report-period.js';
+import {renderCasesPanel,bindCasesPanel,resetCasesView} from './relations-cases-ui.js';
 import {chart,colors,fontFamily,chartPalette} from './charts.js';
 import {t,getLocale} from './i18n.js';
 import {icon,iconBadge,number,dateLabel,today,escapeHtml as e} from './utils.js';
@@ -9,9 +10,11 @@ let selectedWeek='';
 const fields=[['classification','分类'],['businessTypes','业务类型'],['issueTypes','问题类型']];
 const palette=chartPalette;
 const percentage=(count,total)=>`${new Intl.NumberFormat(getLocale(),{maximumFractionDigits:2}).format(total ? count/total*100 : 0)}%`;
-export function resetRelationsSummary(){selectedWeek='';}
+export function resetRelationsSummary(){selectedWeek='';resetCasesView();}
 export function currentRelationsSummary({week=selectedWeek,asOf=today()}={}) {
-  return store.loaded ? relationsWeek(store.data,{week,asOf}) : null;
+  if(!store.loaded)return null;
+  const row=relationsWeek(store.data,{week,asOf});
+  return store.record && !row.handlingStatuses ? {...row,handlingStatuses:[]} : row;
 }
 const currentPeriod=()=>currentRelationsSummary() || defaultReportWeek();
 function slices(row,key) {
@@ -51,7 +54,8 @@ export function renderRelationsSummary() {
     ${store.error ? `<p class="info-note" role="status">${t(store.loaded ? '咨询与投诉同步失败，保留上次成功数据。' : '暂时无法读取咨询与投诉数据，请刷新重试。')}</p>` : ''}
     ${store.data?.invalidDates ? `<p class="info-note" role="status">${t('有 {count} 条记录日期无效，未计入周统计。',{count:number(store.data.invalidDates)})}</p>` : ''}
     <div class="relations-summary-metrics">${metrics.map(([label,value,symbol])=>`<article class="panel"><span class="kpi-icon">${icon(symbol)}</span><div><strong data-relations-count="${label}">${number(value)}</strong><span>${t(label)}</span></div></article>`).join('')}</div>
-    <div class="relations-pie-grid">${fields.map(([key,title])=>chartCard(row,key,title)).join('')}</div>
+    <div class="relations-pie-grid ${row?.handlingStatuses?'relations-pie-grid-status':''}">${[...fields,...(row?.handlingStatuses?[['handlingStatuses','处理状态']]:[])].map(([key,title])=>chartCard(row,key,title)).join('')}</div>
+    ${renderCasesPanel({week:period})}
   </section>`;
 }
 
@@ -87,9 +91,11 @@ export function mountBusinessTypeSummary(row) {
 export function mountRelationsSummaryCharts() {
   const row=currentRelationsSummary();
   for(const [key] of fields)mountPie(row,key,`relations-pie-${key}`);
+  if(row?.handlingStatuses)mountPie(row,'handlingStatuses','relations-pie-handlingStatuses');
 }
 export function bindRelationsSummary(render) {
   document.querySelector('[data-relations-week]')?.addEventListener('change',event=>{selectedWeek=event.target.value;render();});
   document.querySelector('[data-relations-refresh]')?.addEventListener('click',()=>store.load({refresh:true}));
+  bindCasesPanel(render);
   mountRelationsSummaryCharts();
 }

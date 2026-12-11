@@ -6,7 +6,7 @@ import { createTrainingRouter } from '../server/training-router.js';
 test('training API rewrites preserve each public route, query, body and original handler', async () => {
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url)));
   const calls = [];
-  const handlers = Object.fromEntries(['modules','seed-instructors','training-plan'].map(section => [section, (req,res) => {calls.push({section,req,res}); return section;} ]));
+  const handlers = Object.fromEntries(['modules','seed-instructors','training-plan','relations-cases','relations-summary'].map(section => [section, (req,res) => {calls.push({section,req,res}); return section;} ]));
   const router = createTrainingRouter(handlers);
   for (const section of Object.keys(handlers)) {
     const rule = config.rewrites.find(rule => rule.source === `/api/${section}`);
@@ -30,13 +30,13 @@ test('training API rewrites preserve each public route, query, body and original
   }
 });
 
-test('shared training Function retains session authorization for all three APIs', async () => {
+test('shared training Function retains session authorization for every bundled API', async () => {
   const router = createTrainingRouter();
   const testEnv = {DATA_MODE:'live',ACCESS_PIN:'48261937',SESSION_SECRET:'test-only-secret-with-at-least-thirty-two-characters'};
   const priorEnv = Object.fromEntries(Object.keys(testEnv).map(key=>[key,process.env[key]]));
   Object.assign(process.env,testEnv);
   try {
-    for (const section of ['modules','seed-instructors','training-plan']) {
+    for (const section of ['modules','seed-instructors','training-plan','relations-cases','relations-summary']) {
       const res = {setHeader(){},status(code){this.code=code;return this;},json(value){this.body=value;return this;}};
       await router({url:`/api/training?section=${section}`,method:'GET',headers:{}},res);
       assert.equal(res.code,401);

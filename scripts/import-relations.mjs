@@ -1,0 +1,11 @@
+import XLSX from 'xlsx';
+import {readFile,writeFile} from 'node:fs/promises';
+import {basename} from 'node:path';
+import {mapCasesTable,validateCasesRecord,summarizeCases} from '../js/relations-cases-model.js';
+const path=process.argv[2];
+if(!path)throw new Error('Usage: node scripts/import-relations.mjs <workbook.xlsx>');
+const workbook=XLSX.read(await readFile(path),{type:'buffer',cellDates:false,cellFormula:false});
+const entries=workbook.SheetNames.flatMap(name=>mapCasesTable(XLSX.utils.sheet_to_json(workbook.Sheets[name],{header:1,raw:true,defval:null}),{date1904:Boolean(workbook.Workbook?.WBProps?.date1904)}));
+const record=validateCasesRecord({entries,source:basename(path),revision:null});
+await writeFile(new URL('../server/relations-cases-seed.js',import.meta.url),`// Private workbook seed: served only after session authorization.\nexport const relationsCasesSeed = ${JSON.stringify(record,null,2)};\n`);
+console.log(JSON.stringify({records:entries.length,firstDate:entries.map(row=>row.date).sort()[0],lastDate:entries.map(row=>row.date).sort().at(-1),weeks:summarizeCases(entries,{asOf:'2026-12-11'}).weeks.map(({start,total,complaints,consultations,handlingStatuses})=>({start,total,complaints,consultations,handlingStatuses}))},null,2));

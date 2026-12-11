@@ -21,7 +21,7 @@ export function validateRelationsSummary(data,{source='google-sheets'}={}) {
     seen.add(row.start);
     for (const field of ['total','complaints','consultations']) if (!Number.isSafeInteger(row[field]) || row[field]<0 || row[field]>1000000) throw new Error('INVALID_RELATIONS_SUMMARY');
     if (row.complaints+row.consultations>row.total) throw new Error('INVALID_RELATIONS_SUMMARY');
-    for (const field of ['classification','businessTypes','issueTypes']) {
+    for (const field of ['classification','businessTypes','issueTypes',...(row.handlingStatuses?['handlingStatuses']:[])]) {
       if (!Array.isArray(row[field])) throw new Error('INVALID_RELATIONS_SUMMARY');
       const labels=new Set();
       for (const slice of row[field]) {

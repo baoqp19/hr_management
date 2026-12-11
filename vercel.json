@@ -6,7 +6,9 @@
   "rewrites": [
     { "source": "/api/modules", "destination": "/api/training?section=modules" },
     { "source": "/api/seed-instructors", "destination": "/api/training?section=seed-instructors" },
-    { "source": "/api/training-plan", "destination": "/api/training?section=training-plan" }
+    { "source": "/api/training-plan", "destination": "/api/training?section=training-plan" },
+    { "source": "/api/relations-cases", "destination": "/api/training?section=relations-cases" },
+    { "source": "/api/relations-summary", "destination": "/api/training?section=relations-summary" }
   ],
   "headers": [{
     "source": "/(.*)",

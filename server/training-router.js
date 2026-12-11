@@ -1,6 +1,8 @@
 import { createModuleHandler } from './module-handler.js';
 import { createSeedInstructorHandler } from './seed-instructors-handler.js';
 import { createTrainingPlanHandler } from './training-plan-handler.js';
+import { createRelationsCasesHandler } from './relations-cases-handler.js';
+import { createRelationsSummaryHandler } from './relations-summary-handler.js';
 
 
 // Keep the public URLs stable while bundling training APIs into one Function.
@@ -8,6 +10,8 @@ export function createTrainingRouter(handlers = {
   modules: createModuleHandler(),
   'seed-instructors': createSeedInstructorHandler(),
   'training-plan': createTrainingPlanHandler(),
+  'relations-cases': createRelationsCasesHandler(),
+  'relations-summary': createRelationsSummaryHandler(),
 }) {
   return (req, res) => {
     const url = new URL(req.url, 'http://localhost');

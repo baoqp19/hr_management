@@ -244,6 +244,14 @@ Cookie được ký bằng khóa suy ra từ `GOOGLE_PRIVATE_KEY` đã có và m
 
 ## Kiểm tra và build
 
+Mục **员工关系 → 咨询与异常处理** dùng sổ tư vấn/khiếu nại có thể chỉnh sửa, khởi tạo từ 85 dòng của `员工访谈疑问.xlsx` (01/11–10/12/2026). Bảng chi tiết lọc theo tuần báo cáo thứ Bảy–thứ Sáu, phân loại, tiến độ hoặc tìm kiếm; chọn **全部记录** để xem cả lịch sử. Có thể thêm ca, sửa toàn bộ trường gốc và nhập Excel bổ sung. Nhập lại cùng file sẽ bỏ qua các dòng đã có và giữ các chỉnh sửa hiện tại. Biểu đồ phân loại, nghiệp vụ, vấn đề và trạng thái xử lý cùng lấy từ sổ này và cập nhật ngay sau khi lưu.
+
+Dữ liệu gốc nằm trong `server/relations-cases-seed.js`, chỉ được trả sau xác thực, không đi vào `public/` hoặc gói JavaScript trình duyệt. Lần sửa/nhập đầu tiên lưu toàn bộ sổ vào Firebase tại `/vnhr/relationsCases/registry`; các lần mở sau dùng dữ liệu đã lưu. Cùng dùng cấu hình service account và `TASKS_DATABASE_URL` sẵn có. Ghi có revision và ETag để tránh ghi đè khi nhiều người sửa. Chế độ demo dùng sổ riêng trong trình duyệt, không chứa dữ liệu thật.
+
+Frontend tải sổ một lần mỗi phiên và khi bấm làm mới; đổi tuần/lọc/phân trang/tính biểu đồ không gọi API, lưu nhập Excel chỉ dùng một PUT. Hai URL `/api/relations-cases` và `/api/relations-summary` được định tuyến vào Function `api/training.js` sẵn có; tổng số entrypoint deploy là **10**. URL summary cũ được giữ để tương thích nhưng giao diện mới không gọi/poll Google Sheets. Bản ghi thủ công cũ được giữ trong phần thu gọn riêng.
+
+Để tạo lại dữ liệu khởi tạo khi chưa có sổ trong Firebase: `node scripts/import-relations.mjs "đường-dẫn-file.xlsx"`. Lệnh này chỉ cập nhật seed trong repo, không thay dữ liệu đang lưu trên Firebase.
+
 ```sh
 npm run check
 npm test
