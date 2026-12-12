@@ -184,11 +184,24 @@ test('DL weekly UI and charts share week/BU filters, expose incomplete coverage 
     assert.match(document.body.textContent,/Nghỉ việc trong tuần/);
     assert.equal(/\p{Script=Han}/u.test(document.body.textContent),false);
     const dashboard=parseHTML(`<html><body>${renderDashboard(sync,{asOf:'2026-12-05'})}</body></html>`).document;
-    assert.deepEqual([...dashboard.querySelectorAll('[data-overview="dl"] .module-data strong')].map(node=>node.textContent),['2.896','2.959','97,9%','63']);
+    assert.deepEqual([...dashboard.querySelectorAll('[data-overview="dl"] .module-data strong')].map(node=>node.textContent),['44','0','—','0']);
     assert.deepEqual([...dashboard.querySelectorAll('[data-overview="dl-turnover"] .module-data strong')].map(node=>node.textContent),['2.896','71','2,39%']);
   } finally {
     setLocale('zh-CN'); document.querySelector('#reset-recruit-filters')?.click(); destroyCharts();
     if(original.document===undefined)delete globalThis.document;else globalThis.document=original.document;
     if(original.window===undefined)delete globalThis.window;else globalThis.window=original.window;
   }
+});
+
+
+test('weekly pending recruitment uses the weekly hiring plan, independently of staffing gaps',()=>{
+  const records=['BU1','BU3'].map((group,index)=>({group,rowType:'snapshot',date:'2026-12-12',budget:1500,active:index?1431:1500,demand:index?200:0,newHires:0,resignations:0}));
+  const report=dlWeeklyReport(records,{week:'2026-12-12',asOf:'2026-12-12'});
+  assert.equal(report.total.pending,200);assert.equal(report.total.demand,200);assert.equal(report.total.newHires,0);
+  const hired=dlWeeklyReport(records.map(row=>({...row,newHires:row.group==='BU3'?35:0})),{week:'2026-12-12',asOf:'2026-12-12'});
+  assert.equal(hired.total.pending,165);
+  const exceeded=dlWeeklyReport(records.map(row=>({...row,newHires:300})),{week:'2026-12-12',asOf:'2026-12-12'});
+  assert.equal(exceeded.total.pending,0);
+  const missing=dlWeeklyReport(records.map(row=>({...row,demand:null})),{week:'2026-12-12',asOf:'2026-12-12'});
+  assert.equal(missing.total.pending,null);
 });

@@ -5,6 +5,7 @@ export const dlMetrics = ['budget', 'active', 'demand', 'newHires', 'resignation
 const supplied = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 export const sumDL = values => values.length && values.every(supplied) ? values.reduce((sum, value) => sum + value, 0) : null;
 export const dlRate = (active, budget) => supplied(active) && supplied(budget) && budget > 0 ? active / budget : null;
+export const dlPending = row => supplied(row?.demand) && supplied(row?.newHires) ? Math.max(0,row.demand-row.newHires) : null;
 
 // A reporting week always starts on Saturday and ends on Friday, including year boundaries.
 export function dlWeek(date) {
@@ -27,16 +28,18 @@ export function dlWeeklyReport(records = [], { week = '', group = '', asOf = tod
     const snapshot = byDate(bu, snapshotDate);
     const summary = { group: bu, date: snapshotDate, budget: snapshot?.budget ?? null, active: snapshot?.active ?? null };
     summary.achievement = dlRate(summary.active, summary.budget);
-    for (const field of ['newHires', 'resignations']) {
+    for (const field of ['demand', 'newHires', 'resignations']) {
       const values = dates.map(date => byDate(bu, date)?.[field]).filter(supplied);
       summary[field] = sumDL(values);
       summary[`${field}Days`] = values.length;
     }
+    summary.pending=dlPending(summary);
     return summary;
   };
   const groups = dlGroups.map(summarize);
   const total = { group: '合计', date: snapshotDate, isTotal: true };
-  for (const field of ['budget', 'active', 'newHires', 'resignations']) total[field] = sumDL(groups.map(row => row[field]));
+  for (const field of ['budget', 'active', 'demand', 'newHires', 'resignations']) total[field] = sumDL(groups.map(row => row[field]));
+  total.pending=dlPending(total);
   for (const field of ['newHires', 'resignations']) total[`${field}Days`] = dates.filter(date => dlGroups.every(bu => supplied(byDate(bu, date)?.[field]))).length;
   total.achievement = dlRate(total.active, total.budget);
   const selectedGroups = group ? [group] : dlGroups;

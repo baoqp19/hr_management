@@ -46,14 +46,13 @@ function renderOverview(report,sync) {
   const turnover=turnoverImportStore.currentWeeks[0];
   const turnoverTotal=turnover?.records?.find(row=>row.isTotal);
   const dlTotal=report.dl?.total;
-  const dlPending=Number.isSafeInteger(dlTotal?.budget) && Number.isSafeInteger(dlTotal?.active)
-    ? Math.max(0,dlTotal.budget-dlTotal.active) : null;
+  const dlPending=dlTotal?.pending;
   const caseSummary=relationsSummaryStore.loaded ? relationsWeek(relationsSummaryStore.data,{week:report.start}) : null;
   const saved = rows => moduleStore.loaded ? rows.length : null;
   const seedValues = seedInstructorStore.loaded ? seedTotals(seedInstructorStore.current().rows) : [];
   const seedLabels = ["参加人数","初级培养中","初级培养完成","中级培养中","中级培养完成","离职"];
   const cards = [
-    {key:'dl',title:'DL 招募',symbol:'person-plus',metrics:[['已入职',dlTotal?.active,'hired'],['招聘需求',dlTotal?.budget,'demand'],['达成率',dlTotal?.achievement,'achievement'],['待招募',dlPending,'pending']]},
+    {key:'dl',title:'DL 招募',symbol:'person-plus',metrics:[['本周入职',dlTotal?.newHires,'hired'],['本周招聘需求',dlTotal?.demand,'demand'],['达成率',dlTotal?.demand>0 && typeof dlTotal?.newHires==='number' ? dlTotal.newHires/dlTotal.demand : null,'achievement'],['待招募',dlPending,'pending']]},
     {key:'dl-turnover',href:'dl',title:'DL离职情况',subtitle:periodLabel(report),symbol:'person-dash',color:'orange',metrics:[['在职',dlTotal?.active,'active'],['离职',dlTotal?.resignations,'resignations'],['离职率',turnoverRate(dlTotal),'turnoverRate']]},
     {key:'idl',title:'IDL 招募',symbol:'person-badge',color:'purple',metrics:[['已入职',total?.hired,'hired'],['招聘需求',total?.demand,'demand'],['达成率',total?.achievement,'achievement'],['待招募',total?.pending,'pending']]},
     {key:'idl-turnover',href:'idl',title:'IDL离职情况',subtitle:`${e(turnover?turnoverPeriodLabel(turnover):periodLabel(report))}${turnoverImportStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'person-dash',color:'orange',metrics:[['在职',turnoverTotal?.active,'active'],['离职',turnoverTotal?.resignations,'resignations'],['离职率',turnoverRate(turnoverTotal),'turnoverRate']]},

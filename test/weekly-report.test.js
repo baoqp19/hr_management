@@ -10,7 +10,7 @@ import {turnoverImportStore} from '../js/turnover-import-store.js';
 import { setLocale, localize } from '../js/i18n.js';
 
 const activity = patch => ({id:'training',module:'training',title:'Training',owner:'HR',status:'已完成',completionDate:'2026-12-04',photos:[],...patch});
-const records = ['2026-11-28','2026-12-04','2026-12-05'].flatMap((date,i)=>['BU1','BU3'].map((group,bu)=>({rowType:'snapshot',group,date,budget:bu?2019:940,active:(bu?1980:915)+i,newHires:bu?i:0,resignations:bu?null:0})));
+const records = ['2026-11-28','2026-12-04','2026-12-05'].flatMap((date,i)=>['BU1','BU3'].map((group,bu)=>({rowType:'snapshot',group,date,demand:100,budget:bu?2019:940,active:(bu?1980:915)+i,newHires:bu?i:0,resignations:bu?null:0})));
 const idl = [
   {rowType:'snapshot',group:'BU1',isSubtotal:true,isDetail:false,date:null,demand:10,hired:8,pending:2,achievement:.8},
   {rowType:'snapshot',group:'合计',isTotal:true,isDetail:false,date:null,demand:10,hired:8,pending:2,achievement:.8},
@@ -105,7 +105,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     setLocale('vi-VN');render();
     assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','dl-turnover','idl','idl-turnover','training','relations','seed-instructors','cases']);
     const overviewValues = key => [...document.querySelectorAll(`[data-overview="${key}"] .module-data strong`)].map(node=>node.textContent);
-    assert.deepEqual(overviewValues('dl'),['2.897','2.959','97,9%','62']);
+    assert.deepEqual(overviewValues('dl'),['1','400','0,3%','399']);
     assert.deepEqual(overviewValues('dl-turnover'),['2.897','—','—']);
     assert.equal(document.querySelector('[data-overview="dl-turnover"]').getAttribute('href'),'#dl');
     assert.equal(document.querySelector('[data-overview="dl-turnover"] small').textContent,'28/11/2026 – 04/12/2026');
@@ -146,11 +146,11 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['3','2']);
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,0);
-    assert.deepEqual(overviewValues('dl'),['2.899','2.959','98%','60']);
+    assert.deepEqual(overviewValues('dl'),['2','200','1%','198']);
     assert.deepEqual(overviewValues('dl-turnover'),['2.899','—','—']);
     const unavailable=parseHTML(`<html><body>${renderDashboard({get:()=>({status:'error',data:null})},{asOf:'2026-12-05'})}</body></html>`).document;
     for(const key of ['dl','dl-turnover']) assert.ok([...unavailable.querySelectorAll(`[data-overview="${key}"] .module-data strong`)].every(node=>node.textContent==='—'));
-    const overstaffed=parseHTML(`<html><body>${renderDashboard({get:module=>module==='dl'?{status:'success',data:{layout:'dl-weekly',records:records.map(row=>({...row,budget:1}))}}:sync.get(module)},{asOf:'2026-12-05'})}</body></html>`).document;
+    const overstaffed=parseHTML(`<html><body>${renderDashboard({get:module=>module==='dl'?{status:'success',data:{layout:'dl-weekly',records:records.map(row=>({...row,budget:1,newHires:300}))}}:sync.get(module)},{asOf:'2026-12-05'})}</body></html>`).document;
     assert.equal(overstaffed.querySelector('[data-overview="dl"] [data-overview-metric="pending"]').textContent,'0');
     document.querySelector('[data-report-capture]').click();
     assert.equal(document.body.classList.contains('weekly-report-capture'),true);
