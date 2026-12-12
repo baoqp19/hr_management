@@ -1744,6 +1744,7 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 [data-basic-module] .heading-actions { flex-wrap:wrap }
 .module-editor { width:min(680px,calc(100% - 32px)) }
 .module-row-actions { display:flex; flex-wrap:wrap; gap:8px }
+.module-row-actions .module-icon-action { width:44px; height:44px; padding:0; flex-shrink:0 }
 .module-delete-warning { grid-column:1/-1; margin:0; overflow-wrap:anywhere }
 .module-editor form { display:flex; flex-direction:column; max-height:calc(100dvh - 42px) }
 .module-editor-fields { min-height:0; overflow:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; padding:24px }
