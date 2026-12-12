@@ -165,6 +165,12 @@ export async function saveModuleEntry(entry) {
   try { return validateModuleEntry(result.entry, {remote:true}); }
   catch { throw new ApiError('INVALID_RESPONSE'); }
 }
+export async function deleteModuleEntry(entry) {
+  if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
+  const result = await fetchJson('/api/modules', {'Content-Type':'application/json', 'X-VNHR-Request':'1'}, {method:'DELETE', body:JSON.stringify(entry)});
+  if (result?.id !== entry.id) throw new ApiError('INVALID_RESPONSE');
+  return result.id;
+}
 export async function openTaskStream(signal) {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
   let response;

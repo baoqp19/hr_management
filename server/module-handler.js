@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { requireUser, HttpError } from './auth.js';
 import { taskDatabaseUrl, databaseAccessToken } from './task-database.js';
-import { validateModuleEntry, validateModuleEntries, validModuleId } from '../js/module-model.js';
+import { validateModuleEntry, validateModuleEntries, validateModuleDeletion, validModuleId } from '../js/module-model.js';
 import { maxModuleBodyBytes } from '../js/module-photos.js';
 
 function databaseEntries(value) {
@@ -37,6 +37,9 @@ export function createModuleDatabase(env = process.env, dependencies = {}) {
     async put(entry, etag) {
       await call(entry.id, {method:'PUT', headers:{'Content-Type':'application/json', 'If-Match':etag}, body:JSON.stringify(entry)});
     },
+    async remove(id, etag) {
+      await call(id, {method:'DELETE', headers:{'If-Match':etag}});
+    },
   };
 }
 
@@ -55,7 +58,7 @@ async function jsonBody(req) {
   try {
     if (typeof body === 'string' || Buffer.isBuffer(body)) body = JSON.parse(String(body));
     if (Buffer.byteLength(JSON.stringify(body)) > maxModuleBodyBytes) throw new HttpError(413, 'MODULE_PHOTOS_TOO_LARGE');
-    return validateModuleEntry(body);
+    return req.method === 'DELETE' ? validateModuleDeletion(body) : validateModuleEntry(body);
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw new HttpError(400, error.message === 'INVALID_MODULE_PHOTOS' ? 'INVALID_MODULE_PHOTOS' : 'INVALID_MODULE_ENTRY');
@@ -66,7 +69,7 @@ export function createModuleHandler(dependencies = {}) {
   return async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('Vary', 'Cookie');
-    if (!['GET', 'PUT'].includes(req.method)) { res.setHeader('Allow', 'GET, PUT'); return res.status(405).json({code:'METHOD_NOT_ALLOWED'}); }
+    if (!['GET', 'PUT', 'DELETE'].includes(req.method)) { res.setHeader('Allow', 'GET, PUT, DELETE'); return res.status(405).json({code:'METHOD_NOT_ALLOWED'}); }
     try {
       const env = dependencies.env || process.env;
       if (env.DATA_MODE !== 'live') throw new HttpError(503, 'LIVE_MODE_DISABLED');
@@ -77,6 +80,10 @@ export function createModuleHandler(dependencies = {}) {
       const previous = await database.get(input.id);
       if ((previous.entry?.revision || null) !== input.revision
         || (previous.entry && previous.entry.module !== input.module)) throw new HttpError(409, 'MODULE_CONFLICT');
+      if (req.method === 'DELETE') {
+        await database.remove(input.id, previous.etag);
+        return res.status(200).json({id:input.id});
+      }
       const entry = validateModuleEntry({...input, revision:randomUUID(), updatedAt:new Date((dependencies.now || Date.now)()).toISOString()}, {remote:true});
       await database.put(entry, previous.etag);
       return res.status(previous.entry ? 200 : 201).json({entry});

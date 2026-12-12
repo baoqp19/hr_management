@@ -1,5 +1,8 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '删除员关活动':'Xóa hoạt động quan hệ nhân viên',
+  '确定删除此活动？活动记录及照片将一并删除，且无法恢复。':'Xóa hoạt động này? Bản ghi và ảnh hoạt động sẽ bị xóa và không thể khôi phục.',
+  '活动已删除':'Đã xóa hoạt động', '正在删除…':'Đang xóa…',
   '保存':'Lưu', '搜索':'Tìm kiếm', '保存成功':'Đã lưu thành công',
   '编辑咨询 / 投诉':'Sửa tư vấn / khiếu nại', '咨询与投诉明细':'Chi tiết tư vấn và khiếu nại',
   '新增咨询 / 投诉':'Thêm tư vấn / khiếu nại', '导入 Excel':'Nhập Excel', '其他原始字段':'Các trường khác từ file gốc',

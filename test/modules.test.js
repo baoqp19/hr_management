@@ -21,7 +21,8 @@ function memoryDatabase() {
   const rows = new Map();
   return {rows, async list(){return [...rows.values()];},
     async get(id){return {entry:structuredClone(rows.get(id) || null), etag:rows.get(id)?.revision || 'null'};},
-    async put(entry,etag){if ((rows.get(entry.id)?.revision || 'null') !== etag) throw new HttpError(409,'MODULE_CONFLICT'); rows.set(entry.id,structuredClone(entry));}};
+    async put(entry,etag){if ((rows.get(entry.id)?.revision || 'null') !== etag) throw new HttpError(409,'MODULE_CONFLICT'); rows.set(entry.id,structuredClone(entry));},
+    async remove(id,etag){if ((rows.get(id)?.revision || 'null') !== etag) throw new HttpError(409,'MODULE_CONFLICT'); rows.delete(id);}};
 }
 
 test('module entries validate real dates, required text, status and nonnegative counts, preserving zero and blanks', () => {
@@ -157,10 +158,12 @@ test('both modules persist across clients and protect revisions, module identity
 test('module database confines writes to the private entry path with ETag preconditions', async () => {
   const calls=[];
   const db=createModuleDatabase({TASKS_DATABASE_URL:'https://example.firebaseio.com/'},{accessToken:async()=>'private-token',fetch:async(url,options)=>{calls.push({url,options});return new Response('null',{headers:{etag:'version-1'}});}});
-  await db.get('entry-training'); await db.put(remote(input()),'version-1');
+  await db.get('entry-training'); await db.put(remote(input()),'version-1'); await db.remove('entry-training','version-1');
   assert.ok(calls.every(call=>call.url==='https://example.firebaseio.com/vnhr/moduleEntries/entry-training.json'));
   assert.equal(calls[1].options.headers.Authorization,'Bearer private-token');
   assert.equal(calls[1].options.headers['If-Match'],'version-1');
+  assert.equal(calls[2].options.method,'DELETE');
+  assert.equal(calls[2].options.headers['If-Match'],'version-1');
 });
 
 test('module store retains demo edits on reload, reports failed persistence and discards reads after logout', async () => {
@@ -195,6 +198,87 @@ function dialogs(document, DOMEvent) {
     return element;
   };
 }
+
+test('activity deletion confirms the selected title, cancels, retries failures and persists across clients', async () => {
+  const oldDocument=globalThis.document;
+  const original={fetchEntries:moduleStore.fetchEntries,deleteEntry:moduleStore.deleteEntry,authenticated:moduleStore.authenticated};
+  const {document,Event:DOMEvent}=parseHTML('<html><body><main></main></body></html>').window;
+  dialogs(document,DOMEvent);globalThis.document=document;
+  const database=memoryDatabase();
+  const handler=createModuleHandler({env:{DATA_MODE:'live'},requireUser:async()=>{},database});
+  const call=async(method,body)=>{const res=response();await handler(request(method,body),res);if(res.statusCode>=300)throw Error(res.body.code);return res.body;};
+  const activity=(await call('PUT',{...input('relations'),title:'<img src=x onerror=alert(1)>',status:'已完成',photos:[tinyPhoto]})).entry;
+  await call('PUT',{...input('relations'),id:'keep-case',relationSection:'cases',type:'咨询'});
+  let deletes=0,failNext=false;
+  Object.assign(moduleStore,{authenticated:()=>true,fetchEntries:async()=>(await call('GET')).entries,deleteEntry:async entry=>{
+    deletes++;if(failNext){failNext=false;throw Error('NETWORK');}
+    assert.deepEqual(Object.keys(entry).sort(),['id','module','revision']);
+    return(await call('DELETE',entry)).id;
+  }});
+  const render=()=>{document.querySelector('main').innerHTML=renderBasicModule('relations');bindBasicModule('relations');};
+  const submit=()=>document.querySelector('[data-module-form]').dispatchEvent(new DOMEvent('submit',{bubbles:true,cancelable:true}));
+  try {
+    configureBasicModules({mode:'live'});await moduleStore.load();moduleStore.addEventListener('change',render);render();
+    assert.equal(document.querySelectorAll('[data-module-delete]').length,1);
+    document.querySelector('[data-module-delete]').click();
+    assert.equal(document.querySelector('#module-editor').open,true);
+    assert.equal(document.querySelector('#module-editor strong').textContent,activity.title);
+    assert.equal(document.querySelector('#module-editor img'),null);
+    document.querySelector('[data-module-cancel]').click();assert.equal(deletes,0);
+    assert.equal(moduleStore.rows('relations').length,2);
+    document.querySelector('[data-module-delete]').click();failNext=true;submit();await tick();
+    assert.equal(document.querySelector('#module-editor').open,true);
+    assert.equal(document.querySelector('[data-module-error]').hidden,false);
+    assert.equal(moduleStore.rows('relations').length,2);
+    setLocale('vi-VN');render();
+    assert.match(document.querySelector('#module-editor').textContent,/Xác nhận xóa/);
+    submit();assert.equal(document.querySelector('[type="submit"]').disabled,true);
+    submit();await tick();assert.equal(deletes,2);
+    assert.equal(document.querySelector('#module-editor').open,false);
+    assert.match(document.querySelector('main').textContent,/Đã xóa hoạt động/);
+    await moduleStore.load({refresh:true});
+    assert.equal(document.querySelectorAll('[data-module-delete]').length,0);
+    assert.equal(document.querySelector('.relation-activities-table img'),null);
+    const second=new ModuleStore({authenticated:()=>true,fetchEntries:async()=>(await call('GET')).entries});
+    second.configure({mode:'live'});await second.load();
+    assert.deepEqual(second.entries.map(row=>row.id),['keep-case']);
+  } finally {
+    moduleStore.removeEventListener('change',render);clearBasicModules();Object.assign(moduleStore,original);setLocale('zh-CN');
+    if(oldDocument===undefined)delete globalThis.document;else globalThis.document=oldDocument;
+  }
+});
+
+test('module deletion protects authentication, identity, revisions and concurrent updates', async () => {
+  const database=memoryDatabase();
+  const handler=createModuleHandler({env:{DATA_MODE:'live'},requireUser:async()=>{},database});
+  const call=async(method,body)=>{const res=response();await handler(request(method,body),res);return res;};
+  const saved=(await call('PUT',input('relations'))).body.entry;
+  for(const patch of [{id:'../entry'},{revision:null},{module:'other'}])assert.equal((await call('DELETE',{...saved,...patch})).statusCode,400);
+  assert.equal((await call('DELETE',{...saved,module:'training'})).statusCode,409);
+  const edited=(await call('PUT',{...saved,title:'Updated'})).body.entry;
+  assert.equal((await call('DELETE',saved)).statusCode,409);
+  const remove=database.remove;
+  database.remove=async(id,etag)=>{await database.put({...edited,revision:'concurrent-update'},etag);await remove(id,etag);};
+  assert.equal((await call('DELETE',edited)).statusCode,409);
+  assert.equal(database.rows.size,1);
+  const denied=createModuleHandler({env:{DATA_MODE:'live'},requireUser:async()=>{throw new HttpError(401,'SIGN_IN_REQUIRED');},database:{get(){assert.fail('unauthorized delete');}}});
+  const res=response();await denied(request('DELETE',saved),res);assert.equal(res.statusCode,401);
+});
+
+test('demo deletion persists without reseeding and retains entries when storage fails', async () => {
+  let value=null,fail=false;
+  const storage=()=>({getItem:()=>value,setItem:(key,next)=>{if(fail)throw Error('storage failed');value=next;}});
+  const store=new ModuleStore({storage});await store.load();
+  const activity=store.rows('relations').find(row=>row.relationSection==='activities');
+  fail=true;await assert.rejects(store.remove(activity),/storage failed/);
+  assert.ok(store.entries.some(row=>row.id===activity.id));
+  fail=false;await store.remove(activity);
+  const second=new ModuleStore({storage});await second.load();
+  assert.equal(second.entries.some(row=>row.id===activity.id),false);
+  await assert.rejects(second.remove(activity),/MODULE_CONFLICT/);
+  for(const entry of [...second.entries])await second.remove(entry);
+  await second.load({refresh:true});assert.deepEqual(second.entries,[]);
+});
 
 test('employee relations separates cases and activities, saves required fields across clients and preserves drafts when changing section', async () => {
   const oldDocument=globalThis.document;

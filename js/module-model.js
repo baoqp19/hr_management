@@ -7,6 +7,12 @@ export const relationCaseTypes = ['咨询', '异常'];
 export const relationSection = entry => entry.relationSection ?? (relationCaseTypes.includes(entry.type) ? 'cases' : 'activities');
 export const validModuleId = id => typeof id === 'string' && /^[\w-]{1,80}$/.test(id);
 
+export function validateModuleDeletion(input) {
+  if (!input || !validModuleId(input.id) || !moduleTypes.includes(input.module)
+    || !validModuleId(input.revision)) throw new Error('INVALID_MODULE_ENTRY');
+  return {id:input.id, module:input.module, revision:input.revision};
+}
+
 export function validateModuleEntry(input, { remote = false } = {}) {
   if (!input || !validModuleId(input.id) || !moduleTypes.includes(input.module)
     || !moduleStatuses.includes(input.status)) throw new Error('INVALID_MODULE_ENTRY');

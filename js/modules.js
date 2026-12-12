@@ -87,7 +87,7 @@ function relationPanel(section, rows, writable, busy) {
   return `<section class="panel relations-section" data-relation-section="${section}" aria-labelledby="relation-${section}-title"><div class="panel-head"><div class="relations-section-heading"><span class="kpi-icon ${cases ? '' : 'purple'}">${icon(cases ? 'chat-left-text' : 'calendar-event')}</span><div><h2 id="relation-${section}-title">${t(title)}</h2><p>${t(cases ? '记录咨询、异常与处理进展。' : '安排员工活动，保存完成记录与活动照片。')}</p></div></div><button class="btn btn-primary" data-module-new="${section}" ${writable ? '' : 'disabled'}>${icon('plus-lg')}${t(cases ? '新增咨询 / 异常' : '新增员关活动')}</button></div>
     <div class="table-responsive"><table class="table basic-module-table relation-${section}-table"><caption class="visually-hidden">${t(title)}</caption><thead><tr>${columns.map(label=>`<th scope="col">${t(label)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(row=>{
       const status = `<span class="tag ${row.status === '已完成' ? 'green' : 'orange'}">${t(cases ? caseStatus(row.status) : row.status)}</span>`;
-      return `<tr><td data-user-content>${e(row.title)}</td>${cases ? `<td>${dateLabel(row.date)}</td><td><span class="tag ${row.type === '异常' ? 'orange' : 'blue'}">${t(row.type)}</span></td><td data-user-content>${e(row.owner)}</td><td>${status}${row.completionNotes ? `<p class="relation-completion-notes" data-user-content>${e(row.completionNotes)}</p>` : ''}</td>` : `<td data-user-content>${e(row.owner)}</td><td>${dateLabel(row.date)}</td><td>${status}</td><td class="module-photo-cell">${modulePhotoCell(row,writable)}</td>`}<td><button class="btn btn-primary" data-module-edit="${e(row.id)}" aria-label="${e(t('编辑 {title}', {title:row.title}))}" ${writable ? '' : 'disabled'}>${icon('pencil-square')}${t('编辑')}</button></td></tr>`;
+      return `<tr><td data-user-content>${e(row.title)}</td>${cases ? `<td>${dateLabel(row.date)}</td><td><span class="tag ${row.type === '异常' ? 'orange' : 'blue'}">${t(row.type)}</span></td><td data-user-content>${e(row.owner)}</td><td>${status}${row.completionNotes ? `<p class="relation-completion-notes" data-user-content>${e(row.completionNotes)}</p>` : ''}</td>` : `<td data-user-content>${e(row.owner)}</td><td>${dateLabel(row.date)}</td><td>${status}</td><td class="module-photo-cell">${modulePhotoCell(row,writable)}</td>`}<td><div class="module-row-actions"><button class="btn btn-primary" data-module-edit="${e(row.id)}" aria-label="${e(t('编辑 {title}', {title:row.title}))}" ${writable ? '' : 'disabled'}>${icon('pencil-square')}${t('编辑')}</button>${cases ? '' : `<button class="btn btn-outline-danger" data-module-delete="${e(row.id)}" aria-label="${e(t('删除 {title}', {title:row.title}))}" ${writable ? '' : 'disabled'}>${icon('trash')}${t('删除')}</button>`}</div></td></tr>`;
     }).join('') : `<tr><td colspan="6" class="text-center py-5 text-secondary">${t(busy ? '正在加载…' : '暂无数据')}</td></tr>`}</tbody></table></div></section>`;
 }
 
@@ -96,6 +96,7 @@ function photoGallery() {
 }
 
 function editorForm() {
+  if (draft.action === 'delete') return `<form data-module-form><div class="staffing-editor-heading"><h2 id="module-editor-title">${t('删除员关活动')}</h2><button type="button" class="btn-close" data-module-cancel aria-label="${t('关闭')}"></button></div><div class="module-editor-fields"><p class="module-delete-warning">${t('确定删除此活动？活动记录及照片将一并删除，且无法恢复。')}</p><strong class="module-delete-warning" data-user-content>${e(draft.title)}</strong><div class="auth-feedback error" data-module-error role="alert" hidden></div></div><div class="staffing-editor-footer"><button type="button" class="btn btn-light" data-module-cancel>${t('取消')}</button><button type="submit" class="btn btn-danger"><span data-module-save-label>${t('确认删除')}</span></button></div></form>`;
   const training = draft.module === 'training';
   const cases = !training && relationSection(draft) === 'cases';
   const statuses = cases ? moduleStatuses.filter(status => status !== '筹备中' || draft.status === status) : moduleStatuses;
@@ -142,7 +143,7 @@ function syncEditor() {
       if (modal.open) return;
       draft = null; photoJob = null; modal.replaceChildren();
       const selector = returnFocusId ? `[data-module-edit="${returnFocusId}"]` : returnNewSection ? `[data-module-new="${returnNewSection}"]` : '[data-module-new]';
-      document.querySelector(selector)?.focus();
+      (document.querySelector(selector) || document.querySelector('[data-module-new="activities"]'))?.focus();
     });
     document.body.append(modal);
   }
@@ -171,8 +172,8 @@ function syncEditor() {
       if (name === 'status') syncEditor();
     };
     form.addEventListener('input', updateDraft); form.addEventListener('change', updateDraft);
-    form.querySelector('[data-module-photo-files]').addEventListener('change', attachPhotos);
-    form.querySelector('[data-module-photo-gallery]').addEventListener('click', event => {
+    form.querySelector('[data-module-photo-files]')?.addEventListener('change', attachPhotos);
+    form.querySelector('[data-module-photo-gallery]')?.addEventListener('click', event => {
       const button = event.target.closest('[data-module-remove-photo]');
       if (!button || !draft || photoJob || moduleStore.status !== 'ready') return;
       draft.photos = draft.photos.filter(photo => photo.id !== button.dataset.moduleRemovePhoto);
@@ -183,9 +184,9 @@ function syncEditor() {
       event.preventDefault(); if (moduleStore.status !== 'ready' || photoJob) return;
       const submitted = draft; const epoch = moduleStore.epoch;
       try {
-        const saved = await moduleStore.save(submitted);
+        const saved = submitted.action === 'delete' ? await moduleStore.remove(submitted) : await moduleStore.save(submitted);
         if (!saved || draft !== submitted || epoch !== moduleStore.epoch) return;
-        message = '记录已保存'; closeBasicModuleEditor(); moduleStore.emit();
+        message = submitted.action === 'delete' ? '活动已删除' : '记录已保存'; closeBasicModuleEditor(); moduleStore.emit();
       } catch (error) {
         if (draft !== submitted || epoch !== moduleStore.epoch) return;
         moduleStore.error = error.code || error.message || 'MODULE_UNAVAILABLE';
@@ -194,6 +195,16 @@ function syncEditor() {
     });
   }
   const saving = moduleStore.status === 'saving';
+  if (draft.action === 'delete') {
+    modal.querySelectorAll('button').forEach(control => { control.disabled = saving; });
+    modal.querySelector('[type="submit"]').disabled = moduleStore.status !== 'ready';
+    modal.querySelector('[data-module-save-label]').textContent = t(saving ? '正在删除…' : '确认删除');
+    const feedback = modal.querySelector('[data-module-error]');
+    feedback.hidden = !moduleStore.error; feedback.textContent = moduleStore.error ? moduleError() : '';
+    localize(modal);
+    if (!modal.open) { modal.showModal(); modal.querySelector('[data-module-cancel]').focus(); }
+    return;
+  }
   const processing = photoJob?.entry === draft;
   const completed = draft.status === '已完成';
   const allowsPhotos = draft.module === 'training' || relationSection(draft) === 'activities';
@@ -252,6 +263,14 @@ export function bindBasicModule(type) {
     if (entry) {
       returnFocusId = entry.id; open(structuredClone(entry));
       if (button.hasAttribute('data-module-images')) document.querySelector('[data-module-photo-files]')?.focus();
+    }
+  }));
+  root.querySelectorAll('[data-module-delete]').forEach(button => button.addEventListener('click', () => {
+    if (moduleStore.status !== 'ready') return;
+    const entry = moduleStore.rows(type).find(row => row.id === button.dataset.moduleDelete);
+    if (entry && type === 'relations' && relationSection(entry) === 'activities') {
+      returnFocusId = entry.id; returnNewSection = 'activities';
+      open({...structuredClone(entry), action:'delete'});
     }
   }));
   syncEditor();
