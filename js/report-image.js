@@ -1,5 +1,7 @@
-import {dateLabel} from './utils.js';
-import {t} from './i18n.js';
+export function reportImageTitle(week) {
+  const date=new Date(`${week.end}T00:00:00Z`);
+  return `${date.getUTCMonth()+1}月WK${Math.ceil(date.getUTCDate()/7)}越南HR周报`;
+}
 
 let pending;
 const removeSnapshot = stage => (stage?.parentElement?.classList.contains('report-export-host') ? stage.parentElement : stage)?.remove();
@@ -49,8 +51,15 @@ export function createReportSnapshot({overview,report,week},doc=document) {
   host.inert = true;
   const period = doc.createElement('div');
   period.className = 'report-export-period';
-  period.textContent = `${t('报告周')} · ${dateLabel(week.start)} – ${dateLabel(week.end)}`;
+  period.textContent = reportImageTitle(week);
+  period.setAttribute('data-no-translate','');
   stage.append(period,cloneReportNode(overview,doc),cloneReportNode(report,doc));
+  const cases=stage.querySelector('[data-overview="cases"]');
+  const activities=stage.querySelector('.completed-activities-panel');
+  if(cases&&activities) {
+    activities.classList.add('report-export-activities');
+    cases.insertAdjacentElement('afterend',activities);
+  }
   // Export final values even if a counter is still moving on the live page.
   stage.querySelectorAll('[data-count-value]').forEach(counter=>{
     const display=counter.querySelector('[data-counter-display]');

@@ -16,7 +16,7 @@ test('report snapshot retains every activity, saved photo, task and summary, wit
   const stage=createReportSnapshot(source,doc);
   assert.equal(stage.querySelectorAll('tr').length,9);
   assert.match(stage.textContent,/Activity 9/);assert.match(stage.textContent,/Last weekly task/);
-  assert.match(stage.textContent,/2[08]26|2026/);
+  assert.equal(stage.querySelector('.report-export-period').textContent,'12月WK1越南HR周报');
   assert.equal(stage.querySelectorAll('img').length,9);
   assert.equal(stage.querySelector('img').src,photo);
   assert.equal(stage.querySelector('dialog'),null);
@@ -24,6 +24,19 @@ test('report snapshot retains every activity, saved photo, task and summary, wit
   assert.equal(stage.querySelector('#weekly-report'),null);
   assert.equal(stage.parentElement.className,'report-export-host');
   assert.equal(stage.hasAttribute('inert'),false);
+  stage.parentElement.remove();assert.equal(doc.body.innerHTML,before);
+});
+
+test('export puts activities beside consultations and uses the selected reporting week title',()=>{
+  const {doc,source}=fixture();
+  const grid=doc.createElement('div');grid.className='dashboard-overview-grid';
+  grid.innerHTML='<a data-overview="cases">咨询与异常处理</a>';source.overview.append(grid);
+  const before=doc.body.innerHTML;
+  const stage=createReportSnapshot({...source,week:{start:'2026-12-06',end:'2026-12-12'}},doc);
+  assert.equal(stage.querySelector('.report-export-period').textContent,'12月WK2越南HR周报');
+  const cases=stage.querySelector('[data-overview="cases"]');
+  assert.ok(cases.nextElementSibling.classList.contains('report-export-activities'));
+  assert.equal(cases.nextElementSibling.querySelectorAll('img').length,9);
   stage.parentElement.remove();assert.equal(doc.body.innerHTML,before);
 });
 

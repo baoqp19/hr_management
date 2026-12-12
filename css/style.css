@@ -2308,11 +2308,13 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 /* Report image export uses a frozen copy; the live dashboard keeps syncing. */
 .report-export-host { position:fixed; left:-100000px; top:0; pointer-events:none }
 .report-export-stage { position:relative; width:1600px; padding:24px; box-sizing:border-box; background:var(--background); color:var(--text); font-family:var(--font-family); font-size:18px; line-height:1.6 }
-.report-export-period { font-size:18px; font-weight:650; color:var(--muted); margin-bottom:14px }
+.report-export-period { font-size:28px; font-weight:700; color:var(--text); margin-bottom:18px }
 .report-export-stage * { animation:none!important; transition:none!important; caret-color:transparent }
 .report-export-stage .module-grid.dashboard-overview-grid { grid-template-columns:repeat(4,minmax(0,1fr))!important }
 .report-export-stage [data-overview="seed-instructors"] { grid-column:span 2 }
-.report-export-stage [data-overview="cases"] { grid-column:1/-1 }
+.report-export-stage [data-overview="cases"],.report-export-stage .report-export-activities { grid-column:span 2; min-width:0; height:100%; margin:0 }
+.report-export-stage .report-export-activities .panel-head { padding:18px 20px }
+.report-export-stage .report-export-activities .completed-activity-photos img { width:auto; height:auto; max-width:180px; max-height:110px; object-fit:contain }
 .report-export-stage [data-overview="cases"] .module-data { grid-template-columns:1fr }
 .report-export-stage .weekly-details-grid { display:flex; flex-direction:column; gap:16px }
 .report-export-stage .weekly-details-grid > .panel { width:100% }
