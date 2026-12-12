@@ -44,6 +44,15 @@
 .turnover-toolbar { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin:20px 0 12px }
 .turnover-toolbar > label { display:grid; gap:5px; font-size:15px; min-width:270px }
 .turnover-toolbar > div { display:flex; gap:8px; flex-wrap:wrap }
+.turnover-toolbar .turnover-period-controls { gap:12px; flex:1 }
+.turnover-period-controls label { display:grid; gap:5px; min-width:130px }
+.turnover-period-controls label:last-child { min-width:250px }
+.turnover-cutoff { display:grid; gap:6px; max-width:240px; margin-bottom:12px }
+.turnover-note { color:var(--muted); font-size:14px; margin:12px 0; line-height:1.6 }
+@media(max-width:575px) {
+  .turnover-toolbar .turnover-period-controls { width:100%; flex-basis:100% }
+  .turnover-period-controls label, .turnover-period-controls label:last-child { min-width:0; flex:1 }
+}
 .turnover-count { border:0; background:transparent; color:var(--blue); text-decoration:underline; font-weight:700; padding:2px 6px; cursor:pointer }
 .turnover-summary-table { margin-bottom:0; background:#fff }
 .turnover-summary-table th,.turnover-summary-table td { width:25% }

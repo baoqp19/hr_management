@@ -1,5 +1,6 @@
 import { fetchTurnoverWeeks, fetchTurnoverWeek, saveTurnoverWeek, hasToken } from './api.js';
 import { turnoverSummary, validateTurnoverSummary, validateTurnoverWeek } from './turnover-import-model.js';
+import {monthlyTurnover,monthSources} from './turnover-monthly-model.js';
 
 export const turnoverDemoKey='vnhr.demo.idl-turnover.v1';
 export class TurnoverImportStore extends EventTarget {
@@ -60,6 +61,12 @@ export class TurnoverImportStore extends EventTarget {
       this.details.set(saved.id,saved);this.weeks=[...this.weeks.filter(row=>row.id!==saved.id),turnoverSummary(saved)].sort((a,b)=>b.start.localeCompare(a.start));return saved;
     }catch(error){if(epoch===this.epoch)this.failure(error);throw error;}
     finally{if(epoch===this.epoch){this.status='ready';this.emit();}}
+  }
+  async month(month) {
+    const epoch=this.epoch;
+    const records=await Promise.all(monthSources(this.weeks,month).map(week=>this.detail(week.start)));
+    if(epoch!==this.epoch)return;
+    return monthlyTurnover(records,month);
   }
 }
 export const turnoverImportStore=new TurnoverImportStore();

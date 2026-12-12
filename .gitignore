@@ -11,3 +11,4 @@ ardent-window-439609-u2-b162e9f91a52.json
 coverage/
 *.log
 test-results/
+.local/

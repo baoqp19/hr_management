@@ -10,6 +10,7 @@
     "dev:local": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/dev.mjs --api",
     "dev:full": "vercel dev",
     "build": "node scripts/build.mjs",
+    "prepare:idl-turnover": "node scripts/prepare-idl-turnover.mjs",
     "test": "node --test",
     "check": "node scripts/check.mjs"
   },
