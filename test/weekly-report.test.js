@@ -1,3 +1,4 @@
+import { seedInstructorStore } from '../js/seed-instructors-store.js';
 ﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -77,6 +78,8 @@ test('one selected period controls DL and activities without falling back; IDL s
 
 test('dashboard week control, capture/escape/navigation, refresh and failure labels work without modifying saved entries',async()=>{
   const original={document:globalThis.document,window:globalThis.window};
+  const seedLoaded=seedInstructorStore.loaded;
+  seedInstructorStore.loaded=true;
   const store={entries:moduleStore.entries,loaded:moduleStore.loaded,status:moduleStore.status,error:moduleStore.error,load:moduleStore.load};
   const sourceStore={data:relationsSummaryStore.data,loaded:relationsSummaryStore.loaded,error:relationsSummaryStore.error,load:relationsSummaryStore.load};
   const turnoverState={weeks:turnoverImportStore.weeks,load:turnoverImportStore.load};
@@ -100,7 +103,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   const choose=week=>{const select=document.querySelector('[data-report-week]');select.querySelector(`[value="${week}"]`).selected=true;select.dispatchEvent(new DOMEvent('change'));};
   try {
     setLocale('vi-VN');render();
-    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','dl-turnover','idl','idl-turnover','training','relations','cases']);
+    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','dl-turnover','idl','idl-turnover','training','relations','seed-instructors','cases']);
     const overviewValues = key => [...document.querySelectorAll(`[data-overview="${key}"] .module-data strong`)].map(node=>node.textContent);
     assert.deepEqual(overviewValues('dl'),['2.897','2.959','97,9%','62']);
     assert.deepEqual(overviewValues('dl-turnover'),['2.897','—','—']);
@@ -110,6 +113,8 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
     assert.equal(document.querySelector('[data-overview="idl-turnover"]').getAttribute('href'),'#idl');
     assert.equal(document.querySelector('[data-overview="idl-turnover"] small').textContent,'01/12/2026 – 07/12/2026');
+    assert.deepEqual(overviewValues('seed-instructors'),['219','3','216','12','22','2']);
+    assert.equal(document.querySelector('[data-overview="seed-instructors"]').getAttribute('href'),'#training');
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['3','2']);
     assert.deepEqual(overviewValues('cases'),['1','2']);
@@ -132,7 +137,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.equal(document.querySelector('.weekly-work'),null);
     assert.ok(document.querySelector('.weekly-report > .completed-activities-panel .completed-activity-grid'));
     choose('2026-12-05');
-    assert.equal(document.querySelectorAll('[data-overview]').length,7);
+    assert.equal(document.querySelectorAll('[data-overview]').length,8);
     assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
     assert.equal(document.querySelector('[data-overview="idl-turnover"] small').textContent,'01/12/2026 – 07/12/2026');
     assert.deepEqual(overviewValues('cases'),['0','0']);
@@ -172,6 +177,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('cases'),['0','0']);
     assert.match(document.querySelector('.weekly-report-footer').textContent,/Đồng bộ thất bại/);
   } finally {
+    seedInstructorStore.loaded=seedLoaded;
     setLocale('zh-CN');Object.assign(moduleStore,store);Object.assign(relationsSummaryStore,sourceStore);Object.assign(turnoverImportStore,turnoverState);updateReportCapture(false);
     if(original.document===undefined)delete globalThis.document;else globalThis.document=original.document;
     if(original.window===undefined)delete globalThis.window;else globalThis.window=original.window;

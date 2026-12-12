@@ -113,7 +113,7 @@ async function start() {
   relationsSummaryStore.configure(runtime);resetRelationsSummary();
   sync = new SyncController({ mode: runtime.mode });
   if (runtime.mode === 'unavailable') for (const module of ['dl', 'idl']) { sync.entries[module].status = 'error'; sync.entries[module].error = 'NETWORK'; }
-  configureAuth(runtime, () => { render(); localize(document); sync.start(); startTaskSync(); moduleStore.load({refresh:true}); relationsSummaryStore.start(); turnoverImportStore.load({refresh:true}); }, () => {
+  configureAuth(runtime, () => { render(); localize(document); sync.start(); startTaskSync(); moduleStore.load({refresh:true}); seedInstructorStore.load({refresh:true}); relationsSummaryStore.start(); turnoverImportStore.load({refresh:true}); }, () => {
     stopTaskSync(); clearStaffing(); clearBasicModules(); resetVisas();visaStore.clear(); resetIDLTurnover();turnoverImportStore.clear(); sync.clear(); relationsSummaryStore.clear();resetRelationsSummary();
     for (const id of ['task-modal', 'confirm-modal']) window.bootstrap.Modal.getInstance(document.getElementById(id))?.hide();
     document.querySelector('#task-form').reset();
@@ -125,6 +125,7 @@ async function start() {
   });
   relationsSummaryStore.addEventListener('change',()=>{if(['dashboard','relations'].includes(getPage()))render();});
   relationsSummaryStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
+  seedInstructorStore.addEventListener('change',()=>{if(getPage()==='dashboard')render();});
   seedInstructorStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
   trainingPlanStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
   visaStore.addEventListener('auth-expired',()=>{if(isSignedIn())signOut('SESSION_EXPIRED');});
@@ -150,7 +151,7 @@ async function start() {
   });
   initNavigation(() => render({ enter: true }));
   refreshLanguage();
-  if (runtime.mode === 'demo') { sync.start(); moduleStore.load(); relationsSummaryStore.start(); turnoverImportStore.load(); }
+  if (runtime.mode === 'demo') { sync.start(); moduleStore.load(); seedInstructorStore.load(); relationsSummaryStore.start(); turnoverImportStore.load(); }
   window.addEventListener('tasks-changed', () => render());
   window.addEventListener('tasks-status-changed', () => {
     document.querySelectorAll('[data-task-connection]').forEach(element => { element.outerHTML = taskConnectionStrip(); });

@@ -2145,7 +2145,8 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .dashboard-overview-grid :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > div:last-child { grid-column:1/-1 }
 .dashboard-overview-grid .module-foot { gap:8px; align-items:flex-end }
 .dashboard-overview-grid .module-foot > span:last-child { white-space:nowrap }
-.dashboard-overview-grid [data-overview="cases"] { grid-column:1/-1 }
+.dashboard-overview-grid [data-overview="seed-instructors"] .module-data { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+@media(min-width:992px) and (max-width:1399px) { .dashboard-overview-grid [data-overview="cases"] { grid-column:span 2 } }
 .dashboard-overview-grid [data-overview="cases"] .module-card-body { display:flex; flex-wrap:wrap; align-items:center; gap:16px; flex:1; min-width:0 }
 .dashboard-overview-grid [data-overview="cases"] .module-data { display:grid; grid-template-columns:1fr; flex:1 1 140px }
 .overview-business-types { flex:3 1 280px; min-width:0 }
@@ -2156,7 +2157,17 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .overview-business-types .relations-pie-legend li { gap:6px; padding:4px 0; grid-template-columns:8px minmax(0,1fr) 24px 52px }
 .overview-business-types .relations-pie-empty { font-size:14px; text-align:center }
 .weekly-report-capture .dashboard-view > .page-heading,.weekly-report-capture .dashboard-view > .mode-strip,.weekly-report-capture .dashboard-view > [data-task-connection] { display:none }
-@media(min-width:1400px) { .module-grid.dashboard-overview-grid { grid-template-columns:repeat(4,minmax(0,1fr)) } .dashboard-overview-grid [data-overview="cases"] { grid-column:span 2 } }
+@media(min-width:1400px) {
+  .module-grid.dashboard-overview-grid { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .dashboard-overview-grid [data-overview="seed-instructors"] { grid-column:span 2 }
+  .dashboard-overview-grid [data-overview="cases"] { grid-column:1/-1 }
+}
+@media(min-width:1400px), (min-width:768px) and (max-width:991px) {
+  .dashboard-overview-grid [data-overview="seed-instructors"] .module-data { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
+@media(min-width:576px) and (max-width:991px) {
+  .dashboard-overview-grid :is([data-overview="seed-instructors"],[data-overview="cases"]) { grid-column:1/-1 }
+}
 @media(max-width:991px) { .module-grid.dashboard-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 @media(max-width:575px) { .module-grid.dashboard-overview-grid { grid-template-columns:1fr } }
 @media(max-width:767px) { .dashboard-overview-grid [data-overview="cases"] .module-data { grid-template-columns:repeat(2,minmax(0,1fr)) } }
@@ -2285,7 +2296,8 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .report-export-period { font-size:18px; font-weight:650; color:var(--muted); margin-bottom:14px }
 .report-export-stage * { animation:none!important; transition:none!important; caret-color:transparent }
 .report-export-stage .module-grid.dashboard-overview-grid { grid-template-columns:repeat(4,minmax(0,1fr))!important }
-.report-export-stage [data-overview="cases"] { grid-column:span 2 }
+.report-export-stage [data-overview="seed-instructors"] { grid-column:span 2 }
+.report-export-stage [data-overview="cases"] { grid-column:1/-1 }
 .report-export-stage [data-overview="cases"] .module-data { grid-template-columns:1fr }
 .report-export-stage .weekly-details-grid { display:flex; flex-direction:column; gap:16px }
 .report-export-stage .weekly-details-grid > .panel { width:100% }

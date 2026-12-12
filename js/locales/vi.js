@@ -1,5 +1,11 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '种子教官':'Giảng viên nguồn',
+  '参加人数':'Số người tham gia',
+  '初级培养中':'Đang học sơ cấp',
+  '初级培养完成':'Hoàn thành sơ cấp',
+  '中级培养中':'Đang học trung cấp',
+  '中级培养完成':'Hoàn thành trung cấp',
   '删除员关活动':'Xóa hoạt động quan hệ nhân viên',
   '确定删除此活动？活动记录及照片将一并删除，且无法恢复。':'Xóa hoạt động này? Bản ghi và ảnh hoạt động sẽ bị xóa và không thể khôi phục.',
   '活动已删除':'Đã xóa hoạt động', '正在删除…':'Đang xóa…',

@@ -1,3 +1,5 @@
+import { seedInstructorStore } from './seed-instructors-store.js';
+import { seedTotals, seedFields } from './seed-instructors-model.js';
 import { icon, number, percent, dateLabel, dateOffset, today, animatedNumber, escapeHtml as e } from './utils.js';
 import { renderCompletedActivities, bindCompletedActivities } from './completed-activities.js';
 import { heading } from './utils.js';
@@ -48,6 +50,8 @@ function renderOverview(report,sync) {
     ? Math.max(0,dlTotal.budget-dlTotal.active) : null;
   const caseSummary=relationsSummaryStore.loaded ? relationsWeek(relationsSummaryStore.data,{week:report.start}) : null;
   const saved = rows => moduleStore.loaded ? rows.length : null;
+  const seedValues = seedInstructorStore.loaded ? seedTotals(seedInstructorStore.current().rows) : [];
+  const seedLabels = ["参加人数","初级培养中","初级培养完成","中级培养中","中级培养完成","离职"];
   const cards = [
     {key:'dl',title:'DL 招募',symbol:'person-plus',metrics:[['已入职',dlTotal?.active,'hired'],['招聘需求',dlTotal?.budget,'demand'],['达成率',dlTotal?.achievement,'achievement'],['待招募',dlPending,'pending']]},
     {key:'dl-turnover',href:'dl',title:'DL离职情况',subtitle:periodLabel(report),symbol:'person-dash',color:'orange',metrics:[['在职',dlTotal?.active,'active'],['离职',dlTotal?.resignations,'resignations'],['离职率',turnoverRate(dlTotal),'turnoverRate']]},
@@ -55,6 +59,8 @@ function renderOverview(report,sync) {
     {key:'idl-turnover',href:'idl',title:'IDL离职情况',subtitle:`${e(turnover?turnoverPeriodLabel(turnover):periodLabel(report))}${turnoverImportStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'person-dash',color:'orange',metrics:[['在职',turnoverTotal?.active,'active'],['离职',turnoverTotal?.resignations,'resignations'],['离职率',turnoverRate(turnoverTotal),'turnoverRate']]},
     {key:'training',title:'培训管理',symbol:'mortarboard',color:'green',metrics:[['培训计划',saved(training),'plans'],['已完成',saved(training.filter(row=>row.status === '已完成')),'done']]},
     {key:'relations',title:'员工关系',symbol:'people',color:'orange',metrics:[['服务与活动',saved(relations),'records'],['已完成',saved(relations.filter(row=>row.status === '已完成')),'done']]},
+    {key:'seed-instructors',href:'training',title:'种子教官',subtitle:seedInstructorStore.error ? t('同步失败') : 'BU3',symbol:'person-workspace',color:'purple',
+      metrics:seedFields.map((field,index)=>[seedLabels[index],seedValues[index],field])},
     {key:'cases',href:'relations',title:'咨询与异常处理',subtitle:`${periodLabel(report)}${relationsSummaryStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'chat-left-text',color:'purple',metrics:[['本周咨询',caseSummary?.consultations,'consultations'],['本周投诉',caseSummary?.complaints,'complaints']],content:renderBusinessTypeSummary(caseSummary)},
   ];
   return `<section class="dashboard-overview" aria-labelledby="dashboard-overview-title"><div class="section-heading"><h2 id="dashboard-overview-title">${t('职能概览')}</h2><span>${t('各项工作动态，一目了然')}</span></div><div class="module-grid dashboard-overview-grid">${cards.map(overviewCard).join('')}</div></section>`;
