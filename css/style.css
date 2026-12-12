@@ -41,18 +41,25 @@
   --bs-focus-ring-color:rgb(0 177 79 / 22%);
 }
 
-.turnover-toolbar { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin:20px 0 12px }
-.turnover-toolbar > label { display:grid; gap:5px; font-size:15px; min-width:270px }
-.turnover-toolbar > div { display:flex; gap:8px; flex-wrap:wrap }
-.turnover-toolbar .turnover-period-controls { gap:12px; flex:1 }
-.turnover-period-controls label { display:grid; gap:5px; min-width:130px }
-.turnover-period-controls label:last-child { min-width:250px }
+.turnover-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:20px 0 12px }
+.turnover-period-controls,.turnover-actions { display:flex; align-items:center; gap:8px }
+.turnover-filter-control { position:relative }
+.turnover-toolbar .turnover-icon-button { display:grid; place-items:center; width:44px; height:44px; padding:0; border:1px solid var(--border); border-radius:9px; background:var(--surface); color:var(--muted); font-size:19px; list-style:none; cursor:pointer }
+.turnover-icon-button::-webkit-details-marker { display:none }
+.turnover-toolbar .turnover-icon-button .bi { margin:0 }
+.turnover-toolbar .turnover-icon-button.btn-primary { color:#fff; background:var(--blue); border-color:var(--blue) }
+.turnover-icon-button:hover,.turnover-filter-control[open] > .turnover-icon-button { color:var(--green); border-color:var(--green); background:var(--blue-soft) }
+.turnover-toolbar .turnover-icon-button.btn-primary:hover { background:var(--blue-hover) }
+.turnover-icon-button:focus-visible { outline:3px solid var(--green); outline-offset:3px }
+.turnover-filter-popover { position:absolute; top:calc(100% + 8px); left:0; z-index:25; width:280px; max-width:calc(100vw - 40px); padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--surface); box-shadow:var(--card-shadow) }
+.turnover-filter-popover .form-select { width:100% }
+@media(max-width:575px) {
+  .turnover-toolbar { position:relative }
+  .turnover-filter-control { position:static }
+  .turnover-filter-popover { right:0; width:auto; max-width:none }
+}
 .turnover-cutoff { display:grid; gap:6px; max-width:240px; margin-bottom:12px }
 .turnover-note { color:var(--muted); font-size:14px; margin:12px 0; line-height:1.6 }
-@media(max-width:575px) {
-  .turnover-toolbar .turnover-period-controls { width:100%; flex-basis:100% }
-  .turnover-period-controls label, .turnover-period-controls label:last-child { min-width:0; flex:1 }
-}
 .turnover-count { border:0; background:transparent; color:var(--blue); text-decoration:underline; font-weight:700; padding:2px 6px; cursor:pointer }
 .turnover-summary-table { margin-bottom:0; background:#fff }
 .turnover-summary-table th,.turnover-summary-table td { width:25% }
@@ -77,7 +84,6 @@
 .turnover-details-table td:nth-child(7) { min-width:200px; max-width:350px }
 @media(max-width:767px) {
   .turnover-files { grid-template-columns:1fr }
-  .turnover-toolbar > label { min-width:0; width:100% }
   .turnover-import-body,.turnover-details-body { padding:16px }
 }
 

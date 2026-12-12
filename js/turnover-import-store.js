@@ -1,5 +1,5 @@
 import { fetchTurnoverWeeks, fetchTurnoverWeek, saveTurnoverWeek, hasToken } from './api.js';
-import { turnoverSummary, validateTurnoverSummary, validateTurnoverWeek } from './turnover-import-model.js';
+import { turnoverSummary, validateTurnoverSummary, validateTurnoverWeek, operationsGroup } from './turnover-import-model.js';
 import {monthlyTurnover,monthSources} from './turnover-monthly-model.js';
 
 export const turnoverDemoKey='vnhr.demo.idl-turnover.v1';
@@ -8,6 +8,7 @@ export class TurnoverImportStore extends EventTarget {
     super();Object.assign(this,{listRequest:list,detailRequest:detail,saveRequest:save,authenticated,storage});this.configure({mode:'demo'});
   }
   configure(config){this.mode=config.mode;this.clear();}
+  get currentWeeks(){return this.weeks.filter(week=>week.records.length===3&&week.records[0].group===operationsGroup&&week.records[1].group==='周边');}
   clear(){this.epoch=(this.epoch||0)+1;this.weeks=[];this.details=new Map();this.detailJobs=new Map();this.status='idle';this.loaded=false;this.error='';this.inflight=null;this.emit();}
   emit(){this.dispatchEvent(new Event('change'));}
   failure(error){this.error=error.code||error.message||'TURNOVER_UNAVAILABLE';if(['SIGN_IN_REQUIRED','INVALID_SESSION'].includes(this.error))this.dispatchEvent(new Event('auth-expired'));}
@@ -64,7 +65,7 @@ export class TurnoverImportStore extends EventTarget {
   }
   async month(month) {
     const epoch=this.epoch;
-    const records=await Promise.all(monthSources(this.weeks,month).map(week=>this.detail(week.start)));
+    const records=await Promise.all(monthSources(this.currentWeeks,month).map(week=>this.detail(week.start)));
     if(epoch!==this.epoch)return;
     return monthlyTurnover(records,month);
   }

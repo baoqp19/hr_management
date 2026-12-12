@@ -43,7 +43,7 @@ function renderOverview(report,sync) {
   const training = moduleStore.rows('training');
   const relations = moduleStore.rows('relations');
   const total = sourceSummary(report.idl.rows);
-  const turnover=turnoverImportStore.weeks[0];
+  const turnover=turnoverImportStore.currentWeeks[0];
   const turnoverTotal=turnover?.records?.find(row=>row.isTotal);
   const dlTotal=report.dl?.total;
   const dlPending=Number.isSafeInteger(dlTotal?.budget) && Number.isSafeInteger(dlTotal?.active)

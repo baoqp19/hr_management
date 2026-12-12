@@ -83,7 +83,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   const store={entries:moduleStore.entries,loaded:moduleStore.loaded,status:moduleStore.status,error:moduleStore.error,load:moduleStore.load};
   const sourceStore={data:relationsSummaryStore.data,loaded:relationsSummaryStore.loaded,error:relationsSummaryStore.error,load:relationsSummaryStore.load};
   const turnoverState={weeks:turnoverImportStore.weeks,load:turnoverImportStore.load};
-  turnoverImportStore.weeks=[{id:'week-2026-12-01',start:'2026-12-01',end:'2026-12-07',snapshotDate:'2026-12-07',records:[{group:'合计',isTotal:true,active:680,resignations:2}]}];
+  turnoverImportStore.weeks=[{id:'week-2026-12-01',start:'2026-12-01',end:'2026-12-07',snapshotDate:'2026-12-07',records:[{group:'运营管理处 VN',isTotal:false,active:584,resignations:2},{group:'周边',isTotal:false,active:96,resignations:0},{group:'合计',isTotal:true,active:680,resignations:2}]}];
   turnoverImportStore.load=async()=>{};
   Object.assign(relationsSummaryStore,{loaded:true,error:'',data:{weeks:[{start:'2026-11-28',end:'2026-12-04',total:3,consultations:1,complaints:2,businessTypes:[{label:'人事服务',count:2},{label:'未分类',count:1}]}]},load:async()=>{}});
   const {document,Event:DOMEvent}=parseHTML('<html><body><main id="app-view"></main></body></html>').window;

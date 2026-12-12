@@ -2,7 +2,6 @@
 export const vi = {
   '统计单位':'Đơn vị thống kê',
   '请选择所有单位对应的统计分组。':'Hãy chọn nhóm thống kê cho từng đơn vị.',
-  '部分历史周使用旧分组，需按当前分组重新导入后计入本月。':'Một số tuần cũ dùng cách chia nhóm khác. Nhập lại các tuần đó theo nhóm hiện tại để tính vào tháng này.',
   '导入已计算记录':'Nhập bản chốt đã tính',
   '统计方式':'Chế độ thống kê',
   '按周':'Theo tuần',
