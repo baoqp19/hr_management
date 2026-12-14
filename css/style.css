@@ -138,13 +138,10 @@
 .seed-summary { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; padding:16px 20px; margin:16px 0; background:linear-gradient(110deg,#141d40,#0c112b) }
 .seed-stat { --seed-accent:#22b5ff; --seed-number:#22b5ff; position:relative; display:flex; align-items:center; gap:16px; min-width:0; overflow:hidden; padding:20px 16px; background:linear-gradient(135deg,#252e50,#191f39); border:1px solid #ffffff26; border-radius:18px; box-shadow:inset 0 1px 0 #ffffff08,0 3px 12px #0002 }
 .seed-stat::after { content:""; position:absolute; right:0; bottom:0; width:34%; height:24px; background:linear-gradient(100deg,transparent,var(--seed-accent)); border-radius:100% 0 0 0; pointer-events:none }
-.seed-stat--beginner-progress { --seed-accent:#a16aff; --seed-number:#ffda24 }
-.seed-stat--intermediate-progress { --seed-accent:#ffbd32; --seed-number:#ffda24 }
-.seed-stat--completed { --seed-accent:#53ee36; --seed-number:#53ee36 }
 .seed-stat-icon { display:flex; align-items:center; justify-content:center; flex:0 0 54px; padding-right:14px; border-right:1px solid #ffffff70; font-size:36px; color:#fff; filter:drop-shadow(0 0 3px var(--seed-accent)); text-shadow:2px 0 var(--seed-accent),-2px 0 var(--seed-accent),0 2px var(--seed-accent),0 -2px var(--seed-accent) }
 .seed-stat-content { position:relative; z-index:1; min-width:0 }
 .seed-stat-label { display:block; font-size:clamp(13px,1.05vw,19px); font-weight:700; line-height:1.4; color:#fff }
-.seed-stat strong { display:block; margin-top:4px; font-size:clamp(32px,3.2vw,58px); font-weight:800; font-style:italic; line-height:1.1; font-variant-numeric:tabular-nums; color:var(--seed-number) }
+.seed-stat strong { display:block; margin-top:4px; font-size:clamp(32px,3.2vw,58px); font-weight:800; font-style:normal; line-height:1.1; font-variant-numeric:tabular-nums; color:var(--seed-number) }
 .seed-stat small { margin-left:8px; font-weight:400; font-style:normal; font-size:22px; color:#fff }
 .seed-table-title { margin:4px 20px 12px; font-size:17px }
 .seed-table-scroll { margin-top:16px }
