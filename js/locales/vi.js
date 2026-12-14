@@ -412,4 +412,7 @@ export const vi = {
   '最近保存时间': 'Lưu gần nhất:', '保存Excel数据': 'Lưu dữ liệu Excel', 'Excel数据已保存': 'Đã lưu dữ liệu Excel', '正在读取Excel…': 'Đang đọc Excel…',
   '签证数据尚未加载，请刷新重试。': 'Chưa tải được dữ liệu visa, hãy tải lại để thử tiếp.',
   'Excel文件数据': 'Dữ liệu file Excel', '显示Excel数据': 'Hiện dữ liệu Excel', '隐藏Excel数据': 'Ẩn dữ liệu Excel', 'Excel数据表': 'Bảng dữ liệu Excel',
+  '在职总人数':'Tổng số người tại chức', '招聘达成情况':'Kết quả tuyển dụng',
+  '离职情况对比':'So sánh tình hình nghỉ việc', '在职/已入职':'Tại chức / Đã nhận việc',
+  '离职人数':'Số người nghỉ việc',
 };

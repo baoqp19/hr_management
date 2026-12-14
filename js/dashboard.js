@@ -15,6 +15,9 @@ import {relationsSummaryStore} from './relations-summary-store.js';
 import {relationsWeek} from './relations-summary-model.js';
 import {renderBusinessTypeSummary,mountBusinessTypeSummary} from './relations-summary.js';
 import {downloadReportImage,reportImageBusy,cancelReportImageExport} from './report-image.js';
+import {reportImageTitle} from './report-image.js';
+import {comparisonPanel} from './overview-comparison.js';
+import {relationSection} from './module-model.js';
 
 let selectedWeek = '';
 let capture = false;
@@ -39,9 +42,9 @@ function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,conte
   return `<a href="#${href}" class="module-card" data-overview="${key}"><span class="overview-watermark" aria-hidden="true">${icon(symbol)}</span><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3>${subtitle ? `<small>${subtitle}</small>` : ''}</div>${icon('chevron-right')}</div>${content ? `<div class="module-card-body">${values}${content}</div>` : values}</a>`;
 }
 
-function renderOverview(report,sync) {
+function renderOverview(report,sync,asOf) {
   const training = moduleStore.rows('training');
-  const relations = moduleStore.rows('relations');
+  const relations = moduleStore.rows('relations').filter(row=>relationSection(row)==='activities');
   const total = sourceSummary(report.idl.rows);
   const turnover=turnoverImportStore.currentWeeks[0];
   const turnoverTotal=turnover?.records?.find(row=>row.isTotal);
@@ -52,6 +55,7 @@ function renderOverview(report,sync) {
   const seedValues = seedInstructorStore.loaded ? seedTotals(seedInstructorStore.current().rows) : [];
   const seedLabels = ["参加人数","初级培养中","初级培养完成","中级培养中","中级培养完成","离职"];
   const cards = [
+    {key:'headcount',href:'dl',title:'人数',symbol:'people-fill',metrics:[['在职总人数',dlTotal?.active,'active']]},
     {key:'dl',title:'DL 招募',symbol:'person-plus',metrics:[['本周入职',dlTotal?.newHires,'hired'],['本周招聘需求',dlTotal?.demand,'demand'],['达成率',dlTotal?.demand>0 && typeof dlTotal?.newHires==='number' ? dlTotal.newHires/dlTotal.demand : null,'achievement'],['待招募',dlPending,'pending']]},
     {key:'dl-turnover',href:'dl',title:'DL离职情况',subtitle:periodLabel(report),symbol:'person-dash',color:'orange',metrics:[['在职',dlTotal?.active,'active'],['离职',dlTotal?.resignations,'resignations'],['离职率',turnoverRate(dlTotal),'turnoverRate']]},
     {key:'idl',title:'IDL 招募',symbol:'person-badge',color:'purple',metrics:[['已入职',total?.hired,'hired'],['招聘需求',total?.demand,'demand'],['达成率',total?.achievement,'achievement'],['待招募',total?.pending,'pending']]},
@@ -62,7 +66,17 @@ function renderOverview(report,sync) {
       metrics:seedFields.map((field,index)=>[seedLabels[index],seedValues[index],field])},
     {key:'cases',href:'relations',title:'咨询与异常处理',subtitle:`${periodLabel(report)}${relationsSummaryStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'chat-left-text',color:'purple',metrics:[['本周咨询',caseSummary?.consultations,'consultations'],['本周投诉',caseSummary?.complaints,'complaints']],content:renderBusinessTypeSummary(caseSummary)},
   ];
-  return `<section class="dashboard-overview" aria-labelledby="dashboard-overview-title"><div class="section-heading"><h2 id="dashboard-overview-title">${t('职能概览')}</h2><span>${t('各项工作动态，一目了然')}</span></div><div class="module-grid dashboard-overview-grid">${cards.map(overviewCard).join('')}</div></section>`;
+  const progressCard=card=>{
+    if(!['training','relations'].includes(card.key))return overviewCard(card);
+    const rows=card.key==='training' ? training : relations;
+    const done=rows.filter(row=>row.status==='已完成').length;
+    const ratio=rows.length ? done/rows.length : 0;
+    const counts=rows.filter(row=>Number.isSafeInteger(row.count));
+    return overviewCard({...card,content:`<div class="overview-completion"><span>${t('完成率')}</span><div class="overview-meter"><span style="width:${ratio*100}%"></span></div><b>${moduleStore.loaded ? percent(ratio) : '—'}</b></div><div class="overview-participants">${icon('people')}${t('人数')} <strong>${moduleStore.loaded && counts.length ? number(counts.reduce((sum,row)=>sum+row.count,0)) : '—'}</strong></div>`});
+  };
+  const recruitment=comparisonPanel('recruitment-comparison','招聘达成情况',[[dlTotal?.newHires,dlTotal?.demand,dlTotal?.demand>0 ? dlTotal.newHires/dlTotal.demand : null],[total?.hired,total?.demand,total?.achievement]],['在职/已入职','招聘需求'],'达成率');
+  const resignations=comparisonPanel('turnover-comparison','离职情况对比',[[dlTotal?.active,dlTotal?.resignations,turnoverRate(dlTotal)],[turnoverTotal?.active,turnoverTotal?.resignations,turnoverRate(turnoverTotal)]],['在职人数','离职人数'],'离职率');
+  return `<section class="dashboard-overview report-board" aria-labelledby="dashboard-overview-title"><div class="report-board-heading"><h2 id="dashboard-overview-title">${icon('calendar3')}<span data-no-translate>${reportImageTitle(report)}</span></h2><span>${icon('calendar3')}${periodLabel(report)}</span></div><div class="module-grid dashboard-overview-grid">${cards.map(progressCard).join('')}${recruitment}${resignations}${renderCompletedActivities({week:report.start,asOf,reportMode:true})}</div></section>`;
 }
 
 function renderReportToolbar(report,refreshing) {
@@ -84,9 +98,8 @@ export function renderDashboard(sync, {asOf = today()} = {}) {
   report.weeks=[...new Set([...report.weeks,...(relationsSummaryStore.data?.weeks || []).map(row=>row.start)])].sort().reverse();
   const refreshing = ['dl','idl'].some(module=>sync.get(module).status === 'loading') || ['loading','saving'].includes(moduleStore.status);
   const activityStatus = moduleStore.error ? '同步失败' : ['loading','saving'].includes(moduleStore.status) ? '正在加载…' : moduleStore.loaded ? '已加载活动' : '正在加载…';
-  return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button>`) + renderOverview(report,sync) + renderReportToolbar(report,refreshing) + `
+  return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button>`) + renderOverview(report,sync,asOf) + renderReportToolbar(report,refreshing) + `
     <article class="weekly-report" id="weekly-report">
-    ${renderCompletedActivities({week:report.start,asOf,reportMode:true})}
     <footer class="weekly-report-footer"><span class="ms-auto">${t('数据状态')} · ${t(activityStatus)}</span></footer></article>`;
 }
 

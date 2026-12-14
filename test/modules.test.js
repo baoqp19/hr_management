@@ -29,7 +29,12 @@ test('module entries validate real dates, required text, status and nonnegative 
   const clean = validateModuleEntry({...input(), title:' Plan ', extra:'private'});
   assert.equal(clean.title,'Plan'); assert.equal(clean.count,0); assert.equal('extra' in clean,false);
   assert.equal(validateModuleEntry({...input(), count:null}).count,null);
-  assert.equal(validateModuleEntry(input('relations')).count,null);
+  assert.equal(validateModuleEntry(input('relations')).count,0);
+  assert.equal(validateModuleEntry({...input('relations'),count:125}).count,125);
+  assert.equal(validateModuleEntry({...input('relations'),count:undefined}).count,null);
+  for(const count of [-1,1.5,'2',1000001]) {
+    assert.throws(()=>validateModuleEntry({...input('relations'),count}),/INVALID_MODULE_ENTRY/);
+  }
   for (const patch of [{id:'../entry'}, {module:'tasks'}, {title:' '}, {owner:''}, {type:''}, {date:'2026-02-30'}, {status:'unknown'}, {count:-1}, {count:1.5}, {count:'2'}]) {
     assert.throws(()=>validateModuleEntry({...input(),...patch}), /INVALID_MODULE_ENTRY/);
   }
@@ -300,7 +305,7 @@ test('employee relations separates cases and activities, saves required fields a
     configureBasicModules({mode:'live'});await moduleStore.load();moduleStore.addEventListener('change',render);render();
     assert.equal(document.querySelectorAll('[data-relation-section]').length,2);
     assert.deepEqual([...document.querySelectorAll('.relation-cases-table th')].map(node=>node.textContent),['问题','日期','类型','DRI（负责人）','完成情况','操作']);
-    assert.deepEqual([...document.querySelectorAll('.relation-activities-table th')].map(node=>node.textContent),['活动名称','负责人','活动日期','状态','活动照片','操作']);
+    assert.deepEqual([...document.querySelectorAll('.relation-activities-table th')].map(node=>node.textContent),['活动名称','负责人','人数','活动日期','状态','活动照片','操作']);
     document.querySelector('[data-module-new="cases"]').click();
     assert.deepEqual([...document.querySelectorAll('[name="type"] option')].map(node=>node.value),['咨询','异常']);
     assert.equal(document.querySelector('[data-module-photo-editor]').hidden,true);
@@ -318,11 +323,13 @@ test('employee relations separates cases and activities, saves required fields a
     document.querySelector('[data-module-new="activities"]').click();
     assert.equal(document.querySelector('[name="type"]'),null);
     assert.equal(document.querySelector('[name="completionNotes"]'),null);
-    fill('title','Team activity');fill('owner','DRI 2');fill('date','2026-12-06');
+    fill('title','Team activity');fill('owner','DRI 2');fill('date','2026-12-06');fill('count','125');
     assert.equal(document.querySelector('[data-module-photo-upload]').hidden,true);
     fill('status','已完成');assert.equal(document.querySelector('[data-module-photo-upload]').hidden,false);
     submit();await tick();await moduleStore.load({refresh:true});
     const activity=moduleStore.rows('relations').find(row=>row.relationSection==='activities');
+    assert.equal(activity.count,125);
+    assert.match(document.querySelector('.relation-activities-table').textContent,/125/);
     await moduleStore.save({...activity,photos:[tinyPhoto]});
     document.querySelector('.relation-activities-table [data-module-images]').click();
     assert.equal(document.querySelectorAll('[data-module-photo-gallery] img').length,1);

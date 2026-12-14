@@ -26,7 +26,7 @@ export function validateModuleEntry(input, { remote = false } = {}) {
   if (!(input.module === 'training' && date === null) && !validDate(date)) throw new Error('INVALID_MODULE_ENTRY');
   const completionDate = input.completionDate === '' ? null : (input.completionDate ?? null);
   if (completionDate !== null && !validDate(completionDate)) throw new Error('INVALID_MODULE_ENTRY');
-  const count = input.module === 'training' ? (input.count ?? null) : null;
+  const count = (input.module === 'training' || relationSection(input) === 'activities') ? (input.count ?? null) : null;
   if (count !== null && (!Number.isSafeInteger(count) || count < 0 || count > 1000000)) throw new Error('INVALID_MODULE_ENTRY');
   const revision = input.revision ?? null;
   if (revision !== null && !validModuleId(revision)) throw new Error('INVALID_MODULE_ENTRY');

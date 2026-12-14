@@ -1,0 +1,22 @@
+import {t} from './i18n.js';
+import {number, percent, escapeHtml as e, icon} from './utils.js';
+
+// SVG keeps the same labels and chart pixels in the live report and PNG.
+export function comparisonPanel(key,title,series,labels,rateLabel) {
+  const max=Math.max(1,...series.flatMap(row=>row.slice(0,2)).filter(Number.isFinite));
+  const ceiling=Math.ceil(max/4/10)*40 || 1;
+  const rateMax=Math.max(key==='turnover-comparison' ? .01 : 1,...series.map(row=>row[2] || 0))*1.15;
+  const y=value=>220-(value || 0)/ceiling*165;
+  const ry=value=>220-(value || 0)/rateMax*165;
+  const ticks=Array.from({length:5},(_,i)=>{
+    const value=ceiling*i/4,top=y(value);
+    return `<line x1="52" y1="${top}" x2="420" y2="${top}" stroke="#303957"/><text x="45" y="${top+5}" text-anchor="end">${number(value)}</text><text x="430" y="${top+5}">${percent(rateMax*i/4)}</text>`;
+  }).join('');
+  const bars=series.map((row,i)=>{
+    const x=115+i*190;
+    return row.slice(0,2).map((value,j)=>Number.isFinite(value) ? `<rect x="${x+j*55-45}" y="${y(value)}" width="53" height="${220-y(value)}" rx="4" fill="${j ? '#a394ee' : '#289cff'}"/><text x="${x+j*55-18}" y="${y(value)-8}" text-anchor="middle" fill="#eef2ff">${number(value)}</text>` : '').join('')+`<text x="${x+10}" y="249" text-anchor="middle">${i ? 'IDL' : 'DL'}</text>`;
+  }).join('');
+  const points=series.map((row,i)=>Number.isFinite(row[2]) ? `${125+i*190},${ry(row[2])}` : null);
+  const line=points.every(Boolean) ? `<polyline points="${points.join(' ')}" stroke="#18d5a0" stroke-width="3" fill="none"/>` : '';
+  return `<section class="overview-comparison" data-overview="${key}"><h3>${icon('bar-chart-line')}${t(title)}</h3><div class="comparison-legend"><span><i></i>${t(labels[0])}</span><span><i></i>${t(labels[1])}</span><span><i></i>${t(rateLabel)}</span></div><svg viewBox="0 0 500 265" role="img" aria-label="${e(t(title))}">${ticks}${bars}${line}${series.map((row,i)=>points[i] ? `<circle cx="${125+i*190}" cy="${ry(row[2])}" r="5" fill="#18d5a0"/><text x="${125+i*190}" y="${Math.max(20,ry(row[2])-16)}" fill="#18d5a0" text-anchor="middle">${percent(row[2])}</text>` : '').join('')}</svg></section>`;
+}

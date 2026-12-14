@@ -54,6 +54,7 @@ export function createReportSnapshot({overview,report,week},doc=document) {
   period.textContent = reportImageTitle(week);
   period.setAttribute('data-no-translate','');
   stage.append(period,cloneReportNode(overview,doc),cloneReportNode(report,doc));
+  if(overview.classList.contains('report-board'))period.hidden=true;
   const cases=stage.querySelector('[data-overview="cases"]');
   const activities=stage.querySelector('.completed-activities-panel');
   if(cases&&activities) {

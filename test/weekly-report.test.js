@@ -7,6 +7,7 @@ import { renderDashboard, bindDashboard, updateReportCapture } from '../js/dashb
 import { moduleStore } from '../js/module-store.js';
 import {relationsSummaryStore} from '../js/relations-summary-store.js';
 import {turnoverImportStore} from '../js/turnover-import-store.js';
+import {createReportSnapshot} from '../js/report-image.js';
 import { setLocale, localize } from '../js/i18n.js';
 
 const activity = patch => ({id:'training',module:'training',title:'Training',owner:'HR',status:'已完成',completionDate:'2026-12-04',photos:[],...patch});
@@ -89,7 +90,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   const {document,Event:DOMEvent}=parseHTML('<html><body><main id="app-view"></main></body></html>').window;
   globalThis.document=document;globalThis.window={scrollTo(){},dispatchEvent(){}};
   let reads=0;
-  Object.assign(moduleStore,{entries:[activity({title:'<script>bad</script>'}),
+  Object.assign(moduleStore,{entries:[activity({title:'<script>bad</script>',count:125}),
     activity({id:'consultation',module:'relations',type:'咨询',date:'2026-12-02',status:'进行中'}),
     activity({id:'exception-1',module:'relations',type:'异常',date:'2026-12-03'}),
     activity({id:'exception-2',module:'relations',type:'异常',date:'2026-12-04'}),
@@ -103,7 +104,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   const choose=week=>{const select=document.querySelector('[data-report-week]');select.querySelector(`[value="${week}"]`).selected=true;select.dispatchEvent(new DOMEvent('change'));};
   try {
     setLocale('vi-VN');render();
-    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','dl-turnover','idl','idl-turnover','training','relations','seed-instructors','cases']);
+    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['headcount','dl','dl-turnover','idl','idl-turnover','training','relations','seed-instructors','cases','recruitment-comparison','turnover-comparison']);
     const overviewValues = key => [...document.querySelectorAll(`[data-overview="${key}"] .module-data strong`)].map(node=>node.textContent);
     assert.deepEqual(overviewValues('dl'),['1','400','0,3%','399']);
     assert.deepEqual(overviewValues('dl-turnover'),['2.897','—','—']);
@@ -116,7 +117,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('seed-instructors'),['219','3','216','12','22','2']);
     assert.equal(document.querySelector('[data-overview="seed-instructors"]').getAttribute('href'),'#training');
     assert.deepEqual(overviewValues('training'),['1','1']);
-    assert.deepEqual(overviewValues('relations'),['3','2']);
+    assert.deepEqual(overviewValues('relations'),['0','0']);
     assert.deepEqual(overviewValues('cases'),['1','2']);
     assert.ok(document.querySelector('[data-overview="cases"] canvas#overview-business-types'));
     assert.match(document.querySelector('[data-overview="cases"] .relations-pie-legend').textContent,/人事服务266,67%其他133,33%/);
@@ -126,6 +127,12 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.equal(document.querySelectorAll('[data-report-week]').length,1);
     assert.equal(document.querySelector('[data-completed-week]'),null);
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,1);
+    assert.match(document.querySelector('.activity-participants').textContent,/125/);
+    document.querySelectorAll('canvas').forEach(canvas=>{canvas.toDataURL=()=> 'data:image/png;base64,dGVzdA==';});
+    const snapshot=createReportSnapshot({overview:document.querySelector('.dashboard-overview'),report:document.querySelector('#weekly-report'),week:{start:'2026-11-28',end:'2026-12-04'}},document);
+    assert.match(snapshot.querySelector('.activity-participants').textContent,/125/);
+    assert.equal(snapshot.querySelectorAll('.overview-comparison svg').length,2);
+    snapshot.parentElement.remove();
     assert.match(document.querySelector('[data-completed-entry]').textContent,/<script>bad<\/script>/);
     assert.equal(document.querySelector('script'),null);
     assert.equal(document.querySelector('.dashboard-overview .module-foot'),null);
@@ -135,16 +142,16 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.equal(document.querySelector('.weekly-work-counts'),null);
     assert.equal(document.querySelector('#completed-activities-title').textContent,'Hoạt động trong tuần');
     assert.equal(document.querySelector('.weekly-work'),null);
-    assert.ok(document.querySelector('.weekly-report > .completed-activities-panel .completed-activity-grid'));
+    assert.ok(document.querySelector('.dashboard-overview .completed-activities-panel .completed-activity-grid'));
     choose('2026-12-05');
-    assert.equal(document.querySelectorAll('[data-overview]').length,8);
+    assert.equal(document.querySelectorAll('[data-overview]').length,11);
     assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
     assert.equal(document.querySelector('[data-overview="idl-turnover"] small').textContent,'01/12/2026 – 07/12/2026');
     assert.deepEqual(overviewValues('cases'),['0','0']);
     assert.equal(document.querySelector('[data-overview="cases"] canvas'),null);
     assert.match(document.querySelector('[data-overview="cases"] .relations-pie-empty').textContent,/Tuần này chưa/);
     assert.deepEqual(overviewValues('training'),['1','1']);
-    assert.deepEqual(overviewValues('relations'),['3','2']);
+    assert.deepEqual(overviewValues('relations'),['0','0']);
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,0);
     assert.deepEqual(overviewValues('dl'),['2','200','1%','198']);
     assert.deepEqual(overviewValues('dl-turnover'),['2.899','—','—']);
