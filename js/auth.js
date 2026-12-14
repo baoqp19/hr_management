@@ -37,6 +37,7 @@ export function refreshAuthUI() {
     account.disabled = signingOut;
     account.innerHTML = `${icon(authenticating || signedIn ? 'box-arrow-right' : 'person-circle')} <span>${label}</span>`;
     account.setAttribute('aria-label', label);
+    account.setAttribute('title', label);
     localize(account);
   }
   document.querySelectorAll('[data-auth-feedback]').forEach(element => {

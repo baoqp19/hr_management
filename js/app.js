@@ -88,6 +88,8 @@ async function start() {
     document.documentElement.lang = getLocale();
     document.querySelector('#language-select').value = getLocale();
     document.querySelector('#header-date').textContent = new Intl.DateTimeFormat(getLocale(), { timeZone: appConfig.timeZone, year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date());
+    const dateIcon=document.querySelector('.header-date-icon');
+    if(dateIcon)dateIcon.title=document.querySelector('#header-date').textContent;
     document.querySelector('#breadcrumb-title').textContent = labels.pages[getPage()];
     document.title = `${labels.pages[getPage()]} · VN-HR工作台`;
     localize(document);
