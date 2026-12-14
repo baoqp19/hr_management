@@ -116,7 +116,14 @@
 .report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .overview-week-change { grid-column:2; grid-row:2; place-self:center; max-width:100%; padding:8px }
 .report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) [data-overview-metric="turnoverRate"] { font-size:21px }
 .overview-week-change { text-align:center; margin:0 auto; padding:8px 14px; background:#164567; border-radius:14px; color:#b6d7ef }
-.overview-week-change b,.overview-week-change span { display:block }
+.overview-week-change b,.overview-week-change > span { display:block }
+.report-board .overview-week-change { min-width:0; box-sizing:border-box; overflow-wrap:anywhere }
+.report-board .overview-week-change b { max-width:100%; min-width:0; line-height:1.25 }
+.report-board .overview-week-change .counter-number { display:inline-grid; max-width:100%; min-width:0; vertical-align:middle }
+.report-board .overview-week-change .counter-number > [data-counter-display] { display:block; min-width:0; overflow-wrap:anywhere }
+.report-board .overview-week-change .counter-number::after { min-width:0; overflow-wrap:anywhere }
+.report-board .module-card-top > div { min-width:0 }
+.report-board .module-card-top h3 { overflow-wrap:anywhere }
 .overview-week-change b { font-size:22px }
 .overview-week-change.is-down b { color:#55f064 }
 .overview-week-change.is-up b { color:#ff998c }
