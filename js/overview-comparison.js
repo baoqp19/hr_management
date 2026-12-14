@@ -19,5 +19,13 @@ export function comparisonPanel(key,title,series,labels,rateLabel) {
   const points=series.map((row,i)=>Number.isFinite(row[2]) ? `${125+i*190},${ry(row[2])}` : null);
   const line=points.every(Boolean) ? `<polyline class="comparison-line" pathLength="1" points="${points.join(' ')}" stroke="#18d5a0" stroke-width="3" fill="none"/>` : '';
   const rates=series.map((row,i)=>points[i] ? `<g class="comparison-rate-label"><rect x="${73+i*190}" y="3" width="104" height="28" rx="8" fill="#123a3c"/><text x="${125+i*190}" y="23" fill="#36efbb" text-anchor="middle">${i ? 'IDL' : 'DL'} ${percent(row[2])}</text></g><circle cx="${125+i*190}" cy="${ry(row[2])}" r="5" fill="#18d5a0"/>` : '').join('');
-  return `<section class="overview-comparison" data-overview="${key}"><h3>${icon('bar-chart-line')}${t(title)}</h3><div class="comparison-legend"><span><i></i>${t(labels[0])}</span><span><i></i>${t(labels[1])}</span>${rateLabel ? `<span><i></i>${t(rateLabel)}</span>` : ''}</div><svg viewBox="0 0 500 265" role="img" aria-label="${e(t(title))}">${ticks}${bars}${line}${rates}</svg></section>`;
+  const changes=key==='turnover-comparison' ? series.map((row,i)=>{
+    if (!row.slice(0,2).every(Number.isFinite) || row.length<2) return '';
+    const delta=row[0]-row[1];
+    const color=delta>0 ? '#ff647c' : delta<0 ? '#36efbb' : '#d7dcef';
+    const label=`${i ? 'IDL' : 'DL'} ${delta>0 ? '+' : delta<0 ? '-' : ''}${number(Math.abs(delta))}`;
+    const width=Math.max(104,label.length*10+24),center=125+i*190;
+    return `<g class="comparison-change-label"><rect x="${center-width/2}" y="3" width="${width}" height="28" rx="8" fill="#123a63"/><text x="${center}" y="23" fill="${color}" text-anchor="middle">${label}</text></g>`;
+  }).join('') : '';
+  return `<section class="overview-comparison" data-overview="${key}"><h3>${icon('bar-chart-line')}${t(title)}</h3><div class="comparison-legend"><span><i></i>${t(labels[0])}</span><span><i></i>${t(labels[1])}</span>${rateLabel ? `<span><i></i>${t(rateLabel)}</span>` : ''}</div><svg viewBox="0 0 500 265" role="img" aria-label="${e(t(title))}">${ticks}${bars}${line}${rates}${changes}</svg></section>`;
 }
