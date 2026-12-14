@@ -82,6 +82,12 @@ export function mountPageMotion(enteredAt) {
     element.classList.add('page-reveal');
   });
   mountCounters(enteredAt);
+  document.querySelectorAll('#app-view .overview-comparison').forEach(element=>{
+    if(elapsed<1450) {
+      element.style.setProperty('--comparison-delay',`${-elapsed}ms`);
+      element.classList.add('comparison-animate');
+    }
+  });
 }
 
 export function pageChartAnimation(enteredAt) {

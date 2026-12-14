@@ -417,4 +417,6 @@ export const vi = {
   '离职人数':'Số người nghỉ việc',
   '离职人数周对比':'So sánh số người nghỉ việc theo tuần', '较上周':'So với tuần trước',
   '本周':'Tuần này', '上周':'Tuần trước',
+  '共 {count} 项活动':'Tổng {count} hoạt động',
+  '另有 {count} 项活动，请在工作总览查看':'Còn {count} hoạt động, xem trong Tổng quan công việc',
 };

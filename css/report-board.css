@@ -135,3 +135,35 @@
 @media(prefers-reduced-motion:reduce) {
   .report-board .page-reveal [data-overview-cell]::before { animation:none; --ring-sweep:360deg }
 }
+/* Comparison charts grow from the shared zero baseline. */
+.comparison-animate .comparison-bar {
+  transform-box:view-box; transform-origin:0 220px;
+  animation:comparison-grow 850ms cubic-bezier(.2,.7,.3,1) both;
+  animation-delay:calc(var(--comparison-delay,0ms) + var(--bar-delay,0ms));
+}
+.comparison-animate .comparison-line { stroke-dasharray:1; animation:comparison-draw 1100ms ease-out both; animation-delay:var(--comparison-delay,0ms) }
+.comparison-animate .comparison-value,.comparison-animate circle { animation:comparison-label 1100ms ease-out both; animation-delay:var(--comparison-delay,0ms) }
+@keyframes comparison-grow { from { transform:scaleY(0) } to { transform:scaleY(1) } }
+@keyframes comparison-draw { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+@keyframes comparison-label { from { opacity:0 } to { opacity:1 } }
+/* Activity volume never determines the height of the report row. */
+.report-board .completed-activities-panel { height:330px; min-height:0; display:flex; flex-direction:column; overflow:hidden }
+.report-board .completed-activities-panel > .panel-head { flex-shrink:0 }
+.report-board .completed-activity-grid { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; align-content:start; grid-auto-rows:240px }
+.report-board .completed-activity-card { min-height:0; overflow:auto }
+.report-board .completed-activity-heading h3 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere }
+.report-board .completed-activity-photos { flex-wrap:nowrap; overflow-x:auto }
+.report-board .completed-activity-photos button { flex:0 0 100%; min-width:0 }
+.report-board .completed-activities-notice { max-height:40px; overflow:auto; flex-shrink:0; margin:4px 0; font-size:12px }
+.report-activity-count { flex-shrink:0; padding-top:6px; font-size:12px; color:#b7bdd6 }
+.report-activity-more { display:none }
+.report-export-stage .completed-activity-grid { overflow:hidden }
+.report-export-stage .completed-activity-card { overflow:hidden }
+.report-export-stage .completed-activity-card:nth-child(n+3) { display:none }
+.report-export-stage .completed-activity-photos { overflow:hidden }
+.report-export-stage .report-activity-more { display:inline }
+.weekly-report-capture .comparison-animate :is(.comparison-bar,.comparison-line,.comparison-value,circle),
+.report-export-stage .comparison-animate :is(.comparison-bar,.comparison-line,.comparison-value,circle) { animation:none!important; transform:none; opacity:1; stroke-dashoffset:0 }
+@media(prefers-reduced-motion:reduce) {
+  .comparison-animate :is(.comparison-bar,.comparison-line,.comparison-value,circle) { animation:none; transform:none; opacity:1; stroke-dashoffset:0 }
+}

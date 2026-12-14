@@ -10,6 +10,19 @@ import {dlWeek} from '../js/dl-weekly-data.js';
 const entry = patch => ({id:'training-1',module:'training',title:'Training',owner:'HR',date:'2026-11-28',completionDate:'2026-12-03',status:'已完成',photos:[],...patch});
 const photo={id:'photo-1',name:'Activity.png',dataUrl:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkWsAAAAASUVORK5CYII='};
 
+test('report activity box retains all live entries and states the overflow count for the compact export',()=>{
+  const saved={entries:moduleStore.entries,loaded:moduleStore.loaded,status:moduleStore.status};
+  try {
+    setLocale('zh-CN');
+    moduleStore.entries=Array.from({length:30},(_,i)=>entry({id:`activity-${i}`,title:`Activity ${i}`}));
+    moduleStore.loaded=true;moduleStore.status='ready';
+    const {document}=parseHTML(renderCompletedActivities({week:'2026-11-28',asOf:'2026-12-04',reportMode:true}));
+    assert.equal(document.querySelectorAll('[data-completed-entry]').length,30);
+    assert.match(document.querySelector('.report-activity-count').textContent,/30/);
+    assert.match(document.querySelector('.report-activity-more').textContent,/28/);
+  } finally {Object.assign(moduleStore,saved);}
+});
+
 test('weekly activity report uses completion dates, includes Saturday–Friday and includes ongoing training but excludes ongoing relations, cases and future dates',()=>{
   const rows=[
     entry({id:'sat',completionDate:'2026-11-28'}),
