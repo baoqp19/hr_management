@@ -103,8 +103,10 @@
 .report-board :is([data-overview="dl"],[data-overview="idl"]) [data-overview-cell]:last-child { grid-column:1/-1; flex-direction:row; gap:16px; justify-content:flex-start }
 .report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-card-body { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:8px; flex:1 }
 .report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data { display:contents }
-.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) [data-overview-cell]:last-child { grid-column:1; grid-row:2; justify-self:center; flex-direction:column; width:120px; height:120px; border-radius:50%; border:10px solid #20d8ed; background:#041f48; gap:0 }
-.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .overview-week-change { grid-column:2; grid-row:2; max-width:100%; padding:8px }
+.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > [data-overview-cell]:first-child { grid-column:1; grid-row:1; justify-self:center }
+.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > [data-overview-cell]:nth-child(2) { grid-column:2; grid-row:1; justify-self:center }
+.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > [data-overview-cell]:last-child { grid-column:1; grid-row:2; place-self:center; flex-direction:column; width:120px; height:120px; border-radius:50%; border:10px solid #20d8ed; background:#041f48; gap:0 }
+.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .overview-week-change { grid-column:2; grid-row:2; place-self:center; max-width:100%; padding:8px }
 .report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) [data-overview-metric="turnoverRate"] { font-size:26px }
 .overview-week-change { text-align:center; margin:0 auto; padding:8px 14px; background:#164567; border-radius:14px; color:#b6d7ef }
 .overview-week-change b,.overview-week-change span { display:block }
