@@ -55,6 +55,24 @@
 .report-board .overview-completion b { color:#38e2ef }
 .report-board .overview-completion .overview-meter { flex:1; height:12px; background:#303957; border-radius:20px; overflow:hidden; margin:0 }
 .report-board .overview-completion .overview-meter span { display:block; height:100%; background:linear-gradient(90deg,#258fff,#24e4ce); border-radius:20px }
+/* Compact progress summaries share the same layout in the dashboard and PNG. */
+.report-board :is([data-overview="training"],[data-overview="relations"]) .module-card-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:12px; flex:1; min-width:0 }
+.report-board :is([data-overview="training"],[data-overview="relations"]) .module-data { grid-template-columns:1fr; gap:10px }
+.report-board :is([data-overview="training"],[data-overview="relations"]) .module-data > div { flex-direction:row-reverse; justify-content:space-between; gap:6px; padding:8px; border-radius:10px; background:linear-gradient(110deg,#123e60,#1b2f59) }
+.report-board :is([data-overview="training"],[data-overview="relations"]) .overview-metric-label { order:0; margin:0; text-align:left; overflow-wrap:anywhere }
+.report-board :is([data-overview="training"],[data-overview="relations"]) .overview-metric-label .bi { display:inline; color:#69e6f4; margin-right:5px }
+.report-board :is([data-overview="training"],[data-overview="relations"]) .overview-completion { position:relative; flex-direction:column; justify-content:center; gap:4px; margin:0; padding:10px; width:min(100%,110px); aspect-ratio:1; border-radius:50%; background:#092747; place-self:center; text-align:center }
+.report-board .overview-progress-total { grid-column:1/-1; display:flex; align-items:center; gap:10px; color:#6de7f2; font-size:13px }
+.report-board .overview-progress-total > span { white-space:nowrap }
+.report-board .overview-progress-total .overview-meter { flex:1; height:12px; margin:0; overflow:hidden; border:1px solid #317db2; border-radius:20px; background:#1c355a }
+.report-board .overview-progress-total .overview-meter > span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#18bdfa,#8df6f2); box-shadow:0 0 8px #22dfff80 }
+.report-board :is([data-overview="training"],[data-overview="relations"]) .overview-participants { grid-column:1/-1; padding:0 }
+.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(-n+3) { border:1px solid #278ed0; border-radius:10px; background:linear-gradient(135deg,#123d69,#102d53); padding:10px 5px }
+.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(2) { border-color:#8055d8; background:linear-gradient(135deg,#432985,#241a59) }
+.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(3) { border-color:#23ac87; background:linear-gradient(135deg,#0d6156,#093b39) }
+.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(-n+3) strong { color:#fff }
+.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(n+4) { border-top:1px solid #34466a; padding-top:10px }
+.report-board [data-overview="seed-instructors"] .overview-metric-label .bi { display:block; color:#8fe7fa; margin-bottom:4px }
 .report-board .overview-comparison h3 { display:flex; gap:10px; border-bottom:1px solid #383d61; padding-bottom:12px }
 .report-board .overview-comparison svg { width:100%; display:block; font-size:15px; fill:#d7dcef; overflow:visible }
 .comparison-legend { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; font-size:12px; margin:12px 0 0 }
