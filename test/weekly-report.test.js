@@ -110,7 +110,9 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
       assert.ok(card.querySelector('.overview-rate-ring [data-overview-metric="achievement"]'));
       assert.equal(card.querySelector('.overview-meter'),null);
       const pending=card.querySelector('[data-overview-metric="pending"]').parentElement;
-      assert.ok(pending.querySelector('.overview-week-change [data-overview-metric="pending-change"]'));
+      const change=card.querySelector('.overview-week-change');
+      assert.equal(change.parentElement,pending.parentElement);
+      assert.ok(change.querySelector('[data-overview-metric="pending-change"]'));
     }
     const overviewValues = key => [...document.querySelectorAll(`[data-overview="${key}"] .module-data strong`)].map(node=>node.textContent);
     assert.deepEqual(overviewValues('dl'),['1','400','0,3%','399']);

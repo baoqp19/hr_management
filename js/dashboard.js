@@ -45,8 +45,8 @@ function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,conte
     const meter=typeof ratio==='number' && Number.isFinite(ratio) ? `<div class="overview-meter" role="meter" aria-label="${e(t(label))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.max(0,ratio*100))}" aria-valuetext="${e(percent(ratio))}"><span data-overview-fill style="width:${Math.min(100,Math.max(0,ratio*100))}%"></span></div>` : '';
     const ring=percentage && (recruitment || field==='turnoverRate');
     const ringAttributes=ring ? `class="overview-rate-ring" style="--ring-target:${field==='achievement' ? (Number.isFinite(value)?Math.min(1,Math.max(0,value))*360:0) : 360}deg"` : '';
-    return `<div data-overview-cell ${ringAttributes}><strong data-overview-metric="${field}" data-count-digits="${field==='turnoverRate'?2:1}">${animatedNumber(value,{format:percentage?'percent':'number',text:overviewMetric(value,field)})}</strong><span class="overview-metric-label">${icon(symbols[field] || 'bar-chart')}${t(label)}</span>${ring ? '' : meter}${recruitment && field==='pending' ? content : ''}</div>`;
-  }).join('')}</div>`;
+    return `<div data-overview-cell ${ringAttributes}><strong data-overview-metric="${field}" data-count-digits="${field==='turnoverRate'?2:1}">${animatedNumber(value,{format:percentage?'percent':'number',text:overviewMetric(value,field)})}</strong><span class="overview-metric-label">${icon(symbols[field] || 'bar-chart')}${t(label)}</span>${ring ? '' : meter}</div>`;
+  }).join('')}${recruitment ? content : ''}</div>`;
   return `<a href="#${href}" class="module-card" data-overview="${key}"><span class="overview-watermark" aria-hidden="true">${icon(symbol)}</span><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3>${subtitle ? `<small>${subtitle}</small>` : ''}</div>${icon('chevron-right')}</div>${content && !recruitment ? `<div class="module-card-body">${values}${content}</div>` : values}</a>`;
 }
 
