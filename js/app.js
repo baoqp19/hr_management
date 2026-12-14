@@ -44,7 +44,7 @@ function render({ enter = false } = {}) {
   const view = document.querySelector('#app-view');
   view.classList.toggle('dashboard-view', page === 'dashboard');
   view.classList.toggle('recruitment-view', ['dl', 'idl'].includes(page));
-  view.classList.toggle('motion-view', ['dashboard', 'dl', 'idl'].includes(page));
+  view.classList.toggle('motion-view', ['dashboard', 'dl', 'idl', 'training', 'relations'].includes(page));
   if (enter) pageEnteredAt = performance.now();
   if (['dl', 'idl', 'training', 'relations', 'visas'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
     view.innerHTML = loginWall(page === 'visas' ? 'visas' : ['training', 'relations'].includes(page) ? 'modules' : 'recruitment'); localize(view); renderPinForm('pin-login'); return;
@@ -61,7 +61,7 @@ function render({ enter = false } = {}) {
   if (page === 'dl') { mountDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('dl', render); }
   if (page === 'idl') { mountIDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('idl', render); bindIDLRecruitment(sync); bindStaffing(); bindIDLTurnover(); }
   if (page === 'analytics') mountAnalyticsCharts();
-  if (['dashboard', 'dl', 'idl'].includes(page)) mountPageMotion(pageEnteredAt);
+  if (['dashboard', 'dl', 'idl', 'training', 'relations'].includes(page)) mountPageMotion(pageEnteredAt);
   localize(view);
   updateTaskControls();
 }

@@ -20,7 +20,9 @@ export function chart(id, type, labels, datasets, options = {}) {
     plugins: inlinePlugins,
     options: {
       locale: getLocale(),
-      responsive: true, maintainAspectRatio: false, animation: false,
+      responsive: true, maintainAspectRatio: false,
+      animation: doughnut && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches && !document.body.classList.contains('weekly-report-capture')
+        ? {duration:1050,easing:'easeOutQuart',animateRotate:true,animateScale:false} : false,
       plugins: { legend: { display: false }, tooltip: { backgroundColor: '#202b49', titleColor: colors.text, bodyColor: colors.text, borderColor: '#415379', borderWidth: 1, padding: 11, cornerRadius: 6 }, ...plugins },
       ...(doughnut ? { cutout: '80%', borderWidth: 0 } : { scales: { x: { grid: { display: false }, border: { display: false }, ticks: { maxRotation: 0 } }, y: { beginAtZero: true, grid: { color: colors.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 10, precision: 0 } }, ...scales } }),
       ...rest,

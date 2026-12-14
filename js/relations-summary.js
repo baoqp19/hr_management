@@ -4,7 +4,7 @@ import {defaultReportWeek} from './report-period.js';
 import {renderCasesPanel,bindCasesPanel,resetCasesView} from './relations-cases-ui.js';
 import {chart,colors,fontFamily,chartPalette} from './charts.js';
 import {t,getLocale} from './i18n.js';
-import {icon,iconBadge,number,dateLabel,today,escapeHtml as e} from './utils.js';
+import {icon,iconBadge,number,animatedNumber,dateLabel,today,escapeHtml as e} from './utils.js';
 
 let selectedWeek='';
 const fields=[['classification','分类'],['businessTypes','业务类型'],['issueTypes','问题类型']];
@@ -53,7 +53,7 @@ export function renderRelationsSummary() {
   return `<section class="relations-summary-section" aria-labelledby="relations-summary-title"><div class="panel-head relations-summary-heading"><h2 id="relations-summary-title">${iconBadge('pie-chart')}${t('咨询与异常处理')}</h2><div class="relations-summary-controls"><label>${t('报告周')}<select class="form-select" data-relations-week aria-label="${t('报告周')}">${weeks.map(start=>{const week=relationsWeek(null,{week:start});return `<option value="${start}" ${start===period.start ? 'selected' : ''}>${dateLabel(start)} – ${dateLabel(week.end)}</option>`;}).join('')}</select></label><button class="btn btn-light" data-relations-refresh ${store.status==='loading' ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button></div></div>
     ${store.error ? `<p class="info-note" role="status">${t(store.loaded ? '咨询与投诉同步失败，保留上次成功数据。' : '暂时无法读取咨询与投诉数据，请刷新重试。')}</p>` : ''}
     ${store.data?.invalidDates ? `<p class="info-note" role="status">${t('有 {count} 条记录日期无效，未计入周统计。',{count:number(store.data.invalidDates)})}</p>` : ''}
-    <div class="relations-summary-metrics">${metrics.map(([label,value,symbol])=>`<article class="panel"><span class="kpi-icon">${icon(symbol)}</span><div><strong data-relations-count="${label}">${number(value)}</strong><span>${t(label)}</span></div></article>`).join('')}</div>
+    <div class="relations-summary-metrics">${metrics.map(([label,value,symbol])=>`<article class="panel"><span class="kpi-icon">${icon(symbol)}</span><div><strong data-relations-count="${label}">${animatedNumber(value)}</strong><span>${t(label)}</span></div></article>`).join('')}</div>
     <div class="relations-pie-grid ${row?.handlingStatuses?'relations-pie-grid-status':''}">${[...fields,...(row?.handlingStatuses?[['handlingStatuses','处理状态']]:[])].map(([key,title])=>chartCard(row,key,title)).join('')}</div>
     ${renderCasesPanel({week:period})}
   </section>`;

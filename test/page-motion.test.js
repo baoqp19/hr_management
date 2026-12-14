@@ -80,3 +80,29 @@ test('report image freezes final counter values and full meters without changing
     assert.equal(display.textContent,'0');assert.equal(overview.querySelector('[data-overview-fill]').style.transform,'scaleX(0)');
   } finally {h.cleanup();}
 });
+
+test('training and relations counters animate late data and retain progress across refreshes',()=>{
+  for(const module of ['training','relations']) {
+    const h=harness();
+    try {
+      h.at(5000);
+      const show=value=>{
+        h.document.querySelector('main').innerHTML=`<div data-basic-module="${module}"><div class="kpi-grid"><article class="kpi-card">${animatedNumber(value)}</article></div></div>`;
+        mountPageMotion(entrySequence*10000);
+        return h.document.querySelector('[data-counter-display]');
+      };
+      let display=show(80);
+      assert.equal(display.textContent,'0');
+      h.at(5500);
+      const middle=Number(display.textContent);
+      assert.ok(middle>0 && middle<80);
+      display=show(80);
+      assert.equal(Number(display.textContent),middle);
+      h.at(6500);
+      assert.equal(display.textContent,'80');
+      display=show(80);
+      assert.equal(display.textContent,'80');
+      assert.equal(h.frames.size,0);
+    } finally {h.cleanup();}
+  }
+});

@@ -83,7 +83,7 @@ function renderOverview(report,sync,asOf) {
     const done=rows.filter(row=>row.status==='已完成').length;
     const ratio=rows.length ? done/rows.length : 0;
     const counts=rows.filter(row=>Number.isSafeInteger(row.count));
-    return overviewCard({...card,content:`<div class="overview-completion"><span>${t('完成率')}</span><div class="overview-meter"><span style="width:${ratio*100}%"></span></div><b>${moduleStore.loaded ? percent(ratio) : '—'}</b></div><div class="overview-participants">${icon('people')}${t('人数')} <strong>${moduleStore.loaded && counts.length ? number(counts.reduce((sum,row)=>sum+row.count,0)) : '—'}</strong></div>`});
+    return overviewCard({...card,content:`<div class="overview-completion" data-overview-cell><span>${t('完成率')}</span><div class="overview-meter"><span data-overview-fill style="width:${ratio*100}%"></span></div><b data-overview-metric="completion">${animatedNumber(moduleStore.loaded ? ratio : null,{format:'percent'})}</b></div><div class="overview-participants">${icon('people')}${t('人数')} <strong data-overview-metric="participants">${animatedNumber(moduleStore.loaded && counts.length ? counts.reduce((sum,row)=>sum+row.count,0) : null)}</strong></div>`});
   };
   const recruitment=comparisonPanel('recruitment-comparison','招聘达成情况',[[dlTotal?.newHires,dlTotal?.demand,dlTotal?.demand>0 ? dlTotal.newHires/dlTotal.demand : null],[total?.hired,total?.demand,total?.achievement]],['在职/已入职','招聘需求'],'达成率');
   const resignations=comparisonPanel('turnover-comparison','离职人数周对比',[[dlTotal?.resignations,previousDL?.resignations],[turnoverTotal?.resignations,previousIDLTotal?.resignations]],['本周','上周']);

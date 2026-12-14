@@ -105,12 +105,33 @@
 .report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data { display:contents }
 .report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > [data-overview-cell]:first-child { grid-column:1; grid-row:1; justify-self:center }
 .report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > [data-overview-cell]:nth-child(2) { grid-column:2; grid-row:1; justify-self:center }
-.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > [data-overview-cell]:last-child { grid-column:1; grid-row:2; place-self:center; flex-direction:column; width:120px; height:120px; border-radius:50%; border:10px solid #20d8ed; background:#041f48; gap:0 }
+.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > [data-overview-cell]:last-child { grid-column:1; grid-row:2; place-self:center; position:relative; flex-direction:column; width:96px; height:96px; border-radius:50%; border:0; background:#041f48; gap:0; padding:8px }
 .report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .overview-week-change { grid-column:2; grid-row:2; place-self:center; max-width:100%; padding:8px }
-.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) [data-overview-metric="turnoverRate"] { font-size:26px }
+.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) [data-overview-metric="turnoverRate"] { font-size:21px }
 .overview-week-change { text-align:center; margin:0 auto; padding:8px 14px; background:#164567; border-radius:14px; color:#b6d7ef }
 .overview-week-change b,.overview-week-change span { display:block }
 .overview-week-change b { font-size:22px }
 .overview-week-change.is-down b { color:#55f064 }
 .overview-week-change.is-up b { color:#ff998c }
 @media(max-width:1100px) { main .report-board .dashboard-overview-grid > [data-overview] { grid-column:auto; grid-row:auto } }
+/* Reveal the ring clockwise while its label stays upright. */
+@property --ring-sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 360deg;
+}
+.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) [data-overview-cell]:last-child::before {
+  content:''; position:absolute; inset:0; border-radius:50%; pointer-events:none;
+  background:conic-gradient(#20d8ed var(--ring-sweep),transparent 0);
+  mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 8px));
+}
+.report-board .page-reveal [data-overview-cell]:last-child::before {
+  animation:turnover-ring-sweep 1050ms ease-out both;
+  animation-delay:var(--page-enter-delay,0ms);
+}
+@keyframes turnover-ring-sweep { from { --ring-sweep:0deg } to { --ring-sweep:360deg } }
+.weekly-report-capture .report-board [data-overview-cell]::before,
+.report-export-stage .report-board [data-overview-cell]::before { animation:none!important; --ring-sweep:360deg }
+@media(prefers-reduced-motion:reduce) {
+  .report-board .page-reveal [data-overview-cell]::before { animation:none; --ring-sweep:360deg }
+}

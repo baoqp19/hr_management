@@ -15,16 +15,17 @@ export function stopPageMotion() {
 
 function mountCounters(enteredAt) {
   const overview=document.querySelector('#app-view .dashboard-overview');
-  if(overviewEntry!==enteredAt || !overview) { overviewCounters.clear(); overviewEntry=enteredAt; }
-  if (!window.requestAnimationFrame || !Number.isFinite(enteredAt) || (!overview && entryElapsed(enteredAt) >= 1450)) return;
+  const basic=document.querySelector('#app-view [data-basic-module]');
+  if(overviewEntry!==enteredAt || (!overview && !basic)) { overviewCounters.clear(); overviewEntry=enteredAt; }
+  if (!window.requestAnimationFrame || !Number.isFinite(enteredAt) || (!overview && !basic && entryElapsed(enteredAt) >= 1450)) return;
   const now=performance.now();
   activeCounters = [...document.querySelectorAll('#app-view [data-count-value]')].filter(element => !element.closest('#staffing-section')).map((element, index) => {
     const target = Number(element.dataset.countValue) * (element.dataset.countFormat === 'percent' ? 100 : 1);
     let startAt=enteredAt,from=0,state;
     const card=element.closest('[data-overview]');
     const metric=element.closest('[data-overview-metric]');
-    if(overview && card && metric) {
-      const key=`${card.dataset.overview}:${metric.dataset.overviewMetric}`;
+    if((overview && card) || basic) {
+      const key=card ? `${card.dataset.overview}:${metric?.dataset.overviewMetric || index}` : `${basic.dataset.basicModule}:${index}`;
       let saved=overviewCounters.get(key);
       if(!saved || saved.target!==target) {
         saved={target,from:saved?.current ?? saved?.target ?? 0,startAt:now};
