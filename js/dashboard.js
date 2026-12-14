@@ -65,7 +65,7 @@ function renderOverview(report,sync,asOf) {
   const previousIDLRecruitment=sourceSummary((sync.get('idl').data?.records || []).filter(row=>row.date && row.date>=previousStart && row.date<=previousEnd && row.date<=asOf));
   const change=(current,previous,metric='')=>{
     const delta=Number.isFinite(current)&&Number.isFinite(previous) ? current-previous : null;
-    return `<div class="overview-week-change ${delta===null?'':delta>0?'is-up':delta<0?'is-down':'is-flat'}"><b ${metric ? `data-overview-metric="${metric}"` : ''}>${delta===null?'—':`${delta>0?'▲ +':delta<0?'▼ ':''}${animatedNumber(delta)} ${t('人')}`}</b><span>${t('较上周')}</span></div>`;
+    return `<div class="overview-week-change ${delta===null?'':delta>0?'is-up':delta<0?'is-down':'is-flat'}"><b ${metric ? `data-overview-metric="${metric}"` : ''}>${delta===null?'—':`${delta>0?'+':''}${animatedNumber(delta)} ${t('人')}`}</b><span>${t('较上周')}</span></div>`;
   };
   const caseSummary=relationsSummaryStore.loaded ? relationsWeek(relationsSummaryStore.data,{week:report.start}) : null;
   const saved = rows => moduleStore.loaded ? rows.length : null;

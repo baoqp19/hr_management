@@ -126,7 +126,7 @@
 .report-board .module-card-top h3 { overflow-wrap:anywhere }
 .overview-week-change b { font-size:22px }
 .overview-week-change.is-down b { color:#55f064 }
-.overview-week-change.is-up b { color:#ff998c }
+.overview-week-change.is-up b { color:#ff526a }
 @media(max-width:1100px) { main .report-board .dashboard-overview-grid > [data-overview] { grid-column:auto; grid-row:auto } }
 /* Reveal the ring clockwise while its label stays upright. */
 @property --ring-sweep {
