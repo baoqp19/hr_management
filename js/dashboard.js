@@ -36,15 +36,18 @@ function overviewMetric(value,field) {
 }
 
 function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,content=''}) {
+  const recruitment=['dl','idl'].includes(key);
   const symbols={hired:'person-check',demand:'people',achievement:'bullseye',pending:'hourglass-split',active:'person-badge',resignations:'person-dash',turnoverRate:'graph-down',plans:'journal-bookmark',done:'check2-circle',records:'calendar-event',consultations:'chat-dots',complaints:'chat-left-text'};
   const values=`<div class="module-data">${metrics.map(([label,value,field])=>{
     const percentage=['achievement','turnoverRate'].includes(field);
     const total=metrics.find(([, ,name])=>['plans','records'].includes(name))?.[1];
     const ratio=field==='achievement' ? value : field==='done' && typeof total==='number' && total>0 && typeof value==='number' ? value/total : null;
     const meter=typeof ratio==='number' && Number.isFinite(ratio) ? `<div class="overview-meter" role="meter" aria-label="${e(t(label))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.max(0,ratio*100))}" aria-valuetext="${e(percent(ratio))}"><span data-overview-fill style="width:${Math.min(100,Math.max(0,ratio*100))}%"></span></div>` : '';
-    return `<div data-overview-cell ${field==='turnoverRate' ? `style="--turnover-angle:${Number.isFinite(value)?Math.min(1,Math.max(0,value))*360:0}deg"` : ''}><strong data-overview-metric="${field}" data-count-digits="${field==='turnoverRate'?2:1}">${animatedNumber(value,{format:percentage?'percent':'number',text:overviewMetric(value,field)})}</strong><span class="overview-metric-label">${icon(symbols[field] || 'bar-chart')}${t(label)}</span>${meter}</div>`;
+    const ring=percentage && (recruitment || field==='turnoverRate');
+    const ringAttributes=ring ? `class="overview-rate-ring" style="--ring-target:${field==='achievement' ? (Number.isFinite(value)?Math.min(1,Math.max(0,value))*360:0) : 360}deg"` : '';
+    return `<div data-overview-cell ${ringAttributes}><strong data-overview-metric="${field}" data-count-digits="${field==='turnoverRate'?2:1}">${animatedNumber(value,{format:percentage?'percent':'number',text:overviewMetric(value,field)})}</strong><span class="overview-metric-label">${icon(symbols[field] || 'bar-chart')}${t(label)}</span>${ring ? '' : meter}${recruitment && field==='pending' ? content : ''}</div>`;
   }).join('')}</div>`;
-  return `<a href="#${href}" class="module-card" data-overview="${key}"><span class="overview-watermark" aria-hidden="true">${icon(symbol)}</span><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3>${subtitle ? `<small>${subtitle}</small>` : ''}</div>${icon('chevron-right')}</div>${content ? `<div class="module-card-body">${values}${content}</div>` : values}</a>`;
+  return `<a href="#${href}" class="module-card" data-overview="${key}"><span class="overview-watermark" aria-hidden="true">${icon(symbol)}</span><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3>${subtitle ? `<small>${subtitle}</small>` : ''}</div>${icon('chevron-right')}</div>${content && !recruitment ? `<div class="module-card-body">${values}${content}</div>` : values}</a>`;
 }
 
 function renderOverview(report,sync,asOf) {
@@ -58,9 +61,11 @@ function renderOverview(report,sync,asOf) {
   const previousDL=sync.get('dl').data?.layout==='dl-weekly' ? dlWeeklyReport(sync.get('dl').data.records,{week:dateOffset(-7,report.start),asOf}).total : null;
   const previousIDL=turnover && turnoverImportStore.currentWeeks.find(row=>row.start===dateOffset(-7,turnover.start));
   const previousIDLTotal=previousIDL?.records?.find(row=>row.isTotal);
-  const change=(current,previous)=>{
+  const previousStart=dateOffset(-7,report.start),previousEnd=dateOffset(-1,report.start);
+  const previousIDLRecruitment=sourceSummary((sync.get('idl').data?.records || []).filter(row=>row.date && row.date>=previousStart && row.date<=previousEnd && row.date<=asOf));
+  const change=(current,previous,metric='')=>{
     const delta=Number.isFinite(current)&&Number.isFinite(previous) ? current-previous : null;
-    return `<div class="overview-week-change ${delta===null?'':delta>0?'is-up':delta<0?'is-down':'is-flat'}"><b>${delta===null?'—':`${delta>0?'▲ +':delta<0?'▼ ':''}${number(delta)} ${t('人')}`}</b><span>${t('较上周')}</span></div>`;
+    return `<div class="overview-week-change ${delta===null?'':delta>0?'is-up':delta<0?'is-down':'is-flat'}"><b ${metric ? `data-overview-metric="${metric}"` : ''}>${delta===null?'—':`${delta>0?'▲ +':delta<0?'▼ ':''}${animatedNumber(delta)} ${t('人')}`}</b><span>${t('较上周')}</span></div>`;
   };
   const caseSummary=relationsSummaryStore.loaded ? relationsWeek(relationsSummaryStore.data,{week:report.start}) : null;
   const saved = rows => moduleStore.loaded ? rows.length : null;
@@ -88,6 +93,9 @@ function renderOverview(report,sync,asOf) {
   const recruitment=comparisonPanel('recruitment-comparison','招聘达成情况',[[dlTotal?.newHires,dlTotal?.demand,dlTotal?.demand>0 ? dlTotal.newHires/dlTotal.demand : null],[total?.hired,total?.demand,total?.achievement]],['在职/已入职','招聘需求'],'达成率');
   const resignations=comparisonPanel('turnover-comparison','离职人数周对比',[[dlTotal?.resignations,previousDL?.resignations],[turnoverTotal?.resignations,previousIDLTotal?.resignations]],['本周','上周']);
   for(const card of cards) {
+    if(['dl','idl'].includes(card.key)) {
+      card.content=change(card.key==='dl'?dlPending:total?.pending,card.key==='dl'?previousDL?.pending:previousIDLRecruitment?.pending,'pending-change');
+    }
     if(['dl-turnover','idl-turnover'].includes(card.key)) {
       const row=card.key==='dl-turnover'?dlTotal:turnoverTotal;
       const previous=card.key==='dl-turnover'?previousDL:previousIDLTotal;

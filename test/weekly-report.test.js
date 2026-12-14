@@ -105,6 +105,13 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   try {
     setLocale('vi-VN');render();
     assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','dl-turnover','idl','idl-turnover','training','relations','seed-instructors','cases','recruitment-comparison','turnover-comparison']);
+    for(const key of ['dl','idl']) {
+      const card=document.querySelector(`[data-overview="${key}"]`);
+      assert.ok(card.querySelector('.overview-rate-ring [data-overview-metric="achievement"]'));
+      assert.equal(card.querySelector('.overview-meter'),null);
+      const pending=card.querySelector('[data-overview-metric="pending"]').parentElement;
+      assert.ok(pending.querySelector('.overview-week-change [data-overview-metric="pending-change"]'));
+    }
     const overviewValues = key => [...document.querySelectorAll(`[data-overview="${key}"] .module-data strong`)].map(node=>node.textContent);
     assert.deepEqual(overviewValues('dl'),['1','400','0,3%','399']);
     assert.deepEqual(overviewValues('dl-turnover'),['2.897','—','—']);
