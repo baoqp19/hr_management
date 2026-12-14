@@ -11,6 +11,19 @@ let editorError = '';
 let message = '';
 let returnFocus;
 
+const summaryStyles = [
+  ['people-fill', 'total'],
+  ['mortarboard-fill', 'beginner-progress'],
+  ['graph-up-arrow', 'completed'],
+  ['mortarboard', 'intermediate-progress'],
+  ['award', 'completed']
+];
+
+function summaryCard([label, value], index) {
+  const [symbol, tone] = summaryStyles[index];
+  return `<article class="seed-stat seed-stat--${tone}"><span class="seed-stat-icon" aria-hidden="true">${icon(symbol)}</span><div class="seed-stat-content"><span class="seed-stat-label" data-source-content>${e(label)}</span><strong>${number(value)}<small>${t('人')}</small></strong></div></article>`;
+}
+
 function errorText(code = seedInstructorStore.error) {
   if (code === 'SEED_CONFLICT') return t('数据已被其他成员修改，请取消编辑、刷新后重新编辑。');
   if (code === 'INVALID_SEED_DATA') return t('请填写部门名称，人数须为 0 到 1000000 的整数。');
@@ -45,7 +58,7 @@ export function renderSeedInstructors() {
     <div class="seed-tabs" role="tablist" aria-label="${e(t('种子教官工作表'))}">${seedInstructors.sheets.map(sheet => `<button type="button" role="tab" id="seed-tab-${sheet.id}" aria-controls="seed-panel-${sheet.id}" aria-selected="${sheet.id === selectedSheet}" tabindex="${sheet.id === selectedSheet ? 0 : -1}" data-seed-tab="${sheet.id}" data-source-content>${e(sheet.name)}</button>`).join('')}</div>
     ${sheets.map(sheet => `<div role="tabpanel" id="seed-panel-${sheet.id}" aria-labelledby="seed-tab-${sheet.id}" tabindex="0" ${sheet.id === selectedSheet ? '' : 'hidden'}>
       <div class="seed-sheet-heading"><h3 data-source-content>${e(sheet.title)}</h3>${sheet.summaryTitle ? `<p data-source-content>${e(sheet.summaryTitle)}</p>` : ''}</div>
-      ${sheet.summary ? `<div class="seed-summary">${sheet.summary.map(([label, value]) => `<article class="seed-stat"><span data-source-content>${e(label)}</span><strong>${number(value)}<small>${t('人')}</small></strong></article>`).join('')}</div><h4 class="seed-table-title" data-source-content>${e(sheet.tableTitle)}</h4>` : ''}
+      ${sheet.summary ? `<div class="seed-summary">${sheet.summary.map(summaryCard).join('')}</div><h4 class="seed-table-title" data-source-content>${e(sheet.tableTitle)}</h4>` : ''}
       ${sheetTable(sheet)}
     </div>`).join('')}
   </section>`;
