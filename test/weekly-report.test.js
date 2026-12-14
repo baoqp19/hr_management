@@ -125,6 +125,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.equal(document.querySelector('[data-action="export-all"], [data-action="new-task"]'), null);
     assert.ok(document.querySelector('.dashboard-overview + .weekly-report-toolbar + .weekly-report'));
     assert.equal(document.querySelectorAll('[data-report-week]').length,1);
+    assert.ok(document.querySelector('.report-board-heading [data-report-week]'));
     assert.equal(document.querySelector('[data-completed-week]'),null);
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,1);
     assert.match(document.querySelector('.activity-participants').textContent,/125/);
@@ -132,6 +133,8 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     const snapshot=createReportSnapshot({overview:document.querySelector('.dashboard-overview'),report:document.querySelector('#weekly-report'),week:{start:'2026-11-28',end:'2026-12-04'}},document);
     assert.match(snapshot.querySelector('.activity-participants').textContent,/125/);
     assert.equal(snapshot.querySelectorAll('.overview-comparison svg').length,2);
+    assert.equal(snapshot.querySelector('[data-report-week]'),null);
+    assert.equal(snapshot.querySelector('.report-board-week-text').textContent,'28/11/2026 – 04/12/2026');
     snapshot.parentElement.remove();
     assert.match(document.querySelector('[data-completed-entry]').textContent,/<script>bad<\/script>/);
     assert.equal(document.querySelector('script'),null);
@@ -167,8 +170,13 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(compactButtons.map(button=>button.getAttribute('aria-label')),['Tải ảnh báo cáo','Thoát chế độ chụp']);
     assert.ok(compactButtons.every(button=>button.getAttribute('title') === button.getAttribute('aria-label')));
     assert.equal(document.querySelector('[data-report-refresh]'),null);
-    assert.equal(document.querySelector('[data-report-week]'),null);
+    assert.ok(document.querySelector('.report-board-heading [data-report-week]'));
     assert.equal(document.querySelector('[data-report-download]').dataset.reportWeekStart,'2026-12-05');
+    choose('2026-11-28');
+    assert.equal(document.querySelector('[data-report-download]').dataset.reportWeekStart,'2026-11-28');
+    assert.deepEqual(overviewValues('dl'),['1','400','0,3%','399']);
+    assert.equal(document.querySelectorAll('[data-completed-entry]').length,1);
+    choose('2026-12-05');
     // A data refresh must preserve capture mode.
     render();assert.equal(document.body.classList.contains('weekly-report-capture'),true);
     const escape=new DOMEvent('keydown',{bubbles:true});Object.defineProperty(escape,'key',{value:'Escape'});

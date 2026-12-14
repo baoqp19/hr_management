@@ -55,6 +55,15 @@ export function createReportSnapshot({overview,report,week},doc=document) {
   period.setAttribute('data-no-translate','');
   stage.append(period,cloneReportNode(overview,doc),cloneReportNode(report,doc));
   if(overview.classList.contains('report-board'))period.hidden=true;
+  // Freeze the selected week as text; native select controls vary in PNG renderers.
+  stage.querySelectorAll('[data-report-week]').forEach(select=>{
+    const label=doc.createElement('span');
+    label.className='report-board-week-text';
+    label.textContent=[...select.querySelectorAll('option')].find(option=>option.value===week.start)?.textContent || `${week.start} – ${week.end}`;
+    const picker=select.closest('.report-board-week');
+    picker?.querySelector('.bi-chevron-down')?.remove();
+    select.replaceWith(label);
+  });
   const cases=stage.querySelector('[data-overview="cases"]');
   const activities=stage.querySelector('.completed-activities-panel');
   if(cases&&activities) {

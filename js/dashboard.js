@@ -25,6 +25,10 @@ let imageMessage = '';
 const escapeHandlers = new WeakMap();
 const periodLabel = report => `${dateLabel(report.start)} – ${dateLabel(report.end)}`;
 
+function renderWeekPicker(report) {
+  return `<label class="report-board-week">${icon('calendar3')}<select data-report-week aria-label="${t('报告周')}">${report.weeks.map(start=>`<option value="${start}" ${start===report.start ? 'selected' : ''}>${periodLabel({start,end:dateOffset(6,start)})}</option>`).join('')}</select>${icon('chevron-down')}</label>`;
+}
+
 function overviewMetric(value,field) {
   if (field==='turnoverRate') return typeof value==='number' && Number.isFinite(value) ? `${new Intl.NumberFormat(getLocale(),{maximumFractionDigits:2}).format(value*100)}%` : '—';
   return field==='achievement' ? percent(value) : number(value);
@@ -76,7 +80,7 @@ function renderOverview(report,sync,asOf) {
   };
   const recruitment=comparisonPanel('recruitment-comparison','招聘达成情况',[[dlTotal?.newHires,dlTotal?.demand,dlTotal?.demand>0 ? dlTotal.newHires/dlTotal.demand : null],[total?.hired,total?.demand,total?.achievement]],['在职/已入职','招聘需求'],'达成率');
   const resignations=comparisonPanel('turnover-comparison','离职情况对比',[[dlTotal?.active,dlTotal?.resignations,turnoverRate(dlTotal)],[turnoverTotal?.active,turnoverTotal?.resignations,turnoverRate(turnoverTotal)]],['在职人数','离职人数'],'离职率');
-  return `<section class="dashboard-overview report-board" aria-labelledby="dashboard-overview-title"><div class="report-board-heading"><h2 id="dashboard-overview-title">${icon('calendar3')}<span data-no-translate>${reportImageTitle(report)}</span></h2><span>${icon('calendar3')}${periodLabel(report)}</span></div><div class="module-grid dashboard-overview-grid">${cards.map(progressCard).join('')}${recruitment}${resignations}${renderCompletedActivities({week:report.start,asOf,reportMode:true})}</div></section>`;
+  return `<section class="dashboard-overview report-board" aria-labelledby="dashboard-overview-title"><div class="report-board-heading"><h2 id="dashboard-overview-title">${icon('calendar3')}<span data-no-translate>${reportImageTitle(report)}</span></h2>${renderWeekPicker(report)}</div><div class="module-grid dashboard-overview-grid">${cards.map(progressCard).join('')}${recruitment}${resignations}${renderCompletedActivities({week:report.start,asOf,reportMode:true})}</div></section>`;
 }
 
 function renderReportToolbar(report,refreshing) {
@@ -84,7 +88,6 @@ function renderReportToolbar(report,refreshing) {
   const downloadLabel=t(busy ? '正在生成图片…' : '下载报告图片');
   const captureLabel=t(capture ? '退出截图模式' : '报告截图模式');
   return `<div class="weekly-report-toolbar">
-    ${capture ? '' : `<label>${t('报告周')}<select class="form-select" data-report-week aria-label="${t('报告周')}">${report.weeks.map(start=>`<option value="${start}" ${start === report.start ? 'selected' : ''}>${periodLabel({start,end:dateOffset(6,start)})}</option>`).join('')}</select></label>`}
     <div>
       ${capture ? `<button class="btn btn-primary" data-report-download data-report-week-start="${report.start}" title="${downloadLabel}" aria-label="${downloadLabel}" aria-busy="${busy}" ${refreshing || !moduleStore.loaded || busy ? 'disabled' : ''}>${icon(busy ? 'arrow-repeat' : 'download')}</button>` : `<button class="btn btn-light" data-report-refresh ${refreshing ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button>`}
       <button class="btn ${capture ? 'btn-light' : 'btn-primary'}" data-report-capture aria-pressed="${capture}" title="${captureLabel}" aria-label="${captureLabel}">${icon(capture ? 'x-lg' : 'camera')}${capture ? '' : captureLabel}</button>
@@ -95,7 +98,7 @@ function renderReportToolbar(report,refreshing) {
 
 export function renderDashboard(sync, {asOf = today()} = {}) {
   const report = dashboardReport(sync, moduleStore.entries, getTasks(), {week:selectedWeek,asOf});
-  report.weeks=[...new Set([...report.weeks,...(relationsSummaryStore.data?.weeks || []).map(row=>row.start)])].sort().reverse();
+  report.weeks=[...new Set([...report.weeks,...Array.from({length:12},(_,index)=>dateOffset(-7*index,report.start)),...(relationsSummaryStore.data?.weeks || []).map(row=>row.start)])].sort().reverse();
   const refreshing = ['dl','idl'].some(module=>sync.get(module).status === 'loading') || ['loading','saving'].includes(moduleStore.status);
   const activityStatus = moduleStore.error ? '同步失败' : ['loading','saving'].includes(moduleStore.status) ? '正在加载…' : moduleStore.loaded ? '已加载活动' : '正在加载…';
   return heading('工作总览','',`<button class="btn btn-light" data-action="settings">${icon('plug')}${t('连接设置')}</button>`) + renderOverview(report,sync,asOf) + renderReportToolbar(report,refreshing) + `
