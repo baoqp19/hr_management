@@ -11,6 +11,13 @@ import {escapeHtml as e,number,dateLabel,icon} from './utils.js';
 
 let selectedWeek='',selectedMode='week',selectedMonth='',monthState=null;
 const rateLabel=value=>`${new Intl.NumberFormat(getLocale(),{maximumFractionDigits:2}).format(value)}%`;
+const turnoverGradient=(top,bottom)=>context=>{
+  const {ctx,chartArea}=context.chart;
+  if(!chartArea)return bottom;
+  const gradient=ctx.createLinearGradient(0,chartArea.top,0,chartArea.bottom);
+  gradient.addColorStop(0,top);gradient.addColorStop(1,bottom);
+  return gradient;
+};
 export const turnoverPeriodLabel=week=>`${dateLabel(week.start)} – ${dateLabel(week.end)}`;
 export function currentTurnoverWeek(start='') {
   const weeks=turnoverImportStore.currentWeeks;
@@ -78,14 +85,14 @@ export function mountIDLTurnoverChart(_sync,{enteredAt}={}) {
   const {data,rows}=context();
   if(!data){chartEmpty('idl-turnover',false);return;}
   chart('idl-turnover','bar',rows.map(row=>row.group),[
-    {...barSet('在职',rows.map(row=>row.active)),maxBarThickness:48,order:1},
-    {...barSet('离职',rows.map(row=>row.resignations),colors.orange),maxBarThickness:48,order:1},
-    {...lineSet('离职率',rows.map(row=>{const rate=turnoverRate(row);return rate===null?null:rate*100;}),colors.purple),type:'line',yAxisID:'achievement',order:0,fill:false,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#fff',pointBorderWidth:2,borderWidth:3,valueLabel:rateLabel},
+    {...barSet('在职',rows.map(row=>row.active)),backgroundColor:turnoverGradient('#58dfff','#1688ff'),maxBarThickness:110,categoryPercentage:.7,barPercentage:.9,order:1},
+    {...barSet('离职',rows.map(row=>row.resignations),colors.orange),backgroundColor:turnoverGradient('#fff396','#ffd15b'),minBarLength:context=>context.raw>0?12:0,maxBarThickness:110,categoryPercentage:.7,barPercentage:.9,order:1},
+    {...lineSet('离职率',rows.map(row=>{const rate=turnoverRate(row);return rate===null?null:rate*100;}),colors.purple),type:'line',yAxisID:'achievement',order:0,fill:false,pointRadius:7,pointHoverRadius:9,pointBackgroundColor:'#fff',pointBorderWidth:3,borderWidth:3,valueLabel:rateLabel},
   ],{
     inlinePlugins:[valueLabels],layout:{padding:{top:24}},animation:pageChartAnimation(enteredAt),interaction:{mode:'index',intersect:false},
     onClick:(_event,elements)=>{const hit=elements.find(item=>item.datasetIndex===1||item.datasetIndex===2);if(hit)openDetails(data,rows[hit.index].group);},
     scales:{y:{beginAtZero:true,title:{display:true,text:t('人数')},ticks:{precision:0},grid:{color:colors.grid},border:{display:false}},achievement:{type:'linear',position:'right',beginAtZero:true,title:{display:true,text:t('离职率'),color:colors.purple},ticks:{color:colors.purple,callback:rateLabel},grid:{drawOnChartArea:false},border:{display:false}}},
-    plugins:{tooltip:{backgroundColor:colors.text,padding:11,cornerRadius:6,callbacks:{label:context=>`${context.dataset.label}: ${context.dataset.yAxisID==='achievement'?rateLabel(context.parsed.y):number(context.parsed.y)}`}}},
+    plugins:{valueLabels:{fontSize:18},tooltip:{backgroundColor:'#202b49',padding:11,cornerRadius:6,callbacks:{label:context=>`${context.dataset.label}: ${context.dataset.yAxisID==='achievement'?rateLabel(context.parsed.y):number(context.parsed.y)}`}}},
   });chartEmpty('idl-turnover',true);
 }
 export function bindIDLTurnover(root=document,{load=true}={}) {

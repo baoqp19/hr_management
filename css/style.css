@@ -1556,6 +1556,11 @@ main {
   height:330px
 }
 
+.idl-turnover-section .idl-chart-grid .panel { border:1px solid #46baff80; border-radius:20px; box-shadow:inset 0 0 22px #1688ff12,0 0 12px #1688ff18; background:linear-gradient(135deg,#102447,#09152e) }
+.idl-turnover-section .idl-chart-grid .chart-box { height:420px }
+.idl-turnover-section .chart-legend { padding:10px 16px; border:1px solid #a394ee60; border-radius:12px }
+@media(max-width:767px) { .idl-turnover-section .idl-chart-grid .chart-box { height:350px } }
+
 .idl-chart-grid .panel-head,
 .idl-chart-grid .chart-legend {
   flex-wrap:wrap

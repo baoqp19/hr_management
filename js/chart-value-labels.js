@@ -6,7 +6,7 @@ export const valueLabels = {
   afterDatasetsDraw(chart) {
     const { ctx, chartArea } = chart;
     const occupied = [];
-    const fontSize = chart.width < 600 ? 13 : 14;
+    const fontSize = chart.options.plugins.valueLabels?.fontSize ?? (chart.width < 600 ? 13 : 14);
     ctx.save();
     ctx.font = `600 ${fontSize}px ${fontFamily}`;
     ctx.textAlign = 'center';
