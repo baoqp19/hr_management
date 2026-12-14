@@ -10,7 +10,7 @@ export function comparisonPanel(key,title,series,labels,rateLabel) {
   const ry=value=>220-(value || 0)/rateMax*165;
   const ticks=Array.from({length:5},(_,i)=>{
     const value=ceiling*i/4,top=y(value);
-    return `<line x1="52" y1="${top}" x2="420" y2="${top}" stroke="#303957"/><text x="45" y="${top+5}" text-anchor="end">${number(value)}</text><text x="430" y="${top+5}">${percent(rateMax*i/4)}</text>`;
+    return `<line x1="52" y1="${top}" x2="420" y2="${top}" stroke="#303957"/><text x="45" y="${top+5}" text-anchor="end">${number(value)}</text>${rateLabel ? `<text x="430" y="${top+5}">${percent(rateMax*i/4)}</text>` : ''}`;
   }).join('');
   const bars=series.map((row,i)=>{
     const x=115+i*190;
@@ -19,5 +19,5 @@ export function comparisonPanel(key,title,series,labels,rateLabel) {
   const points=series.map((row,i)=>Number.isFinite(row[2]) ? `${125+i*190},${ry(row[2])}` : null);
   const line=points.every(Boolean) ? `<polyline points="${points.join(' ')}" stroke="#18d5a0" stroke-width="3" fill="none"/>` : '';
   const rates=series.map((row,i)=>points[i] ? `<g class="comparison-rate-label"><rect x="${73+i*190}" y="3" width="104" height="28" rx="8" fill="#123a3c"/><text x="${125+i*190}" y="23" fill="#36efbb" text-anchor="middle">${i ? 'IDL' : 'DL'} ${percent(row[2])}</text></g><circle cx="${125+i*190}" cy="${ry(row[2])}" r="5" fill="#18d5a0"/>` : '').join('');
-  return `<section class="overview-comparison" data-overview="${key}"><h3>${icon('bar-chart-line')}${t(title)}</h3><div class="comparison-legend"><span><i></i>${t(labels[0])}</span><span><i></i>${t(labels[1])}</span><span><i></i>${t(rateLabel)}</span></div><svg viewBox="0 0 500 265" role="img" aria-label="${e(t(title))}">${ticks}${bars}${line}${rates}</svg></section>`;
+  return `<section class="overview-comparison" data-overview="${key}"><h3>${icon('bar-chart-line')}${t(title)}</h3><div class="comparison-legend"><span><i></i>${t(labels[0])}</span><span><i></i>${t(labels[1])}</span>${rateLabel ? `<span><i></i>${t(rateLabel)}</span>` : ''}</div><svg viewBox="0 0 500 265" role="img" aria-label="${e(t(title))}">${ticks}${bars}${line}${rates}</svg></section>`;
 }

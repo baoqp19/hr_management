@@ -415,4 +415,6 @@ export const vi = {
   '在职总人数':'Tổng số người tại chức', '招聘达成情况':'Kết quả tuyển dụng',
   '离职情况对比':'So sánh tình hình nghỉ việc', '在职/已入职':'Tại chức / Đã nhận việc',
   '离职人数':'Số người nghỉ việc',
+  '离职人数周对比':'So sánh số người nghỉ việc theo tuần', '较上周':'So với tuần trước',
+  '本周':'Tuần này', '上周':'Tuần trước',
 };
