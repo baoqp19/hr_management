@@ -2172,7 +2172,6 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .dashboard-overview-grid .module-card-top > div { min-width:0 }
 .dashboard-overview-grid .module-data { flex:1; gap:10px }
 .dashboard-overview-grid :is([data-overview="dl"],[data-overview="dl-turnover"],[data-overview="idl"],[data-overview="idl-turnover"]) .module-data { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
-.dashboard-overview-grid :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > div:last-child { grid-column:1/-1 }
 .dashboard-overview-grid .module-foot { gap:8px; align-items:flex-end }
 .dashboard-overview-grid .module-foot > span:last-child { white-space:nowrap }
 .dashboard-overview-grid [data-overview="seed-instructors"] .module-data { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }

@@ -187,7 +187,7 @@ test('DL weekly UI and charts share week/BU filters, expose incomplete coverage 
     assert.match(document.body.textContent,/Nghỉ việc trong tuần/);
     assert.equal(/\p{Script=Han}/u.test(document.body.textContent),false);
     const dashboard=parseHTML(`<html><body>${renderDashboard(sync,{asOf:'2026-12-05'})}</body></html>`).document;
-    assert.deepEqual([...dashboard.querySelectorAll('[data-overview="dl"] .module-data strong')].map(node=>node.textContent),['44','0','—','0']);
+    assert.deepEqual([...dashboard.querySelectorAll('[data-overview="dl"] .module-data strong')].map(node=>node.textContent),['0','44','—']);
     assert.deepEqual([...dashboard.querySelectorAll('[data-overview="dl-turnover"] .module-data strong')].map(node=>node.textContent),['2.896','71','2,39%']);
   } finally {
     setLocale('zh-CN'); document.querySelector('#reset-recruit-filters')?.click(); destroyCharts();

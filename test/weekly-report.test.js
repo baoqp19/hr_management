@@ -105,17 +105,18 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   try {
     setLocale('vi-VN');render();
     assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','dl-turnover','idl','idl-turnover','training','relations','seed-instructors','cases','recruitment-comparison','turnover-comparison']);
-    for(const key of ['dl','idl']) {
+    const dlCard=document.querySelector('[data-overview="dl"]');
+    assert.equal(dlCard.querySelectorAll('.overview-channels > div > div').length,3);
+    assert.match(dlCard.querySelector('.overview-channels').textContent,/100%/);
+    assert.equal(dlCard.querySelector('.overview-rate-ring'),null);
+    assert.ok(document.querySelector('[data-overview="idl"] .overview-rate-ring [data-overview-metric="achievement"]'));
+    for(const key of ['dl-turnover','idl-turnover']) {
       const card=document.querySelector(`[data-overview="${key}"]`);
-      assert.ok(card.querySelector('.overview-rate-ring [data-overview-metric="achievement"]'));
-      assert.equal(card.querySelector('.overview-meter'),null);
-      const pending=card.querySelector('[data-overview-metric="pending"]').parentElement;
-      const change=card.querySelector('.overview-week-change');
-      assert.equal(change.parentElement,pending.parentElement);
-      assert.ok(change.querySelector('[data-overview-metric="pending-change"]'));
+      assert.ok(card.querySelector('.overview-rate-ring [data-overview-metric="turnoverRate"]'));
+      assert.ok(card.querySelector('.module-data > .overview-week-change'));
     }
     const overviewValues = key => [...document.querySelectorAll(`[data-overview="${key}"] .module-data strong`)].map(node=>node.textContent);
-    assert.deepEqual(overviewValues('dl'),['1','400','0,3%','399']);
+    assert.deepEqual(overviewValues('dl'),['400','1','0,3%']);
     assert.deepEqual(overviewValues('dl-turnover'),['2.897','—','—']);
     assert.equal(document.querySelector('[data-overview="dl-turnover"]').getAttribute('href'),'#dl');
     assert.equal(document.querySelector('[data-overview="dl-turnover"] small').textContent,'28/11/2026 – 04/12/2026');
@@ -166,12 +167,10 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['0','0']);
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,0);
-    assert.deepEqual(overviewValues('dl'),['2','200','1%','198']);
+    assert.deepEqual(overviewValues('dl'),['200','2','1%']);
     assert.deepEqual(overviewValues('dl-turnover'),['2.899','—','—']);
     const unavailable=parseHTML(`<html><body>${renderDashboard({get:()=>({status:'error',data:null})},{asOf:'2026-12-05'})}</body></html>`).document;
     for(const key of ['dl','dl-turnover']) assert.ok([...unavailable.querySelectorAll(`[data-overview="${key}"] .module-data strong`)].every(node=>node.textContent==='—'));
-    const overstaffed=parseHTML(`<html><body>${renderDashboard({get:module=>module==='dl'?{status:'success',data:{layout:'dl-weekly',records:records.map(row=>({...row,budget:1,newHires:300}))}}:sync.get(module)},{asOf:'2026-12-05'})}</body></html>`).document;
-    assert.equal(overstaffed.querySelector('[data-overview="dl"] [data-overview-metric="pending"]').textContent,'0');
     document.querySelector('[data-report-capture]').click();
     assert.equal(document.body.classList.contains('weekly-report-capture'),true);
     const compactButtons=[...document.querySelectorAll('.weekly-report-toolbar button')];
@@ -184,7 +183,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.equal(document.querySelector('[data-report-download]').dataset.reportWeekStart,'2026-12-05');
     choose('2026-11-28');
     assert.equal(document.querySelector('[data-report-download]').dataset.reportWeekStart,'2026-11-28');
-    assert.deepEqual(overviewValues('dl'),['1','400','0,3%','399']);
+    assert.deepEqual(overviewValues('dl'),['400','1','0,3%']);
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,1);
     choose('2026-12-05');
     // A data refresh must preserve capture mode.

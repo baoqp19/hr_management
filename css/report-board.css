@@ -30,7 +30,6 @@
 .report-board [data-overview="dl-turnover"] { grid-column:8/span 4; grid-row:1 }
 .report-board [data-overview="idl"] { grid-column:12/span 4; grid-row:1 }
 .report-board [data-overview="idl-turnover"] { grid-column:16/span 5; grid-row:1 }
-.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) [data-overview-cell]:last-child { grid-column:1/-1; flex-direction:row; gap:12px; background:#202541; border-radius:9px }
 .report-board [data-overview="recruitment-comparison"] { grid-column:1/span 7; grid-row:2 }
 .report-board [data-overview="turnover-comparison"] { grid-column:8/span 6; grid-row:2 }
 .report-board [data-overview="cases"] { grid-column:14/span 7; grid-row:2 }
@@ -114,42 +113,67 @@
 .report-board [data-overview="dl-turnover"] { grid-column:6/span 5 }
 .report-board [data-overview="idl"] { grid-column:11/span 5 }
 .report-board [data-overview="idl-turnover"] { grid-column:16/span 5 }
-.report-board :is([data-overview="dl"],[data-overview="idl"],[data-overview="dl-turnover"],[data-overview="idl-turnover"]) { background:radial-gradient(ellipse at bottom right,#0764aa80,transparent 55%),linear-gradient(145deg,#06366b,#031c45 65%); border-color:#1aadeb; box-shadow:inset 0 0 18px #009dff25; min-height:0; height:290px }
-.report-board :is([data-overview="dl"],[data-overview="idl"]) { container-type:inline-size }
-.report-board :is([data-overview="dl"],[data-overview="idl"]) .module-data { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; align-items:center; min-width:0 }
-.report-board :is([data-overview="dl"],[data-overview="idl"]) .module-data > [data-overview-cell]:nth-child(-n+2) { grid-column:span 3 }
-.report-board :is([data-overview="dl"],[data-overview="idl"]) .module-data > .overview-rate-ring {
-  grid-column:1/span 2; grid-row:2; place-self:center; position:relative;
-  width:min(96px,100%); min-height:0; aspect-ratio:1; box-sizing:border-box;
-  border-radius:50%; background:#041f48; padding:8px; gap:0;
-  container-type:inline-size;
+/* Staffing cards at the top of the weekly overview. */
+.report-board .dashboard-overview-grid > .staffing-overview {
+  display:flex; flex-direction:column; min-height:292px; height:auto; padding:14px 16px 10px;
+  background:#102342; border:1px solid #2097c9; box-shadow:none; container-type:inline-size;
 }
-.report-board :is([data-overview="dl"],[data-overview="idl"]) .module-data > [data-overview-cell]:nth-child(4) { grid-column:3/span 2; grid-row:2; flex-direction:column; gap:0; justify-content:center; max-width:100% }
-.report-board :is([data-overview="dl"],[data-overview="idl"]) .module-data > .overview-week-change { grid-column:5/span 2; grid-row:2; place-self:center; margin:0; padding:5px; width:100%; min-width:0; max-width:100%; box-sizing:border-box }
-.report-board :is([data-overview="dl"],[data-overview="idl"]) .module-data strong { font-size:clamp(16px,9cqw,30px); max-width:100%; overflow-wrap:anywhere }
-.report-board :is([data-overview="dl"],[data-overview="idl"]) .overview-rate-ring strong[data-overview-metric="achievement"] {
-  font-size:min(21px,26cqw); white-space:nowrap; overflow-wrap:normal; text-align:center;
+.report-board .staffing-overview .module-card-top {
+  margin:0; padding-bottom:13px; border-bottom:1px solid #274564; gap:11px;
 }
-.report-board :is([data-overview="dl"],[data-overview="idl"]) .overview-week-change b { font-size:clamp(12px,5.5cqw,18px); overflow-wrap:anywhere }
-.report-board :is([data-overview="dl"],[data-overview="idl"]) .overview-week-change > span,
-.report-board :is([data-overview="dl"],[data-overview="idl"]) .overview-metric-label { font-size:clamp(10px,4cqw,14px); overflow-wrap:anywhere; max-width:100% }
-.report-board :is([data-overview="dl"],[data-overview="idl"]) .overview-rate-ring .overview-metric-label {
-  font-size:min(14px,18cqw); line-height:1.15; margin-bottom:3px;
+.report-board .staffing-overview h3 { font-size:18px; font-weight:650 }
+.report-board .staffing-overview .kpi-icon {
+  border-radius:12px; border:1px solid #259bd0; background:#154974; color:#93dcff; font-size:21px;
 }
-.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-card-body { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:8px; flex:1 }
-.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data { display:contents }
-.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > [data-overview-cell]:first-child { grid-column:1; grid-row:1; justify-self:center }
-.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > [data-overview-cell]:nth-child(2) { grid-column:2; grid-row:1; justify-self:center }
-.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > [data-overview-cell]:last-child { grid-column:1; grid-row:2; place-self:center; position:relative; flex-direction:column; width:96px; height:96px; border-radius:50%; border:0; background:#041f48; gap:0; padding:8px }
-.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .overview-week-change { grid-column:2; grid-row:2; place-self:center; max-width:100%; padding:8px }
-.report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) [data-overview-metric="turnoverRate"] { font-size:21px }
-.overview-week-change { text-align:center; margin:0 auto; padding:8px 14px; background:#164567; border-radius:14px; color:#b6d7ef }
-.overview-week-change b,.overview-week-change > span { display:block }
-.report-board .overview-week-change { min-width:0; box-sizing:border-box; overflow-wrap:anywhere }
-.report-board .overview-week-change b { max-width:100%; min-width:0; line-height:1.25 }
-.report-board .overview-week-change .counter-number { display:inline-grid; max-width:100%; min-width:0; vertical-align:middle }
-.report-board .overview-week-change .counter-number > [data-counter-display] { display:block; min-width:0; overflow-wrap:anywhere }
-.report-board .overview-week-change .counter-number::after { min-width:0; overflow-wrap:anywhere }
+.report-board .staffing-overview .module-data {
+  flex:1; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:104px auto; gap:0;
+}
+.report-board .staffing-overview[data-overview="dl"] .module-data { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.report-board .staffing-overview .module-data > [data-overview-cell] { padding:6px 2px; gap:9px; position:relative }
+.report-board .staffing-overview .overview-metric-label,
+.report-board .staffing-overview .overview-week-change > span {
+  margin:0; color:#a9bed7; font-size:14px; line-height:1.2; text-align:center;
+}
+.report-board .staffing-overview .staffing-amount { color:#a9bed7; font-size:14px; white-space:nowrap }
+.report-board .staffing-overview .staffing-amount strong { display:inline; font-size:clamp(20px,9cqw,30px); color:#26deef; font-weight:650 }
+.report-board .staffing-overview .module-data > :nth-child(2)::after,
+.report-board .staffing-overview[data-overview="dl"] .module-data > :nth-child(3)::after {
+  content:""; position:absolute; left:0; top:15%; bottom:15%; width:1px; background:#274564;
+}
+.report-board .staffing-overview:not([data-overview="dl"]) .module-data > :nth-child(n+3),
+.report-board .staffing-overview .module-data > .overview-channels {
+  border-top:1px solid #274564; border-radius:0; padding-top:13px;
+}
+.report-board .staffing-overview .overview-rate-ring {
+  display:grid; place-items:center; width:56px; height:56px; position:relative;
+}
+.report-board .staffing-overview .overview-rate-ring::before {
+  mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 6px));
+}
+.report-board .staffing-overview .overview-rate-ring strong { font-size:12px; white-space:nowrap; color:#25e3fc }
+.report-board .staffing-overview .module-data > .overview-week-change { gap:9px; margin:0; padding:6px 2px }
+.report-board .staffing-overview .overview-week-change > span { order:-1 }
+.report-board .staffing-overview .overview-week-change b,
+.report-board .staffing-overview [data-overview-cell]:nth-child(4) .staffing-amount {
+  display:flex; align-items:center; justify-content:center; min-height:56px; gap:3px; font-size:21px; color:#eff6ff;
+}
+.report-board .staffing-overview [data-overview-cell]:nth-child(4) strong { font-size:25px; color:inherit }
+.report-board .staffing-overview .module-data > .overview-channels {
+  grid-column:1/-1; align-items:stretch; justify-content:space-between; font-size:14px; gap:8px; padding-bottom:0;
+}
+.overview-channels > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px }
+.overview-channels > div > div { display:grid; justify-items:center; align-content:start; color:#afc5dd; --channel:#56aeff }
+.overview-channels > div > div:nth-child(2) { --channel:#15e1e8 }
+.overview-channels > div > div:nth-child(3) { --channel:#a087ff }
+.overview-channels span { font-size:14px; line-height:1.25; text-align:center }
+.overview-channels span:first-child::before { content:""; display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; background:var(--channel) }
+.overview-channels span:last-child { color:var(--channel); font-weight:650; margin-top:5px }
+.overview-channels div b { font-size:18px; color:#eff6ff }
+@container (max-width:290px) {
+  .staffing-overview .module-data .staffing-amount { font-size:11px }
+  .staffing-overview .overview-channels span { font-size:12px }
+  .staffing-overview .overview-channels div b { font-size:15px }
+}
 .report-board .module-card-top > div { min-width:0 }
 .report-board .module-card-top h3 { overflow-wrap:anywhere }
 .overview-week-change b { font-size:22px }
@@ -172,10 +196,10 @@
   animation-delay:var(--page-enter-delay,0ms);
 }
 @keyframes turnover-ring-sweep { from { --ring-sweep:0deg } to { --ring-sweep:360deg } }
-.weekly-report-capture .report-board [data-overview-cell]::before,
-.report-export-stage .report-board [data-overview-cell]::before { animation:none!important; --ring-sweep:360deg }
+.weekly-report-capture .report-board .overview-rate-ring::before,
+.report-export-stage .report-board .overview-rate-ring::before { animation:none!important; --ring-sweep:360deg }
 @media(prefers-reduced-motion:reduce) {
-  .report-board .page-reveal [data-overview-cell]::before { animation:none; --ring-sweep:360deg }
+  .report-board .page-reveal .overview-rate-ring::before { animation:none; --ring-sweep:360deg }
 }
 /* Comparison charts grow from the shared zero baseline. */
 .comparison-animate .comparison-bar {
