@@ -80,13 +80,15 @@ function comparisonChart(rows) {
   }).join('');
   const bars = rows.map((row,i) => {
     const label = row.isTotal ? t('合计') : e(row.group);
-    const w = Math.min(70,step*.37);
+    const slot = Math.min(70,step*.37);
+    const barWidth = slot * .9;
     return `<g data-dl-group="${e(row.group)}" transform="translate(${x(i)},0)" text-anchor="middle">
       <text y="249">${label}</text>
       ${['budget','active'].map((key,j) => {
         const height = 196*(row[key]??0)/(tick*6);
-        return `<rect x="${j?0:-w}" y="${224-height}" width="${w}" height="${height}" rx="2" fill="url(#dl-${key})"/>
-          <text data-dl-metric="${key}" x="${(j-.5)*w}" y="${height>38?229-height/2:215-height}" fill="${j && height>38?'#071936':'white'}">${number(row[key])}</text>`;
+        const center = (j - .5) * slot;
+        return `<rect x="${center - barWidth / 2}" y="${224-height}" width="${barWidth}" height="${height}" rx="2" fill="url(#dl-${key})"/>
+          <text data-dl-metric="${key}" x="${center}" y="${height>38?229-height/2:215-height}" fill="${j && height>38?'#071936':'white'}">${number(row[key])}</text>`;
       }).join('')}
       <text class="dl-pct" y="${row.achievement==null?14:y(row)-14}">${percent(row.achievement)}</text>
     </g>`;
