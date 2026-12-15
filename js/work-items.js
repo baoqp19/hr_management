@@ -1,6 +1,7 @@
 import { heading, icon, escapeHtml as e } from './utils.js';
 import { t } from './i18n.js';
 import { downloadWorkItemsImage } from './work-items-image.js';
+import { workItemOwnerStyle } from './work-items-owners.js';
 
 const owners=['阿德','庆璃','秋梅','英诗','茂但','ALL'];
 const key='vnhr.work-items.v1';
@@ -25,6 +26,11 @@ export function bindWorkItems() {
   const root=document.querySelector('[data-work-items]');if(!root)return;
   const read=()=>[...root.querySelectorAll('tbody tr')].filter(row=>row.querySelector('[name="project"]')).map(row=>Object.fromEntries(['project','content','owner','date','progress'].map(name=>{const value=row.querySelector(`[name="${name}"]`).value;return [name,name==='progress'?Number(value):value];})));
   const redraw=()=>{root.outerHTML=renderWorkItems();bindWorkItems();};
+  root.querySelectorAll('select[name="owner"]').forEach(select=>{
+    const paint=()=>{select.style.cssText=workItemOwnerStyle(select.value);};
+    select.querySelectorAll('option').forEach(option=>{option.style.cssText=workItemOwnerStyle(option.value);});
+    paint();select.addEventListener('change',paint);
+  });
   root.querySelector('[data-work-export]')?.remove();
   const exportButton=document.createElement('button');
   exportButton.type='button';exportButton.className='work-items-icon';exportButton.dataset.workExport='';

@@ -1,5 +1,6 @@
 import { reportImageSize } from './report-image.js';
 import { today } from './utils.js';
+import { workItemOwnerStyle } from './work-items-owners.js';
 
 export const workItemsCaption='以下为本周人资早会会议记录，请大家知悉并执行，谢谢!';
 
@@ -29,7 +30,13 @@ export function createWorkItemsSnapshot(root,doc=document) {
       const cell=doc.createElement('td');
       const value=row.querySelector(`[name="${name}"]`)?.value||'—';
       cell.textContent=name==='date'&&/^\d{4}-\d{2}-\d{2}$/.test(value)?value.split('-').reverse().join('/'):value;
-      cell.style.cssText='background:#101a37;border:1px solid #354d77;padding:22px 18px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;';tr.append(cell);
+      cell.style.cssText='background:#101a37;border:1px solid #354d77;padding:22px 18px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;';
+      if(name==='owner') {
+        const badge=doc.createElement('span');badge.textContent=value;
+        badge.style.cssText=`display:inline-block;border:1px solid;border-radius:10px;padding:6px 14px;${workItemOwnerStyle(value)}`;
+        cell.replaceChildren(badge);
+      }
+      tr.append(cell);
     });body.append(tr);
   });
   if(!body.children.length){const tr=doc.createElement('tr'),cell=doc.createElement('td');cell.colSpan=4;cell.textContent='暂无数据';cell.style.cssText='padding:36px;text-align:center;border:1px solid #354d77;';tr.append(cell);body.append(tr);}
