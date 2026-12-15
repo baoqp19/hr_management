@@ -1,5 +1,6 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '招聘达成率 = 本周三条渠道实际入职人数 ÷ 全周招聘需求 × 100%。': 'Tỷ lệ đạt tuyển dụng = Tổng số nhận việc qua 3 kênh trong tuần ÷ Nhu cầu tuyển cả tuần × 100%.',
   '总需求':'Tổng nhu cầu', '整体达成率':'Tỷ lệ đạt chung',
   '项目达成对比':'So sánh theo dự án', '需求':'Nhu cầu', '入职渠道分布':'Kênh tuyển dụng',
   '较上月 {delta}': 'So với tháng trước {delta}',

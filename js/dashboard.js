@@ -72,7 +72,7 @@ function renderOverview(report,sync,asOf) {
   const seedValues = seedInstructorStore.loaded ? seedTotals(seedInstructorStore.current().rows) : [];
   const seedLabels = ["参加人数","初级培养中","初级培养完成","中级培养中","中级培养完成","离职"];
   const cards = [
-    {key:'dl',title:'DL 招募',symbol:'person-plus',metrics:[['本周入职',dlTotal?.newHires,'hired'],['本周招聘需求',dlTotal?.demand,'demand'],['达成率',dlTotal?.demand>0 && typeof dlTotal?.newHires==='number' ? dlTotal.newHires/dlTotal.demand : null,'achievement'],['待招募',dlPending,'pending']]},
+    {key:'dl',title:'DL 招募',symbol:'person-plus',metrics:[['本周入职',dlTotal?.channelHires ?? dlTotal?.newHires,'hired'],['本周招聘需求',dlTotal?.demand,'demand'],['达成率',dlTotal?.recruitmentRate,'achievement'],['待招募',dlPending,'pending']]},
     {key:'dl-turnover',href:'dl',title:'DL离职情况',subtitle:periodLabel(report),symbol:'person-dash',color:'orange',metrics:[['在职',dlTotal?.active,'active'],['离职',dlTotal?.resignations,'resignations'],['离职率',turnoverRate(dlTotal),'turnoverRate']]},
     {key:'idl',title:'IDL 招募',symbol:'person-badge',color:'purple',metrics:[['已入职',total?.hired,'hired'],['招聘需求',total?.demand,'demand'],['达成率',total?.achievement,'achievement'],['待招募',total?.pending,'pending']]},
     {key:'idl-turnover',href:'idl',title:'IDL离职情况',subtitle:`${e(turnover?turnoverPeriodLabel(turnover):periodLabel(report))}${turnoverImportStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'person-dash',color:'orange',metrics:[['在职',turnoverTotal?.active,'active'],['离职',turnoverTotal?.resignations,'resignations'],['离职率',turnoverRate(turnoverTotal),'turnoverRate']]},
@@ -90,7 +90,7 @@ function renderOverview(report,sync,asOf) {
     const counts=rows.filter(row=>Number.isSafeInteger(row.count));
     return overviewCard({...card,content:`<div class="overview-completion overview-rate-ring" style="--ring-target:${moduleStore.loaded ? ratio*360 : 0}deg" data-overview-cell><span>${t('完成率')}</span><b data-overview-metric="completion">${animatedNumber(moduleStore.loaded ? ratio : null,{format:'percent'})}</b></div><div class="overview-progress-total"><div class="overview-meter" role="meter" aria-label="${e(t('完成率'))}" aria-valuemin="0" aria-valuemax="100" ${moduleStore.loaded ? `aria-valuenow="${ratio*100}"` : ''}><span data-overview-fill style="width:${moduleStore.loaded ? ratio*100 : 0}%"></span></div><span>${moduleStore.loaded ? `${number(done)} / ${number(rows.length)}` : '—'}</span></div><div class="overview-participants">${icon('people')}${t('人数')} <strong data-overview-metric="participants">${animatedNumber(moduleStore.loaded && counts.length ? counts.reduce((sum,row)=>sum+row.count,0) : null)}</strong></div>`});
   };
-  const recruitment=comparisonPanel('recruitment-comparison','招聘达成情况',[[dlTotal?.newHires,dlTotal?.demand,dlTotal?.demand>0 ? dlTotal.newHires/dlTotal.demand : null],[total?.hired,total?.demand,total?.achievement]],['在职/已入职','招聘需求'],'达成率');
+  const recruitment=comparisonPanel('recruitment-comparison','招聘达成情况',[[dlTotal?.channelHires ?? dlTotal?.newHires,dlTotal?.demand,dlTotal?.recruitmentRate],[total?.hired,total?.demand,total?.achievement]],['在职/已入职','招聘需求'],'达成率');
   const resignations=comparisonPanel('turnover-comparison','离职人数周对比',[[dlTotal?.resignations,previousDL?.resignations],[turnoverTotal?.resignations,previousIDLTotal?.resignations]],['本周','上周']);
   for(const card of cards) {
     if(['dl','idl'].includes(card.key)) {

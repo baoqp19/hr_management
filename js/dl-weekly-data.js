@@ -21,13 +21,18 @@ export function dlWeeklyReport(records = [], { week = '', group = '', asOf = tod
   const daily = records.filter(row => row.rowType === 'snapshot' && dlGroups.includes(row.group) && row.date && row.date <= asOf);
   const latest = daily.filter(row => supplied(row.active)).map(row => row.date).sort().at(-1);
   const current = dlWeek(asOf);
-  const selected = dlWeek(week || latest || asOf);
+  const hasCurrentPlan = records.some(row => !row.isTotal && row.date >= current.start && row.date <= current.end &&
+    (supplied(row.demand) || channelFields.some(([,key]) => supplied(row[key]))));
+  const selected = dlWeek(week || (hasCurrentPlan ? asOf : latest) || asOf);
   const dates = Array.from({ length: 7 }, (_, index) => dateOffset(index, selected.start));
   const rows = daily.filter(row => row.date >= selected.start && row.date <= selected.end);
+  // Plans include all seven days. Observed hires still stop at asOf.
+  const plan = records.filter(row => row.rowType === 'snapshot' && !row.isTotal &&
+    row.date >= selected.start && row.date <= selected.end && supplied(row.demand));
   // The headcount fallback can show an older week. Never reuse its hires for this week's breakdown.
   const channelWeek = week ? selected : current;
-  const channelRows = daily.filter(row => row.date >= channelWeek.start && row.date <= channelWeek.end
-    && !row.isTotal && (!group || row.group === group));
+  const weekHires = daily.filter(row => row.date >= channelWeek.start && row.date <= channelWeek.end && !row.isTotal);
+  const channelRows = weekHires.filter(row => !group || row.group === group);
   const channels = channelFields.map(([label,key]) => ({
     label, count: sumDL(channelRows.map(row => row[key]).filter(supplied)),
   }));
@@ -41,16 +46,22 @@ export function dlWeeklyReport(records = [], { week = '', group = '', asOf = tod
     const summary = { group: bu, date: snapshotDate, budget: snapshot?.budget ?? null, active: snapshot?.active ?? null };
     summary.achievement = dlRate(summary.active, summary.budget);
     for (const field of ['demand', 'newHires', 'resignations']) {
-      const values = dates.map(date => byDate(bu, date)?.[field]).filter(supplied);
+      const values = field === 'demand' ? plan.filter(row => row.group === bu).map(row => row.demand)
+        : dates.map(date => byDate(bu, date)?.[field]).filter(supplied);
       summary[field] = sumDL(values);
       summary[`${field}Days`] = values.length;
     }
+    summary.channelHires = sumDL(weekHires.filter(row => row.group === bu)
+      .flatMap(row => channelFields.map(([,key]) => row[key])).filter(supplied));
+    summary.recruitmentRate = dlRate(summary.channelHires,summary.demand);
     summary.pending=dlPending(summary);
     return summary;
   };
   const groups = dlGroups.map(summarize);
   const total = { group: '合计', date: snapshotDate, isTotal: true };
   for (const field of ['budget', 'active', 'demand', 'newHires', 'resignations']) total[field] = sumDL(groups.map(row => row[field]));
+  total.channelHires = sumDL(groups.map(row => row.channelHires).filter(supplied));
+  total.recruitmentRate = dlRate(total.channelHires,total.demand);
   total.pending=dlPending(total);
   for (const field of ['newHires', 'resignations']) total[`${field}Days`] = dates.filter(date => dlGroups.every(bu => supplied(byDate(bu, date)?.[field]))).length;
   total.achievement = dlRate(total.active, total.budget);

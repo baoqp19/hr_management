@@ -11,7 +11,7 @@ import {createReportSnapshot} from '../js/report-image.js';
 import { setLocale, localize } from '../js/i18n.js';
 
 const activity = patch => ({id:'training',module:'training',title:'Training',owner:'HR',status:'已完成',completionDate:'2026-12-04',photos:[],...patch});
-const records = ['2026-11-28','2026-12-04','2026-12-05'].flatMap((date,i)=>['BU1','BU3'].map((group,bu)=>({rowType:'snapshot',group,date,demand:100,budget:bu?2019:940,active:(bu?1980:915)+i,newHires:bu?i:0,resignations:bu?null:0})));
+const records = ['2026-11-28','2026-12-04','2026-12-05'].flatMap((date,i)=>['BU1','BU3'].map((group,bu)=>({rowType:'snapshot',group,date,demand:100,budget:bu?2019:940,active:(bu?1980:915)+i,newHires:bu?i:0,directHires:bu?i:0,resignations:bu?null:0})));
 const idl = [
   {rowType:'snapshot',group:'BU1',isSubtotal:true,isDetail:false,date:null,demand:10,hired:8,pending:2,achievement:.8},
   {rowType:'snapshot',group:'合计',isTotal:true,isDetail:false,date:null,demand:10,hired:8,pending:2,achievement:.8},

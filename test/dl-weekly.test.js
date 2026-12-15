@@ -169,7 +169,7 @@ test('DL weekly UI and charts share week/BU filters, expose incomplete coverage 
     render();
     assert.equal(document.querySelectorAll('[data-dl-group]').length,3);
     assert.equal(document.querySelector('[data-dl-group="合计"] [data-dl-metric="active"]').textContent,'2,896');
-    assert.match(document.querySelector('[data-dl-group="合计"]').textContent,/97.9%/);
+    assert.match(document.querySelector('[data-dl-group="合计"]').textContent,/—/);
     assert.match(document.body.textContent,/6\/7/);
     assert.deepEqual(chartConfigs.get('dl-weekly-flows').data.datasets[0].data,[9,0,13,13,7,2,0]);
     assert.deepEqual(chartConfigs.get('dl-weekly-flows').data.datasets[1].data,[1,2,4,36,18,10,null]);
@@ -183,7 +183,7 @@ test('DL weekly UI and charts share week/BU filters, expose incomplete coverage 
     document.querySelector('#reset-recruit-filters').click();
     assert.equal(document.querySelectorAll('[data-dl-group]').length,3);
     setLocale('vi-VN'); render(); localize(document);
-    assert.match(document.body.textContent,/Tỷ lệ đủ biên chế/);
+    assert.match(document.body.textContent,/Tỷ lệ đạt tuyển dụng/);
     assert.match(document.body.textContent,/Nghỉ việc trong tuần/);
     assert.equal(/\p{Script=Han}/u.test(document.body.textContent),false);
     const dashboard=parseHTML(`<html><body>${renderDashboard(sync,{asOf:'2026-12-05'})}</body></html>`).document;
@@ -267,14 +267,26 @@ test('DL board shows overall progress and keeps department rates above 100% on t
   context.mock.timers.enable({apis:['Date'], now:Date.parse('2026-12-14T05:00:00Z')});
   const data = mapSheet([
     ['部门','日期','','12月14'], [], [],
-    ['A项目','编制','',940],['','在职','',710],
-    ['S项目','编制','',2025],['','在职','',2124],
+    ['A项目','编制','',940],['','在职','',710],['','需求','',20],['','实际入职','直招',4],
+    ['S项目','编制','',2025],['','在职','',2124],['','需求','',10],['','实际入职','直招',11],
   ],config);
   const {document} = parseHTML(renderDL({mode:'live',get:()=>({status:'success',data})}));
   assert.equal(document.querySelectorAll('.dl-totals article').length,4);
-  assert.match(document.querySelector('.dl-totals').textContent,/95[.,]6%/);
+  assert.match(document.querySelector('.dl-totals').textContent,/50%/);
   const department = document.querySelector('[data-dl-group="S项目"]');
-  assert.match(department.textContent,/104[.,]9%/);
+  assert.match(department.textContent,/110%/);
   assert.equal(document.querySelectorAll('.dl-plot rect').length,6);
   assert.equal(document.querySelectorAll('.dl-plot circle').length,3);
+});
+
+test('recruitment rate includes future planned demand but only observed channel hires in this week', () => {
+  const records = ['2026-12-11','2026-12-12','2026-12-14','2026-12-18','2026-12-19'].map((date,i)=>({
+    group:'S项目',rowType:'snapshot',date,demand:[999,40,30,20,999][i],
+    directHires:[999,1,7,999,999][i],dispatchHires:4,laborHires:1,newHires:100,
+  }));
+  const {total} = dlWeeklyReport(records,{asOf:'2026-12-14'});
+  assert.equal(total.channelHires,18);
+  assert.equal(total.demand,90);
+  assert.equal(total.recruitmentRate,.2);
+  assert.equal(dlWeeklyReport(records.map(r=>({...r,demand:0})),{asOf:'2026-12-14'}).total.recruitmentRate,null);
 });

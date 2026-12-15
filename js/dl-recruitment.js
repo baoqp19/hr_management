@@ -70,9 +70,9 @@ function comparisonChart(rows) {
   const maxCount = Math.max(1,...rows.flatMap(row => [row.active,row.budget]));
   const magnitude = 10 ** Math.floor(Math.log10(maxCount / 6));
   const tick = Math.ceil(maxCount / (6 * magnitude)) * magnitude;
-  const rateMax = Math.max(120,...rows.map(row => Math.ceil(100 * row.achievement / 30)*30));
+  const rateMax = Math.max(120,...rows.map(row => Math.ceil(100 * row.recruitmentRate / 30)*30));
   const x = i => 54 + (i+.5)*step;
-  const y = row => 224 - 196 * row.achievement * 100 / rateMax;
+  const y = row => 224 - 196 * row.recruitmentRate * 100 / rateMax;
   const axes = Array.from({length:7},(_,i) => {
     const top = 224 - i*196/6;
     return `<text x="46" y="${top+5}" text-anchor="end">${number(i*tick)}</text>
@@ -90,11 +90,11 @@ function comparisonChart(rows) {
         return `<rect x="${center - barWidth / 2}" y="${224-height}" width="${barWidth}" height="${height}" rx="2" fill="url(#dl-${key})"/>
           <text data-dl-metric="${key}" x="${center}" y="${height>38?229-height/2:215-height}" fill="${j && height>38?'#071936':'white'}">${number(row[key])}</text>`;
       }).join('')}
-      <text class="dl-pct" y="${row.achievement==null?14:y(row)-14}">${percent(row.achievement)}</text>
+      <text class="dl-pct" y="${row.recruitmentRate==null?14:y(row)-14}">${percent(row.recruitmentRate)}</text>
     </g>`;
   }).join('');
-  const line = rows.map((row,i) => row.achievement==null ? '' : `
-    ${rows[i-1]?.achievement!=null ? `<line x1="${x(i-1)}" y1="${y(rows[i-1])}" x2="${x(i)}" y2="${y(row)}" stroke="#ffda46" stroke-width="2.6"/>` : ''}
+  const line = rows.map((row,i) => row.recruitmentRate==null ? '' : `
+    ${rows[i-1]?.recruitmentRate!=null ? `<line x1="${x(i-1)}" y1="${y(rows[i-1])}" x2="${x(i)}" y2="${y(row)}" stroke="#ffda46" stroke-width="2.6"/>` : ''}
     <circle cx="${x(i)}" cy="${y(row)}" r="6" fill="#ffda46"/>`).join('');
   return `<div class="dl-plot"><svg viewBox="0 0 ${width} 260" style="--plot-width:${width}px;min-width:${rows.length>3?width*.70:0}px" role="img" aria-label="${t('项目达成对比')}">
     <defs>${[['budget','#60aaff','#2667cf'],['active','#00ebf7','#00b9d5']].map(([key,a,b]) =>
@@ -120,15 +120,15 @@ function channelBreakdown(channels) {
 }
 
 function staffingOverview({summary,channels}, cards, latest) {
-  const stats = [['总需求','people-fill','budget'],['在职','people-fill','active'],['本周入职','person-plus-fill','newHires'],['整体达成率','bullseye','achievement']];
+  const stats = [['周需求','people-fill','demand'],['在职','people-fill','active'],['本周入职','person-plus-fill','channelHires'],['整体达成率','bullseye','recruitmentRate']];
   return `<section class="dl-board" aria-label="${t('每周人力概览')}">
     <div class="dl-totals">${stats.map(([label,symbol,key]) => `<article>
-      <div class="dl-stat">${icon(symbol)}<div>${t(label)}<b>${key==='achievement'?percent(summary[key]):number(summary[key])+' <small>'+t('人')+'</small>'}</b></div></div>
-      ${key==='achievement'?`<div class="dl-meter"><i style="width:${Math.min(100,100*(summary.achievement??0))}%"></i></div>`:''}
+      <div class="dl-stat">${icon(symbol)}<div>${t(label)}<b>${key==='recruitmentRate'?percent(summary[key]):number(summary[key])+' <small>'+t('人')+'</small>'}</b></div></div>
+      ${key==='recruitmentRate'?`<div class="dl-meter"><i style="width:${Math.min(100,100*(summary.recruitmentRate??0))}%"></i></div>`:''}
     </article>`).join('')}</div>
     <div class="dl-comparison">
       <article><div class="dl-title"><h2>${icon('bar-chart-line-fill')}${t('项目达成对比')}</h2>
-        <div class="dl-legend"><span>${t('需求')}</span><span>${t('在职')}</span><span>${t('达成率')}</span></div></div>
+        <div class="dl-legend"><span>${t('编制')}</span><span>${t('在职')}</span><span>${t('达成率')}</span></div></div>
         ${comparisonChart(cards)}
       </article>
       <article><div class="dl-title"><h2>${icon('pie-chart-fill')}${t('入职渠道分布')}</h2></div>
@@ -136,8 +136,8 @@ function staffingOverview({summary,channels}, cards, latest) {
       </article>
     </div>
     <div class="dl-info"><span>${t('在职数据截至')} ${latest}</span>
-      ${[['本周入职','newHires'],['本周离职','resignations']].map(([label,key])=>`<span>${t(label)} ${number(summary[key])} · ${t('已录入 {days}/7 天',{days:summary[key+'Days']})}</span>`).join('')}
+      ${[['本周入职','newHires'],['本周离职','resignations']].map(([label,key])=>`<span>${t(label)} ${number(summary[key==='newHires'?'channelHires':key])} · ${t('已录入 {days}/7 天',{days:summary[key+'Days']})}</span>`).join('')}
     </div>
-    <p class="data-caption">${t('满编率 = 在职 ÷ 编制 × 100%；合计按各部门在职总人数与编制总人数计算。')}</p>
+    <p class="data-caption">${t('招聘达成率 = 本周三条渠道实际入职人数 ÷ 全周招聘需求 × 100%。')}</p>
   </section>`;
 }
