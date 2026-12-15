@@ -47,7 +47,7 @@ html[lang="vi-VN"] .profile strong { overflow-wrap: anywhere; }
 
 /* Shared label sizes; all text is 2px larger with Microsoft YaHei. */
 .nav-item, .sub-nav a, .breadcrumb-label,
-.page-heading p, .btn, .kpi-top, .module-card h3,
+.page-heading p, .btn, .kpi-top, .dl-stat, .module-card h3,
 .form-control, .form-select, .filters .date-filter input,
 .staffing-actions .form-select, .staffing-editor label, .staffing-entry-grid legend,
 .staffing-rate > div:first-child, .staffing-rate-period,
@@ -57,6 +57,7 @@ html[lang="vi-VN"] .profile strong { overflow-wrap: anywhere; }
 
 .btn.btn-sm, .panel-head .btn, .panel-action,
 .header-right time, .kpi-value small, .kpi-meta,
+.dl-board small, .dl-donut, .dl-legend, .dl-hire-channels, .dl-info,
 .mode-strip, .mode-strip button, .panel-head p, .chart-legend,
 .completion-center > span, .completion-legend > div,
 .section-heading > span, .module-data > div, .tag,

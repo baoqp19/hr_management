@@ -154,9 +154,7 @@
     height:31px;
     font-size:18px
   }
-  .kpi-value {
-    font-size:31px
-  }
+  :root { --kpi-value-size:31px }
   .kpi-meta {
     font-size:13px
   }
@@ -187,7 +185,7 @@
   .panel-head {
     padding:18px 18px 0
   }
-  .panel-head h2 {
+  .panel-head h2, .dl-board h2 {
     font-size:17px
   }
   .panel-body {
