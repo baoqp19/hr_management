@@ -1,5 +1,8 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '全部部门': 'Tất cả bộ phận',
+  '最新日期 · 按部门': 'Ngày mới nhất · Theo bộ phận',
+  '满编率 = 在职 ÷ 编制 × 100%；合计按各部门在职总人数与编制总人数计算。': 'Tỷ lệ đủ biên chế = Tại chức ÷ Biên chế × 100%. Dòng tổng dùng tổng số tại chức và tổng biên chế của các bộ phận.',
   '每周实际入职': 'Thực nhận việc theo tuần',
   '周需求': 'Nhu cầu tuần',
   '周需求取当周最后一个有记录的值。': 'Nhu cầu lấy theo giá trị cuối cùng có dữ liệu trong tuần.',

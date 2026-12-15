@@ -209,7 +209,7 @@ test('weekly pending recruitment uses the weekly hiring plan, independently of s
 
 test('DL project blocks read daily actual totals once and retain historical channel-only dates', () => {
   const data = mapSheet([
-    ...values.slice(0,3),
+    ['部门',...values[0].slice(1)], values[1], values[2],
     ['A项目','编制','',940,940],
     ['','在职','',710,710],
     ['','实际入职','直招',null,0],
@@ -226,7 +226,9 @@ test('DL project blocks read daily actual totals once and retain historical chan
     ['合计','实际入职','',9,23],
   ], config);
   const report = dlWeeklyReport(data.records,{asOf:'2026-11-30'});
+  assert.deepEqual(report.departments,['A项目','S项目']);
   assert.deepEqual(report.groups.map(row => row.active),[710,2124]);
+  assert.equal(dlWeeklyReport(data.records,{asOf:'2026-11-30',group:'S项目'}).summary.active,2124);
   assert.equal(report.total.budget,2965);
   assert.deepEqual(report.newHires.slice(0,3),[9,18,null]);
   assert.equal(report.total.newHires,27);

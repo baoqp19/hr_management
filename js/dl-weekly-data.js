@@ -1,6 +1,6 @@
 import { today, dateOffset } from './utils.js';
 
-export const dlGroups = ['BU1', 'BU3'];
+export const legacyGroups = ['BU1', 'BU3'];
 export const dlMetrics = ['budget', 'active', 'demand', 'newHires', 'resignations'];
 const supplied = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 export const sumDL = values => values.length && values.every(supplied) ? values.reduce((sum, value) => sum + value, 0) : null;
@@ -15,6 +15,8 @@ export function dlWeek(date) {
 }
 
 export function dlWeeklyReport(records = [], { week = '', group = '', asOf = today() } = {}) {
+  const departments = [...new Set(records.filter(row => row.rowType === 'snapshot' && !row.isTotal && row.group && row.group !== '合计').map(row => row.group))];
+  const dlGroups = departments.length && departments.every(name => legacyGroups.includes(name)) ? legacyGroups : departments;
   const daily = records.filter(row => row.rowType === 'snapshot' && dlGroups.includes(row.group) && row.date && row.date <= asOf);
   const latest = daily.filter(row => supplied(row.active)).map(row => row.date).sort().at(-1);
   const current = dlWeek(asOf);
@@ -48,6 +50,6 @@ export function dlWeeklyReport(records = [], { week = '', group = '', asOf = tod
     return sumDL(selectedGroups.map(bu => byDate(bu, date)?.[field]));
   });
   const weeks = [...new Set([current.start, ...daily.map(row => dlWeek(row.date).start)])].sort().reverse();
-  return { ...selected, current, weeks, dates, snapshotDate, groups: group ? groups.filter(row => row.group === group) : groups,
+  return { ...selected, current, weeks, dates, snapshotDate, departments: dlGroups, groups: group ? groups.filter(row => row.group === group) : groups,
     summary: groups.find(row => row.group === group) || total, total, newHires: series('newHires'), resignations: series('resignations') };
 }

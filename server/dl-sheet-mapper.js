@@ -1,9 +1,8 @@
 import { parseDate, parseNumber } from './data-mapper.js';
-import { dlGroups, dlMetrics, sumDL, dlRate } from '../js/dl-weekly-data.js';
+import { legacyGroups, dlMetrics, sumDL, dlRate } from '../js/dl-weekly-data.js';
 
 const clean = value => String(value ?? '').normalize('NFKC').trim();
 const groupLabel = value => clean(value).toUpperCase().replace(/\s/g, '');
-const projectGroups = new Map([['A项目','BU1'], ['A专案','BU1'], ['S项目','BU3'], ['S专案','BU3']]);
 const channels = ['直招', '派遣', '劳务'];
 // Weekly hires use the source's actual arrivals: BU1 labels the row 实际入职,
 // while BU3 labels it 实际. Raw 入职 and 放弃 are not hiring totals.
@@ -11,7 +10,7 @@ const metricFields = { '编制': 'budget', '在职': 'active', '需求': 'demand
 
 export function isDLCrosstab(values, config) {
   const header = values?.[(config.headerRow || 1) - 1];
-  return config.dlCrosstab && groupLabel(header?.[0]) === 'BU' && clean(header?.[1]) === '日期';
+  return config.dlCrosstab && ['部门','BU'].includes(groupLabel(header?.[0])) && clean(header?.[1]) === '日期';
 }
 
 export function mapDLCrosstab(values, config) {
@@ -44,13 +43,16 @@ export function mapDLCrosstab(values, config) {
     columns.push({ index, date });
   }
   if (!columns.length) throw new Error('MISSING_DL_DATE_COLUMNS');
+  const body = values.slice(headerRow + 3);
+  const names = body.map(row => clean(row?.[0])).filter(name => name && !config.totalLabels.includes(name) && name !== '小计');
+  const legacy = groupLabel(headers[0]) === 'BU' && names.every(name => legacyGroups.includes(groupLabel(name)));
+  const dlGroups = legacy ? legacyGroups : [...new Set(names)];
   const groups = new Map(dlGroups.map(group => [group, new Map()]));
   let group;
-  for (const row of values.slice(headerRow + 3)) {
+  for (const row of body) {
     if (!row?.some(cell => clean(cell))) { group = null; continue; }
     if (clean(row[0])) {
-      const label = groupLabel(row[0]);
-      group = projectGroups.get(label) ?? label;
+      group = legacy ? groupLabel(row[0]) : clean(row[0]);
     }
     if (!groups.has(group)) continue; // Source total formulas can turn blank inputs into misleading zeroes.
     const metric = clean(row[1]);
