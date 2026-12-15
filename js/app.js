@@ -19,6 +19,7 @@ import { seedInstructorStore } from './seed-instructors-store.js';
 import { trainingPlanStore } from './training-plan-store.js';
 import { visaStore } from './visa-store.js';
 import { renderVisas, bindVisas, enterVisas, resetVisas, closeVisaEditor } from './visas.js';
+import { renderWorkItems } from './work-items.js';
 import { turnoverImportStore } from './turnover-import-store.js';
 import { bindIDLTurnover, resetIDLTurnover } from './idl-turnover.js';
 import { closeTurnoverDialogs } from './turnover-import-ui.js';
@@ -51,6 +52,7 @@ function render({ enter = false } = {}) {
   }
   if (page === 'visas' && enter) enterVisas();
   const renders = { dashboard: () => renderDashboard(sync), dl: () => renderDL(sync), idl: () => renderIDL(sync), training: () => renderBasicModule('training'), relations: () => renderBasicModule('relations'), visas: renderVisas, modules: renderModules, analytics: renderAnalytics };
+  renders['work-items'] = renderWorkItems;
   view.innerHTML = renders[page]();
   if (page === 'dashboard') {
     bindDashboard(render, sync);

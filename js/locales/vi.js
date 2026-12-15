@@ -1,5 +1,6 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '项目':'Hạng mục', '工作内容':'Nội dung công việc', '完成时间':'Thời gian hoàn thành',
   '统计单位':'Đơn vị thống kê',
   '请选择所有单位对应的统计分组。':'Hãy chọn nhóm thống kê cho từng đơn vị.',
   '导入已计算记录':'Nhập bản chốt đã tính',
