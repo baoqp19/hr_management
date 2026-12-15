@@ -118,14 +118,24 @@
 .report-board :is([data-overview="dl"],[data-overview="idl"]) { container-type:inline-size }
 .report-board :is([data-overview="dl"],[data-overview="idl"]) .module-data { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; align-items:center; min-width:0 }
 .report-board :is([data-overview="dl"],[data-overview="idl"]) .module-data > [data-overview-cell]:nth-child(-n+2) { grid-column:span 3 }
-.report-board :is([data-overview="dl"],[data-overview="idl"]) .module-data > [data-overview-cell]:nth-child(3) { grid-column:1/span 2; grid-row:2; place-self:center; position:relative; width:min(96px,100%); height:auto; aspect-ratio:1; border-radius:50%; background:#041f48; padding:8px; gap:0 }
+.report-board :is([data-overview="dl"],[data-overview="idl"]) .module-data > .overview-rate-ring {
+  grid-column:1/span 2; grid-row:2; place-self:center; position:relative;
+  width:min(96px,100%); min-height:0; aspect-ratio:1; box-sizing:border-box;
+  border-radius:50%; background:#041f48; padding:8px; gap:0;
+  container-type:inline-size;
+}
 .report-board :is([data-overview="dl"],[data-overview="idl"]) .module-data > [data-overview-cell]:nth-child(4) { grid-column:3/span 2; grid-row:2; flex-direction:column; gap:0; justify-content:center; max-width:100% }
 .report-board :is([data-overview="dl"],[data-overview="idl"]) .module-data > .overview-week-change { grid-column:5/span 2; grid-row:2; place-self:center; margin:0; padding:5px; width:100%; min-width:0; max-width:100%; box-sizing:border-box }
 .report-board :is([data-overview="dl"],[data-overview="idl"]) .module-data strong { font-size:clamp(16px,9cqw,30px); max-width:100%; overflow-wrap:anywhere }
-.report-board :is([data-overview="dl"],[data-overview="idl"]) [data-overview-metric="achievement"] { font-size:clamp(12px,6.5cqw,21px) }
+.report-board :is([data-overview="dl"],[data-overview="idl"]) .overview-rate-ring strong[data-overview-metric="achievement"] {
+  font-size:min(21px,26cqw); white-space:nowrap; overflow-wrap:normal; text-align:center;
+}
 .report-board :is([data-overview="dl"],[data-overview="idl"]) .overview-week-change b { font-size:clamp(12px,5.5cqw,18px); overflow-wrap:anywhere }
 .report-board :is([data-overview="dl"],[data-overview="idl"]) .overview-week-change > span,
 .report-board :is([data-overview="dl"],[data-overview="idl"]) .overview-metric-label { font-size:clamp(10px,4cqw,14px); overflow-wrap:anywhere; max-width:100% }
+.report-board :is([data-overview="dl"],[data-overview="idl"]) .overview-rate-ring .overview-metric-label {
+  font-size:min(14px,18cqw); line-height:1.15; margin-bottom:3px;
+}
 .report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-card-body { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:8px; flex:1 }
 .report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data { display:contents }
 .report-board :is([data-overview="dl-turnover"],[data-overview="idl-turnover"]) .module-data > [data-overview-cell]:first-child { grid-column:1; grid-row:1; justify-self:center }
