@@ -39,7 +39,7 @@ export function staffingPeriodLabel(period) {
 
 function rateCards(period) {
   const previous=previousStaffingMonth(allPeriods(),period);
-  const delta=(current,before)=>typeof current==='number'&&typeof before==='number'?`${current-before>0?'+':''}${number(current-before)}`:'—';
+  const delta=(current,before)=>typeof current==='number'&&typeof before==='number'?`<span class="metric-change ${current>before?'is-up':current<before?'is-down':'is-flat'}">${current-before>0?'+':''}${number(current-before)}</span>`:'—';
   const overall=localizationMetrics(period.groups.overall),before=localizationMetrics(previous?.groups.overall);
   const summary=`<div class="localization-summary">${[['cnTotal','中干（派驻+出差）'],['cnAssigned','派驻'],['cnTravel','出差'],['vnActive','越干在职']].map(([key,label])=>`<article class="panel localization-kpi"><span>${t(label)}</span><strong>${number(overall[key])}</strong><small>${t('较上月')} ${delta(overall[key],before[key])}</small></article>`).join('')}</div>`;
   return `${summary}<div class="staffing-rate-grid">${staffingGroups.filter(group => group.id !== 'overall').map(group => {

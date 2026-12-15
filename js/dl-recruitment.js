@@ -28,7 +28,7 @@ export function mountDLCharts(sync, { enteredAt } = {}) {
   const weekly = timeSeries(records, 'weekly', 'demand');
   chart('dl-headcount', 'bar', groups.map(row => row.group), [barSet('编制', groups.map(row => row.budget)), barSet('在职', groups.map(row => row.active), colors.green)], dlChartOptions(animation));
   chart('dl-daily', 'line', daily.labels, [lineSet('新招聘人数', daily.values, colors.green)], dlChartOptions(animation));
-  chart('dl-weekly', 'bar', weekly.labels, [barSet('招聘需求', weekly.values, colors.purple)], dlChartOptions(animation));
+  chart('dl-weekly', 'bar', weekly.labels, [barSet('招聘需求', weekly.values, colors.blue)], dlChartOptions(animation));
   chartEmpty('dl-headcount', groups.some(row => row.budget != null || row.active != null));
   chartEmpty('dl-daily', daily.values.some(value => value !== null));
   chartEmpty('dl-weekly', weekly.values.some(value => value !== null));
@@ -72,7 +72,7 @@ function mountDLWeeklyCharts(sync, { enteredAt } = {}) {
     });
     plotObserver.observe(plot);
   }
-  chart('dl-weekly-flows', 'line', report.dates.map(dateLabel), [lineSet('入职', report.newHires, colors.green), lineSet('离职', report.resignations, colors.coral)], dlChartOptions(animation));
+  chart('dl-weekly-flows', 'line', report.dates.map(dateLabel), [lineSet('入职', report.newHires, colors.green), lineSet('离职', report.resignations, colors.red)], dlChartOptions(animation));
   chartEmpty('dl-weekly-flows', [...report.newHires, ...report.resignations].some(value => value !== null));
 }
 
@@ -104,19 +104,18 @@ function comparisonChart(rows, available = 960) {
       ${['budget','active'].map((key,j) => {
         const height = 196*(row[key]??0)/(tick*6);
         const center = (j - .5) * slot;
-        return `<rect x="${center - barWidth / 2}" y="${224-height}" width="${barWidth}" height="${height}" rx="2" fill="url(#dl-${key})"/>
-          <text data-dl-metric="${key}" x="${center}" y="${height>38?229-height/2:215-height}" fill="${j && height>38?'#071936':'white'}">${number(row[key])}</text>`;
+        return `<rect x="${center - barWidth / 2}" y="${224-height}" width="${barWidth}" height="${height}" rx="2" fill="${j ? colors.green : colors.blue}"/>
+          <text data-dl-metric="${key}" x="${center}" y="${height>38?229-height/2:215-height}" class="dl-bar-label">${number(row[key])}</text>`;
       }).join('')}
       <text class="dl-pct" y="${row.achievement==null?14:y(row)-14}">${percent(row.achievement)}</text>
     </g>`;
   }).join('');
   const line = rows.map((row,i) => row.achievement==null ? '' : `
-    ${rows[i-1]?.achievement!=null ? `<line x1="${x(i-1)}" y1="${y(rows[i-1])}" x2="${x(i)}" y2="${y(row)}" stroke="#ffda46" stroke-width="2.6"/>` : ''}
-    <circle cx="${x(i)}" cy="${y(row)}" r="6" fill="#ffda46"/>`).join('');
+    ${rows[i-1]?.achievement!=null ? `<line x1="${x(i-1)}" y1="${y(rows[i-1])}" x2="${x(i)}" y2="${y(row)}" stroke="${colors.target}" stroke-width="2.6"/>` : ''}
+    <circle cx="${x(i)}" cy="${y(row)}" r="6" fill="${colors.target}"/>`).join('');
   return `<svg viewBox="0 0 ${width} 260" style="min-width:${pixels}px;--axis-size:${15/scale}px;--value-size:${(pixels < 600 ? 13 : 14)/scale}px" role="img" aria-label="${t('DL 满编情况')}">
-    <defs>${[['budget','#60aaff','#2667cf'],['active','#00ebf7','#00b9d5']].map(([key,a,b]) =>
-      `<linearGradient id="dl-${key}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')}</defs>
-    <path d="M54 28 V224 H${width-54} V28" stroke="#9ebad9" fill="none"/>
+
+    <path d="M54 28 V224 H${width-54} V28" stroke="${colors.blue}" fill="none"/>
     <text x="0" y="14">${t('人数')}</text>${axes}${bars}${line}
   </svg>`;
 }

@@ -39,7 +39,7 @@ export const valueLabels = {
           }
         }
         occupied.push({ x, y, halfWidth });
-        ctx.fillStyle = percentage ? (dataset.borderColor === colors.coral ? colors.coralText : dataset.borderColor) : colors.text;
+        ctx.fillStyle = colors.text;
         ctx.strokeText(text, x, y);
         ctx.fillText(text, x, y);
       });

@@ -1,7 +1,7 @@
 /* Text sizes apply after desktop and mobile layouts so small screens stay readable. */
 .table, .table.recruitment-detail-table { font-size: 17px; }
 .table thead th, .table.recruitment-detail-table thead th { font-size: 17px; color: var(--muted); }
-.table.staffing-table thead th { font-size: 17px; color: #fff; }
+.table.staffing-table thead th { font-size: 17px; color: var(--primary); }
 .owner-cell, .priority-label, .table .tag { font-size: 17px; }
 .progress-cell { font-size: 16px; }
 .kpi-top { color: var(--muted); }
@@ -13,8 +13,8 @@
 .account-button[hidden], .auth-feedback[hidden] { display: none; }
 .account-email, .profile strong { overflow-wrap: anywhere; }
 .auth-feedback { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; padding: 10px 14px; margin: 12px 0; color: var(--blue); background: var(--blue-soft); font-size: 17px; }
-.auth-feedback.success { color: #176541; background: #eaf7ef; }
-.auth-feedback.error { color: #a02936; background: #fff0f1; }
+.auth-feedback.success { color: var(--primary); background: var(--blue-soft); }
+.auth-feedback.error { color: var(--primary); background: var(--blue-soft); }
 .setting-section .auth-feedback { justify-content: flex-start; }
 html[lang="vi-VN"] .kpi-top { align-items: flex-start; }
 html[lang="vi-VN"] .kpi-top > span:first-child { line-height: 1.5; }

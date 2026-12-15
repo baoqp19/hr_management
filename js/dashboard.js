@@ -35,6 +35,11 @@ function overviewMetric(value,field) {
   return field==='achievement' ? percent(value) : number(value);
 }
 
+function rateArc(value) {
+  const progress = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) * 100 : 0;
+  return `<svg class="rate-arc" aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100-progress}"/></svg>`;
+}
+
 function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,content=''}) {
   const staffing=['dl','idl','dl-turnover','idl-turnover'].includes(key);
   const symbols={hired:'person-check',demand:'people',achievement:'bullseye',pending:'hourglass-split',active:'person-badge',resignations:'person-dash',turnoverRate:'graph-down',plans:'journal-bookmark',done:'check2-circle',records:'calendar-event',consultations:'chat-dots',complaints:'chat-left-text'};
@@ -46,9 +51,8 @@ function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,conte
     const amount = `<strong data-overview-metric="${field}" data-count-digits="${field==='turnoverRate'?2:1}">${animatedNumber(value,{format:percentage?'percent':'number',text:overviewMetric(value,field)})}</strong>`;
     if (staffing) {
       const ring = percentage && key !== 'dl';
-      const sweep = Number.isFinite(value) ? Math.min(1,Math.max(0,value))*360 : 0;
       const display = ring
-        ? `<span class="overview-rate-ring" style="--ring-target:${sweep}deg">${amount}</span>`
+        ? `<span class="overview-rate-ring">${rateArc(value)}${amount}</span>`
         : `<span class="staffing-amount">${amount}${percentage?'':' '+t('人')}</span>`;
       return `<div data-overview-cell><span class="overview-metric-label">${t(label)}</span>${display}</div>`;
     }
@@ -99,7 +103,7 @@ function renderOverview(report,sync,asOf) {
     const done=rows.filter(row=>row.status==='已完成').length;
     const ratio=rows.length ? done/rows.length : 0;
     const counts=rows.filter(row=>Number.isSafeInteger(row.count));
-    return overviewCard({...card,content:`<div class="overview-completion overview-rate-ring" style="--ring-target:${moduleStore.loaded ? ratio*360 : 0}deg" data-overview-cell><span>${t('完成率')}</span><b data-overview-metric="completion">${animatedNumber(moduleStore.loaded ? ratio : null,{format:'percent'})}</b></div><div class="overview-progress-total"><div class="overview-meter" role="meter" aria-label="${e(t('完成率'))}" aria-valuemin="0" aria-valuemax="100" ${moduleStore.loaded ? `aria-valuenow="${ratio*100}"` : ''}><span data-overview-fill style="width:${moduleStore.loaded ? ratio*100 : 0}%"></span></div><span>${moduleStore.loaded ? `${number(done)} / ${number(rows.length)}` : '—'}</span></div><div class="overview-participants">${icon('people')}${t('人数')} <strong data-overview-metric="participants">${animatedNumber(moduleStore.loaded && counts.length ? counts.reduce((sum,row)=>sum+row.count,0) : null)}</strong></div>`});
+    return overviewCard({...card,content:`<div class="overview-completion overview-rate-ring" data-overview-cell>${rateArc(moduleStore.loaded ? ratio : null)}<span>${t('完成率')}</span><b data-overview-metric="completion">${animatedNumber(moduleStore.loaded ? ratio : null,{format:'percent'})}</b></div><div class="overview-progress-total"><div class="overview-meter" role="meter" aria-label="${e(t('完成率'))}" aria-valuemin="0" aria-valuemax="100" ${moduleStore.loaded ? `aria-valuenow="${ratio*100}"` : ''}><span data-overview-fill style="width:${moduleStore.loaded ? ratio*100 : 0}%"></span></div><span>${moduleStore.loaded ? `${number(done)} / ${number(rows.length)}` : '—'}</span></div><div class="overview-participants">${icon('people')}${t('人数')} <strong data-overview-metric="participants">${animatedNumber(moduleStore.loaded && counts.length ? counts.reduce((sum,row)=>sum+row.count,0) : null)}</strong></div>`});
   };
   const recruitment=comparisonPanel('recruitment-comparison','招聘达成情况',[[dlTotal?.channelHires ?? dlTotal?.newHires,dlTotal?.demand,dlTotal?.recruitmentRate],[total?.hired,total?.demand,total?.achievement]],['在职/已入职','招聘需求'],'达成率');
   const resignations=comparisonPanel('turnover-comparison','离职人数周对比',[[dlTotal?.resignations,previousDL?.resignations],[turnoverTotal?.resignations,previousIDLTotal?.resignations]],['本周','上周']);

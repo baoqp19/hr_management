@@ -79,7 +79,7 @@ export function renderIDLChannels(records = [], weeks = []) {
   }).join('')}</tr>`).join('') : `<tr><td colspan="8">${t('暂无数据')}</td></tr>`}</tbody></table></div><p class="data-caption">${weeks.length ? t('周需求取当周最后一个有记录的值。') : ""} ${t('渠道占比 = 该渠道已招聘人数 ÷ 本项目已招聘总人数；合计按总人数计算。缺失数据或总人数为零时，占比显示为“—”。')}</p></section>`;
 }
 function idlRecruitmentChart() {
-  const legend = '<div class="chart-legend"><span><b class="legend-dot"></b>招募需求</span><span><b class="legend-dot green"></b>已入职</span><span><b class="legend-line red"></b>招募达成率</span></div>';
+  const legend = '<div class="chart-legend"><span><b class="legend-dot"></b>招募需求</span><span><b class="legend-dot green"></b>已入职</span><span><b class="legend-line target"></b>招募达成率</span></div>';
   return `<div class="recruitment-chart-grid idl-chart-grid">${chartPanel('idl-headcount', 'IDL招募达成率', 'BU1 · BU3 · 周边', legend)}</div>`;
 }
 export function mountIDLCharts(sync, { enteredAt } = {}) {
@@ -89,10 +89,10 @@ export function mountIDLCharts(sync, { enteredAt } = {}) {
     { ...barSet('招募需求', groups.map(row => row.demand)), maxBarThickness: 48, order: 1 },
     { ...barSet('已入职', groups.map(row => row.hired), colors.green), maxBarThickness: 48, order: 1 },
     {
-      ...lineSet('招募达成率', groups.map(row => row.achievement == null ? null : row.achievement * 100), colors.coral),
+      ...lineSet('招募达成率', groups.map(row => row.achievement == null ? null : row.achievement * 100), colors.target),
       type: 'line', yAxisID: 'achievement', order: 0, fill: false,
       cubicInterpolationMode: 'monotone', pointRadius: 4, pointHoverRadius: 6,
-      pointBackgroundColor: '#fff', pointBorderWidth: 2, borderWidth: 3,
+      pointBackgroundColor: colors.surface, pointBorderWidth: 2, borderWidth: 3,
     },
   ], {
     inlinePlugins: [valueLabels],
@@ -103,8 +103,8 @@ export function mountIDLCharts(sync, { enteredAt } = {}) {
       y: { beginAtZero: true, title: { display: true, text: t('人数') }, ticks: { precision: 0 }, grid: { color: colors.grid }, border: { display: false } },
       achievement: {
         type: 'linear', position: 'right', beginAtZero: true, suggestedMax: 100,
-        title: { display: true, text: t('招募达成率'), color: colors.coralText },
-        ticks: { color: colors.coralText, callback: value => `${number(value)}%` },
+        title: { display: true, text: t('招募达成率'), color: colors.text },
+        ticks: { color: colors.text, callback: value => `${number(value)}%` },
         grid: { drawOnChartArea: false }, border: { display: false },
       },
     },

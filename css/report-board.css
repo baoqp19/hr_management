@@ -1,30 +1,30 @@
-.report-board { padding:20px; border-radius:20px; background:radial-gradient(ellipse at 30% 0,#191b43,transparent 60%),#0c1026; color:#eef2ff; margin-bottom:20px }
+.report-board { padding:20px; border-radius:20px; background:var(--blue-soft); color:var(--primary); margin-bottom:20px }
 .header-right .account-button { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; padding:0; font-size:21px }
 .header-right .account-button[hidden] { display:none }
 .header-right .account-button span,.header-date-icon time { display:none }
 .header-right .language-switcher { position:relative; display:flex; align-items:center; justify-content:center; width:42px; height:42px; border:1px solid var(--border); border-radius:10px; cursor:pointer }
 .header-right .language-switcher > .bi { display:block; font-size:21px; pointer-events:none }
 .header-right .language-switcher .form-select { position:absolute; inset:0; width:100%; height:100%; min-height:0; padding:0; opacity:0; cursor:pointer }
-.header-right .language-switcher:focus-within { outline:2px solid #38e2ef; outline-offset:3px }
+.header-right .language-switcher:focus-within { outline:2px solid var(--border); outline-offset:3px }
 .header-date-icon { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; color:var(--muted); font-size:21px }
 .report-board-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:26px }
-.report-board-heading h2 { display:flex; align-items:center; gap:16px; margin:0; color:#fff; font-size:clamp(22px,2.5vw,40px); font-weight:800 }
-.report-board-heading > span { display:flex; gap:10px; border:1px solid #7973cf; border-radius:40px; padding:8px 18px; white-space:nowrap }
-.report-board-week { display:flex; align-items:center; gap:10px; margin:0; padding:8px 18px; border:1px solid #7973cf; border-radius:40px; white-space:nowrap; color:#eef2ff; font-size:18px; cursor:pointer }
+.report-board-heading h2 { display:flex; align-items:center; gap:16px; margin:0; color:var(--primary); font-size:clamp(22px,2.5vw,40px); font-weight:800 }
+.report-board-heading > span { display:flex; gap:10px; border:1px solid var(--border); border-radius:40px; padding:8px 18px; white-space:nowrap }
+.report-board-week { display:flex; align-items:center; gap:10px; margin:0; padding:8px 18px; border:1px solid var(--border); border-radius:40px; white-space:nowrap; color:var(--primary); font-size:18px; cursor:pointer }
 .report-board-week select { appearance:none; background:transparent; border:0; color:inherit; font:inherit; cursor:pointer; min-width:0; max-width:100%; padding:3px 0; outline-offset:4px }
-.report-board-week select option { color:#eef2ff; background:#141830 }
-.report-board-week:focus-within { outline:2px solid #38e2ef; outline-offset:3px }
+.report-board-week select option { color:var(--primary); background:var(--blue-soft) }
+.report-board-week:focus-within { outline:2px solid var(--border); outline-offset:3px }
 .report-board-week .bi-chevron-down { font-size:12px; pointer-events:none }
 .report-board .module-grid.dashboard-overview-grid { display:grid; grid-template-columns:repeat(20,minmax(0,1fr))!important; gap:18px }
-.report-board .dashboard-overview-grid > * { min-width:0; margin:0; grid-column:span 4; border:1px solid #434775; border-top:2px solid #8079e7; border-radius:18px; background:linear-gradient(135deg,#191c3b,#101429); box-shadow:inset 0 1px 8px #8581ff0c; padding:15px; color:#eef2ff }
-.report-board .module-card-top { min-height:40px; margin-bottom:14px; border-bottom:1px solid #383d61; padding-bottom:10px }
-.report-board .module-card-top h3,.report-board h3,.report-board .panel-head h2 { color:#f6f5ff; font-size:20px; font-weight:750; margin:0 }
+.report-board .dashboard-overview-grid > * { min-width:0; margin:0; grid-column:span 4; border:1px solid var(--border); border-top:2px solid var(--border); border-radius:18px; background:var(--blue-soft); box-shadow:none; padding:15px; color:var(--primary) }
+.report-board .module-card-top { min-height:40px; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px }
+.report-board .module-card-top h3,.report-board h3,.report-board .panel-head h2 { color:var(--primary); font-size:20px; font-weight:750; margin:0 }
 .report-board .module-card-top small,.report-board .module-card-top > .bi,.report-board .overview-watermark { display:none }
-.report-board .kpi-icon { width:38px; height:38px; border-radius:50%; background:#218bdf; color:#fff }
+.report-board .kpi-icon { width:38px; height:38px; border-radius:50%; background:var(--blue-soft); color:var(--primary) }
 .report-board .module-data { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
 .report-board .module-data > div { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:5px; background:transparent; border:0; min-width:0 }
-.report-board .module-data strong { color:#38e2ef; font-size:30px; line-height:1.25 }
-.report-board .overview-metric-label { order:-1; color:#e1e2ef; font-size:14px; margin-bottom:5px; text-align:center }
+.report-board .module-data strong { color:var(--primary); font-size:30px; line-height:1.25 }
+.report-board .overview-metric-label { order:-1; color:var(--primary); font-size:14px; margin-bottom:5px; text-align:center }
 .report-board .overview-metric-label .bi,.report-board .module-data .overview-meter { display:none }
 .report-board [data-overview="dl"] { grid-column:4/span 4; grid-row:1 }
 .report-board [data-overview="dl-turnover"] { grid-column:8/span 4; grid-row:1 }
@@ -38,59 +38,59 @@
 .report-board [data-overview="seed-instructors"] { grid-column:9/span 6; grid-row:3 }
 .report-board [data-overview="seed-instructors"] .module-data { grid-template-columns:repeat(3,minmax(0,1fr)) }
 .report-board .completed-activities-panel { grid-column:15/span 6; grid-row:3 }
-.report-board .completed-activities-panel .panel-head { padding:0 0 12px; border-bottom:1px solid #383d61 }
+.report-board .completed-activities-panel .panel-head { padding:0 0 12px; border-bottom:1px solid var(--border) }
 .report-board .completed-activity-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:12px 0 0 }
-.report-board .completed-activity-card { padding:8px; background:#11172e; border:1px solid #41476e; border-radius:12px; min-width:0 }
+.report-board .completed-activity-card { padding:8px; background:var(--blue-soft); border:1px solid var(--border); border-radius:12px; min-width:0 }
 .report-board .completed-activity-heading { display:flex; flex-wrap:wrap; gap:6px }
 .report-board .completed-activity-heading h3 { font-size:15px }
-.report-board .completed-activity-card a { color:#eef2ff }
+.report-board .completed-activity-card a { color:var(--primary) }
 .report-board .completed-activity-meta,.report-board .completed-activities-footer { display:none }
 .report-board .completed-activity-photos { display:flex; flex-wrap:wrap; gap:5px }
 .report-board .completed-activity-photos button { padding:0; border:0; background:transparent; max-width:100% }
 .report-board .completed-activity-photos img { width:100%!important; height:100px!important; max-width:100%!important; object-fit:cover; border-radius:8px }
-.report-board .activity-participants,.report-board .overview-participants { display:flex; align-items:center; gap:8px; color:#c0c9e4; padding:8px 0; font-size:14px }
-.report-board .activity-participants strong,.report-board .overview-participants strong { color:#38e2ef; margin-left:auto; font-size:22px }
+.report-board .activity-participants,.report-board .overview-participants { display:flex; align-items:center; gap:8px; color:var(--primary); padding:8px 0; font-size:14px }
+.report-board .activity-participants strong,.report-board .overview-participants strong { color:var(--primary); margin-left:auto; font-size:22px }
 .report-board .overview-completion { display:flex; align-items:center; gap:8px; margin-top:20px; font-size:13px }
-.report-board .overview-completion b { color:#38e2ef }
-.report-board .overview-completion .overview-meter { flex:1; height:12px; background:#303957; border-radius:20px; overflow:hidden; margin:0 }
-.report-board .overview-completion .overview-meter span { display:block; height:100%; background:linear-gradient(90deg,#258fff,#24e4ce); border-radius:20px }
+.report-board .overview-completion b { color:var(--primary) }
+.report-board .overview-completion .overview-meter { flex:1; height:12px; background:var(--blue-soft); border-radius:20px; overflow:hidden; margin:0 }
+.report-board .overview-completion .overview-meter span { display:block; height:100%; background:var(--blue-soft); border-radius:20px }
 /* Compact progress summaries share the same layout in the dashboard and PNG. */
 .report-board :is([data-overview="training"],[data-overview="relations"]) .module-card-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:12px; flex:1; min-width:0 }
 .report-board :is([data-overview="training"],[data-overview="relations"]) .module-data { grid-template-columns:1fr; gap:10px }
-.report-board :is([data-overview="training"],[data-overview="relations"]) .module-data > div { flex-direction:row-reverse; justify-content:space-between; gap:6px; padding:8px; border-radius:10px; background:linear-gradient(110deg,#123e60,#1b2f59) }
+.report-board :is([data-overview="training"],[data-overview="relations"]) .module-data > div { flex-direction:row-reverse; justify-content:space-between; gap:6px; padding:8px; border-radius:10px; background:var(--blue-soft) }
 .report-board :is([data-overview="training"],[data-overview="relations"]) .overview-metric-label { order:0; margin:0; text-align:left; overflow-wrap:anywhere }
-.report-board :is([data-overview="training"],[data-overview="relations"]) .overview-metric-label .bi { display:inline; color:#69e6f4; margin-right:5px }
-.report-board :is([data-overview="training"],[data-overview="relations"]) .overview-completion { position:relative; flex-direction:column; justify-content:center; gap:4px; margin:0; padding:10px; width:min(100%,110px); aspect-ratio:1; border-radius:50%; background:#092747; place-self:center; text-align:center }
-.report-board .overview-progress-total { grid-column:1/-1; display:flex; align-items:center; gap:10px; color:#6de7f2; font-size:13px }
+.report-board :is([data-overview="training"],[data-overview="relations"]) .overview-metric-label .bi { display:inline; color:var(--primary); margin-right:5px }
+.report-board :is([data-overview="training"],[data-overview="relations"]) .overview-completion { position:relative; flex-direction:column; justify-content:center; gap:4px; margin:0; padding:10px; width:min(100%,110px); aspect-ratio:1; border-radius:50%; background:var(--blue-soft); place-self:center; text-align:center }
+.report-board .overview-progress-total { grid-column:1/-1; display:flex; align-items:center; gap:10px; color:var(--primary); font-size:13px }
 .report-board .overview-progress-total > span { white-space:nowrap }
-.report-board .overview-progress-total .overview-meter { flex:1; height:12px; margin:0; overflow:hidden; border:1px solid #317db2; border-radius:20px; background:#1c355a }
-.report-board .overview-progress-total .overview-meter > span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#18bdfa,#8df6f2); box-shadow:0 0 8px #22dfff80 }
+.report-board .overview-progress-total .overview-meter { flex:1; height:12px; margin:0; overflow:hidden; border:1px solid var(--border); border-radius:20px; background:var(--blue-soft) }
+.report-board .overview-progress-total .overview-meter > span { display:block; height:100%; border-radius:inherit; background:var(--blue-soft); box-shadow:none }
 .report-board :is([data-overview="training"],[data-overview="relations"]) .overview-participants { grid-column:1/-1; padding:0 }
-.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(-n+3) { border:1px solid #278ed0; border-radius:10px; background:linear-gradient(135deg,#123d69,#102d53); padding:10px 5px }
-.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(2) { border-color:#8055d8; background:linear-gradient(135deg,#432985,#241a59) }
-.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(3) { border-color:#23ac87; background:linear-gradient(135deg,#0d6156,#093b39) }
-.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(-n+3) strong { color:#fff }
-.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(n+4) { border-top:1px solid #34466a; padding-top:10px }
-.report-board [data-overview="seed-instructors"] .overview-metric-label .bi { display:block; color:#8fe7fa; margin-bottom:4px }
-.report-board .overview-comparison h3 { display:flex; gap:10px; border-bottom:1px solid #383d61; padding-bottom:12px }
-.report-board .overview-comparison svg { width:100%; display:block; font-size:15px; fill:#d7dcef; overflow:visible }
+.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(-n+3) { border:1px solid var(--border); border-radius:10px; background:var(--blue-soft); padding:10px 5px }
+.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(2) { border-color:var(--border); background:var(--blue-soft) }
+.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(3) { border-color:var(--border); background:var(--blue-soft) }
+.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(-n+3) strong { color:var(--primary) }
+.report-board [data-overview="seed-instructors"] .module-data > div:nth-child(n+4) { border-top:1px solid var(--border); padding-top:10px }
+.report-board [data-overview="seed-instructors"] .overview-metric-label .bi { display:block; color:var(--primary); margin-bottom:4px }
+.report-board .overview-comparison h3 { display:flex; gap:10px; border-bottom:1px solid var(--border); padding-bottom:12px }
+.report-board .overview-comparison svg { width:100%; display:block; font-size:15px; fill:var(--primary); overflow:visible }
 .comparison-legend { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; font-size:12px; margin:12px 0 0 }
 .comparison-legend span { display:flex; align-items:center; gap:5px }
-.comparison-legend i { width:16px; height:9px; background:#289cff; border-radius:2px }
-.comparison-legend span:nth-child(2) i { background:#a394ee }
-.comparison-legend span:nth-child(3) i { background:#18d5a0; height:3px }
+.comparison-legend i { width:16px; height:9px; background:var(--green); border-radius:2px }
+.comparison-legend span:nth-child(2) i { background:var(--accent) }
+.comparison-legend span:nth-child(3) i { background:var(--target); height:3px }
 .report-board .overview-business-types { margin-top:12px; border:0; padding:0 }
 .report-board [data-overview="cases"] .module-card-body { display:grid; grid-template-columns:minmax(0,3fr) minmax(90px,1fr); gap:10px }
 .report-board [data-overview="cases"] .module-data { grid-column:2; grid-row:1; grid-template-columns:1fr }
-.report-board [data-overview="cases"] .module-data > div { border:1px solid #4e5687; border-radius:12px; padding:10px 4px }
+.report-board [data-overview="cases"] .module-data > div { border:1px solid var(--border); border-radius:12px; padding:10px 4px }
 .report-board [data-overview="cases"] .overview-business-types { grid-column:1; grid-row:1 }
 .report-board .overview-business-types h4 { display:none }
 .report-board .overview-business-body { display:grid; grid-template-columns:1fr 1fr; gap:8px }
 .report-board .relations-pie-canvas { height:150px; min-height:0 }
-.report-board .relations-pie-legend { padding:0; font-size:13px; color:#e1e2ef }
+.report-board .relations-pie-legend { padding:0; font-size:13px; color:var(--primary) }
 .report-board .relations-pie-legend li { grid-template-columns:10px 1fr auto; gap:6px }
 .report-board .relations-pie-legend li > span:last-child { display:none }
-.report-export-stage { background:#0c1026 }
+.report-export-stage { background:var(--surface) }
 .report-export-stage .report-board { margin:0; padding:4px }
 .report-export-stage .weekly-report-footer { display:none }
 @media(max-width:1100px) {
@@ -116,14 +116,14 @@
 /* Staffing cards at the top of the weekly overview. */
 .report-board .dashboard-overview-grid > .staffing-overview {
   display:flex; flex-direction:column; min-height:292px; height:auto; padding:14px 16px 10px;
-  background:#102342; border:1px solid #2097c9; box-shadow:none; container-type:inline-size;
+  background:var(--blue-soft); border:1px solid var(--border); box-shadow:none; container-type:inline-size;
 }
 .report-board .staffing-overview .module-card-top {
-  margin:0; padding-bottom:13px; border-bottom:1px solid #274564; gap:11px;
+  margin:0; padding-bottom:13px; border-bottom:1px solid var(--border); gap:11px;
 }
 .report-board .staffing-overview h3 { font-size:18px; font-weight:650 }
 .report-board .staffing-overview .kpi-icon {
-  border-radius:12px; border:1px solid #259bd0; background:#154974; color:#93dcff; font-size:21px;
+  border-radius:12px; border:1px solid var(--border); background:var(--blue-soft); color:var(--primary); font-size:21px;
 }
 .report-board .staffing-overview .module-data {
   flex:1; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:104px auto; gap:0;
@@ -132,43 +132,41 @@
 .report-board .staffing-overview .module-data > [data-overview-cell] { padding:6px 2px; gap:9px; position:relative }
 .report-board .staffing-overview .overview-metric-label,
 .report-board .staffing-overview .overview-week-change > span {
-  margin:0; color:#a9bed7; font-size:14px; line-height:1.2; text-align:center;
+  margin:0; color:var(--primary); font-size:14px; line-height:1.2; text-align:center;
 }
-.report-board .staffing-overview .staffing-amount { color:#a9bed7; font-size:14px; white-space:nowrap }
-.report-board .staffing-overview .staffing-amount strong { display:inline; font-size:clamp(20px,9cqw,30px); color:#26deef; font-weight:650 }
+.report-board .staffing-overview .staffing-amount { color:var(--primary); font-size:14px; white-space:nowrap }
+.report-board .staffing-overview .staffing-amount strong { display:inline; font-size:clamp(20px,9cqw,30px); color:var(--primary); font-weight:650 }
 .report-board .staffing-overview .module-data > :nth-child(2)::after,
 .report-board .staffing-overview[data-overview="dl"] .module-data > :nth-child(3)::after {
-  content:""; position:absolute; left:0; top:15%; bottom:15%; width:1px; background:#274564;
+  content:""; position:absolute; left:0; top:15%; bottom:15%; width:1px; background:var(--blue-soft);
 }
 .report-board .staffing-overview:not([data-overview="dl"]) .module-data > :nth-child(n+3),
 .report-board .staffing-overview .module-data > .overview-channels {
-  border-top:1px solid #274564; border-radius:0; padding-top:13px;
+  border-top:1px solid var(--border); border-radius:0; padding-top:13px;
 }
 .report-board .staffing-overview .overview-rate-ring {
   display:grid; place-items:center; width:56px; height:56px; position:relative;
 }
-.report-board .staffing-overview .overview-rate-ring::before {
-  mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 6px));
-}
-.report-board .staffing-overview .overview-rate-ring strong { font-size:12px; white-space:nowrap; color:#25e3fc }
+
+.report-board .staffing-overview .overview-rate-ring strong { font-size:12px; white-space:nowrap; color:var(--primary) }
 .report-board .staffing-overview .module-data > .overview-week-change { gap:9px; margin:0; padding:6px 2px }
 .report-board .staffing-overview .overview-week-change > span { order:-1 }
 .report-board .staffing-overview .overview-week-change b,
 .report-board .staffing-overview [data-overview-cell]:nth-child(4) .staffing-amount {
-  display:flex; align-items:center; justify-content:center; min-height:56px; gap:3px; font-size:21px; color:#eff6ff;
+  display:flex; align-items:center; justify-content:center; min-height:56px; gap:3px; font-size:21px; color:var(--primary);
 }
 .report-board .staffing-overview [data-overview-cell]:nth-child(4) strong { font-size:25px; color:inherit }
 .report-board .staffing-overview .module-data > .overview-channels {
   grid-column:1/-1; align-items:stretch; justify-content:space-between; font-size:14px; gap:8px; padding-bottom:0;
 }
 .overview-channels > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px }
-.overview-channels > div > div { display:grid; justify-items:center; align-content:start; color:#afc5dd; --channel:#56aeff }
-.overview-channels > div > div:nth-child(2) { --channel:#15e1e8 }
-.overview-channels > div > div:nth-child(3) { --channel:#a087ff }
+.overview-channels > div > div { display:grid; justify-items:center; align-content:start; color:var(--primary); --channel:var(--accent) }
+.overview-channels > div > div:nth-child(2) { --channel:var(--green) }
+.overview-channels > div > div:nth-child(3) { --channel:var(--primary) }
 .overview-channels span { font-size:14px; line-height:1.25; text-align:center }
 .overview-channels span:first-child::before { content:""; display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; background:var(--channel) }
-.overview-channels span:last-child { color:var(--channel); font-weight:650; margin-top:5px }
-.overview-channels div b { font-size:18px; color:#eff6ff }
+.overview-channels span:last-child { color:var(--primary); font-weight:650; margin-top:5px }
+.overview-channels div b { font-size:18px; color:var(--primary) }
 @container (max-width:290px) {
   .staffing-overview .module-data .staffing-amount { font-size:11px }
   .staffing-overview .overview-channels span { font-size:12px }
@@ -177,30 +175,17 @@
 .report-board .module-card-top > div { min-width:0 }
 .report-board .module-card-top h3 { overflow-wrap:anywhere }
 .overview-week-change b { font-size:22px }
-.overview-week-change.is-down b { color:#55f064 }
-.overview-week-change.is-up b { color:#ff526a }
+.overview-week-change.is-down b { color:var(--primary) }
+.overview-week-change.is-up b { color:var(--primary) }
 @media(max-width:1100px) { main .report-board .dashboard-overview-grid > [data-overview] { grid-column:auto; grid-row:auto } }
-/* Reveal the ring clockwise while its label stays upright. */
-@property --ring-sweep {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 360deg;
-}
-.report-board .overview-rate-ring::before {
-  content:''; position:absolute; inset:0; border-radius:50%; pointer-events:none;
-  background:conic-gradient(#20d8ed min(var(--ring-sweep),var(--ring-target,360deg)),#254566 0);
-  mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 8px));
-}
-.report-board .page-reveal .overview-rate-ring::before {
-  animation:turnover-ring-sweep 1050ms ease-out both;
-  animation-delay:var(--page-enter-delay,0ms);
-}
-@keyframes turnover-ring-sweep { from { --ring-sweep:0deg } to { --ring-sweep:360deg } }
-.weekly-report-capture .report-board .overview-rate-ring::before,
-.report-export-stage .report-board .overview-rate-ring::before { animation:none!important; --ring-sweep:360deg }
-@media(prefers-reduced-motion:reduce) {
-  .report-board .page-reveal .overview-rate-ring::before { animation:none; --ring-sweep:360deg }
-}
+
+.overview-rate-ring .rate-arc { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; transform:rotate(-90deg) }
+.rate-arc circle { fill:none; stroke:var(--secondary); stroke-width:10 }
+.rate-arc circle + circle { stroke:var(--target) }
+.report-board .page-reveal .rate-arc circle + circle { animation:ring-reveal 1050ms ease-out both; animation-delay:var(--page-enter-delay,0ms) }
+@keyframes ring-reveal { from { stroke-dashoffset:100 } }
+@media(prefers-reduced-motion:reduce) { .report-board .page-reveal .rate-arc circle + circle { animation:none } }
+.weekly-report-capture .rate-arc circle,.report-export-stage .rate-arc circle { animation:none!important }
 /* Comparison charts grow from the shared zero baseline. */
 .comparison-animate .comparison-bar {
   transform-box:view-box; transform-origin:0 220px;
@@ -221,7 +206,7 @@
 .report-board .completed-activity-photos { flex-wrap:nowrap; overflow-x:auto }
 .report-board .completed-activity-photos button { flex:0 0 100%; min-width:0 }
 .report-board .completed-activities-notice { max-height:40px; overflow:auto; flex-shrink:0; margin:4px 0; font-size:12px }
-.report-activity-count { flex-shrink:0; padding-top:6px; font-size:12px; color:#b7bdd6 }
+.report-activity-count { flex-shrink:0; padding-top:6px; font-size:12px; color:var(--primary) }
 .report-activity-more { display:none }
 .report-export-stage .completed-activity-grid { overflow:hidden }
 .report-export-stage .completed-activity-card { overflow:hidden }
