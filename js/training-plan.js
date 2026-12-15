@@ -7,7 +7,7 @@ import { t, getLocale, localize } from './i18n.js';
 let draft=null, editorLocale='', editorError='', message='';
 const monthLabel=month=>t('{month}月',{month});
 const period=row=>row.startMonth===row.endMonth ? monthLabel(row.startMonth) : t('{start}—{end}月',{start:row.startMonth,end:row.endMonth});
-const palette=[colors.text,colors.green,colors.blue];
+const palette=[colors.primary,colors.green,colors.blue];
 function organizerColor(organizer) {
   if(organizer==='立铠')return colors.green;
   if(organizer==='园区')return colors.blue;

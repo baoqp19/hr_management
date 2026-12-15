@@ -3,11 +3,11 @@ const charts = new Map();
 export const fontFamily = '"Microsoft YaHei","微软雅黑","Segoe UI","PingFang SC",sans-serif';
 // Chart.js and exported SVGs use the same flat palette as the application.
 export const colors = {
-  blue:'#1091F1', green:'#47BC61', target:'#FFC928', red:'#FE3A4B',
-  text:'#026AC4', muted:'#026AC4', grid:'#C8E5FB', surface:'#FDFDFE',
-  soft:'#E9F4FE', successSoft:'#E9FAEB',
+  blue:'#287EF5', green:'#0CA875', target:'#F8A51F', red:'#DF5344',
+  primary:'#1855B9', cyan:'#19B4D3', text:'#17243D', muted:'#576D8E', grid:'#DFEBFA', surface:'#FFFFFF',
+  soft:'#F5F9FF', successSoft:'#E5F8F1',
 };
-export const chartPalette = [colors.blue,colors.green,colors.text,colors.grid,colors.successSoft];
+export const chartPalette = [colors.blue,colors.cyan,colors.primary,colors.green,'#83BAFF'];
 export function destroyCharts() { charts.forEach(chart => chart.destroy()); charts.clear(); }
 export function chart(id, type, labels, datasets, options = {}) {
   const canvas = document.getElementById(id);

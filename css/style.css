@@ -3,22 +3,25 @@
   --bs-font-sans-serif:var(--font-family);
   --bs-body-font-family:var(--font-family);
   --bs-body-font-size:18px;
-  --primary:#026AC4;
-  --accent:#1091F1;
-  --background:#FDFDFE;
-  --surface:var(--background);
-  --blue-soft:#E9F4FE;
-  --secondary:#C8E5FB;
-  --success-soft:#E9FAEB;
-  --green:#47BC61;
-  --red:#FE3A4B;
-  --target:#FFC928;
+  --primary:#1855B9;
+  --accent:#287EF5;
+  --background:#EFF5FD;
+  --surface:#FFFFFF;
+  --blue-soft:#F5F9FF;
+  --secondary:#E7F1FF;
+  --success-soft:#E5F8F1;
+  --green:#0CA875;
+  --red:#DF5344;
+  --target:#F8A51F;
   --white:#FFF;
   --blue:var(--primary);
   --blue-hover:var(--accent);
-  --text:var(--primary);
-  --muted:var(--primary);
-  --border:var(--secondary);
+  --text:#17243D;
+  --muted:#576D8E;
+  --border:#DFEBFA;
+  --cyan:#19B4D3;
+  --amber-soft:#FFF7E9;
+  --danger-soft:#FFF1EE;
   --navy:var(--primary);
   --navy-light:var(--accent);
   --brand-green:var(--green);
@@ -35,20 +38,20 @@
   --coral-soft:var(--blue-soft);
   --card-shadow:none;
   --bs-primary:var(--primary);
-  --bs-primary-rgb:2,106,196;
+  --bs-primary-rgb:24,85,185;
   --bs-link-color:var(--primary);
-  --bs-link-color-rgb:2,106,196;
+  --bs-link-color-rgb:24,85,185;
   --bs-link-hover-color:var(--accent);
-  --bs-link-hover-color-rgb:16,145,241;
+  --bs-link-hover-color-rgb:40,126,245;
   --bs-body-color:var(--text);
-  --bs-body-color-rgb:2,106,196;
+  --bs-body-color-rgb:23,36,61;
   --bs-body-bg:var(--background);
-  --bs-body-bg-rgb:253,253,254;
+  --bs-body-bg-rgb:239,245,253;
   --bs-border-color:var(--border);
-  --bs-secondary-color:var(--primary);
+  --bs-secondary-color:var(--muted);
   --bs-secondary-bg:var(--blue-soft);
   --bs-tertiary-bg:var(--background);
-  --bs-emphasis-color:var(--primary);
+  --bs-emphasis-color:var(--text);
   --bs-focus-ring-color:var(--accent);
 }
 
@@ -699,7 +702,7 @@ main {
   --bs-btn-active-border-color:var(--blue-hover);
   --bs-btn-disabled-bg:var(--blue);
   --bs-btn-disabled-border-color:var(--blue);
-  --bs-btn-focus-shadow-rgb:2,106,196
+  --bs-btn-focus-shadow-rgb:24,85,185
 }
 
 .btn-light,.btn-outline-secondary {

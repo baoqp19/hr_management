@@ -80,7 +80,7 @@ export function mountIDLTurnoverChart(_sync,{enteredAt}={}) {
   chart('idl-turnover','bar',rows.map(row=>row.group),[
     {...barSet('在职',rows.map(row=>row.active),colors.green),maxBarThickness:110,categoryPercentage:.7,barPercentage:.9,order:1},
     {...barSet('离职',rows.map(row=>row.resignations)),minBarLength:context=>context.raw>0?12:0,maxBarThickness:110,categoryPercentage:.7,barPercentage:.9,order:1},
-    {...lineSet('离职率',rows.map(row=>{const rate=turnoverRate(row);return rate===null?null:rate*100;}),colors.text),type:'line',yAxisID:'achievement',order:0,fill:false,pointRadius:7,pointHoverRadius:9,pointBackgroundColor:colors.surface,pointBorderWidth:3,borderWidth:3,valueLabel:rateLabel},
+    {...lineSet('离职率',rows.map(row=>{const rate=turnoverRate(row);return rate===null?null:rate*100;}),colors.primary),type:'line',yAxisID:'achievement',order:0,fill:false,pointRadius:7,pointHoverRadius:9,pointBackgroundColor:colors.surface,pointBorderWidth:3,borderWidth:3,valueLabel:rateLabel},
   ],{
     inlinePlugins:[valueLabels],layout:{padding:{top:24}},animation:pageChartAnimation(enteredAt),interaction:{mode:'index',intersect:false},
     onClick:(_event,elements)=>{const hit=elements.find(item=>item.datasetIndex===1||item.datasetIndex===2);if(hit)openDetails(data,rows[hit.index].group);},

@@ -9,18 +9,18 @@ export function createWorkItemsSnapshot(root,doc=document) {
   host.style.cssText='position:fixed;left:-20000px;top:0;pointer-events:none;';
   host.setAttribute('aria-hidden','true');host.inert=true;
   const stage=doc.createElement('div');
-  stage.style.cssText='width:1400px;padding:48px;background:#FDFDFE;color:#026AC4;font-family:"Microsoft YaHei","微软雅黑",sans-serif;box-sizing:border-box;';
+  stage.style.cssText='width:1400px;padding:48px;background:#EFF5FD;color:#17243D;font-family:"Microsoft YaHei","微软雅黑",sans-serif;box-sizing:border-box;';
   stage.setAttribute('data-no-translate','');
   const title=doc.createElement('h1');title.textContent='工作事项';
-  title.style.cssText='margin:0 0 20px;font-size:38px;color:#026AC4;border-left:8px solid #026AC4;padding-left:18px;';
+  title.style.cssText='margin:0 0 20px;font-size:38px;color:#17243D;border-left:8px solid #1855B9;padding-left:18px;';
   const caption=doc.createElement('p');caption.textContent=workItemsCaption;
-  caption.style.cssText='font-size:24px;line-height:1.7;margin:0 0 32px;color:#026AC4;';
+  caption.style.cssText='font-size:24px;line-height:1.7;margin:0 0 32px;color:#576D8E;';
   const table=doc.createElement('table');
-  table.style.cssText='width:100%;border-collapse:collapse;table-layout:fixed;font-size:24px;color:#026AC4;';
+  table.style.cssText='width:100%;border-collapse:collapse;table-layout:fixed;font-size:24px;color:#17243D;';
   const head=doc.createElement('thead'),header=doc.createElement('tr');
   ['项目','工作内容','负责人','完成时间'].forEach((label,index)=>{
     const cell=doc.createElement('th');cell.textContent=label;
-    cell.style.cssText=`background:#C8E5FB;border:1px solid #1091F1;text-align:left;padding:20px;width:${[20,44,16,20][index]}%;`;header.append(cell);
+    cell.style.cssText=`background:#E7F1FF;border:1px solid #DFEBFA;text-align:left;padding:20px;width:${[20,44,16,20][index]}%;`;header.append(cell);
   });head.append(header);table.append(head);
   const body=doc.createElement('tbody');
   root.querySelectorAll('tbody tr').forEach(row=>{
@@ -30,7 +30,7 @@ export function createWorkItemsSnapshot(root,doc=document) {
       const cell=doc.createElement('td');
       const value=row.querySelector(`[name="${name}"]`)?.value||'—';
       cell.textContent=name==='date'&&/^\d{4}-\d{2}-\d{2}$/.test(value)?value.split('-').reverse().join('/'):value;
-      cell.style.cssText='background:#FDFDFE;border:1px solid #1091F1;padding:22px 18px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;';
+      cell.style.cssText='background:#FFFFFF;border:1px solid #DFEBFA;padding:22px 18px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;';
       if(name==='owner') {
         const badge=doc.createElement('span');badge.textContent=value;
         badge.style.cssText=`display:inline-block;border:1px solid;border-radius:10px;padding:6px 14px;${workItemOwnerStyle(value)}`;
@@ -38,14 +38,14 @@ export function createWorkItemsSnapshot(root,doc=document) {
         const source=row.querySelector('.work-items-avatar img');
         if(source?.complete&&source.naturalWidth){
           const photo=doc.createElement('img');photo.src=source.src;photo.alt=value;
-          photo.style.cssText=`width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:${source.style.objectPosition};vertical-align:middle;margin-left:10px;border:2px solid #026AC4;`;
+          photo.style.cssText=`width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:${source.style.objectPosition};vertical-align:middle;margin-left:10px;border:2px solid #1855B9;`;
           cell.append(photo);
         }
       }
       tr.append(cell);
     });body.append(tr);
   });
-  if(!body.children.length){const tr=doc.createElement('tr'),cell=doc.createElement('td');cell.colSpan=4;cell.textContent='暂无数据';cell.style.cssText='padding:36px;text-align:center;border:1px solid #1091F1;';tr.append(cell);body.append(tr);}
+  if(!body.children.length){const tr=doc.createElement('tr'),cell=doc.createElement('td');cell.colSpan=4;cell.textContent='暂无数据';cell.style.cssText='padding:36px;text-align:center;border:1px solid #DFEBFA;';tr.append(cell);body.append(tr);}
   table.append(body);stage.append(title,caption,table);host.append(stage);doc.body.append(host);
   return {host,stage};
 }
@@ -64,7 +64,7 @@ export async function downloadWorkItemsImage(root,{
     await doc.fonts?.ready;
     await Promise.all([...stage.querySelectorAll('img')].map(img=>img.decode()));
     const height=Math.ceil(Math.max(stage.scrollHeight,stage.getBoundingClientRect().height));
-    const blob=await render(stage,{...reportImageSize(1400,height),backgroundColor:'#FDFDFE',fontEmbedCSS:'',skipAutoScale:true});
+    const blob=await render(stage,{...reportImageSize(1400,height),backgroundColor:'#EFF5FD',fontEmbedCSS:'',skipAutoScale:true});
     if(!blob?.size||blob.type!=='image/png')throw new Error('WORK_IMAGE_FAILED');
     save(blob);
   } finally {host.remove();}
