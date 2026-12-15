@@ -1825,13 +1825,15 @@ body:has(.staffing-modal[open]) { overflow:hidden }
   padding:17px 15px
 }
 
-.six-kpi .kpi-icon {
+.six-kpi .kpi-icon,
+.dl-totals .dl-stat > i {
   width:28px;
   height:28px;
   font-size:17px
 }
 
-.six-kpi .kpi-value {
+.six-kpi .kpi-value,
+.dl-stat b {
   font-size:30px
 }
 
@@ -2442,17 +2444,17 @@ body:has(.staffing-modal[open]) { overflow:hidden }
   box-shadow:0 6px 16px #020d261c;
 }
 .dl-board small { color:#d2ebff; font-weight:400 }
-.dl-totals article { display:flex; flex-direction:column; justify-content:center; min-height:10cqw; padding-block:1cqw }
+.dl-totals article { display:flex; flex-direction:column; justify-content:center; padding:17px 15px }
 .dl-stat,.dl-title,.dl-board h2,.dl-legend,.dl-info { display:flex; align-items:center; gap:1.1cqw }
-.dl-stat { font-weight:500; gap:1.5cqw }
+.dl-stat { font-weight:500; gap:10px }
 .dl-stat > i {
   display:grid; place-items:center; color:#8bcfff;
-  width:clamp(34px,4.8cqw,84px); aspect-ratio:1; flex:none;
+  flex:none;
   background:linear-gradient(135deg,#17487b,#112659); border:1px solid #2786cd;
-  border-radius:24%; font-size:1.65em;
+  border-radius:8px;
 }
 .dl-totals article:nth-child(2) i { background:linear-gradient(135deg,#00848b,#004e5a); color:#8cfff6; border-color:#00b3bc }
-.dl-stat b { display:block; font-size:var(--kpi-value-size); letter-spacing:-1px; color:var(--cyan); line-height:1.25; margin-top:5px; white-space:nowrap }
+.dl-stat b { display:block; letter-spacing:-1px; color:var(--cyan); line-height:1.4; margin-top:5px; white-space:nowrap }
 .dl-stat small { letter-spacing:normal }
 .dl-meter { height:clamp(7px,1cqw,16px); margin-top:.55cqw; background:#354d75; border-radius:20px }
 .dl-meter i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#29bdfa,#3ad9fa) }
@@ -2468,12 +2470,10 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .dl-legend span:nth-child(2)::before { background:var(--cyan) }
 .dl-legend span:last-child::before { width:2em; background:radial-gradient(circle,#ffda46 32%,transparent 34%),linear-gradient(transparent 42%,#ffda46 43% 57%,transparent 58%) }
 .dl-plot { overflow-x:auto; margin-top:.75cqw; container-type:inline-size }
-.dl-plot svg { width:100%; display:block; font-size:15px; fill:#ebf6ff; font-weight:500 }
-.dl-plot .dl-pct { fill:#ffda46; font-weight:700; paint-order:stroke; stroke:#091633; stroke-width:.18em }
-.dl-plot text[data-dl-metric] { font-size:.933em; font-weight:600 }
-@container (min-width:900px) {
-  .dl-plot svg { font-size:10px }
-}
+.dl-plot svg { width:100%; display:block; font-size:var(--axis-size); font-family:var(--font-family); fill:#ebf6ff; font-weight:400 }
+.dl-plot .dl-pct { fill:#ffda46; paint-order:stroke; stroke:#091633; stroke-width:.18em }
+.dl-plot :is(.dl-pct,text[data-dl-metric]) { font-size:var(--value-size); font-weight:600 }
+
 .dl-totals article:has(.dl-hire-channels) { flex-direction:row; align-items:center; gap:1cqw; padding-inline:1cqw }
 .dl-totals article:has(.dl-hire-channels) .dl-stat { gap:1cqw }
 .dl-hire-channels { flex:1; min-width:0; border-left:1px solid var(--line); padding-left:1cqw }
@@ -2503,17 +2503,5 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 }
 @container (max-width:420px) {
   .dl-stat { flex-direction:column; align-items:flex-start }
-  .dl-stat > i { width:28px }
   .dl-hire-channels > div { gap:4px }
-}
-@container (max-width:560px) {
-  .dl-plot svg { font-size:18px }
-  .dl-plot .dl-pct { font-size:21px }
-  .dl-plot text[data-dl-metric] { font-size:19px }
-}
-/* Offset viewBox scaling to match Chart.js axes and value labels. */
-@supports (font-size:calc(1px * (1px / 1px))) {
-  @container (width > 560px) {
-    .dl-plot svg { font-size:min(18px,calc(15px * (var(--plot-width) / 100cqw))) }
-  }
 }

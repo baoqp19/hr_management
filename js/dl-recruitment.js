@@ -59,12 +59,29 @@ function dlDailyTable(records, report, group) {
 function mountDLWeeklyCharts(sync, { enteredAt } = {}) {
   const report = weeklyContext(sync);
   const animation = pageChartAnimation(enteredAt);
+  const plot = document.querySelector('.dl-plot');
+  if (plot && typeof ResizeObserver !== 'undefined') {
+    const rows = recruitmentFilters('dl').group ? report.groups : [...report.groups, report.total];
+    let lastWidth;
+    const plotObserver = new ResizeObserver(([entry], observer) => {
+      if (!plot.isConnected) return observer.disconnect();
+      const width = Math.floor(entry.contentRect.width);
+      if (!width || width === lastWidth) return;
+      lastWidth = width;
+      plot.innerHTML = comparisonChart(rows, width);
+    });
+    plotObserver.observe(plot);
+  }
   chart('dl-weekly-flows', 'line', report.dates.map(dateLabel), [lineSet('入职', report.newHires, colors.green), lineSet('离职', report.resignations, colors.coral)], dlChartOptions(animation));
   chartEmpty('dl-weekly-flows', [...report.newHires, ...report.resignations].some(value => value !== null));
 }
 
-function comparisonChart(rows) {
-  const width = Math.max(960, rows.length * 195 + 108);
+function comparisonChart(rows, available = 960) {
+  // Keep SVG labels at the same rendered size as the IDL Chart.js labels.
+  const pixels = Math.max(available, rows.length * 68 + 108);
+  const height = Math.max(260, Math.min(440, pixels * 260 / 960));
+  const scale = height / 260;
+  const width = pixels / scale;
   const plot = width - 108;
   const step = plot / Math.max(1,rows.length);
   const maxCount = Math.max(1,...rows.flatMap(row => [row.active,row.budget]));
@@ -80,7 +97,7 @@ function comparisonChart(rows) {
   }).join('');
   const bars = rows.map((row,i) => {
     const label = row.isTotal ? t('合计') : e(row.group);
-    const slot = Math.min(100,step*.37);
+    const slot = Math.min(100, step * (step < 100 ? .5 : .37));
     const barWidth = slot * .72;
     return `<g data-dl-group="${e(row.group)}" transform="translate(${x(i)},0)" text-anchor="middle">
       <text y="249">${label}</text>
@@ -96,12 +113,12 @@ function comparisonChart(rows) {
   const line = rows.map((row,i) => row.achievement==null ? '' : `
     ${rows[i-1]?.achievement!=null ? `<line x1="${x(i-1)}" y1="${y(rows[i-1])}" x2="${x(i)}" y2="${y(row)}" stroke="#ffda46" stroke-width="2.6"/>` : ''}
     <circle cx="${x(i)}" cy="${y(row)}" r="6" fill="#ffda46"/>`).join('');
-  return `<div class="dl-plot"><svg viewBox="0 0 ${width} 260" style="--plot-width:${width}px;min-width:${rows.length>3?width*.70:0}px" role="img" aria-label="${t('DL 满编情况')}">
+  return `<svg viewBox="0 0 ${width} 260" style="min-width:${pixels}px;--axis-size:${15/scale}px;--value-size:${(pixels < 600 ? 13 : 14)/scale}px" role="img" aria-label="${t('DL 满编情况')}">
     <defs>${[['budget','#60aaff','#2667cf'],['active','#00ebf7','#00b9d5']].map(([key,a,b]) =>
       `<linearGradient id="dl-${key}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')}</defs>
     <path d="M54 28 V224 H${width-54} V28" stroke="#9ebad9" fill="none"/>
     <text x="0" y="14">${t('人数')}</text>${axes}${bars}${line}
-  </svg></div>`;
+  </svg>`;
 }
 
 function channelBreakdown(channels) {
@@ -121,7 +138,7 @@ function staffingOverview({summary,channels}, cards, latest) {
     <div class="dl-comparison">
       <article><div class="dl-title"><h2>${icon('bar-chart-line-fill')}${t('DL 满编情况')}</h2>
         <div class="dl-legend"><span>${t('编制')}</span><span>${t('在职')}</span><span>${t('满编率')}</span></div></div>
-        ${comparisonChart(cards)}
+        <div class="dl-plot">${comparisonChart(cards)}</div>
       </article>
     </div>
     <div class="dl-info"><span>${t('在职数据截至')} ${latest}</span>
