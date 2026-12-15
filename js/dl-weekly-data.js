@@ -2,6 +2,7 @@ import { today, dateOffset } from './utils.js';
 
 export const legacyGroups = ['BU1', 'BU3'];
 export const dlMetrics = ['budget', 'active', 'demand', 'newHires', 'resignations'];
+const channelFields = [['直招','directHires'], ['派驻','dispatchHires'], ['劳务','laborHires']];
 const supplied = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 export const sumDL = values => values.length && values.every(supplied) ? values.reduce((sum, value) => sum + value, 0) : null;
 export const dlRate = (active, budget) => supplied(active) && supplied(budget) && budget > 0 ? active / budget : null;
@@ -23,6 +24,15 @@ export function dlWeeklyReport(records = [], { week = '', group = '', asOf = tod
   const selected = dlWeek(week || latest || asOf);
   const dates = Array.from({ length: 7 }, (_, index) => dateOffset(index, selected.start));
   const rows = daily.filter(row => row.date >= selected.start && row.date <= selected.end);
+  // The headcount fallback can show an older week. Never reuse its hires for this week's breakdown.
+  const channelWeek = week ? selected : current;
+  const channelRows = daily.filter(row => row.date >= channelWeek.start && row.date <= channelWeek.end
+    && !row.isTotal && (!group || row.group === group));
+  const channels = channelFields.map(([label,key]) => ({
+    label, count: sumDL(channelRows.map(row => row[key]).filter(supplied)),
+  }));
+  const channelTotal = sumDL(channels.map(item => item.count).filter(supplied));
+  for (const item of channels) item.share = channelTotal > 0 && supplied(item.count) ? item.count / channelTotal : null;
   const byDate = (bu, date) => rows.find(row => row.group === bu && row.date === date);
   const snapshotDate = dates.filter(date => dlGroups.every(bu => supplied(byDate(bu, date)?.active))).at(-1)
     || dates.filter(date => rows.some(row => row.date === date && supplied(row.active))).at(-1) || null;
@@ -50,6 +60,6 @@ export function dlWeeklyReport(records = [], { week = '', group = '', asOf = tod
     return sumDL(selectedGroups.map(bu => byDate(bu, date)?.[field]));
   });
   const weeks = [...new Set([current.start, ...daily.map(row => dlWeek(row.date).start)])].sort().reverse();
-  return { ...selected, current, weeks, dates, snapshotDate, departments: dlGroups, groups: group ? groups.filter(row => row.group === group) : groups,
+  return { ...selected, current, weeks, dates, snapshotDate, channels, departments: dlGroups, groups: group ? groups.filter(row => row.group === group) : groups,
     summary: groups.find(row => row.group === group) || total, total, newHires: series('newHires'), resignations: series('resignations') };
 }

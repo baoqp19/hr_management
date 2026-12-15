@@ -56,7 +56,7 @@ export function mapDLCrosstab(values, config) {
     }
     if (!groups.has(group)) continue; // Source total formulas can turn blank inputs into misleading zeroes.
     const metric = clean(row[1]);
-    const channel = clean(row[2]);
+    const channel = clean(row[2]) === '派驻' ? '派遣' : clean(row[2]);
     const field = channels.includes(channel) && (!metric || metric === '实际入职')
       ? channel : metric === '总实际入职' ? 'actualTotal' : metricFields[metric];
     if (!field) continue;
@@ -84,6 +84,9 @@ export function mapDLCrosstab(values, config) {
       const fields = groups.get(group);
       const row = { group, date, rowType: 'snapshot', isTotal: false };
       for (const field of dlMetrics) row[field] = fields.get(field)?.[offset] ?? null;
+      row.directHires = fields.get('直招')?.[offset] ?? null;
+      row.dispatchHires = fields.get('派遣')?.[offset] ?? null;
+      row.laborHires = fields.get('劳务')?.[offset] ?? null;
       row.achievement = dlRate(row.active, row.budget);
       return row;
     });

@@ -840,6 +840,21 @@ main {
   gap:6px
 }
 
+.dl-hire-channels {
+  width:100%;
+  display:grid;
+  gap:4px;
+  font-variant-numeric:tabular-nums;
+}
+.dl-hire-channels > div {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:0 6px;
+}
+.dl-hire-channels strong { color:var(--text); white-space:nowrap }
+.dl-hire-channels strong span { color:var(--blue); font-weight:500 }
+
 .kpi-meta .accent {
   color:var(--blue)
 }

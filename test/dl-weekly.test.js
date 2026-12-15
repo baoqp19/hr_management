@@ -233,3 +233,30 @@ test('DL project blocks read daily actual totals once and retain historical chan
   assert.deepEqual(report.newHires.slice(0,3),[9,18,null]);
   assert.equal(report.total.newHires,27);
 });
+
+test('DL card uses only recorded daily channel counts in the selected department and week', context => {
+  context.mock.timers.enable({apis:['Date'], now:Date.parse('2026-12-14T05:00:00Z')});
+  const data = mapSheet([
+    ['部门','日期','','12月11','12月12','12月13','12月14','12月15'],
+    [], [],
+    ['A项目','在职','',100,100,100,100],
+    ['','实际入职','直招',99,1,null,2,99],
+    ['','','派驻',99,0,null,1,99],
+    ['','','劳务',99,0,null,0,99],
+    ['S项目','在职','',200,200,200,200],
+    ['','实际入职','直招',99,1,null,1,99],
+    ['','','派遣',99,2,null,0,99],
+    ['','','劳务',99,1,null,1,99],
+    ['','总实际入职','',99,50,null,50,99],
+    ['合计','实际入职','直招',99,99,99,99,99],
+  ],config);
+  const report = options => dlWeeklyReport(data.records,options);
+  assert.deepEqual(report({asOf:'2026-12-13'}).channels.map(c=>c.count),[2,2,1]);
+  assert.deepEqual(report().channels.map(c=>[c.count,c.share]),[[5,.5],[3,.3],[2,.2]]);
+  assert.equal(report().summary.newHires,104);
+  assert.deepEqual(report({group:'A项目'}).channels.map(c=>c.share),[.75,.25,0]);
+  assert.ok(report({asOf:'2026-12-19'}).channels.every(c=>c.count===null && c.share===null));
+  const html = renderDL({mode:'live',interval:60000,get:()=>({status:'success',data})});
+  const card = parseHTML(html).document.querySelector('.dl-hire-channels');
+  assert.match(card.textContent,/直招5.*50%.*派驻3.*30%.*劳务2.*20%/);
+});

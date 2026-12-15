@@ -37,6 +37,12 @@ export function mountDLCharts(sync, { enteredAt } = {}) {
 const weeklyContext = sync => dlWeeklyReport(sync.get('dl').data?.records, recruitmentFilters('dl'));
 const periodLabel = (start, end) => `${dateLabel(start)} – ${dateLabel(end)}`;
 
+function channelBreakdown(channels) {
+  return `<div class="dl-hire-channels">${channels.map(({label,count,share}) =>
+    `<div><span>${t(label)}</span><strong>${number(count)}${count == null ? '' : ' ' + t('人')} <span>(${percent(share)})</span></strong></div>`
+  ).join('')}</div>`;
+}
+
 function renderDLWeekly(sync) {
   const report = weeklyContext(sync);
   const filter = recruitmentFilters('dl');
@@ -48,7 +54,7 @@ function renderDLWeekly(sync) {
     + `<div class="kpi-grid dl-summary-grid">${[
       ['编制', 'budget', 'diagram-3', ''], ['在职', 'active', 'people', 'green'], ['本周入职', 'newHires', 'person-plus', 'purple'], ['本周离职', 'resignations', 'box-arrow-right', 'orange'],
     ].map(([label, field, symbol, color]) => kpi({ label, value:number(report.summary[field]), countValue:report.summary[field], unit:'人', icon:symbol, color,
-      meta:null })).join('')}</div>`
+      meta:field === 'newHires' ? channelBreakdown(report.channels) : null })).join('')}</div>`
     + `<section class="dl-weekly-section" aria-labelledby="dl-weekly-title"><div class="section-heading"><h2 id="dl-weekly-title">${t('每周人力概览')}</h2><span>${period}</span></div><div class="dl-bu-grid">${cards.map(row => `<article class="panel dl-bu-card" data-dl-group="${e(row.group)}"><div class="dl-bu-heading"><h3>${row.isTotal ? t('合计') : e(row.group)}</h3><span>${t('在职数据截至')} ${latest}</span></div><div class="dl-bu-rate"><span>${t('满编率')}</span><strong>${percent(row.achievement)}</strong></div><div class="staffing-meter" aria-hidden="true"><span style="width:${row.achievement == null ? 0 : Math.max(0, Math.min(100, row.achievement * 100))}%"></span></div><dl>${[['编制','budget'], ['在职','active'], ['本周入职','newHires'], ['本周离职','resignations']].map(([label, field]) => `<div><dt>${t(label)}</dt><dd data-dl-metric="${field}">${number(row[field])}</dd>${['newHires','resignations'].includes(field) ? `<small>${t('已录入 {days}/7 天', {days:row[`${field}Days`]})}</small>` : ''}</div>`).join('')}</dl></article>`).join('')}</div><p class="data-caption">${t('满编率 = 在职 ÷ 编制 × 100%；合计按各部门在职总人数与编制总人数计算。')}</p></section>`
     + `<div class="recruitment-chart-grid">${chartPanel('dl-headcount', '编制与在职对比', '报告周内最新在职数据', legend('编制', '在职'))}${chartPanel('dl-weekly-flows', '本周入职与离职', '周六至周五 · 每日数据', legend('入职', '离职', 'green', 'coral'))}</div>`
     + dlDailyTable(sync.get('dl').data.records, report, filter.group);
