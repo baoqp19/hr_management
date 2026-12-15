@@ -35,6 +35,12 @@ export function createWorkItemsSnapshot(root,doc=document) {
         const badge=doc.createElement('span');badge.textContent=value;
         badge.style.cssText=`display:inline-block;border:1px solid;border-radius:10px;padding:6px 14px;${workItemOwnerStyle(value)}`;
         cell.replaceChildren(badge);
+        const source=row.querySelector('.work-items-avatar img');
+        if(source?.complete&&source.naturalWidth){
+          const photo=doc.createElement('img');photo.src=source.src;photo.alt=value;
+          photo.style.cssText=`width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:${source.style.objectPosition};vertical-align:middle;margin-left:10px;border:2px solid #5b729f;`;
+          cell.append(photo);
+        }
       }
       tr.append(cell);
     });body.append(tr);
@@ -52,9 +58,11 @@ export async function downloadWorkItemsImage(root,{
     link.href=url;link.download=`HR_work-items_${today()}.png`;doc.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   },
 }={}) {
+  await Promise.all([...root.querySelectorAll('.work-items-avatar img')].map(img=>img.decode()));
   const {host,stage}=createWorkItemsSnapshot(root,doc);
   try {
     await doc.fonts?.ready;
+    await Promise.all([...stage.querySelectorAll('img')].map(img=>img.decode()));
     const height=Math.ceil(Math.max(stage.scrollHeight,stage.getBoundingClientRect().height));
     const blob=await render(stage,{...reportImageSize(1400,height),backgroundColor:'#090e2b',fontEmbedCSS:'',skipAutoScale:true});
     if(!blob?.size||blob.type!=='image/png')throw new Error('WORK_IMAGE_FAILED');

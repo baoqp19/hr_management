@@ -1,13 +1,13 @@
 import { heading, icon, escapeHtml as e } from './utils.js';
 import { t } from './i18n.js';
 import { downloadWorkItemsImage } from './work-items-image.js';
-import { workItemOwnerStyle } from './work-items-owners.js';
+import { workItemOwnerStyle, workItemOwnerPhotos, normalizeWorkItemOwner } from './work-items-owners.js';
 import { workItemDeadline } from './work-items-deadline.js';
 
-const owners=['阿德','庆璃','秋梅','英诗','茂但','ALL'];
+const owners=['阿德','庆璃','秋梅','茂丹','英诗','ALL'];
 const key='vnhr.work-items.v1';
 let rows=[];
-try { const saved=JSON.parse(globalThis.localStorage?.getItem(key)||'[]');if(Array.isArray(saved))rows=saved.filter(r=>r&&typeof r.project==='string'&&typeof r.content==='string'&&owners.includes(r.owner)&&typeof r.date==='string'&&Number.isInteger(r.progress)&&r.progress>=0&&r.progress<=100); } catch {}
+try { const saved=JSON.parse(globalThis.localStorage?.getItem(key)||'[]');if(Array.isArray(saved))rows=saved.map(r=>r&&({...r,owner:normalizeWorkItemOwner(r.owner)})).filter(r=>r&&typeof r.project==='string'&&typeof r.content==='string'&&owners.includes(r.owner)&&typeof r.date==='string'&&Number.isInteger(r.progress)&&r.progress>=0&&r.progress<=100); } catch {}
 function rowMarkup(row,index) {
   return `<tr><td><input class="form-control" name="project" aria-label="${t('项目')}" required maxlength="160" value="${e(row.project)}"></td>
     <td><textarea class="form-control" name="content" aria-label="${t('工作内容')}" required maxlength="2000">${e(row.content)}</textarea></td>
@@ -42,7 +42,18 @@ export function bindWorkItems() {
   root.querySelector('form').addEventListener('input',updateDeadlines);
   root.querySelector('form').addEventListener('change',updateDeadlines);
   root.querySelectorAll('select[name="owner"]').forEach(select=>{
-    const paint=()=>{select.style.cssText=workItemOwnerStyle(select.value);};
+    const wrapper=document.createElement('div');wrapper.className='work-items-owner';
+    select.replaceWith(wrapper);wrapper.append(select);
+    const avatar=document.createElement('span');avatar.className='work-items-avatar';wrapper.append(avatar);
+    const paint=()=>{
+      select.style.cssText=workItemOwnerStyle(select.value);
+      avatar.style.cssText=workItemOwnerStyle(select.value);avatar.replaceChildren();
+      const owner=select.value,photo=workItemOwnerPhotos[owner];
+      avatar.textContent=owner==='ALL'?'ALL':owner.slice(-1);
+      avatar.setAttribute('aria-label',owner);
+      if(photo){const img=document.createElement('img');img.alt=owner;img.style.objectPosition=photo.position;
+        img.addEventListener('error',()=>img.remove(),{once:true});img.src=photo.src;avatar.append(img);}
+    };
     select.querySelectorAll('option').forEach(option=>{option.style.cssText=workItemOwnerStyle(option.value);});
     paint();select.addEventListener('change',paint);
   });
