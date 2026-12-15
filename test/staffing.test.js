@@ -1,3 +1,4 @@
+import {previousStaffingWeek,localizationMetrics} from '../js/staffing-model.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -55,7 +56,7 @@ test('staffing rates follow supplied formulas, preserve over-100% values and dis
 });
 
 test('manual periods validate real dates and integer fields; Firebase omitted null rows rehydrate as missing values', () => {
-  for (const patch of [{ startDate:'2026-02-30', id:'month-2026-02-30' }, { startDate:'2026-12-07', id:'month-2026-12-07' }, { id:'../tasks' }, { type:'reference' }, {type:'week', id:'week-2026-12-07', startDate:'2026-12-07'}]) assert.throws(() => validateStaffingPeriod({ ...input(), ...patch }));
+  for (const patch of [{ startDate:'2026-02-30', id:'month-2026-02-30' }, { startDate:'2026-12-07', id:'month-2026-12-07' }, { id:'../tasks' }, { type:'reference' }, {type:'week', id:'week-2026-02-30', startDate:'2026-02-30'}]) assert.throws(() => validateStaffingPeriod({ ...input(), ...patch }));
   for (const value of [-1, 1.5, '12', NaN, 1000001]) {
     const data = input(); data.groups.bu1.cnBudget = value;
     assert.throws(() => validateStaffingPeriod(data));
@@ -85,55 +86,25 @@ test('latest staffing rates use complete same-month pairs per group, preserving 
   assert.equal(periods[0], december);
 });
 
-test('staffing cards follow the selected month, fall back only to earlier complete pairs, and update after saving and refresh', async () => {
-  const originalDocument = globalThis.document;
-  const originalStorage = globalThis.localStorage;
-  const storage = new Map();
-  const { document, Event:DOMEvent } = parseHTML('<html><body></body></html>').window;
-  globalThis.document = document;
-  globalThis.localStorage = { getItem:key=>storage.get(key) ?? null, setItem:(key,value)=>storage.set(key,value) };
-  const rate = (card, color) => document.querySelectorAll('.staffing-rate-card')[card].querySelector(`.staffing-rate.${color}`);
+test('localization charts compare exact previous weeks and preserve unknown counts', () => {
+  const previous={...input(),type:'week',id:'week-2026-12-07',startDate:'2026-12-07'};
+  const current={...input(),type:'week',id:'week-2026-12-14',startDate:'2026-12-14'};
+  assert.equal(validateStaffingPeriod(previous).type,'week');
+  assert.equal(previousStaffingWeek([previous,current],current),previous);
+  assert.equal(previousStaffingWeek([current],current),null);
+  assert.equal(previousStaffingWeek([previous],input()),null);
+  assert.equal(localizationMetrics({cnAssigned:10,cnTravel:3}).cnTotal,13);
+  assert.equal(localizationMetrics({cnAssigned:0,cnTravel:0}).cnTotal,0);
+  assert.equal(localizationMetrics({cnAssigned:10}).cnTotal,null);
+  staffingStore.periods=[previous,current];
   try {
-    configureStaffing({mode:'demo'});
-    document.body.innerHTML = renderStaffing(); bindStaffing(); await staffingStore.load();
-    const select = document.querySelector('[data-staffing-period]');
-    select.querySelector('[value="month-2026-12-01"]').selected = true; select.dispatchEvent(new DOMEvent('change'));
-    const previous = rate(0, 'blue').querySelector('strong').textContent;
-    assert.notEqual(previous, '—');
-    assert.match(rate(0, 'blue').querySelector('small').textContent, /11/);
-    const partial = input();
-    for (const group of staffingGroups) for (const field of staffingFields) partial.groups[group.id][field] = null;
-    partial.groups.bu1.cnBudget = 1;
-    const saved = await staffingStore.save(partial);
-    assert.equal(rate(0, 'blue').querySelector('strong').textContent, previous);
-    assert.match(rate(1, 'purple').querySelector('small').textContent, /11/);
-    saved.groups.bu1.cnAssigned = 0;
-    saved.groups.bu1.vnBudget = 200; saved.groups.bu1.vnActive = 180;
-    await staffingStore.save(saved);
-    await staffingStore.load({refresh:true});
-    assert.equal(rate(0, 'blue').querySelector('strong').textContent, '0%');
-    assert.equal(rate(0, 'purple').querySelector('strong').textContent, '90%');
-    assert.match(rate(0, 'blue').querySelector('small').textContent, /12/);
-    assert.match(rate(1, 'blue').querySelector('small').textContent, /11/);
-    const historical = document.querySelector('[data-staffing-period]');
-    historical.querySelector('[value="month-2026-01-01"]').selected = true; historical.dispatchEvent(new DOMEvent('change'));
-    assert.equal(rate(0, 'purple').querySelector('strong').textContent, percent(staffingRates(staffingHistory[0].groups.bu1).vn));
-    assert.equal(rate(0, 'purple').querySelector('small').textContent, '2026年1月');
-    assert.equal(document.querySelectorAll('.staffing-table thead .is-current')[0].textContent, '2026年1月');
-    const july = document.querySelector('[data-staffing-period]');
-    july.querySelector('[value="month-2026-07-01"]').selected = true; july.dispatchEvent(new DOMEvent('change'));
-    for (const [index, group] of ['bu1', 'bu3', 'peripheral'].entries()) {
-      const expected = staffingRates(staffingHistory[6].groups[group]);
-      assert.equal(rate(index, 'blue').querySelector('strong').textContent, percent(expected.cn));
-      assert.equal(rate(index, 'purple').querySelector('strong').textContent, percent(expected.vn));
-      assert.equal(rate(index, 'purple').querySelector('small').textContent, '2026年7月');
-      assert.equal(document.querySelectorAll('.staffing-rate-heading small')[index].textContent, '2026年7月');
-    }
-  } finally {
-    document.body.innerHTML = ''; clearStaffing();
-    if (originalDocument === undefined) delete globalThis.document; else globalThis.document = originalDocument;
-    if (originalStorage === undefined) delete globalThis.localStorage; else globalThis.localStorage = originalStorage;
-  }
+    const doc=parseHTML(`<html><body>${renderStaffing()}</body></html>`).document;
+    assert.equal(doc.querySelectorAll('.localization-kpi').length,4);
+    assert.equal(doc.querySelectorAll('.localization-bar.current').length,6);
+    assert.equal(doc.querySelectorAll('.localization-bar.previous').length,6);
+    assert.equal(doc.querySelectorAll('.localization-missing').length,0);
+    assert.match(doc.querySelector('.localization-ratio strong').textContent,/1:1.35/);
+  } finally {staffingStore.periods=[];}
 });
 
 test('staffing UI shows three department cards, source row groups and Vietnamese translations', () => {
@@ -142,7 +113,7 @@ test('staffing UI shows three department cards, source row groups and Vietnamese
   assert.equal(doc.querySelectorAll('.staffing-table tbody tr').length, 24);
   assert.equal(doc.querySelectorAll('.staffing-table tbody tr:first-child td').length, 12);
   assert.equal(doc.querySelector('.staffing-table tbody tr:first-child td:last-child').textContent, '—');
-  assert.match(doc.querySelector('.staffing-formula').textContent, /派驻 ÷ 编制/);
+  assert.match(doc.querySelector('.staffing-formula').textContent, /越干在职 ÷ 中干派驻/);
   setLocale('vi-VN');
   try {
     const vietnamese = parseHTML(`<html><body>${renderStaffing()}</body></html>`).document;
@@ -164,7 +135,7 @@ test('staffing API authorizes before database access and rejects invalid writes 
   assert.equal(invalid.statusCode,400); assert.equal(touched,false);
 });
 
-test('monthly editor defaults to December, preserves blanks and updates the table and rates after saving and reloading', async () => {
+test('weekly editor preserves blanks and updates localization counts after saving and reloading', async () => {
   const originalDocument = globalThis.document;
   const originalStorage = globalThis.localStorage;
   const values = new Map();
@@ -181,7 +152,7 @@ test('monthly editor defaults to December, preserves blanks and updates the tabl
     assert.equal(document.querySelector('#staffing-section [data-staffing-form]'), null);
     assert.equal(document.querySelector('[name="periodType"]'), null);
     const month = document.querySelector('[name="periodDate"]');
-    assert.equal(month.type, 'month'); assert.match(month.value, /^20\d{2}-12$/);
+    assert.equal(month.type, 'date'); assert.match(month.value, /^20\d{2}-\d{2}-\d{2}$/);
     for (const [name, value] of Object.entries({'bu1.cnBudget':100, 'bu1.cnAssigned':125, 'bu1.cnTravel':0, 'bu1.vnBudget':200, 'bu1.vnActive':180})) {
       const field = document.querySelector(`[name="${name}"]`); field.value = String(value); field.dispatchEvent(new DOMEvent('input', {bubbles:true}));
     }
@@ -190,8 +161,8 @@ test('monthly editor defaults to December, preserves blanks and updates the tabl
     assert.equal(document.querySelector('[data-staffing-form]'), null);
     assert.equal(staffingStore.periods[0].groups.bu1.cnTravel, 0);
     assert.equal(staffingStore.periods[0].groups.bu3.cnBudget, null);
-    assert.match(document.querySelector('.staffing-rate-card').textContent, /125%/);
-    assert.equal(document.querySelectorAll('.staffing-table tbody tr:first-child td').length, 12);
+    assert.match(document.querySelector('.localization-ratio strong').textContent, /1:1.44/);
+    assert.equal(document.querySelectorAll('.staffing-table tbody tr:first-child td').length, 13);
     await staffingStore.load({refresh:true});
     assert.equal(staffingStore.periods[0].groups.bu1.cnAssigned, 125);
     document.querySelector('[data-staffing-edit]').click();
@@ -312,7 +283,7 @@ test('live historical months are editable and saved overrides reload into the sa
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(rows.get('month-2026-11-01').groups.bu1.cnBudget, 200);
     assert.equal(rows.get('month-2026-11-01').groups.bu3.cnAssigned, 231);
-    assert.match(document.querySelector('.staffing-rate-card').textContent, /0%/);
+    assert.equal(document.querySelector('.localization-ratio strong').textContent, '—');
     assert.equal(staffingHistory.at(-1).groups.bu1.cnBudget, 136);
     document.body.innerHTML = ''; clearStaffing(); await open();
     assert.equal(document.querySelectorAll('.staffing-table tbody tr:first-child td').length, 12);

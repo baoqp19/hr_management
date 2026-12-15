@@ -3,8 +3,8 @@
 export const staffingReferenceYear = 2026;
 export const staffingGroups = [
   { id: 'overall', name: '越南立铠', target: 1.4 },
-  { id: 'bu1', name: 'BU1', target: 1.2 },
-  { id: 'bu3', name: 'BU3', target: 1.4 },
+  { id: 'bu1', name: 'A 项目', target: 1.2 },
+  { id: 'bu3', name: 'S项目', target: 1.4 },
   { id: 'peripheral', name: '周边', target: 1.4 },
 ];
 

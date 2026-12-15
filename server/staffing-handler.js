@@ -8,7 +8,7 @@ export function createStaffingDatabase(env = process.env, dependencies = {}) {
   const getToken = dependencies.accessToken || (() => databaseAccessToken(env));
   const request = dependencies.fetch || fetch;
   async function call(id, options = {}) {
-    if (id && !/^month-20\d{2}-\d{2}-01$/.test(id)) throw new HttpError(400, 'INVALID_STAFFING');
+    if (id && !/^(?:month-20\d{2}-\d{2}-01|week-20\d{2}-\d{2}-\d{2})$/.test(id)) throw new HttpError(400, 'INVALID_STAFFING');
     const response = await request(`${origin}/vnhr/staffingPeriods${id ? `/${id}` : ''}.json`, {
       ...options, headers: { Authorization: `Bearer ${await getToken()}`, ...options.headers },
       signal: AbortSignal.timeout(15000), redirect: 'error',

@@ -6,8 +6,8 @@ export function validStaffingDate(value) {
 }
 
 export function validateStaffingPeriod(input, { remote = false } = {}) {
-  if (!input || input.type !== 'month' || !validStaffingDate(input.startDate)
-    || !input.startDate.endsWith('-01')
+  if (!input || !['month','week'].includes(input.type) || !validStaffingDate(input.startDate)
+    || (input.type === 'month' && !input.startDate.endsWith('-01'))
     || input.id !== `${input.type}-${input.startDate}`) throw new Error('INVALID_STAFFING');
   const groups = {};
   for (const { id } of staffingGroups) {
@@ -61,4 +61,16 @@ export function latestStaffingRates(periods, groupId, throughDate) {
 export function staffingRatio(row) {
   if (typeof row?.ratio === 'number') return row.ratio;
   return typeof row?.vnActive === 'number' && typeof row?.cnAssigned === 'number' && row.cnAssigned > 0 ? row.vnActive / row.cnAssigned : null;
+}
+
+export function previousStaffingWeek(periods, period) {
+  if(period.type!=='week')return null;
+  const date=new Date(`${period.startDate}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate()-7);
+  const previous=date.toISOString().slice(0,10);
+  return periods.find(item=>item.type==='week'&&item.startDate===previous)??null;
+}
+
+export function localizationMetrics(row={}) {
+  return {cnTotal:typeof row.cnAssigned==='number'&&typeof row.cnTravel==='number'?row.cnAssigned+row.cnTravel:null,cnAssigned:row.cnAssigned??null,cnTravel:row.cnTravel??null,vnActive:row.vnActive??null};
 }

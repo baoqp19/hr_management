@@ -1,5 +1,9 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '本土化':'Bản địa hóa', '中越人员及上周对比':'Nhân sự Trung–Việt và so sánh tuần trước',
+  '中干（派驻+出差）':'Cán bộ Trung Quốc (phái trú + công tác)', '中干在职':'Cán bộ Trung Quốc tại chức',
+  '较上周':'So với tuần trước', '上周':'Tuần trước', '本期':'Kỳ này', '暂无上周数据':'Chưa có dữ liệu tuần trước', '周':'Tuần',
+  '中越比 = 1 : （越干在职 ÷ 中干派驻）；中干总数 = 派驻 + 出差。':'Tỷ lệ Trung–Việt = 1 : (cán bộ Việt Nam tại chức ÷ cán bộ Trung Quốc phái trú); tổng cán bộ Trung Quốc = phái trú + công tác.',
   '对工作事项进行跟踪与管理，明确责任人、完成时间及进度。':'Theo dõi và quản lý công việc, xác định người phụ trách, thời gian hoàn thành và tiến độ.',
   '工作事项仅保存在当前浏览器。':'Các công việc chỉ được lưu trong trình duyệt hiện tại.',
   '保存失败，请重试。':'Lưu thất bại, vui lòng thử lại.',

@@ -1,9 +1,9 @@
 import { staffingHistory, staffingGroups, staffingFields, staffingReferenceYear } from '../data/staffing-history.js';
 import { staffingStore } from './staffing-store.js';
-import { latestStaffingRates, staffingRatio } from './staffing-model.js';
+import { staffingRatio, previousStaffingWeek, localizationMetrics } from './staffing-model.js';
 import { mountStaffingMotion, resetStaffingMotion } from './staffing-motion.js';
 import { t, getLocale, localize } from './i18n.js';
-import { escapeHtml as e, icon, iconBadge, animatedNumber, number, percent } from './utils.js';
+import { escapeHtml as e, icon, iconBadge, number, today } from './utils.js';
 
 let selectedId = '';
 let historyExpanded = false;
@@ -32,20 +32,22 @@ function selectedPeriod() {
     || periods.filter(period => Object.values(period.groups).some(row => staffingFields.some(field => row[field] !== null))).at(-1);
 }
 export function staffingPeriodLabel(period) {
+  if(period.type==='week')return `${t('周')} · ${period.startDate}`;
   if (period.type === 'reference') return new Intl.DateTimeFormat(getLocale(), { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, period.month - 1, 1)));
   return new Intl.DateTimeFormat(getLocale(), { year: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${period.startDate}T12:00:00Z`));
 }
 
-function rateRow(label, { value, period }, color, key) {
-  const width = typeof value === 'number' ? Math.min(100, Math.max(0, value * 100)) : 0;
-  return `<div class="staffing-rate ${color}" data-staffing-rate="${key}"><div><span>${t(label)}${period ? `<small class="staffing-rate-period">${e(staffingPeriodLabel(period))}</small>` : ''}</span><strong>${animatedNumber(value, { format: 'percent' })}</strong></div><div class="staffing-meter" role="img" aria-label="${e(`${t(label)}: ${percent(value)}`)}"><span style="width:${width}%"></span></div></div>`;
-}
-
 function rateCards(period) {
-  const periods = allPeriods();
-  return `<div class="staffing-rate-grid">${staffingGroups.filter(group => group.id !== 'overall').map(group => {
-    const rates = latestStaffingRates(periods, group.id, period.startDate);
-    return `<article class="panel staffing-rate-card"><div class="staffing-rate-heading">${iconBadge('people')}<div><h3>${e(t(group.name))}</h3><small>${e(staffingPeriodLabel(period))}</small></div><span class="tag grey">${t('满编率')}</span></div>${rateRow('中干', rates.cn, 'blue', `${group.id}-cn`)}${rateRow('越干', rates.vn, 'purple', `${group.id}-vn`)}</article>`;
+  const previous=previousStaffingWeek(allPeriods(),period);
+  const delta=(current,before)=>typeof current==='number'&&typeof before==='number'?`${current-before>0?'+':''}${number(current-before)}`:'—';
+  const overall=localizationMetrics(period.groups.overall),before=localizationMetrics(previous?.groups.overall);
+  const summary=`<div class="localization-summary">${[['cnTotal','中干（派驻+出差）'],['cnAssigned','派驻'],['cnTravel','出差'],['vnActive','越干在职']].map(([key,label])=>`<article class="panel localization-kpi"><span>${t(label)}</span><strong>${number(overall[key])}</strong><small>${t('较上周')} ${delta(overall[key],before[key])}</small></article>`).join('')}</div>`;
+  return `${summary}<div class="staffing-rate-grid">${staffingGroups.filter(group => group.id !== 'overall').map(group => {
+    const row=period.groups[group.id]??{},old=previous?.groups[group.id]??{};
+    const ratio=staffingRatio({...row,ratio:undefined}),oldRatio=staffingRatio({...old,ratio:undefined});
+    const ratioText=value=>value===null?'—':`1:${new Intl.NumberFormat(getLocale(),{maximumFractionDigits:2,minimumFractionDigits:2}).format(value)}`;
+    const max=Math.max(1,...[row.cnAssigned,row.vnActive,old.cnAssigned,old.vnActive].filter(value=>typeof value==='number'));
+    return `<article class="panel staffing-rate-card localization-card"><div class="staffing-rate-heading">${iconBadge('people')}<div><h3 data-source-content>${e(group.name)}</h3><small>${e(staffingPeriodLabel(period))}</small></div></div><div class="localization-ratio"><span>${t('中越比')}</span><strong>${ratioText(ratio)}</strong><small>${t('上周')} ${ratioText(oldRatio)}</small></div><div class="localization-chart">${[['cnAssigned','中干在职'],['vnActive','越干在职']].map(([key,label])=>`<div class="localization-column"><div class="localization-bars">${[[old[key],'previous'],[row[key],'current']].map(([value,kind])=>`<div class="localization-bar-slot"><span>${number(value)}</span><div class="localization-bar ${kind} ${key}" style="height:${typeof value==='number'?value/max*130:0}px" aria-label="${e(`${t(label)} · ${t(kind==='current'?'本期':'上周')}: ${number(value)}`)}"></div></div>`).join('')}</div><span>${t(label)}</span><small>${t('较上周')} ${delta(row[key],old[key])}</small></div>`).join('')}</div><div class="localization-legend"><span>${t('上周')}</span><span>${t('本期')}</span></div>${previous?'':`<p class="localization-missing">${t('暂无上周数据')}</p>`}</article>`;
   }).join('')}</div>`;
 }
 
@@ -71,7 +73,7 @@ function editor() {
   const editing = Boolean(draft.isEditing || draft.revision);
   return `<form class="staffing-editor" data-staffing-form>
     <div class="staffing-editor-heading"><h2 id="staffing-editor-title">${iconBadge('calendar-plus')}${t(editing ? '修改本期数据' : '新增一期数据')}</h2><button type="button" class="btn-close" data-staffing-cancel aria-label="${e(t('关闭'))}" ${saving ? 'disabled' : ''}></button></div>
-    <div class="staffing-editor-body"><div class="staffing-period-fields"><label>${t('月份')}<input class="form-control" type="month" name="periodDate" min="2000-01" max="2099-12" value="${e(draft.startDate.slice(0, 7))}" required ${editing || saving ? 'disabled' : ''}></label></div>
+    <div class="staffing-editor-body"><div class="staffing-period-fields"><label>${t('统计周期')}<input class="form-control" type="${draft.type==='week'?'date':'month'}" name="periodDate" min="${draft.type==='week'?'2000-01-01':'2000-01'}" max="${draft.type==='week'?'2099-12-31':'2099-12'}" value="${e(draft.type==='week'?draft.startDate:draft.startDate.slice(0,7))}" required ${editing || saving ? 'disabled' : ''}></label></div>
     <p class="form-hint">${t('空白表示未提供；0 表示实际为零。')}</p>
     <div class="auth-feedback error staffing-editor-error" role="alert" ${staffingStore.error ? '' : 'hidden'}>${staffingStore.error ? errorText() : ''}</div>
     <div class="staffing-entry-grid">${staffingGroups.map(group => `<fieldset><legend data-source-content>${e(group.name)}</legend>${staffingFields.map(field => `<label>${t(fieldLabels[field])}<input class="form-control" type="number" inputmode="numeric" min="0" max="1000000" step="1" name="${group.id}.${field}" value="${draft.groups[group.id]?.[field] ?? ''}" ${saving ? 'disabled' : ''}></label>`).join('')}</fieldset>`).join('')}</div></div>
@@ -154,7 +156,7 @@ function historyPanel(period) {
 export function renderStaffing() {
   const period = selectedPeriod();
   const busy = ['loading', 'saving'].includes(staffingStore.status);
-  return `<section id="staffing-section" class="staffing-section" aria-labelledby="staffing-title"><div class="section-heading staffing-section-heading"><div><h2 id="staffing-title">${iconBadge('person-lines-fill')}${t('中越人员编制')}</h2><p>${t('参考图：1—11月；后续数据手动录入。')}</p></div><div class="staffing-actions"><label><span class="visually-hidden">${t('统计周期')}</span><select class="form-select" data-staffing-period>${allPeriods().map(item => `<option value="${e(item.id)}" ${item.id === period.id ? 'selected' : ''}>${e(staffingPeriodLabel(item))}</option>`).join('')}</select></label><button class="btn btn-light" data-staffing-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-staffing-new ${staffingStore.status !== 'ready' ? 'disabled' : ''}>${icon('plus-lg')}${t('新增一期数据')}</button></div></div>${rateCards(period)}<p class="staffing-formula">${t('中干满编率 = 派驻 ÷ 编制 × 100%；越干满编率 = 在职 ÷ 编制 × 100%。')}</p>${staffingStore.error ? `<div class="auth-feedback error" role="alert">${errorText()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(message)}</div>` : ''}${historyPanel(period)}</section>`;
+  return `<section id="staffing-section" class="staffing-section" aria-labelledby="staffing-title"><div class="section-heading staffing-section-heading"><div><h2 id="staffing-title">${iconBadge('person-lines-fill')}${t('本土化')}</h2><p>${t('中越人员及上周对比')}</p></div><div class="staffing-actions"><label><span class="visually-hidden">${t('统计周期')}</span><select class="form-select" data-staffing-period>${allPeriods().map(item => `<option value="${e(item.id)}" ${item.id === period.id ? 'selected' : ''}>${e(staffingPeriodLabel(item))}</option>`).join('')}</select></label><button class="btn btn-light" data-staffing-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-staffing-new ${staffingStore.status !== 'ready' ? 'disabled' : ''}>${icon('plus-lg')}${t('新增一期数据')}</button></div></div>${rateCards(period)}<p class="staffing-formula">${t('中越比 = 1 : （越干在职 ÷ 中干派驻）；中干总数 = 派驻 + 出差。')}</p>${staffingStore.error ? `<div class="auth-feedback error" role="alert">${errorText()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(message)}</div>` : ''}${historyPanel(period)}</section>`;
 }
 
 function updateSection() {
@@ -166,11 +168,10 @@ function updateSection() {
 }
 
 function newDraft() {
-  const blank = december();
-  if (!staffingStore.periods.some(period => period.id === blank.id)) return blank;
-  const date = new Date(`${staffingStore.periods.at(-1).startDate}T12:00:00Z`);
-  date.setUTCMonth(date.getUTCMonth() + 1);
-  return { type: 'month', startDate: date.toISOString().slice(0, 10), revision: null, groups: emptyGroups() };
+  const date=new Date(`${today()}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate()-((date.getUTCDay()+6)%7));
+  while(staffingStore.periods.some(period=>period.id===`week-${date.toISOString().slice(0,10)}`))date.setUTCDate(date.getUTCDate()+7);
+  return {type:'week',startDate:date.toISOString().slice(0,10),revision:null,groups:emptyGroups()};
 }
 
 export function configureStaffing(config) {
@@ -206,7 +207,7 @@ function bindEditorForm(modal) {
   form.addEventListener('input', event => {
     const [group, field] = event.target.name.split('.');
     if (draft.groups[group] && staffingFields.includes(field)) draft.groups[group][field] = event.target.value === '' ? null : Number(event.target.value);
-    if (event.target.name === 'periodDate') draft.startDate = `${event.target.value}-01`;
+    if (event.target.name === 'periodDate') draft.startDate = draft.type==='week'?event.target.value:`${event.target.value}-01`;
   });
   form.addEventListener('submit', async event => {
     event.preventDefault();
