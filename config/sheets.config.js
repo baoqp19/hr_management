@@ -1,3 +1,4 @@
+export const manpowerSheetId = '1yEd4cPF_VFZ9ilAwrGkRWxYCkr_o4N6LNKdgN_0leaU';
 // SERVER ONLY. Adjust names after reviewing the actual source and business definitions.
 
 const channelFields = Object.fromEntries([
@@ -62,7 +63,7 @@ export function getSheetConfig(module, env = process.env) {
     // Verified IDL achievement cells use Google Sheets PERCENT formatting.
     // UNFORMATTED_VALUE returns those cells as fractions (0.8 means 80%).
     percentScale: module === 'idl' ? 'fraction' : base.percentScale,
-    spreadsheetId: env[`${prefix}_SPREADSHEET_ID`],
+    spreadsheetId: env[`${prefix}_SPREADSHEET_ID`] || (module === 'dl' ? manpowerSheetId : undefined),
     sheetName: module === 'dl' && (!env.DL_SHEET_NAME || env.DL_SHEET_NAME === 'DL') ? '人力' : env[`${prefix}_SHEET_NAME`] || prefix,
     range: module === 'dl' && (!env.DL_SHEET_RANGE || env.DL_SHEET_RANGE === 'A1:Z2000') ? 'A1:ZZ2000' : env[`${prefix}_SHEET_RANGE`] || 'A1:Z2000',
     // The configured DL source has one module-wide scope and no group column.

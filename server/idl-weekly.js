@@ -1,6 +1,5 @@
-﻿import * as XLSX from 'xlsx';
+import { readManpowerSheet } from './manpower-sheet.js';
 
-const source = 'https://docs.google.com/spreadsheets/d/1yEd4cPF_VFZ9ilAwrGkRWxYCkr_o4N6LNKdgN_0leaU/export?format=xlsx';
 const fields = ['directHires','dispatchHires','laborHires'];
 const sum = values => values.every(Number.isFinite) ? values.reduce((a,b) => a+b, 0) : null;
 
@@ -37,10 +36,5 @@ export function weeklyIDL(rows) {
 }
 
 export async function readWeeklyIDL() {
-  const response = await fetch(source,{signal:AbortSignal.timeout(10000)});
-  if (!response.ok) throw Error('Sheet unavailable');
-  const book = XLSX.read(await response.arrayBuffer());
-  const sheet = book.Sheets[book.SheetNames.find(name => name.trim() === '人力')];
-  if (!sheet) throw Error('Missing sheet');
-  return weeklyIDL(XLSX.utils.sheet_to_json(sheet,{header:1,defval:null}));
+  return weeklyIDL(await readManpowerSheet());
 }

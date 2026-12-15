@@ -139,6 +139,8 @@ test('DL reads actual arrivals directly, ignores raw hires, preserves zero and n
 });
 
 test('authorized DL API reads 人力 and returns validated weekly metrics without private source fields', async () => {
+  assert.equal(config.spreadsheetId,'1yEd4cPF_VFZ9ilAwrGkRWxYCkr_o4N6LNKdgN_0leaU');
+  assert.equal(getSheetConfig('dl',{DL_SPREADSHEET_ID:'custom'}).spreadsheetId,'custom');
   const handler=createRecruitmentHandler('dl',{env:{DATA_MODE:'live',DL_SHEET_NAME:'DL'},requireUser:async()=>({}),readSheet:async config=>{
     assert.equal(config.sheetName,'人力'); return values;
   }});
