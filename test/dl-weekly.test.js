@@ -148,7 +148,8 @@ test('authorized DL API reads 人力 and returns validated weekly metrics withou
   assert.throws(()=>validateResponse({...res.body,records:[{...res.body.records[0],resignations:'7'}]},'dl'),/INVALID_RESPONSE/);
 });
 
-test('DL weekly UI and charts share week/BU filters, expose incomplete coverage and localize in Vietnamese', () => {
+test('DL weekly UI and charts share week/BU filters, expose incomplete coverage and localize in Vietnamese', context => {
+  context.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-05T05:00:00Z') });
   const original={document:globalThis.document,window:globalThis.window};
   const chartConfigs=new Map();
   const {document,Event:DOMEvent}=parseHTML('<html><body><main></main></body></html>').window;
@@ -204,4 +205,29 @@ test('weekly pending recruitment uses the weekly hiring plan, independently of s
   assert.equal(exceeded.total.pending,0);
   const missing=dlWeeklyReport(records.map(row=>({...row,demand:null})),{week:'2026-12-12',asOf:'2026-12-12'});
   assert.equal(missing.total.pending,null);
+});
+
+test('DL project blocks read daily actual totals once and retain historical channel-only dates', () => {
+  const data = mapSheet([
+    ...values.slice(0,3),
+    ['A项目','编制','',940,940],
+    ['','在职','',710,710],
+    ['','实际入职','直招',null,0],
+    ['','','派遣',null,0],
+    ['','','劳务',0,0],
+    ['','总实际入职','',null,0],
+    ['S项目','编制','',2.019,2025],
+    ['','在职','',2124,2124],
+    ['','入职','',9,23],
+    ['','实际入职','直招',null,8],
+    ['','','派遣',null,8],
+    ['','','劳务',9,2],
+    ['','总实际入职','',null,18],
+    ['合计','实际入职','',9,23],
+  ], config);
+  const report = dlWeeklyReport(data.records,{asOf:'2026-11-30'});
+  assert.deepEqual(report.groups.map(row => row.active),[710,2124]);
+  assert.equal(report.total.budget,2965);
+  assert.deepEqual(report.newHires.slice(0,3),[9,18,null]);
+  assert.equal(report.total.newHires,27);
 });

@@ -3,6 +3,8 @@ import { dlGroups, dlMetrics, sumDL, dlRate } from '../js/dl-weekly-data.js';
 
 const clean = value => String(value ?? '').normalize('NFKC').trim();
 const groupLabel = value => clean(value).toUpperCase().replace(/\s/g, '');
+const projectGroups = new Map([['A项目','BU1'], ['A专案','BU1'], ['S项目','BU3'], ['S专案','BU3']]);
+const channels = ['直招', '派遣', '劳务'];
 // Weekly hires use the source's actual arrivals: BU1 labels the row 实际入职,
 // while BU3 labels it 实际. Raw 入职 and 放弃 are not hiring totals.
 const metricFields = { '编制': 'budget', '在职': 'active', '需求': 'demand', '实际入职': 'newHires', '实际': 'newHires', '离职': 'resignations' };
@@ -46,9 +48,15 @@ export function mapDLCrosstab(values, config) {
   let group;
   for (const row of values.slice(headerRow + 3)) {
     if (!row?.some(cell => clean(cell))) { group = null; continue; }
-    if (clean(row[0])) group = groupLabel(row[0]);
+    if (clean(row[0])) {
+      const label = groupLabel(row[0]);
+      group = projectGroups.get(label) ?? label;
+    }
     if (!groups.has(group)) continue; // Source total formulas can turn blank inputs into misleading zeroes.
-    const field = metricFields[clean(row[1])];
+    const metric = clean(row[1]);
+    const channel = clean(row[2]);
+    const field = channels.includes(channel) && (!metric || metric === '实际入职')
+      ? channel : metric === '总实际入职' ? 'actualTotal' : metricFields[metric];
     if (!field) continue;
     const fields = groups.get(group);
     if (fields.has(field)) throw new Error('AMBIGUOUS_DL_METRIC');
@@ -58,6 +66,14 @@ export function mapDLCrosstab(values, config) {
       if (value !== null && !Number.isSafeInteger(value)) value = null;
       if (clean(row[index]) && value === null) warnings.add(`INVALID_${field}`);
       return value;
+    }));
+  }
+  for (const fields of groups.values()) {
+    if (!fields.has('actualTotal') && !channels.some(key => fields.has(key))) continue;
+    fields.set('newHires', columns.map((_, i) => {
+      // Older dates have only channel entries. Never add them to the daily total.
+      const counts = channels.map(key => fields.get(key)?.[i]).filter(Number.isFinite);
+      return fields.get('actualTotal')?.[i] ?? fields.get('newHires')?.[i] ?? sumDL(counts);
     }));
   }
   const records = [];
