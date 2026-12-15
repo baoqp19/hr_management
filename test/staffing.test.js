@@ -1,4 +1,4 @@
-import {previousStaffingWeek,localizationMetrics} from '../js/staffing-model.js';
+import {previousStaffingMonth,localizationMetrics} from '../js/staffing-model.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHTML } from 'linkedom';
@@ -86,13 +86,14 @@ test('latest staffing rates use complete same-month pairs per group, preserving 
   assert.equal(periods[0], december);
 });
 
-test('localization charts compare exact previous weeks and preserve unknown counts', () => {
-  const previous={...input(),type:'week',id:'week-2026-12-07',startDate:'2026-12-07'};
-  const current={...input(),type:'week',id:'week-2026-12-14',startDate:'2026-12-14'};
-  assert.equal(validateStaffingPeriod(previous).type,'week');
-  assert.equal(previousStaffingWeek([previous,current],current),previous);
-  assert.equal(previousStaffingWeek([current],current),null);
-  assert.equal(previousStaffingWeek([previous],input()),null);
+test('localization charts compare exact previous months and preserve unknown counts', () => {
+  const previous={...input(),type:'month',id:'month-2026-11-01',startDate:'2026-11-01'};
+  const current={...input(),type:'month',id:'month-2026-12-01',startDate:'2026-12-01'};
+  assert.equal(validateStaffingPeriod(previous).type,'month');
+  assert.equal(previousStaffingMonth([previous,current],current),previous);
+  assert.equal(previousStaffingMonth([current],current),null);
+  assert.equal(previousStaffingMonth([{...previous,type:'week'}],current),null);
+  assert.equal(previousStaffingMonth([{type:'month',startDate:'2026-12-01'}],{startDate:'2027-01-31'}).startDate,'2026-12-01');
   assert.equal(localizationMetrics({cnAssigned:10,cnTravel:3}).cnTotal,13);
   assert.equal(localizationMetrics({cnAssigned:0,cnTravel:0}).cnTotal,0);
   assert.equal(localizationMetrics({cnAssigned:10}).cnTotal,null);
@@ -135,7 +136,7 @@ test('staffing API authorizes before database access and rejects invalid writes 
   assert.equal(invalid.statusCode,400); assert.equal(touched,false);
 });
 
-test('weekly editor preserves blanks and updates localization counts after saving and reloading', async () => {
+test('monthly editor preserves blanks and updates localization counts after saving and reloading', async () => {
   const originalDocument = globalThis.document;
   const originalStorage = globalThis.localStorage;
   const values = new Map();
@@ -152,7 +153,7 @@ test('weekly editor preserves blanks and updates localization counts after savin
     assert.equal(document.querySelector('#staffing-section [data-staffing-form]'), null);
     assert.equal(document.querySelector('[name="periodType"]'), null);
     const month = document.querySelector('[name="periodDate"]');
-    assert.equal(month.type, 'date'); assert.match(month.value, /^20\d{2}-\d{2}-\d{2}$/);
+    assert.equal(month.type, 'month'); assert.match(month.value, /^20\d{2}-\d{2}$/);
     for (const [name, value] of Object.entries({'bu1.cnBudget':100, 'bu1.cnAssigned':125, 'bu1.cnTravel':0, 'bu1.vnBudget':200, 'bu1.vnActive':180})) {
       const field = document.querySelector(`[name="${name}"]`); field.value = String(value); field.dispatchEvent(new DOMEvent('input', {bubbles:true}));
     }
@@ -162,7 +163,7 @@ test('weekly editor preserves blanks and updates localization counts after savin
     assert.equal(staffingStore.periods[0].groups.bu1.cnTravel, 0);
     assert.equal(staffingStore.periods[0].groups.bu3.cnBudget, null);
     assert.match(document.querySelector('.localization-ratio strong').textContent, /1:1.44/);
-    assert.equal(document.querySelectorAll('.staffing-table tbody tr:first-child td').length, 13);
+    assert.equal(document.querySelectorAll('.staffing-table tbody tr:first-child td').length, 12);
     await staffingStore.load({refresh:true});
     assert.equal(staffingStore.periods[0].groups.bu1.cnAssigned, 125);
     document.querySelector('[data-staffing-edit]').click();

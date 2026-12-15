@@ -1,6 +1,6 @@
 import { staffingHistory, staffingGroups, staffingFields, staffingReferenceYear } from '../data/staffing-history.js';
 import { staffingStore } from './staffing-store.js';
-import { staffingRatio, previousStaffingWeek, localizationMetrics } from './staffing-model.js';
+import { staffingRatio, previousStaffingMonth, localizationMetrics } from './staffing-model.js';
 import { mountStaffingMotion, resetStaffingMotion } from './staffing-motion.js';
 import { t, getLocale, localize } from './i18n.js';
 import { escapeHtml as e, icon, iconBadge, number, today } from './utils.js';
@@ -38,16 +38,16 @@ export function staffingPeriodLabel(period) {
 }
 
 function rateCards(period) {
-  const previous=previousStaffingWeek(allPeriods(),period);
+  const previous=previousStaffingMonth(allPeriods(),period);
   const delta=(current,before)=>typeof current==='number'&&typeof before==='number'?`${current-before>0?'+':''}${number(current-before)}`:'—';
   const overall=localizationMetrics(period.groups.overall),before=localizationMetrics(previous?.groups.overall);
-  const summary=`<div class="localization-summary">${[['cnTotal','中干（派驻+出差）'],['cnAssigned','派驻'],['cnTravel','出差'],['vnActive','越干在职']].map(([key,label])=>`<article class="panel localization-kpi"><span>${t(label)}</span><strong>${number(overall[key])}</strong><small>${t('较上周')} ${delta(overall[key],before[key])}</small></article>`).join('')}</div>`;
+  const summary=`<div class="localization-summary">${[['cnTotal','中干（派驻+出差）'],['cnAssigned','派驻'],['cnTravel','出差'],['vnActive','越干在职']].map(([key,label])=>`<article class="panel localization-kpi"><span>${t(label)}</span><strong>${number(overall[key])}</strong><small>${t('较上月')} ${delta(overall[key],before[key])}</small></article>`).join('')}</div>`;
   return `${summary}<div class="staffing-rate-grid">${staffingGroups.filter(group => group.id !== 'overall').map(group => {
     const row=period.groups[group.id]??{},old=previous?.groups[group.id]??{};
     const ratio=staffingRatio({...row,ratio:undefined}),oldRatio=staffingRatio({...old,ratio:undefined});
     const ratioText=value=>value===null?'—':`1:${new Intl.NumberFormat(getLocale(),{maximumFractionDigits:2,minimumFractionDigits:2}).format(value)}`;
     const max=Math.max(1,...[row.cnAssigned,row.vnActive,old.cnAssigned,old.vnActive].filter(value=>typeof value==='number'));
-    return `<article class="panel staffing-rate-card localization-card"><div class="staffing-rate-heading">${iconBadge('people')}<div><h3 data-source-content>${e(group.name)}</h3><small>${e(staffingPeriodLabel(period))}</small></div></div><div class="localization-ratio"><span>${t('中越比')}</span><strong>${ratioText(ratio)}</strong><small>${t('上周')} ${ratioText(oldRatio)}</small></div><div class="localization-chart">${[['cnAssigned','中干在职'],['vnActive','越干在职']].map(([key,label])=>`<div class="localization-column"><div class="localization-bars">${[[old[key],'previous'],[row[key],'current']].map(([value,kind])=>`<div class="localization-bar-slot"><span>${number(value)}</span><div class="localization-bar ${kind} ${key}" style="height:${typeof value==='number'?value/max*130:0}px" aria-label="${e(`${t(label)} · ${t(kind==='current'?'本期':'上周')}: ${number(value)}`)}"></div></div>`).join('')}</div><span>${t(label)}</span><small>${t('较上周')} ${delta(row[key],old[key])}</small></div>`).join('')}</div><div class="localization-legend"><span>${t('上周')}</span><span>${t('本期')}</span></div>${previous?'':`<p class="localization-missing">${t('暂无上周数据')}</p>`}</article>`;
+    return `<article class="panel staffing-rate-card localization-card"><div class="staffing-rate-heading">${iconBadge('people')}<div><h3 data-source-content>${e(group.name)}</h3><small>${e(staffingPeriodLabel(period))}</small></div></div><div class="localization-ratio"><span>${t('中越比')}</span><strong>${ratioText(ratio)}</strong><small>${t('上月')} ${ratioText(oldRatio)}</small></div><div class="localization-chart">${[['cnAssigned','中干在职'],['vnActive','越干在职']].map(([key,label])=>`<div class="localization-column"><div class="localization-bars">${[[old[key],'previous'],[row[key],'current']].map(([value,kind])=>`<div class="localization-bar-slot"><span>${number(value)}</span><div class="localization-bar ${kind} ${key}" style="height:${typeof value==='number'?value/max*130:0}px" aria-label="${e(`${t(label)} · ${t(kind==='current'?'本期':'上月')}: ${number(value)}`)}"></div></div>`).join('')}</div><span>${t(label)}</span><small>${t('较上月')} ${delta(row[key],old[key])}</small></div>`).join('')}</div><div class="localization-legend"><span>${t('上月')}</span><span>${t('本期')}</span></div>${previous?'':`<p class="localization-missing">${t('暂无上月数据')}</p>`}</article>`;
   }).join('')}</div>`;
 }
 
@@ -156,7 +156,7 @@ function historyPanel(period) {
 export function renderStaffing() {
   const period = selectedPeriod();
   const busy = ['loading', 'saving'].includes(staffingStore.status);
-  return `<section id="staffing-section" class="staffing-section" aria-labelledby="staffing-title"><div class="section-heading staffing-section-heading"><div><h2 id="staffing-title">${iconBadge('person-lines-fill')}${t('本土化')}</h2><p>${t('中越人员及上周对比')}</p></div><div class="staffing-actions"><label><span class="visually-hidden">${t('统计周期')}</span><select class="form-select" data-staffing-period>${allPeriods().map(item => `<option value="${e(item.id)}" ${item.id === period.id ? 'selected' : ''}>${e(staffingPeriodLabel(item))}</option>`).join('')}</select></label><button class="btn btn-light" data-staffing-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-staffing-new ${staffingStore.status !== 'ready' ? 'disabled' : ''}>${icon('plus-lg')}${t('新增一期数据')}</button></div></div>${rateCards(period)}<p class="staffing-formula">${t('中越比 = 1 : （越干在职 ÷ 中干派驻）；中干总数 = 派驻 + 出差。')}</p>${staffingStore.error ? `<div class="auth-feedback error" role="alert">${errorText()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(message)}</div>` : ''}${historyPanel(period)}</section>`;
+  return `<section id="staffing-section" class="staffing-section" aria-labelledby="staffing-title"><div class="section-heading staffing-section-heading"><div><h2 id="staffing-title">${iconBadge('person-lines-fill')}${t('本土化')}</h2><p>${t('中越人员及上月对比')}</p></div><div class="staffing-actions"><label><span class="visually-hidden">${t('统计周期')}</span><select class="form-select" data-staffing-period>${allPeriods().map(item => `<option value="${e(item.id)}" ${item.id === period.id ? 'selected' : ''}>${e(staffingPeriodLabel(item))}</option>`).join('')}</select></label><button class="btn btn-light" data-staffing-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-staffing-new ${staffingStore.status !== 'ready' ? 'disabled' : ''}>${icon('plus-lg')}${t('新增一期数据')}</button></div></div>${rateCards(period)}<p class="staffing-formula">${t('中越比 = 1 : （越干在职 ÷ 中干派驻）；中干总数 = 派驻 + 出差。')}</p>${staffingStore.error ? `<div class="auth-feedback error" role="alert">${errorText()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(message)}</div>` : ''}${historyPanel(period)}</section>`;
 }
 
 function updateSection() {
@@ -169,9 +169,9 @@ function updateSection() {
 
 function newDraft() {
   const date=new Date(`${today()}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate()-((date.getUTCDay()+6)%7));
-  while(staffingStore.periods.some(period=>period.id===`week-${date.toISOString().slice(0,10)}`))date.setUTCDate(date.getUTCDate()+7);
-  return {type:'week',startDate:date.toISOString().slice(0,10),revision:null,groups:emptyGroups()};
+  date.setUTCDate(1);
+  while(staffingStore.periods.some(period=>period.id===`month-${date.toISOString().slice(0,10)}`))date.setUTCMonth(date.getUTCMonth()+1);
+  return {type:'month',startDate:date.toISOString().slice(0,10),revision:null,groups:emptyGroups()};
 }
 
 export function configureStaffing(config) {

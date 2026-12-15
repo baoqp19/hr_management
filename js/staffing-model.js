@@ -63,12 +63,12 @@ export function staffingRatio(row) {
   return typeof row?.vnActive === 'number' && typeof row?.cnAssigned === 'number' && row.cnAssigned > 0 ? row.vnActive / row.cnAssigned : null;
 }
 
-export function previousStaffingWeek(periods, period) {
-  if(period.type!=='week')return null;
+export function previousStaffingMonth(periods, period) {
   const date=new Date(`${period.startDate}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate()-7);
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth()-1);
   const previous=date.toISOString().slice(0,10);
-  return periods.find(item=>item.type==='week'&&item.startDate===previous)??null;
+  return periods.find(item=>item.type!=='week'&&item.startDate===previous)??null;
 }
 
 export function localizationMetrics(row={}) {

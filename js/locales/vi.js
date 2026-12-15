@@ -1,5 +1,6 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '中越人员及上月对比':'Nhân sự Trung–Việt và so sánh tháng trước', '较上月':'So với tháng trước', '上月':'Tháng trước', '暂无上月数据':'Chưa có dữ liệu tháng trước',
   '本土化':'Bản địa hóa', '中越人员及上周对比':'Nhân sự Trung–Việt và so sánh tuần trước',
   '中干（派驻+出差）':'Cán bộ Trung Quốc (phái trú + công tác)', '中干在职':'Cán bộ Trung Quốc tại chức',
   '较上周':'So với tuần trước', '上周':'Tuần trước', '本期':'Kỳ này', '暂无上周数据':'Chưa có dữ liệu tuần trước', '周':'Tuần',
