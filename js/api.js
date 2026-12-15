@@ -64,6 +64,7 @@ export function validateResponse(data, module) {
   }
   return data;
 }
+export const fetchWeeklyIDL = () => fetchJson('/api/idl?weekly=1', authHeaders());
 export async function fetchRecruitment(module) {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
   return validateResponse(await fetchJson(`/api/${module}`, authHeaders()), module);
