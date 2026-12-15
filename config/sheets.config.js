@@ -1,6 +1,10 @@
 // SERVER ONLY. Adjust names after reviewing the actual source and business definitions.
 
+const channelFields = Object.fromEntries([
+  ['directHires', '直招'], ['dispatchHires', '派遣'], ['laborHires', '劳务'],
+].map(([field, column]) => [field, { type: 'number', column: [column], optional: true }]));
 const fields = {
+  ...channelFields,
   group: { type: 'text', column: ['组别', 'Nhóm', 'Group', 'BU'] },
   date: { type: 'date', column: ['日期', 'Ngày', 'Date'] },
   week: { type: 'text', column: ['周次', 'Tuần', 'Week'] },
@@ -16,6 +20,7 @@ const fields = {
 
 // HR.xlsx, first worksheet: requisitions with merged BU/department cells.
 const idlDetailFields = {
+  ...channelFields,
   group: fields.group,
   department: { type: 'text', column: ['部门'], optional: true },
   section: { type: 'text', column: ['课别'], optional: true },
@@ -46,7 +51,7 @@ export function getSheetConfig(module, env = process.env) {
   const prefix = module.toUpperCase();
   const moduleFields = module === 'dl'
     ? ['group', 'date', 'week', 'rowType', 'budget', 'active', 'demand', 'newHires']
-    : ['group', 'date', 'rowType', 'budget', 'active', 'demand', 'hired', 'pending', 'achievement'];
+    : ['group', 'date', 'rowType', 'budget', 'active', 'demand', 'hired', 'pending', 'achievement', ...Object.keys(channelFields)];
   return {
     ...base,
     dlCrosstab: module === 'dl',

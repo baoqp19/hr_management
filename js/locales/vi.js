@@ -1,5 +1,7 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '招聘渠道':'Kênh tuyển dụng', '直招':'Tuyển trực tiếp', '派遣':'Phái cử', '劳务':'Dịch vụ lao động', '占比':'Tỷ trọng',
+  '渠道占比 = 该渠道已招聘人数 ÷ 本项目已招聘总人数；合计按总人数计算。缺失数据或总人数为零时，占比显示为“—”。':'Tỷ trọng kênh = số đã tuyển qua kênh ÷ tổng số đã tuyển của chuyên án; dòng tổng tính theo tổng số người. Khi thiếu dữ liệu hoặc tổng bằng 0, tỷ trọng hiển thị “—”.',
   '确认删除此签证记录？':'Xác nhận xóa hồ sơ visa này?', '签证记录已删除':'Đã xóa hồ sơ visa', '已逾期':'Đã quá hạn', '两天内到期':'Đến hạn trong 2 ngày',
   '下载会议记录图片':'Tải ảnh biên bản cuộc họp', '正在生成图片…':'Đang tạo ảnh…', '图片已下载':'Đã tải ảnh', '图片下载失败，请重试。':'Tải ảnh thất bại, vui lòng thử lại.',
   '中越人员及上月对比':'Nhân sự Trung–Việt và so sánh tháng trước', '较上月':'So với tháng trước', '上月':'Tháng trước', '暂无上月数据':'Chưa có dữ liệu tháng trước',

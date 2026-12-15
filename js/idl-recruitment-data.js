@@ -14,7 +14,7 @@ function validDate(date) {
 
 function cumulativeSummary(rows, group, cutoff, isTotal = false) {
   const result = { group, date: cutoff, rowType: 'snapshot', isTotal };
-  for (const field of ['demand', 'processing', 'hired', 'pending']) {
+  for (const field of ['demand', 'processing', 'hired', 'pending', 'directHires', 'dispatchHires', 'laborHires']) {
     result[field] = rows.every(row => typeof row[field] === 'number' && Number.isFinite(row[field]) && row[field] >= 0)
       ? rows.reduce((sum, row) => sum + row[field], 0) : null;
   }
