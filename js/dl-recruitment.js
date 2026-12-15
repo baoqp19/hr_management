@@ -94,7 +94,7 @@ function comparisonChart(rows) {
   const line = rows.map((row,i) => row.achievement==null ? '' : `
     ${rows[i-1]?.achievement!=null ? `<line x1="${x(i-1)}" y1="${y(rows[i-1])}" x2="${x(i)}" y2="${y(row)}" stroke="#ffda46" stroke-width="2.6"/>` : ''}
     <circle cx="${x(i)}" cy="${y(row)}" r="6" fill="#ffda46"/>`).join('');
-  return `<div class="dl-plot"><svg viewBox="0 0 ${width} 260" style="min-width:${rows.length>3?width*.70:0}px" role="img" aria-label="${t('项目达成对比')}">
+  return `<div class="dl-plot"><svg viewBox="0 0 ${width} 260" style="--plot-width:${width}px;min-width:${rows.length>3?width*.70:0}px" role="img" aria-label="${t('项目达成对比')}">
     <defs>${[['budget','#60aaff','#2667cf'],['active','#00ebf7','#00b9d5']].map(([key,a,b]) =>
       `<linearGradient id="dl-${key}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')}</defs>
     <path d="M54 28 V224 H${width-54} V28" stroke="#9ebad9" fill="none"/>

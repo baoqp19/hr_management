@@ -2469,7 +2469,11 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .dl-legend span:last-child::before { width:2em; background:radial-gradient(circle,#ffda46 32%,transparent 34%),linear-gradient(transparent 42%,#ffda46 43% 57%,transparent 58%) }
 .dl-plot { overflow-x:auto; margin-top:.75cqw; container-type:inline-size }
 .dl-plot svg { width:100%; display:block; font-size:15px; fill:#ebf6ff; font-weight:500 }
-.dl-plot .dl-pct { fill:#ffda46; font-weight:700; font-size:17px; paint-order:stroke; stroke:#091633; stroke-width:4px }
+.dl-plot .dl-pct { fill:#ffda46; font-weight:700; paint-order:stroke; stroke:#091633; stroke-width:.18em }
+.dl-plot text[data-dl-metric] { font-size:.933em; font-weight:600 }
+@container (min-width:900px) {
+  .dl-plot svg { font-size:10px }
+}
 .dl-distribution { flex:1; justify-content:space-between; gap:1.6cqw; padding-block:1cqw }
 .dl-donut {
   position:relative; isolation:isolate; width:43%; aspect-ratio:1; flex:none;
@@ -2511,4 +2515,10 @@ body:has(.staffing-modal[open]) { overflow:hidden }
   .dl-plot svg { font-size:18px }
   .dl-plot .dl-pct { font-size:21px }
   .dl-plot text[data-dl-metric] { font-size:19px }
+}
+/* Offset viewBox scaling to match Chart.js axes and value labels. */
+@supports (font-size:calc(1px * (1px / 1px))) {
+  @container (width > 560px) {
+    .dl-plot svg { font-size:calc(15px * (var(--plot-width) / max(100cqw, .7 * var(--plot-width)))) }
+  }
 }
