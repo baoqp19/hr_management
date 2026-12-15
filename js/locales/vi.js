@@ -1,5 +1,7 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '工作事项仅保存在当前浏览器。':'Các công việc chỉ được lưu trong trình duyệt hiện tại.',
+  '保存失败，请重试。':'Lưu thất bại, vui lòng thử lại.',
   '项目':'Hạng mục', '工作内容':'Nội dung công việc', '完成时间':'Thời gian hoàn thành',
   '统计单位':'Đơn vị thống kê',
   '请选择所有单位对应的统计分组。':'Hãy chọn nhóm thống kê cho từng đơn vị.',
