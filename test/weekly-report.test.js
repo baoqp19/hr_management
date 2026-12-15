@@ -143,6 +143,13 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     const snapshot=createReportSnapshot({overview:document.querySelector('.dashboard-overview'),report:document.querySelector('#weekly-report'),week:{start:'2026-11-28',end:'2026-12-04'}},document);
     assert.match(snapshot.querySelector('.activity-participants').textContent,/125/);
     assert.equal(snapshot.querySelectorAll('.overview-comparison svg').length,2);
+    const circles=snapshot.querySelectorAll('.rate-arc circle');
+    assert.equal(circles.length,10);
+    for (const circle of circles) {
+      assert.equal(circle.getAttribute('fill'),'none');
+      assert.match(circle.getAttribute('stroke'),/^#[0-9a-f]{6}$/i);
+      assert.ok(Number(circle.getAttribute('stroke-width'))>0);
+    }
     assert.equal(snapshot.querySelector('[data-report-week]'),null);
     assert.equal(snapshot.querySelector('.report-board-week-text').textContent,'28/11/2026 – 04/12/2026');
     snapshot.parentElement.remove();

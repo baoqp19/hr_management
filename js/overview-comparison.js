@@ -20,7 +20,12 @@ export function comparisonPanel(key,title,series,labels,rateLabel) {
   }).join('');
   const points=series.map((row,i)=>Number.isFinite(row[2]) ? `${125+i*190},${ry(row[2])}` : null);
   const line=points.every(Boolean) ? `<polyline class="comparison-line" pathLength="1" points="${points.join(' ')}" stroke="${colors.target}" stroke-width="3" fill="none"/>` : '';
-  const rates=series.map((row,i)=>points[i] ? `<g class="comparison-rate-label"><rect x="${73+i*190}" y="3" width="104" height="28" rx="8" fill="${colors.target}"/><text x="${125+i*190}" y="23" fill="${colors.text}" text-anchor="middle">${i ? 'IDL' : 'DL'} ${percent(row[2])}</text></g><circle cx="${125+i*190}" cy="${ry(row[2])}" r="5" fill="${colors.target}"/>` : '').join('');
+  const rates=series.map((row,i)=>{
+    if (!points[i]) return '';
+    const label=`${i ? 'IDL' : 'DL'} ${percent(row[2])}`;
+    const center=125+i*190, width=label.length*7+14;
+    return `<g class="comparison-rate-label" font-size="12"><rect x="${center-width/2}" y="8" width="${width}" height="18" rx="5" fill="${colors.target}"/><text x="${center}" y="21" fill="${colors.text}" text-anchor="middle">${label}</text></g><circle cx="${center}" cy="${ry(row[2])}" r="5" fill="${colors.target}"/>`;
+  }).join('');
   const changes=key==='turnover-comparison' ? series.map((row,i)=>{
     if (!row.slice(0,2).every(Number.isFinite) || row.length<2) return '';
     const delta=row[0]-row[1];

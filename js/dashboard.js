@@ -1,4 +1,5 @@
 import { seedInstructorStore } from './seed-instructors-store.js';
+import { colors } from './charts.js';
 import { seedTotals, seedFields } from './seed-instructors-model.js';
 import { icon, number, percent, dateLabel, dateOffset, today, animatedNumber, escapeHtml as e } from './utils.js';
 import { renderCompletedActivities, bindCompletedActivities } from './completed-activities.js';
@@ -35,9 +36,13 @@ function overviewMetric(value,field) {
   return field==='achievement' ? percent(value) : number(value);
 }
 
-function rateArc(value) {
+function rateArc(value, stroke = colors.target) {
   const progress = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) * 100 : 0;
-  return `<svg class="rate-arc" aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100-progress}"/></svg>`;
+  // The PNG renderer can clone SVG children without their stylesheet rules.
+  return `<svg class="rate-arc" aria-hidden="true" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="44" fill="none" stroke="${colors.track}" stroke-width="10"/>
+    <circle cx="50" cy="50" r="44" fill="none" stroke="${stroke}" stroke-width="10" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100-progress}"/>
+  </svg>`;
 }
 
 function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,content=''}) {
@@ -52,7 +57,7 @@ function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,conte
     if (staffing) {
       const ring = percentage && key !== 'dl';
       const display = ring
-        ? `<span class="overview-rate-ring">${rateArc(value)}${amount}</span>`
+        ? `<span class="overview-rate-ring">${rateArc(value, field==='turnoverRate' ? colors.blue : colors.target)}${amount}</span>`
         : `<span class="staffing-amount">${amount}${percentage?'':' '+t('人')}</span>`;
       return `<div data-overview-cell><span class="overview-metric-label">${t(label)}</span>${display}</div>`;
     }
