@@ -1,5 +1,6 @@
 import { heading, icon, escapeHtml as e } from './utils.js';
 import { t } from './i18n.js';
+import { downloadWorkItemsImage } from './work-items-image.js';
 
 const owners=['阿德','庆璃','秋梅','英诗','茂但','ALL'];
 const key='vnhr.work-items.v1';
@@ -24,6 +25,18 @@ export function bindWorkItems() {
   const root=document.querySelector('[data-work-items]');if(!root)return;
   const read=()=>[...root.querySelectorAll('tbody tr')].filter(row=>row.querySelector('[name="project"]')).map(row=>Object.fromEntries(['project','content','owner','date','progress'].map(name=>{const value=row.querySelector(`[name="${name}"]`).value;return [name,name==='progress'?Number(value):value];})));
   const redraw=()=>{root.outerHTML=renderWorkItems();bindWorkItems();};
+  root.querySelector('[data-work-export]')?.remove();
+  const exportButton=document.createElement('button');
+  exportButton.type='button';exportButton.className='work-items-icon';exportButton.dataset.workExport='';
+  exportButton.setAttribute('aria-label',t('下载会议记录图片'));exportButton.title=t('下载会议记录图片');exportButton.innerHTML=icon('download');
+  root.querySelector('.heading-actions').prepend(exportButton);
+  exportButton.addEventListener('click',async()=>{
+    if(exportButton.disabled)return;exportButton.disabled=true;exportButton.setAttribute('aria-busy','true');
+    const message=root.querySelector('[data-work-message]');message.textContent=t('正在生成图片…');
+    try {await downloadWorkItemsImage(root);message.textContent=t('图片已下载');}
+    catch {message.textContent=t('图片下载失败，请重试。');}
+    finally {exportButton.disabled=false;exportButton.removeAttribute('aria-busy');}
+  });
   root.querySelector('[data-work-filter-toggle]').addEventListener('click',event=>{const panel=root.querySelector('#work-items-filter');panel.hidden=!panel.hidden;event.currentTarget.setAttribute('aria-expanded',String(!panel.hidden));});
   root.querySelector('[data-work-filter]').addEventListener('change',event=>{root.querySelectorAll('tbody tr').forEach(row=>{row.hidden=Boolean(event.target.value&&row.querySelector('[name="owner"]')?.value!==event.target.value);});});
   root.querySelectorAll('[data-work-edit]').forEach(button=>button.addEventListener('click',()=>{const input=button.closest('tr').querySelector('[name="progress"]');input.focus();input.select();}));
