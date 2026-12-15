@@ -145,6 +145,29 @@ function enableDialogs(document,DOMEvent) {
   document.createElement=(name,...args)=>{const element=create(name,...args);if(name==='dialog'){Object.defineProperty(element,'open',{get:()=>element.hasAttribute('open')});element.showModal=()=>element.setAttribute('open','');element.close=()=>{if(element.open){element.removeAttribute('open');element.dispatchEvent(new DOMEvent('close'));}};}return element;};
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
+test('visa icon actions allow cancelling deletion and persist a confirmed deletion',async()=>{
+  const originalDocument=globalThis.document,originalWindow=globalThis.window,originalStorage=globalThis.localStorage;
+  const storage=new Map();
+  globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)};
+  visaStore.configure({mode:'demo'});await visaStore.load();
+  await visaStore.save(record([row('delete-me',visaToday())]));
+  const {document,window}=parseHTML(`<html><body>${renderVisas()}</body></html>`);
+  globalThis.document=document;globalThis.window=window;
+  try {
+    bindVisas();
+    const edit=document.querySelector('[data-visa-edit]'),remove=document.querySelector('[data-visa-remove]');
+    assert.equal(edit.textContent.trim(),'');assert.equal(remove.textContent.trim(),'');
+    assert.ok(edit.getAttribute('aria-label'));assert.ok(remove.getAttribute('aria-label'));
+    window.confirm=()=>false;remove.click();await tick();assert.equal(visaStore.current().rows.length,1);
+    window.confirm=()=>true;remove.click();await tick();assert.equal(visaStore.current().rows.length,0);
+    await visaStore.load({refresh:true});assert.equal(visaStore.current().rows.length,0);
+  } finally {
+    resetVisas();visaStore.clear();
+    if(originalDocument===undefined)delete globalThis.document;else globalThis.document=originalDocument;
+    if(originalWindow===undefined)delete globalThis.window;else globalThis.window=originalWindow;
+    globalThis.localStorage=originalStorage;
+  }
+});
 test('editor saves, reloads, renews out of reminder list, keeps failed drafts, changes language, and clears on logout',async()=>{
   const originalDocument=globalThis.document,originalStorage=globalThis.localStorage;
   const values=new Map();let fail=false;

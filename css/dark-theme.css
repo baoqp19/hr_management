@@ -235,4 +235,17 @@ a:focus-visible,button:focus-visible { outline-color:var(--blue); }
 .localization-legend span+span::before { background:linear-gradient(90deg,#538bff 50%,#24d8b2 50%) }
 .localization-missing { margin:12px 0 0; text-align:center; color:var(--muted); font-size:12px }
 @media(max-width:700px) { .localization-summary { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+.visa-row-actions { display:flex; align-items:center; gap:8px; white-space:nowrap }
+.visa-row-actions .visa-delete-button { color:#ff839e }
+[data-work-items] .work-items-warning { display:flex; align-items:center; gap:6px; margin-top:9px; color:#ff7894; font-size:12px }
+[data-work-items] .work-items-urgent input[name=date] { border-color:#e15b76; box-shadow:0 0 0 1px #e15b7622 }
+@keyframes work-items-enter { from { opacity:0; transform:translateY(12px) } to { opacity:1; transform:translateY(0) } }
+@media(prefers-reduced-motion:no-preference) {
+  [data-work-items] .page-heading { animation:work-items-enter .4s ease both }
+  [data-work-items] .work-items-panel { animation:work-items-enter .45s .06s ease both }
+  [data-work-items] tbody tr { animation:work-items-enter .4s ease both }
+  [data-work-items] tbody tr:nth-child(2) { animation-delay:.06s }
+  [data-work-items] tbody tr:nth-child(3) { animation-delay:.12s }
+  [data-work-items] tbody tr:nth-child(n+4) { animation-delay:.18s }
+}
 @media print { body { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }

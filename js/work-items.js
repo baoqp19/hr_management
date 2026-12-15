@@ -2,6 +2,7 @@ import { heading, icon, escapeHtml as e } from './utils.js';
 import { t } from './i18n.js';
 import { downloadWorkItemsImage } from './work-items-image.js';
 import { workItemOwnerStyle } from './work-items-owners.js';
+import { workItemDeadline } from './work-items-deadline.js';
 
 const owners=['阿德','庆璃','秋梅','英诗','茂但','ALL'];
 const key='vnhr.work-items.v1';
@@ -26,6 +27,20 @@ export function bindWorkItems() {
   const root=document.querySelector('[data-work-items]');if(!root)return;
   const read=()=>[...root.querySelectorAll('tbody tr')].filter(row=>row.querySelector('[name="project"]')).map(row=>Object.fromEntries(['project','content','owner','date','progress'].map(name=>{const value=row.querySelector(`[name="${name}"]`).value;return [name,name==='progress'?Number(value):value];})));
   const redraw=()=>{root.outerHTML=renderWorkItems();bindWorkItems();};
+  const updateDeadlines=()=>root.querySelectorAll('tbody tr').forEach(row=>{
+    row.querySelector('[data-work-warning]')?.remove();
+    const state=workItemDeadline(row.querySelector('[name="date"]')?.value||'',row.querySelector('[name="progress"]')?.value);
+    row.classList.toggle('work-items-urgent',Boolean(state));
+    if(!state)return;
+    const label=t(state==='overdue'?'已逾期':'两天内到期');
+    const warning=document.createElement('span');warning.dataset.workWarning='';warning.className='work-items-warning';
+    warning.setAttribute('role','img');warning.setAttribute('aria-label',label);warning.title=label;
+    warning.innerHTML=`${icon('exclamation-circle-fill')} <span>${e(label)}</span>`;
+    row.querySelector('[name="date"]').insertAdjacentElement('afterend',warning);
+  });
+  updateDeadlines();
+  root.querySelector('form').addEventListener('input',updateDeadlines);
+  root.querySelector('form').addEventListener('change',updateDeadlines);
   root.querySelectorAll('select[name="owner"]').forEach(select=>{
     const paint=()=>{select.style.cssText=workItemOwnerStyle(select.value);};
     select.querySelectorAll('option').forEach(option=>{option.style.cssText=workItemOwnerStyle(option.value);});
