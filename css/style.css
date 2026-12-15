@@ -2354,6 +2354,12 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 @media print { .report-export-host { display:none } }
 
 /* Visa register */
+.visa-workspace { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(420px,1fr); gap:20px; align-items:start }
+.visa-main, .visa-work-items { min-width:0 }
+.visa-work-items .visa-toolbar h2 { margin:0 }
+.visa-work-table { min-width:480px; margin:0 }
+.visa-work-table th { padding:14px 16px; white-space:nowrap; background:var(--blue-soft) }
+@media(max-width:1200px) { .visa-workspace { grid-template-columns:minmax(0,1fr) } }
 .visa-summary-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px }
 .visa-summary { padding:20px; border:1px solid var(--border); border-radius:14px; background:white; text-align:left; color:#41546b; display:flex; flex-direction:column; gap:10px }
 .visa-summary strong { font-size:32px; color:var(--blue); line-height:1.1 }

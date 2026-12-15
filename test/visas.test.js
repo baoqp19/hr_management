@@ -123,7 +123,7 @@ test('page defaults to soon, supports search, shows bilingual labels, and escape
   try{
     bindVisas();localize(document);
     assert.equal(document.querySelector('[data-visa-filter]').value,'soon');
-    assert.equal(document.querySelectorAll('tbody tr').length,1);
+    assert.equal(document.querySelectorAll('[data-visa-results] tbody tr').length,1);
     assert.equal(document.querySelector('tbody img'),null);
     assert.match(document.body.textContent,/Hết hạn trong 10 ngày/);
     assert.match(document.querySelector('tbody').textContent,/<img/);
