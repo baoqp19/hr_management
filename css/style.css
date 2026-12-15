@@ -2431,8 +2431,8 @@ body:has(.staffing-modal[open]) { overflow:hidden }
   margin-bottom:20px;
 }
 .dl-totals,.dl-comparison { display:grid; gap:1.15cqw }
-.dl-totals { grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:2.2cqw }
-.dl-comparison { grid-template-columns:minmax(0,1.68fr) minmax(0,1fr) }
+.dl-totals { grid-template-columns:1fr 1fr 1.35fr 1fr; margin-bottom:2.2cqw }
+.dl-comparison { grid-template-columns:minmax(0,1fr) }
 .dl-board article {
   min-width:0; padding:clamp(12px,1.55cqw,28px);
   color:#f3f8ff;
@@ -2443,7 +2443,7 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 }
 .dl-board small { color:#d2ebff; font-weight:400 }
 .dl-totals article { display:flex; flex-direction:column; justify-content:center; min-height:10cqw; padding-block:1cqw }
-.dl-stat,.dl-title,.dl-board h2,.dl-legend,.dl-distribution,.dl-info { display:flex; align-items:center; gap:1.1cqw }
+.dl-stat,.dl-title,.dl-board h2,.dl-legend,.dl-info { display:flex; align-items:center; gap:1.1cqw }
 .dl-stat { font-weight:500; gap:1.5cqw }
 .dl-stat > i {
   display:grid; place-items:center; color:#8bcfff;
@@ -2474,29 +2474,26 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 @container (min-width:900px) {
   .dl-plot svg { font-size:10px }
 }
-.dl-distribution { flex:1; justify-content:space-between; gap:1.6cqw; padding-block:1cqw }
-.dl-donut {
-  position:relative; isolation:isolate; width:43%; aspect-ratio:1; flex:none;
-  display:grid; place-content:center; text-align:center; border-radius:50%;
-  background:conic-gradient(var(--blue),#199df9 var(--first),var(--cyan) var(--first) var(--second),var(--violet) var(--second));
-}
-.dl-donut::before { content:""; position:absolute; inset:16%; background:#091633; border-radius:50%; z-index:-1 }
-.dl-donut b { font-size:31px; font-weight:650 }
-.dl-hire-channels { flex:1; min-width:0 }
-.dl-hire-channels > div { display:flex; flex-wrap:wrap; align-items:center; gap:.5em; padding:.8em 0; border-bottom:1px solid var(--line) }
+.dl-totals article:has(.dl-hire-channels) { flex-direction:row; align-items:center; gap:1cqw; padding-inline:1cqw }
+.dl-totals article:has(.dl-hire-channels) .dl-stat { gap:1cqw }
+.dl-hire-channels { flex:1; min-width:0; border-left:1px solid var(--line); padding-left:1cqw }
+.dl-hire-channels > div { display:flex; flex-wrap:wrap; align-items:center; gap:.3em; padding:.3em 0 }
+.dl-hire-channels b { white-space:nowrap }
 .dl-hire-channels span { margin-right:auto }
 .dl-hire-channels span::before { width:1em; height:1em; background:var(--blue) }
 .dl-hire-channels div:nth-child(2) span::before { background:var(--cyan) }
 .dl-hire-channels div:nth-child(3) span::before { background:var(--violet) }
 .dl-info { flex-wrap:wrap; margin-top:14px; color:var(--muted) }
 .dl-flows { margin-bottom:20px }
-@container (max-width:980px) {
-  .dl-comparison { grid-template-columns:minmax(0,1fr) }
-  .dl-distribution { justify-content:center; gap:6cqw; padding:18px 0 }
-  .dl-donut { width:min(38%,190px) }
-  .dl-hire-channels { max-width:310px }
+@container (max-width:1140px) {
+  .dl-totals { grid-template-columns:repeat(2,minmax(0,1fr)) }
 }
 @container (max-width:760px) {
+  .dl-totals article:has(.dl-hire-channels) { flex-direction:column; align-items:stretch; padding:12px }
+  .dl-hire-channels { border-left:0; border-top:1px solid var(--line); padding:6px 0 0 }
+  .dl-hire-channels > div { font-size:14px }
+  .dl-hire-channels small { font-size:inherit }
+
   .dl-totals { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .dl-totals,.dl-comparison { gap:10px }
   .dl-totals article { padding:12px }
@@ -2507,8 +2504,6 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 @container (max-width:420px) {
   .dl-stat { flex-direction:column; align-items:flex-start }
   .dl-stat > i { width:28px }
-  .dl-distribution { gap:12px }
-  .dl-donut b { font-size:22px }
   .dl-hire-channels > div { gap:4px }
 }
 @container (max-width:560px) {
@@ -2519,6 +2514,6 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 /* Offset viewBox scaling to match Chart.js axes and value labels. */
 @supports (font-size:calc(1px * (1px / 1px))) {
   @container (width > 560px) {
-    .dl-plot svg { font-size:calc(15px * (var(--plot-width) / max(100cqw, .7 * var(--plot-width)))) }
+    .dl-plot svg { font-size:min(18px,calc(15px * (var(--plot-width) / 100cqw))) }
   }
 }

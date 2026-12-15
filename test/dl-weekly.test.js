@@ -169,7 +169,7 @@ test('DL weekly UI and charts share week/BU filters, expose incomplete coverage 
     render();
     assert.equal(document.querySelectorAll('[data-dl-group]').length,3);
     assert.equal(document.querySelector('[data-dl-group="合计"] [data-dl-metric="active"]').textContent,'2,896');
-    assert.match(document.querySelector('[data-dl-group="合计"]').textContent,/—/);
+    assert.match(document.querySelector('[data-dl-group="合计"]').textContent,/97.9%/);
     assert.match(document.body.textContent,/6\/7/);
     assert.deepEqual(chartConfigs.get('dl-weekly-flows').data.datasets[0].data,[9,0,13,13,7,2,0]);
     assert.deepEqual(chartConfigs.get('dl-weekly-flows').data.datasets[1].data,[1,2,4,36,18,10,null]);
@@ -274,7 +274,10 @@ test('DL board shows overall progress and keeps department rates above 100% on t
   assert.equal(document.querySelectorAll('.dl-totals article').length,4);
   assert.match(document.querySelector('.dl-totals').textContent,/50%/);
   const department = document.querySelector('[data-dl-group="S项目"]');
-  assert.match(department.textContent,/110%/);
+  assert.match(department.textContent,/104[.,]9%/);
+  assert.match(document.querySelector('.dl-legend').textContent,/满编率/);
+  assert.ok(document.querySelector('.dl-totals article:nth-child(3) .dl-hire-channels'));
+  assert.equal(document.querySelectorAll('.dl-comparison article').length,1);
   assert.equal(document.querySelectorAll('.dl-plot rect').length,6);
   assert.equal(document.querySelectorAll('.dl-plot circle').length,3);
 });
