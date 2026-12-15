@@ -261,7 +261,7 @@ test('DL card uses only recorded daily channel counts in the selected department
   assert.match(card.textContent,/直招5.*50%.*派驻3.*30%.*劳务2.*20%/);
 });
 
-test('DL board caps visual progress while retaining the actual department rate', context => {
+test('DL board shows overall progress and keeps department rates above 100% on the chart', context => {
   context.mock.timers.enable({apis:['Date'], now:Date.parse('2026-12-14T05:00:00Z')});
   const data = mapSheet([
     ['部门','日期','','12月14'], [], [],
@@ -270,8 +270,9 @@ test('DL board caps visual progress while retaining the actual department rate',
   ],config);
   const {document} = parseHTML(renderDL({mode:'live',get:()=>({status:'success',data})}));
   assert.equal(document.querySelectorAll('.dl-totals article').length,4);
-  assert.match(document.querySelector('.dl-completion').textContent,/95[.,]6%.*131/s);
+  assert.match(document.querySelector('.dl-totals').textContent,/95[.,]6%/);
   const department = document.querySelector('[data-dl-group="S项目"]');
   assert.match(department.textContent,/104[.,]9%/);
-  assert.equal(department.querySelector('.dl-meter i').style.width,'100%');
+  assert.equal(document.querySelectorAll('.dl-plot rect').length,6);
+  assert.equal(document.querySelectorAll('.dl-plot circle').length,3);
 });

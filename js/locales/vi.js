@@ -1,5 +1,7 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '总需求':'Tổng nhu cầu', '整体达成率':'Tỷ lệ đạt chung',
+  '项目达成对比':'So sánh theo dự án', '需求':'Nhu cầu', '入职渠道分布':'Kênh tuyển dụng',
   '较上月 {delta}': 'So với tháng trước {delta}',
   '上月 {ratio}': 'Tháng trước {ratio}',
   '各部门达成情况': 'Tiến độ theo bộ phận',
