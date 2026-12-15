@@ -1,5 +1,6 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '对工作事项进行跟踪与管理，明确责任人、完成时间及进度。':'Theo dõi và quản lý công việc, xác định người phụ trách, thời gian hoàn thành và tiến độ.',
   '工作事项仅保存在当前浏览器。':'Các công việc chỉ được lưu trong trình duyệt hiện tại.',
   '保存失败，请重试。':'Lưu thất bại, vui lòng thử lại.',
   '项目':'Hạng mục', '工作内容':'Nội dung công việc', '完成时间':'Thời gian hoàn thành',

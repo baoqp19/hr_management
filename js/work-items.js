@@ -1,4 +1,4 @@
-import { heading, escapeHtml as e } from './utils.js';
+import { heading, icon, escapeHtml as e } from './utils.js';
 import { t } from './i18n.js';
 
 const owners=['阿德','庆璃','秋梅','英诗','茂但','ALL'];
@@ -10,25 +10,28 @@ function rowMarkup(row,index) {
     <td><textarea class="form-control" name="content" aria-label="${t('工作内容')}" required maxlength="2000">${e(row.content)}</textarea></td>
     <td><select class="form-select" name="owner" aria-label="${t('负责人')}" data-no-translate>${owners.map(owner=>`<option ${owner===row.owner?'selected':''}>${owner}</option>`).join('')}</select></td>
     <td><input class="form-control" name="date" type="date" aria-label="${t('完成时间')}" value="${e(row.date)}"></td>
-    <td><div class="input-group mb-2"><input class="form-control" name="progress" aria-label="${t('完成进度')}" type="number" min="0" max="100" step="1" required value="${row.progress}"><span class="input-group-text">%</span></div><div class="work-items-progress"><div class="work-items-track" role="progressbar" aria-label="${t('完成进度')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${row.progress}"><span style="width:${row.progress}%"></span></div><span data-percent>${row.progress}%</span></div><button type="button" class="btn btn-light btn-sm mt-2" data-remove="${index}">${t('删除')}</button></td></tr>`;
+    <td><div class="work-items-progress"><div class="work-items-track" role="progressbar" aria-label="${t('完成进度')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${row.progress}"><span style="width:${row.progress}%"></span></div><label class="work-items-number"><input name="progress" aria-label="${t('完成进度')}" type="number" min="0" max="100" step="1" required value="${row.progress}"><span>%</span></label></div></td><td class="work-items-actions"><button type="button" class="work-items-icon" data-work-edit aria-label="${t('编辑')}" title="${t('编辑')}">${icon('pencil-square')}</button><button type="button" class="work-items-delete" data-remove="${index}" aria-label="${t('删除')}" title="${t('删除')}">${icon('trash')}</button></td></tr>`;
 }
 export function renderWorkItems() {
-  return `<section data-work-items>${heading(t('工作事项')+'：','',`<button class="btn btn-primary" type="button" data-work-add>${t('新增任务')}</button>`)}
-    <p class="text-muted small">${t('工作事项仅保存在当前浏览器。')}</p><form data-work-form>
-    <div class="panel"><div class="table-responsive" role="region" tabindex="0" aria-label="${t('工作事项')}">
-      <table class="table work-items-table"><thead><tr>${['项目','工作内容','负责人','完成时间','完成进度'].map(label=>`<th scope="col">${t(label)}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map(rowMarkup).join('')||`<tr><td colspan="5" class="text-center text-muted p-5">${t('暂无数据')}</td></tr>`}</tbody></table>
-    </div></div><div class="mt-3"><button class="btn btn-primary" type="submit">${t('保存')}</button> <span role="status" data-work-message></span></div></form></section>`;
+  return `<section data-work-items>${heading(t('工作事项'),t('对工作事项进行跟踪与管理，明确责任人、完成时间及进度。'),`<button class="work-items-icon" type="button" data-work-filter-toggle aria-expanded="false" aria-controls="work-items-filter" aria-label="${t('筛选')}" title="${t('筛选')}">${icon('funnel')}</button><button class="work-items-icon" type="button" data-work-add aria-label="${t('新增任务')}" title="${t('新增任务')}">${icon('plus-lg')}</button><button class="work-items-icon work-items-save" type="submit" form="work-items-form" aria-label="${t('保存')}" title="${t('保存')}">${icon('pencil')}</button>`)}
+    <div id="work-items-filter" class="work-items-filter" hidden><label>${t('负责人')} <select class="form-select" data-work-filter data-no-translate><option value="">ALL</option>${owners.map(owner=>`<option>${owner}</option>`).join('')}</select></label></div><form id="work-items-form" data-work-form>
+    <div class="work-items-panel"><div class="table-responsive" role="region" tabindex="0" aria-label="${t('工作事项')}">
+      <table class="table work-items-table"><thead><tr>${[['项目','clipboard'],['工作内容','layers'],['负责人','person'],['完成时间','calendar4'],['完成进度','bar-chart']].map(([label,symbol])=>`<th scope="col">${icon(symbol)}<span>${t(label)}</span></th>`).join('')}<th scope="col" aria-label="${t('编辑')}">${icon('pencil-square')}</th></tr></thead>
+      <tbody>${rows.map(rowMarkup).join('')||`<tr><td colspan="6" class="text-center p-5">${t('暂无数据')}</td></tr>`}</tbody></table>
+    </div></div><div class="work-items-footer"><small>${t('工作事项仅保存在当前浏览器。')}</small><span role="status" data-work-message></span></div></form></section>`;
 }
 export function bindWorkItems() {
   const root=document.querySelector('[data-work-items]');if(!root)return;
   const read=()=>[...root.querySelectorAll('tbody tr')].filter(row=>row.querySelector('[name="project"]')).map(row=>Object.fromEntries(['project','content','owner','date','progress'].map(name=>{const value=row.querySelector(`[name="${name}"]`).value;return [name,name==='progress'?Number(value):value];})));
   const redraw=()=>{root.outerHTML=renderWorkItems();bindWorkItems();};
+  root.querySelector('[data-work-filter-toggle]').addEventListener('click',event=>{const panel=root.querySelector('#work-items-filter');panel.hidden=!panel.hidden;event.currentTarget.setAttribute('aria-expanded',String(!panel.hidden));});
+  root.querySelector('[data-work-filter]').addEventListener('change',event=>{root.querySelectorAll('tbody tr').forEach(row=>{row.hidden=Boolean(event.target.value&&row.querySelector('[name="owner"]')?.value!==event.target.value);});});
+  root.querySelectorAll('[data-work-edit]').forEach(button=>button.addEventListener('click',()=>{const input=button.closest('tr').querySelector('[name="progress"]');input.focus();input.select();}));
   root.querySelector('[data-work-add]').addEventListener('click',()=>{rows=read();rows.push({project:'',content:'',owner:owners[0],date:'',progress:0});redraw();document.querySelector('[data-work-items] tbody tr:last-child input')?.focus();});
   root.querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',()=>{rows=read();rows.splice(Number(button.dataset.remove),1);redraw();}));
   root.querySelectorAll('[name="progress"]').forEach(input=>input.addEventListener('input',()=>{
     const value=Number(input.value);if(input.value===''||!Number.isInteger(value)||value<0||value>100)return;
-    const row=input.closest('tr'),bar=row.querySelector('[role="progressbar"]');bar.setAttribute('aria-valuenow',String(value));bar.firstElementChild.style.width=`${value}%`;row.querySelector('[data-percent]').textContent=`${value}%`;
+    const row=input.closest('tr'),bar=row.querySelector('[role="progressbar"]');bar.setAttribute('aria-valuenow',String(value));bar.firstElementChild.style.width=`${value}%`;
   }));
   root.querySelector('form').addEventListener('input',()=>{rows=read();root.querySelector('[data-work-message]').textContent='';});
   root.querySelector('form').addEventListener('submit',event=>{
