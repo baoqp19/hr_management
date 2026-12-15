@@ -1,5 +1,10 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '较上月 {delta}': 'So với tháng trước {delta}',
+  '上月 {ratio}': 'Tháng trước {ratio}',
+  '各部门达成情况': 'Tiến độ theo bộ phận',
+  '整体完成情况': 'Tình hình biên chế',
+  '编制缺口': 'Thiếu biên chế',
   '全部部门': 'Tất cả bộ phận',
   '最新日期 · 按部门': 'Ngày mới nhất · Theo bộ phận',
   '满编率 = 在职 ÷ 编制 × 100%；合计按各部门在职总人数与编制总人数计算。': 'Tỷ lệ đủ biên chế = Tại chức ÷ Biên chế × 100%. Dòng tổng dùng tổng số tại chức và tổng biên chế của các bộ phận.',

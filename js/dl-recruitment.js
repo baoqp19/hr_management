@@ -46,16 +46,12 @@ function channelBreakdown(channels) {
 function renderDLWeekly(sync) {
   const report = weeklyContext(sync);
   const filter = recruitmentFilters('dl');
-  const period = periodLabel(report.start, report.end);
+
   const latest = report.snapshotDate ? dateLabel(report.snapshotDate) : t('暂无数据');
   const cards = filter.group ? report.groups : [...report.groups, report.total];
   return recruitmentHeading('dl', sync, {compact:true}) + `<section class="panel mb-4 dl-week-filter"><div class="filters"><label>${icon('calendar-week')} ${t('报告周')}<select class="form-select" data-recruit-filter="week" aria-label="${t('报告周')}">${[...new Set([report.start, ...report.weeks])].sort().reverse().map(start => `<option value="${e(start)}" ${start === report.start ? 'selected' : ''}>${periodLabel(start, dlWeek(start).end)}</option>`).join('')}</select></label><select class="form-select" data-recruit-filter="group" aria-label="${t('部门')}"><option value="">${t('全部部门')}</option>${report.departments.map(bu => `<option value="${e(bu)}" ${filter.group === bu ? 'selected' : ''}>${e(bu)}</option>`).join('')}</select><button class="filter-reset" id="reset-recruit-filters">${t('重置筛选')}</button></div></section>`
     + mappingNotice('dl', sync)
-    + `<div class="kpi-grid dl-summary-grid">${[
-      ['编制', 'budget', 'diagram-3', ''], ['在职', 'active', 'people', 'green'], ['本周入职', 'newHires', 'person-plus', 'purple'], ['本周离职', 'resignations', 'box-arrow-right', 'orange'],
-    ].map(([label, field, symbol, color]) => kpi({ label, value:number(report.summary[field]), countValue:report.summary[field], unit:'人', icon:symbol, color,
-      meta:field === 'newHires' ? channelBreakdown(report.channels) : null })).join('')}</div>`
-    + `<section class="dl-weekly-section" aria-labelledby="dl-weekly-title"><div class="section-heading"><h2 id="dl-weekly-title">${t('每周人力概览')}</h2><span>${period}</span></div><div class="dl-bu-grid">${cards.map(row => `<article class="panel dl-bu-card" data-dl-group="${e(row.group)}"><div class="dl-bu-heading"><h3>${row.isTotal ? t('合计') : e(row.group)}</h3><span>${t('在职数据截至')} ${latest}</span></div><div class="dl-bu-rate"><span>${t('满编率')}</span><strong>${percent(row.achievement)}</strong></div><div class="staffing-meter" aria-hidden="true"><span style="width:${row.achievement == null ? 0 : Math.max(0, Math.min(100, row.achievement * 100))}%"></span></div><dl>${[['编制','budget'], ['在职','active'], ['本周入职','newHires'], ['本周离职','resignations']].map(([label, field]) => `<div><dt>${t(label)}</dt><dd data-dl-metric="${field}">${number(row[field])}</dd>${['newHires','resignations'].includes(field) ? `<small>${t('已录入 {days}/7 天', {days:row[`${field}Days`]})}</small>` : ''}</div>`).join('')}</dl></article>`).join('')}</div><p class="data-caption">${t('满编率 = 在职 ÷ 编制 × 100%；合计按各部门在职总人数与编制总人数计算。')}</p></section>`
+    + staffingOverview(report, cards, latest)
     + `<div class="recruitment-chart-grid">${chartPanel('dl-headcount', '编制与在职对比', '报告周内最新在职数据', legend('编制', '在职'))}${chartPanel('dl-weekly-flows', '本周入职与离职', '周六至周五 · 每日数据', legend('入职', '离职', 'green', 'coral'))}</div>`
     + dlDailyTable(sync.get('dl').data.records, report, filter.group);
 }
@@ -73,4 +69,58 @@ function mountDLWeeklyCharts(sync, { enteredAt } = {}) {
   chart('dl-weekly-flows', 'line', report.dates.map(dateLabel), [lineSet('入职', report.newHires, colors.green), lineSet('离职', report.resignations, colors.coral)], dlChartOptions(animation));
   chartEmpty('dl-headcount', report.groups.some(row => row.budget != null || row.active != null));
   chartEmpty('dl-weekly-flows', [...report.newHires, ...report.resignations].some(value => value !== null));
+}
+
+const staffingStats = [
+  ['budget','编制','people-fill'],
+  ['active','在职','person-check-fill'],
+  ['newHires','本周入职','person-plus-fill'],
+];
+
+function staffingOverview(report, cards, latest) {
+  const {summary} = report;
+  const name = row => row.isTotal ? t('合计') : e(row.group);
+  const people = value => number(value) + (value == null ? '' : ` <small>${t('人')}</small>`);
+  const fill = row => Math.min(100, Math.max(0, (row.achievement ?? 0) * 100));
+  const meter = row => `<div class="dl-meter" aria-hidden="true"><i style="width:${fill(row)}%"></i></div>`;
+  const ring = large => `<div class="dl-dial" style="--fill:${fill(summary)}%">
+    <strong>${percent(summary.achievement)}</strong>${large ? `<small>${t('满编率')}</small>` : ''}
+  </div>`;
+  const gap = summary.active == null || summary.budget == null ? null : Math.max(0,summary.budget-summary.active);
+  const coverage = (row,key) => t('已录入 {days}/7 天',{days:row[key+'Days']});
+  return `<section class="dl-board" aria-label="${t('每周人力概览')}">
+    <div class="dl-totals">
+      ${staffingStats.map(([key,label,symbol]) => `<article>
+        <div class="dl-stat">${icon(symbol)}<div>${t(label)}<b>${people(summary[key])}</b></div></div>
+        ${key==='newHires' ? channelBreakdown(report.channels) : ''}
+      </article>`).join('')}
+      <article class="dl-rate"><div class="dl-stat">${icon('bullseye')}${t('满编率')}</div>${ring(false)}</article>
+    </div>
+    <div class="dl-comparison">
+      <article><h2>${icon('bar-chart-line-fill')}${t('各部门达成情况')}</h2>
+        <div class="table-responsive"><table>
+          <thead><tr><th>${t('部门')}</th>${staffingStats.map(([,label])=>`<th>${t(label)}</th>`).join('')}<th>${t('满编率')}</th></tr></thead>
+          <tbody>${cards.map(row=>`<tr class="${row.isTotal?'dl-total':''}">
+            <th scope="row">${name(row)}</th>${staffingStats.map(([key])=>`<td>${number(row[key])}</td>`).join('')}
+            <td>${percent(row.achievement)} ${row.isTotal?'':meter(row)}</td></tr>`).join('')}</tbody>
+        </table></div>
+      </article>
+      <article><h2>${icon('pie-chart-fill')}${t('整体完成情况')}</h2>
+        <div class="dl-completion">${ring(true)}
+          <div class="dl-key">${[['在职',summary.active,summary.achievement],['编制缺口',gap,summary.budget>0 && gap!=null ? gap/summary.budget : null]].map(([label,value,ratio]) =>
+            `<div><span>${t(label)}</span><b>${people(value)}</b><small>(${percent(ratio)})</small></div>`).join('')}
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="dl-departments">${cards.map(row=>`<article data-dl-group="${e(row.group)}">
+      <header><b>${name(row)}</b><span>${t('满编率')} <strong>${percent(row.achievement)}</strong></span></header>
+      ${meter(row)}
+      <dl>${staffingStats.map(([key,label,symbol])=>`<div><dt>${icon(symbol)}${t(label)}</dt>
+        <dd><b data-dl-metric="${key}">${number(row[key])}</b> <small>${t('人')}</small></dd></div>`).join('')}</dl>
+      <footer><span>${t('本周入职')} · ${coverage(row,'newHires')}</span>
+        <span>${t('本周离职')} <b>${number(row.resignations)}</b> · ${coverage(row,'resignations')}</span></footer>
+    </article>`).join('')}</div>
+    <p class="data-caption">${t('在职数据截至')} ${latest} · ${t('满编率 = 在职 ÷ 编制 × 100%；合计按各部门在职总人数与编制总人数计算。')}</p>
+  </section>`;
 }
