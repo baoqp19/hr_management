@@ -1,5 +1,16 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '已保存，记录日期不在所选周内。':'Đã lưu. Ngày của bản ghi nằm ngoài tuần đang chọn.',
+  '上一周':'Tuần trước', '下一周':'Tuần sau', '新增':'Thêm mới', '暂无记录':'Chưa có bản ghi', '确认删除此记录？':'Xóa bản ghi này?',
+  '工伤与惩处周统计':'Tai nạn lao động và xử phạt theo tuần',
+  '本周工伤事故数':'Số vụ tai nạn lao động', '本周工伤人数':'Số người gặp tai nạn lao động',
+  '本周惩处记录数':'Số trường hợp bị xử phạt', '本周受惩处人数':'Số nhân viên bị xử phạt',
+  '工伤管理表':'Bảng quản lý tai nạn lao động', '惩处管理表':'Bảng quản lý xử phạt',
+  '事发日期':'Ngày xảy ra tai nạn', '奖惩日期':'Ngày xử phạt', '事故类别':'Loại tai nạn', '处分类型':'Hình thức xử phạt',
+  '待补充信息':'Chờ bổ sung thông tin', '选择周内日期':'Chọn ngày trong tuần',
+  '显示所有日期的记录':'Hiện bản ghi của tất cả các tuần', '导入员工关爱月报':'Nhập báo cáo tháng từ Excel',
+  '确认新增 {count} 条记录？':'Thêm {count} bản ghi?', '已新增 {count} 条记录':'Đã thêm {count} bản ghi',
+  '导入未完成，请检查文件及已保存的记录。':'Nhập chưa hoàn tất. Hãy kiểm tra tệp và các bản ghi đã lưu.',
   '入职渠道占比':'Tỷ trọng theo kênh tuyển', '计划':'Kế hoạch',
   '招聘达成率 = 本周三条渠道实际入职人数 ÷ 全周招聘需求 × 100%。': 'Tỷ lệ đạt tuyển dụng = Tổng số nhận việc qua 3 kênh trong tuần ÷ Nhu cầu tuyển cả tuần × 100%.',
   '总需求':'Tổng nhu cầu', '整体达成率':'Tỷ lệ đạt chung',

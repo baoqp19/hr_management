@@ -1,3 +1,4 @@
+import {eventStats,eventTables,resetEvents} from './relations-events.js';
 import { heading, icon, kpi, number, escapeHtml as e, dateLabel, today } from './utils.js';
 import { moduleStore } from './module-store.js';
 import { moduleStatuses, relationSection, relationCaseTypes } from './module-model.js';
@@ -72,12 +73,13 @@ function renderRelations() {
   return `<div data-basic-module="relations">` + heading('员工关系','咨询与异常处理，活动安排与完成记录。',`<button class="btn btn-light" data-module-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button>`)
     + `<div class="mode-strip"><span>${icon('info-circle')}${t(moduleStore.mode === 'demo' ? '演示模式：培训及员工关系更改保存在此浏览器。' : '培训及员工关系记录共享保存，可随时新增和编辑。')}</span></div>
     ${moduleStore.error ? `<div class="auth-feedback error" role="alert">${moduleError()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(t(message))}</div>` : ''}
+    ${eventStats()}
     <div class="kpi-grid basic-stats">${[
       {label:'本周咨询与投诉',value:sourceWeek?.total,icon:'chat-left-text',source:true},
       {label:'员关活动',value:activities.length,icon:'calendar-event',color:'purple'},
       {label:'已完成',value:activities.filter(row=>row.status === '已完成').length,icon:'check2-circle',color:'green'},
     ].map(data=>kpi({...data,value:(data.source ? relationsSummaryStore.loaded : moduleStore.loaded) ? data.value : '—',unit:'项',meta:t(data.source ? '报告周' : '当前记录')})).join('')}</div>`
-    + renderRelationsSummary() + `<details class="relations-manual-records"><summary>${t('已保存的手动记录')} (${number(cases.length)})</summary>${relationPanel('cases',cases,writable,busy)}</details>` + relationPanel('activities',activities,writable,busy) + '</div>';
+    + eventTables() + renderRelationsSummary() + `<details class="relations-manual-records"><summary>${t('已保存的手动记录')} (${number(cases.length)})</summary>${relationPanel('cases',cases,writable,busy)}</details>` + relationPanel('activities',activities,writable,busy) + '</div>';
 }
 
 function relationPanel(section, rows, writable, busy) {
@@ -130,7 +132,7 @@ export function closeBasicModuleEditor(page) {
 }
 
 export function configureBasicModules(config) { message = ''; closeBasicModuleEditor(); configureSeedInstructors(config); configureTrainingPlan(config); moduleStore.configure(config); }
-export function clearBasicModules() { message = ''; closeBasicModuleEditor(); clearSeedInstructors(); clearTrainingPlan(); moduleStore.clear(); }
+export function clearBasicModules() { resetEvents(); message = ''; closeBasicModuleEditor(); clearSeedInstructors(); clearTrainingPlan(); moduleStore.clear(); }
 
 function syncEditor() {
   if (!draft) return;

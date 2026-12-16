@@ -1,3 +1,4 @@
+import {bindEvents} from './relations-events.js';
 import { appConfig } from '../config/app.config.js';
 import { getRuntimeConfig } from './api.js';
 import { SyncController } from './sync.js';
@@ -60,7 +61,7 @@ function render({ enter = false } = {}) {
   if (page === 'visas') bindVisas();
   if (page === 'work-items') bindWorkItems();
   if (['training', 'relations'].includes(page)) bindBasicModule(page);
-  if (page==='relations') bindRelationsSummary(render);
+  if (page==='relations') {bindEvents(render);bindRelationsSummary(render);}
   if (page === 'dl') { mountDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('dl', render); }
   if (page === 'idl') { mountIDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('idl', render); bindIDLRecruitment(sync); bindStaffing(); bindIDLTurnover(); }
   if (page === 'analytics') mountAnalyticsCharts();

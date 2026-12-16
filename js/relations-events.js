@@ -1,0 +1,146 @@
+﻿import {moduleStore as store} from './module-store.js';
+import {eventSections} from './module-model.js';
+import {eventWeek,eventEntry,workbookEvents} from './relations-events-model.js';
+import {readTurnoverFile} from './turnover-file-reader.js';
+import {dateOffset,dateLabel,today,icon,kpi,escapeHtml as e} from './utils.js';
+import {t} from './i18n.js';
+
+const labels={
+  injury:['工伤管理表','事发日期','事故类别'],
+  penalty:['惩处管理表','奖惩日期','处分类型']
+};
+let selected='', showAll=false, draft=null, feedback='';
+export function resetEvents() {selected='';showAll=false;draft=null;feedback='';}
+const week=()=>eventWeek(store.rows('relations'),selected||today());
+const disabled=()=>store.status==='ready'?'':'disabled';
+const action=(key,title,symbol)=>`<button type="button" class="btn btn-light" data-event-action="${key}" aria-label="${t(title)}" title="${t(title)}">${icon(symbol)}</button>`;
+
+export function eventStats() {
+  const {start,end,injury,penalty}=week();
+  const metrics=[
+    ['本周工伤事故数',injury.weekly.length,'bandaid','red'],
+    ['本周工伤人数',injury.people,'people','orange'],
+    ['本周惩处记录数',penalty.weekly.length,'clipboard-check','purple'],
+    ['本周受惩处人数',penalty.people,'person-badge','blue']
+  ];
+  return `<section class="event-stats">
+    <div class="panel-head relations-summary-heading"><h2>${t('工伤与惩处周统计')}</h2>
+      <div class="relations-summary-controls">
+        ${action('prev','上一周','chevron-left')}
+        <label class="event-period">${icon('calendar-week')}${dateLabel(start)} – ${dateLabel(end)}
+          <input type="date" min="2000-01-01" max="2099-12-31" data-event-date aria-label="${t('选择周内日期')}" value="${selected||today()}">
+        </label>
+        ${action('next','下一周','chevron-right')}
+        <button class="btn btn-light" data-event-action="today">${t('本周')}</button>
+      </div>
+    </div>
+    <div class="kpi-grid" aria-live="polite">${metrics.map(([label,n,symbol,color])=>kpi({label:t(label),value:store.loaded?n:'—',icon:symbol,color,meta:null})).join('')}</div>
+  </section>`;
+}
+
+function editor(section) {
+  const [,date,detail]=labels[section];
+  const field=(key,title,props)=>`<label>${t(title)}<input class="form-control" name="${key}" ${props} value="${e(draft[key]||'')}"></label>`;
+  return `<form data-event-form class="event-form">
+    ${field('date',date,'type="date" min="2000-01-01" max="2099-12-31"')}
+    ${field('employeeId','工号','required maxlength="80"')}
+    ${field('name','姓名','maxlength="120"')}
+    ${field('detail',detail,'maxlength="2000"')}
+    <button class="btn btn-primary" ${disabled()}>${t('保存')}</button>
+    <button type="button" class="btn btn-light" data-event-action="cancel">${t('取消')}</button>
+  </form>`;
+}
+
+function table(section,data) {
+  const [title,date,detail]=labels[section];
+  const rows=showAll?data.all:[...data.pending,...data.weekly];
+  return `<section class="panel mb-4">
+    <div class="panel-head"><h2>${t(title)}</h2><button class="btn btn-light" data-event-add="${section}" ${disabled()}>${icon('plus-lg')}${t('新增')}</button></div>
+    ${draft?.relationSection===section ? editor(section) : ''}
+    <div class="table-responsive event-rows"><table class="table"><thead><tr>
+      ${[date,'工号','姓名',detail,'操作'].map(label=>`<th>${t(label)}</th>`).join('')}
+    </tr></thead><tbody>${rows.map(row=>`<tr>
+      <td>${row.date?dateLabel(row.date):`<span class="badge text-bg-warning">${t('待补充信息')}</span>`}</td>
+      ${[row.employeeId,row.name,row.detail].map(v=>`<td data-user-content>${e(v||'—')}</td>`).join('')}
+      <td class="text-nowrap"><button class="btn btn-sm btn-light" data-event-edit="${row.id}" ${disabled()}>${t('编辑')}</button>
+      <button class="btn btn-sm btn-light" data-event-delete="${row.id}" ${disabled()}>${t('删除')}</button></td>
+    </tr>`).join('')||`<tr><td colspan="5" class="text-center">${t('暂无记录')}</td></tr>`}</tbody></table></div>
+  </section>`;
+}
+
+export function eventTables() {
+  const data=week();
+  return `<div class="relations-summary-controls mb-3">
+    <label><input type="checkbox" data-event-all ${showAll?'checked':''}>${t('显示所有日期的记录')}</label>
+    <label class="btn btn-light">${icon('upload')} ${t('导入员工关爱月报')}<input class="visually-hidden" type="file" data-event-file accept=".xlsx" ${disabled()}></label>
+    <span role="status">${e(feedback)}</span>
+  </div>${eventSections.map(section=>table(section,data[section])).join('')}`;
+}
+
+export function bindEvents(render) {
+  const root=document.querySelector('[data-basic-module="relations"]');
+  if(!root)return;
+  const refresh=()=>{feedback='';render();};
+  const changeWeek=day=>{selected=day;showAll=false;draft=null;refresh();};
+  const find=id=>store.rows('relations').find(r=>r.id===id && eventSections.includes(r.relationSection));
+  root.querySelector('[data-event-date]').onchange=({target})=>{
+    if(target.value && target.validity.valid)changeWeek(target.value);
+  };
+  root.querySelector('[data-event-all]').onchange=({target})=>{showAll=target.checked;refresh();};
+  root.querySelectorAll('[data-event-action]').forEach(button=>button.onclick=()=>{
+    const key=button.dataset.eventAction;
+    if(key==='cancel'){draft=null;refresh();return;}
+    changeWeek(key==='today'?'':dateOffset(key==='prev'?-7:7,week().start));
+  });
+  root.querySelectorAll('[data-event-add],[data-event-edit]').forEach(button=>button.onclick=()=>{
+    const {eventAdd,eventEdit}=button.dataset;
+    draft=eventAdd?{relationSection:eventAdd,date:selected||today()}:{...find(eventEdit)};
+    refresh();
+    document.querySelector('[data-event-form] input')?.focus();
+  });
+  root.querySelectorAll('[data-event-delete]').forEach(button=>button.onclick=async()=>{
+    const row=find(button.dataset.eventDelete);
+    if(row && confirm(t('确认删除此记录？'))) {
+      if(draft?.id===row.id)draft=null;
+      try {await store.remove(row);} catch { /* ModuleStore displays the error. */ }
+    }
+  });
+  const form=root.querySelector('[data-event-form]');
+  if(form) {
+    form.oninput=()=>Object.assign(draft,Object.fromEntries(new FormData(form)));
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      form.oninput();
+      const epoch=store.epoch;
+      try {
+        const saved=await store.save(eventEntry(draft.relationSection,draft,draft.id,draft.revision));
+        if(saved && epoch===store.epoch){
+          draft=null;
+          const {start,end}=week();
+          feedback=!showAll && saved.date && (saved.date<start || saved.date>end)
+            ? t('已保存，记录日期不在所选周内。') : t('保存成功');
+          render();
+        }
+      } catch {if(epoch===store.epoch){feedback=t('保存失败，请重试。');render();}}
+    };
+  }
+  root.querySelector('[data-event-file]').onchange=async({target})=>{
+    const file=target.files[0],epoch=store.epoch;
+    if(!file)return;
+    target.value='';
+    try {
+      const entries=await workbookEvents(await readTurnoverFile(file));
+      if(epoch!==store.epoch || !root.isConnected)return;
+      const ids=new Set(store.entries.map(r=>r.id));
+      const fresh=entries.filter(r=>!ids.has(r.id));
+      if(fresh.length && !confirm(t('确认新增 {count} 条记录？',{count:fresh.length})))return;
+      if(fresh.length)await store.saveBatch(fresh);
+      if(epoch!==store.epoch)return;
+      feedback=t('已新增 {count} 条记录',{count:fresh.length});
+    } catch {
+      if(epoch!==store.epoch)return;
+      feedback=t('导入未完成，请检查文件及已保存的记录。');
+    }
+    render();
+  };
+}
