@@ -106,7 +106,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   const choose=week=>{const select=document.querySelector('[data-report-week]');select.querySelector(`[value="${week}"]`).selected=true;select.dispatchEvent(new DOMEvent('change'));};
   try {
     setLocale('vi-VN');render();
-    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','idl','recruitment-comparison','training','seed-instructors','cases','relations','dl-turnover','idl-turnover','turnover-comparison']);
+    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','idl','recruitment-comparison','training','seed-instructors','cases','dl-turnover','idl-turnover','relations','turnover-comparison']);
     const dlCard=document.querySelector('[data-overview="dl"]');
     assert.equal(dlCard.querySelectorAll('.overview-channels > div > div').length,3);
     assert.match(dlCard.querySelector('.overview-channels').textContent,/100%/);
@@ -149,7 +149,10 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.ok(snapshot.querySelector('.hr-events .completed-activities-panel'));
     assert.equal(snapshot.querySelector('.hr-turnover'),null);
     const circles=snapshot.querySelectorAll('.rate-arc circle');
-    assert.equal(circles.length,6);
+    assert.equal(circles.length,10);
+    for(const key of ['dl-turnover','idl-turnover']){
+      assert.ok(snapshot.querySelector(`.hr-care [data-overview="${key}"] [data-overview-metric="resignations"]`));
+    }
     for (const circle of circles) {
       assert.equal(circle.getAttribute('fill'),'none');
       assert.match(circle.getAttribute('stroke'),/^#[0-9a-f]{6}$/i);

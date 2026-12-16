@@ -50,7 +50,25 @@
 .hr-care .module-data .staffing-amount { font-weight:600 }
 .hr-care .module-card .module-data .overview-metric-label { font-size:17px }
 .hr-week .hr-care .module-data > div { border-color:#ffd9e9; gap:10px }
-.hr-care .hr-list > div { padding:16px 12px }
+.hr-care .hr-body { grid-template-columns:minmax(0, 4fr) minmax(0, 5fr) }
+.hr-exits { display:grid; gap:10px; grid-template-rows:1fr 1fr }
+.hr-week .hr-exits .module-card { grid-area:auto; border:1px solid #ffd9e9; display:flex; flex-direction:column }
+.hr-week .hr-exits .module-card-top { display:flex; min-height:0; padding:7px 10px; margin:0; border:0; background:var(--wash) }
+.hr-week .hr-exits .module-card-top > div { display:flex; flex:1; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap }
+.hr-week .hr-exits .module-card-top h3 { background:none; font-size:16px; padding:0 }
+.hr-week .hr-exits .module-card-top small { display:block; font-size:12px; color:#575e7e; margin:0 }
+.hr-exits .kpi-icon { display:none }
+.hr-week .hr-exits .module-card .module-data { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:auto; gap:0; align-items:stretch }
+.hr-week .hr-exits .module-card .module-data > div { background:none; box-shadow:none; border:0; padding:6px 1px; gap:4px }
+.hr-week .hr-exits .module-data .overview-metric-label,.hr-week .hr-exits .overview-week-change > span { font-size:13px; font-weight:600; color:var(--ink) }
+.hr-week .hr-exits .staffing-amount strong,.hr-week .hr-exits .overview-week-change b { font-size:20px; color:#065bf4 }
+.hr-week .hr-exits .overview-week-change b { min-height:0; font-size:17px }
+.hr-week .hr-exits .overview-rate-ring { width:49px; height:49px }
+.hr-week .hr-exits .overview-rate-ring strong { font-size:12px; color:var(--ink) }
+.hr-exits .rate-arc circle + circle { stroke:var(--tone) }
+@media(max-width:420px) {
+  main .hr-week .hr-exits .module-card .module-data { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
 .hr-hire .hr-body { grid-template-columns:1.16fr 1fr }
 .hr-hires > .module-card { grid-area:auto!important }
 .hr-hires { display:grid; grid-template-columns:minmax(0,1fr); gap:10px }
@@ -91,7 +109,7 @@
 .hr-events .completed-activity-photos button img { object-fit:cover }
 .hr-turnover { margin-top:18px }
 .hr-turnover summary { color:var(--accent); font-weight:650 }
-.hr-turnover > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:12px }
+.hr-turnover > div { max-width:660px; margin:12px auto }
 .weekly-report-capture .hr-turnover { display:none }
 @media(max-width:1280px) {
   main .hr-quadrants { grid-template-columns:1fr }

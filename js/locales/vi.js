@@ -1,5 +1,6 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '咨询与投诉 · 惩处与工伤 · 离职情况':'Tư vấn và khiếu nại · Xử phạt và tai nạn · Nghỉ việc',
   '招聘管理':'Quản lý tuyển dụng',
   '人员招聘 · 入职统计 · 达成分析':'Tuyển dụng · Nhận việc · Kết quả',
   '培训计划 · 实施跟踪 · 种子教育':'Kế hoạch · Tiến độ · Đào tạo nguồn',
