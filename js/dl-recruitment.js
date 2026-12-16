@@ -43,8 +43,15 @@ function renderDLWeekly(sync) {
 
   const latest = report.snapshotDate ? dateLabel(report.snapshotDate) : t('暂无数据');
   const cards = filter.group ? report.groups : [...report.groups, report.total];
-  return recruitmentHeading('dl', sync, {compact:true}) + `<section class="panel mb-4 dl-week-filter"><div class="filters"><label>${icon('calendar-week')} ${t('报告周')}<select class="form-select" data-recruit-filter="week" aria-label="${t('报告周')}">${[...new Set([report.start, ...report.weeks])].sort().reverse().map(start => `<option value="${e(start)}" ${start === report.start ? 'selected' : ''}>${periodLabel(start, dlWeek(start).end)}</option>`).join('')}</select></label><select class="form-select" data-recruit-filter="group" aria-label="${t('部门')}"><option value="">${t('全部部门')}</option>${report.departments.map(bu => `<option value="${e(bu)}" ${filter.group === bu ? 'selected' : ''}>${e(bu)}</option>`).join('')}</select><button class="filter-reset" id="reset-recruit-filters">${t('重置筛选')}</button></div></section>`
-    + mappingNotice('dl', sync)
+  return recruitmentHeading('dl', sync, {compact:true}) + `<div class="idl-month-filter" role="group" aria-label="${t('筛选')}">
+      <details class="idl-filter-control" name="dl-filters"><summary class="idl-filter-icon ${filter.week ? 'is-active' : ''}" title="${t('报告周')}" aria-label="${t('报告周')}">${icon('calendar-week')}</summary>
+        <div class="idl-filter-popover"><label>${t('报告周')}<select class="form-select" data-recruit-filter="week" aria-label="${t('报告周')}">${[...new Set([report.start, ...report.weeks])].sort().reverse().map(start => `<option value="${e(start)}" ${start === report.start ? 'selected' : ''}>${periodLabel(start, dlWeek(start).end)}</option>`).join('')}</select></label></div>
+      </details>
+      <details class="idl-filter-control" name="dl-filters"><summary class="idl-filter-icon ${filter.group ? 'is-active' : ''}" title="${t('部门')}" aria-label="${t('部门')}">${icon('people')}</summary>
+        <div class="idl-filter-popover"><label>${t('部门')}<select class="form-select" data-recruit-filter="group" aria-label="${t('部门')}"><option value="">${t('全部部门')}</option>${report.departments.map(bu => `<option value="${e(bu)}" ${filter.group === bu ? 'selected' : ''}>${e(bu)}</option>`).join('')}</select></label></div>
+      </details>
+      <button type="button" class="idl-filter-icon" id="reset-recruit-filters" title="${t('重置筛选')}" aria-label="${t('重置筛选')}">${icon('arrow-counterclockwise')}</button>
+    </div>`
     + staffingOverview(report, cards, latest)
     + `<div class="dl-flows">${chartPanel('dl-weekly-flows', '本周入职与离职', '周六至周五 · 每日数据', legend('入职', '离职', 'green', 'coral'))}</div>`
     + dlDailyTable(sync.get('dl').data.records, report, filter.group);
