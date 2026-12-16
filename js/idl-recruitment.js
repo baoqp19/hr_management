@@ -1,4 +1,3 @@
-import { fetchWeeklyIDL } from './api.js';
 import { pageChartAnimation } from './page-motion.js';
 import { recruitmentContext, recruitmentHeading, filterBar, chartPanel, mappingNotice, chartEmpty } from './recruitment-ui.js';
 import { kpi, number, percent, escapeHtml as e, empty } from './utils.js';
@@ -14,16 +13,16 @@ export function renderIDL(sync) {
   if (sync.get('idl').data?.layout === 'idl-detail') return renderIDLDetails(sync, context);
   return recruitmentHeading('idl', sync, {compact:true}) + filterBar('idl', sync) + mappingNotice('idl', sync) + `<div class="kpi-grid six-kpi">${[
     ['编制', 'budget', 'diagram-3', ''], ['在职', 'active', 'people', 'green'], ['招聘需求', 'demand', 'person-plus', 'orange'], ['已招聘', 'hired', 'person-check', 'green'], ['待招聘', 'pending', 'hourglass-split', 'purple'], ['达成率', 'achievement', 'bullseye', ''],
-  ].map(([label, field, icon, color]) => kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: '源表提供 · 无推算' })).join('')}</div>${sync.mode === "live" ? '<div data-weekly-idl aria-live="polite">…</div>' : renderIDLChannels(context.records)}${idlRecruitmentChart()}${renderIDLTurnover(sync)}${renderStaffing()}`;
+  ].map(([label, field, icon, color]) => kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: null })).join('')}</div>${sync.mode === 'live' ? '' : renderIDLChannels(context.records)}${idlRecruitmentChart()}${renderIDLTurnover(sync)}${renderStaffing()}`;
 }
 function renderIDLDetails(sync, context) {
   const { summary } = context;
   return recruitmentHeading('idl', sync, {compact:true}) + filterBar('idl', sync) + mappingNotice('idl', sync) + `<div class="kpi-grid idl-summary-grid">${[
     ['招募需求', 'demand', 'person-plus', 'orange'], ['流程中', 'processing', 'hourglass-split', 'purple'], ['已入职', 'hired', 'person-check', 'green'], ['待招募', 'pending', 'people', ''], ['招募达成率', 'achievement', 'bullseye', ''],
   ].map(([label, field, icon, color]) => {
-    const card = kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: field === 'pending' ? '点击查看在招岗位' : context.cumulative ? '按需求开始日期累计' : '源表提供 · 无推算' });
+    const card = kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: field === 'pending' ? '点击查看在招岗位' : context.cumulative ? '按需求开始日期累计' : null });
     return field === 'pending' ? card.replace('class="kpi-card ', 'class="kpi-card idl-pending-card ').replace('</article>', `<button type="button" class="idl-pending-trigger" data-idl-open-positions aria-haspopup="dialog" aria-controls="idl-positions-dialog" aria-label="${t('查看待招募岗位')}"></button></article>`) : card;
-  }).join('')}</div>${sync.mode === "live" ? '<div data-weekly-idl aria-live="polite">…</div>' : renderIDLChannels(context.records)}${idlRecruitmentChart()}${renderIDLTurnover(sync)}${renderStaffing()}`;
+  }).join('')}</div>${sync.mode === 'live' ? '' : renderIDLChannels(context.records)}${idlRecruitmentChart()}${renderIDLTurnover(sync)}${renderStaffing()}`;
 }
 export function openIDLPositions(records = []) {
   return records.filter(row => row.isDetail && !row.isTotal && !row.isSubtotal && typeof row.position === 'string' && row.position.trim() && typeof row.pending === 'number' && Number.isFinite(row.pending) && row.pending > 0);
@@ -38,8 +37,6 @@ export function closeIDLPositions() {
   dialog?.remove();
 }
 export function bindIDLRecruitment(sync, root = document) {
-  const weekly = root.querySelector("[data-weekly-idl]");
-  if (weekly) mountWeeklyIDL(weekly, sync.get("idl").lastSuccess);
   let dialog = document.querySelector('#idl-positions-dialog');
   const update = () => {
     const context = recruitmentContext('idl', sync);
@@ -65,7 +62,7 @@ export function bindIDLRecruitment(sync, root = document) {
     dialog.showModal();
   });
 }
-export function renderIDLChannels(records = [], weeks = []) {
+export function renderIDLChannels(records = [], weeks = [], selectedWeek) {
   const groups = groupSnapshots(records);
   const total = sourceSummary(records);
   const rows = weeks.length ? records : [...groups, ...(total?.isTotal ? [total] : [])];
@@ -117,27 +114,4 @@ export function mountIDLCharts(sync, { enteredAt } = {}) {
   });
   chartEmpty('idl-headcount', groups.some(row => ['demand', 'hired', 'achievement'].some(field => row[field] != null)));
   mountIDLTurnoverChart(sync,{enteredAt});
-}
-
-let selectedWeek;
-let weeklyRequest;
-let weeklyStamp;
-async function mountWeeklyIDL(panel, stamp) {
-  if (!weeklyRequest || weeklyStamp !== stamp) {
-    weeklyStamp = stamp;
-    weeklyRequest = fetchWeeklyIDL();
-  }
-  try {
-    const { weeks } = await weeklyRequest;
-    if (!weeks?.length) throw Error('Empty report');
-    const draw = week => {
-      selectedWeek = week.label;
-      panel.innerHTML = renderIDLChannels(week.records, weeks);
-      panel.querySelector('select').onchange = event => draw(weeks[event.target.value]);
-    };
-    draw(weeks.find(week => week.label === selectedWeek) || weeks.at(-1));
-  } catch {
-    weeklyRequest = null;
-    panel.innerHTML = empty(t('无法读取周报'));
-  }
 }
