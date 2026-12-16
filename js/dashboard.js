@@ -18,6 +18,7 @@ import {downloadReportImage,reportImageBusy,cancelReportImageExport} from './rep
 import {reportImageTitle} from './report-image.js';
 import {comparisonPanel} from './overview-comparison.js';
 import {relationSection} from './module-model.js';
+import {eventPeriod} from './relations-events-model.js';
 import {dlWeeklyReport} from './dl-weekly-data.js';
 
 let selectedWeek = '';
@@ -88,8 +89,7 @@ function renderOverview(report,sync,asOf) {
     const delta=Number.isFinite(current)&&Number.isFinite(previous) ? current-previous : null;
     return `<div class="overview-week-change ${delta===null?'':delta>0?'is-up':delta<0?'is-down':'is-flat'}"><b>${delta===null?'—':`${delta>0?'+':''}${animatedNumber(delta)} ${t('人')}`}</b><span>${t('较上周')}</span></div>`;
   };
-  const events=moduleStore.rows('relations').filter(row=>row.date && row.date>=report.start && row.date<=report.end);
-  const eventCount=section=>saved(events.filter(row=>row.relationSection===section));
+  const events=eventPeriod(moduleStore.rows('relations'),report);
   const caseSummary=relationsSummaryStore.loaded ? relationsWeek(relationsSummaryStore.data,{week:report.start}) : null;
   const saved = rows => moduleStore.loaded ? rows.length : null;
   const seedValues = seedInstructorStore.loaded ? seedTotals(seedInstructorStore.current().rows) : [];
@@ -105,7 +105,7 @@ function renderOverview(report,sync,asOf) {
       metrics:seedFields.map((field,index)=>[seedLabels[index],seedValues[index],field])},
     {key:'cases',href:'relations',title:'员关数据',subtitle:`${periodLabel(report)}${relationsSummaryStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'chat-left-text',color:'purple',metrics:[
       ['咨询',caseSummary?.consultations,'consultations','次'],['投诉',caseSummary?.complaints,'complaints','件'],
-      ['惩处',eventCount('penalty'),'penalties','次'],['工伤',eventCount('injury'),'injuries','起']
+      ['惩处',saved(events.penalty.weekly),'penalties','次'],['工伤',saved(events.injury.weekly),'injuries','起']
     ]},
   ];
   const recruitment=comparisonPanel('recruitment-comparison','招聘达成情况',[[dlTotal?.channelHires ?? dlTotal?.newHires,dlTotal?.demand,dlTotal?.recruitmentRate],[total?.hired,total?.demand,total?.achievement]],['在职/已入职','招聘需求'],'达成率');

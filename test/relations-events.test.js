@@ -88,6 +88,9 @@ test('relations page shows four weekly cards, Vietnamese pending label and week 
     document.querySelector('[data-event-action="today"]').click();
     assert.deepEqual(values(),['2','1','0','0']);
     assert.equal(weeklyRows('injury').length,2);
+    document.querySelector('[data-event-action="latest"]').click();
+    assert.deepEqual(values(),['0','0','1','1']);
+    assert.equal(weeklyRows('penalty').length,1);
   } finally {
     resetEvents();moduleStore.clear();setLocale('zh-CN');globalThis.document=previous;
   }

@@ -6,12 +6,16 @@ export function eventWeek(rows, day=today()) {
   const weekday=new Date(day+'T00:00:00Z').getUTCDay();
   const start=dateOffset(-((weekday+6)%7),day);
   const end=dateOffset(6,start);
+  return eventPeriod(rows,{start,end});
+}
+
+export function eventPeriod(rows,{start,end}) {
   const result={start,end};
   for(const section of eventSections) {
     const all=rows.filter(row=>row.relationSection===section);
     const weekly=all.filter(row=>row.date && row.date>=start && row.date<=end);
     result[section]={all,weekly,pending:all.filter(row=>!row.date),
-      people:new Set(weekly.map(row=>row.employeeId.trim().toUpperCase())).size};
+      people:new Set(weekly.map(row=>row.employeeId?.trim().toUpperCase()).filter(Boolean)).size};
   }
   return result;
 }

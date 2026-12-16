@@ -12,11 +12,14 @@ const labels={
 let selected='', queries={}, draft=null, feedback='';
 export function resetEvents() {selected='';queries={};draft=null;feedback='';}
 const week=()=>eventWeek(store.rows('relations'),selected||today());
+const latestDate=()=>store.rows('relations').reduce((last,row)=>
+  eventSections.includes(row.relationSection) && row.date>last ? row.date : last,'');
 const disabled=()=>store.status==='ready'?'':'disabled';
-const action=(key,title,symbol)=>`<button type="button" class="btn btn-light" data-event-action="${key}" aria-label="${t(title)}" title="${t(title)}">${icon(symbol)}</button>`;
+const action=(key,title,symbol)=>`<button type="button" class="btn btn-light" data-event-action="${key}" aria-label="${e(t(title))}" title="${e(t(title))}">${icon(symbol)}</button>`;
 
 export function eventStats() {
   const {start,end,injury,penalty}=week();
+  const latest=latestDate();
   const metrics=[
     ['本周工伤事故数',injury.weekly.length,'bandaid','red'],
     ['本周工伤人数',injury.people,'people','orange'],
@@ -32,6 +35,7 @@ export function eventStats() {
         </label>
         ${action('next','下一周','chevron-right')}
         ${action('today','本周','calendar-check')}
+        ${latest ? action('latest',t('最近有记录的一周')+' · '+dateLabel(latest),'clock-history') : ''}
       </div>
     </div>
     <div class="kpi-grid" aria-live="polite">${metrics.map(([label,n,symbol,color])=>kpi({label:t(label),value:store.loaded?n:'—',icon:symbol,color,meta:null})).join('')}</div>
@@ -127,6 +131,7 @@ export function bindEvents(render) {
   root.querySelectorAll('[data-event-action]').forEach(button=>button.onclick=()=>{
     const key=button.dataset.eventAction;
     if(key==='cancel'){draft=null;refresh();return;}
+    if(key==='latest'){changeWeek(latestDate());return;}
     changeWeek(key==='today'?'':dateOffset(key==='prev'?-7:7,week().start));
   });
   root.querySelectorAll('[data-event-add],[data-event-edit]').forEach(button=>button.onclick=()=>{
