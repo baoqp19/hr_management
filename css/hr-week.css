@@ -6,7 +6,7 @@
 .hr-quadrants { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 18px }
 .hr-group { --tone:#087aff; --light:#39a6ff; --wash:#edf6ff; display:flex; flex-direction:column; min-width:0; border-radius:21px; background:linear-gradient(110deg,var(--light),var(--tone) 52%); box-shadow:0 6px 14px #2263a515; padding:1px }
 .hr-learn { --tone:#00ac80; --light:#22cd9a; --wash:#ebfaf6 }
-.hr-care { --tone:#ff841b; --light:#ffac43; --wash:#fff5ea }
+.hr-care { --tone:#ef438b; --light:#ff78b1; --wash:#fff0f6 }
 .hr-events { --tone:#06b8b6; --light:#2dd4c5; --wash:#eafafa }
 .hr-group > header { display:flex; align-items:center; justify-content:space-between; padding:9px 22px 19px; color:white; gap:12px; line-height:1.2 }
 .hr-group > header h3 { display:flex; align-items:center; gap:14px; color:white; font-size:clamp(21px,1.65vw,29px); font-weight:800 }
@@ -49,7 +49,7 @@
 .hr-week .hr-care [data-overview="cases"] .module-data { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; height:100% }
 .hr-care .module-data .staffing-amount { font-weight:600 }
 .hr-care .module-card .module-data .overview-metric-label { font-size:17px }
-.hr-week .hr-care .module-data > div { border-color:#ffebd9; gap:10px }
+.hr-week .hr-care .module-data > div { border-color:#ffd9e9; gap:10px }
 .hr-care .hr-list > div { padding:16px 12px }
 .hr-hire .hr-body { grid-template-columns:1.16fr 1fr }
 .hr-hires > .module-card { grid-area:auto!important }
