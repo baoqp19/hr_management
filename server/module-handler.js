@@ -1,14 +1,28 @@
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { requireUser, HttpError } from './auth.js';
 import { taskDatabaseUrl, databaseAccessToken } from './task-database.js';
 import { validateModuleEntry, validateModuleEntries, validateModuleDeletion, validModuleId } from '../js/module-model.js';
 import { maxModuleBodyBytes } from '../js/module-photos.js';
 
+const importKey = '_employeeCareImportV1';
+
+async function localEvents() {
+  try {
+    return JSON.parse(await readFile(new URL('../.local/relations-events.json', import.meta.url), 'utf8'));
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
 function databaseEntries(value) {
   if (value === null) return [];
   if (!value || Array.isArray(value) || typeof value !== 'object') throw new Error('INVALID_MODULE_ENTRY');
-  for (const [id, entry] of Object.entries(value)) if (entry?.id !== id) throw new Error('INVALID_MODULE_ENTRY');
-  return validateModuleEntries(Object.values(value));
+  const { [importKey]: marker, ...entries } = value;
+  if (marker !== undefined && marker !== true) throw new Error('INVALID_MODULE_ENTRY');
+  for (const [id, entry] of Object.entries(entries)) if (entry?.id !== id) throw new Error('INVALID_MODULE_ENTRY');
+  return validateModuleEntries(Object.values(entries));
 }
 
 export function createModuleDatabase(env = process.env, dependencies = {}) {
@@ -16,7 +30,7 @@ export function createModuleDatabase(env = process.env, dependencies = {}) {
   const token = dependencies.accessToken || (() => databaseAccessToken(env));
   const request = dependencies.fetch || fetch;
   async function call(id, options = {}) {
-    if (id && !validModuleId(id)) throw new HttpError(400, 'INVALID_MODULE_ENTRY');
+    if (id && (!validModuleId(id) || id === importKey)) throw new HttpError(400, 'INVALID_MODULE_ENTRY');
     const response = await request(`${origin}/vnhr/moduleEntries${id ? `/${id}` : ''}.json`, {
       ...options, headers:{ Authorization:`Bearer ${await token()}`, ...options.headers },
       signal:AbortSignal.timeout(15000), redirect:'error',
@@ -26,7 +40,34 @@ export function createModuleDatabase(env = process.env, dependencies = {}) {
     return response;
   }
   return {
-    async list() { return databaseEntries(await (await call('')).json()); },
+    async list() {
+      const source = await call('', {headers:{'X-Firebase-ETag':'true'}});
+      const records = (await source.json()) ?? {};
+      const current = databaseEntries(records);
+      if (records[importKey]) return current;
+      const seed = await (dependencies.readEvents || localEvents)();
+      if (!seed.length) return current;
+      const etag = source.headers.get('etag');
+      if (!etag) throw new Error('MISSING_ETAG');
+      const updatedAt = new Date().toISOString();
+      for (const row of seed) {
+        if (row.module !== 'relations' || !['injury','penalty'].includes(row.relationSection)
+          || !/^event-[a-f0-9]{64}$/.test(row.id)) throw new Error('INVALID_MODULE_ENTRY');
+        records[row.id] ??= validateModuleEntry({...row,revision:randomUUID(),updatedAt},{remote:true});
+      }
+      // Commit rows and marker together. A concurrent edit invalidates the entire import.
+      records[importKey] = true;
+      const merged = databaseEntries(records);
+      try {
+        await call('', {method:'PUT',headers:{'Content-Type':'application/json','If-Match':etag},body:JSON.stringify(records)});
+      } catch (error) {
+        if (error.status !== 409) throw error;
+        const latest = await (await call('')).json();
+        if (!latest?.[importKey]) throw error;
+        return databaseEntries(latest);
+      }
+      return merged;
+    },
     async get(id) {
       const response = await call(id, {headers:{'X-Firebase-ETag':'true'}});
       const value = await response.json();
