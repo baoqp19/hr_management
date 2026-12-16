@@ -66,7 +66,7 @@ export function createReportSnapshot({overview,report,week},doc=document) {
   });
   const cases=stage.querySelector('[data-overview="cases"]');
   const activities=stage.querySelector('.completed-activities-panel');
-  if(cases&&activities) {
+  if(cases&&activities&&!stage.querySelector('.hr-quadrants')) {
     activities.classList.add('report-export-activities');
     cases.insertAdjacentElement('afterend',activities);
   }

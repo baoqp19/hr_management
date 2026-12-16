@@ -53,7 +53,7 @@ function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,conte
     const ratio=field==='achievement' ? value : field==='done' && typeof total==='number' && total>0 && typeof value==='number' ? value/total : null;
     const meter=typeof ratio==='number' && Number.isFinite(ratio) ? `<div class="overview-meter" role="meter" aria-label="${e(t(label))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.max(0,ratio*100))}" aria-valuetext="${e(percent(ratio))}"><span data-overview-fill style="width:${Math.min(100,Math.max(0,ratio*100))}%"></span></div>` : '';
     const amount = `<strong data-overview-metric="${field}" data-count-digits="${field==='turnoverRate'?2:1}">${animatedNumber(value,{format:percentage?'percent':'number',text:overviewMetric(value,field)})}</strong>`;
-    if (unit) return `<div data-overview-cell><span class="overview-metric-label">${t(label)}</span><span class="staffing-amount">${amount} ${t(unit)}</span></div>`;
+    if (unit) return `<div data-overview-cell><span class="overview-metric-label">${icon(({consultations:"chat-dots-fill",complaints:"people-fill",penalties:"hammer",injuries:"bandaid-fill"})[field])}${t(label)}</span><span class="staffing-amount">${amount} ${t(unit)}</span></div>`;
     if (staffing) {
       const ring = percentage && key !== 'dl';
       const display = ring
@@ -61,7 +61,8 @@ function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,conte
         : `<span class="staffing-amount">${amount}${percentage?'':' '+t('人')}</span>`;
       return `<div data-overview-cell><span class="overview-metric-label">${t(label)}</span>${display}</div>`;
     }
-    return `<div data-overview-cell>${amount}<span class="overview-metric-label">${icon(symbols[field] || 'bar-chart')}${t(label)}</span>${meter}</div>`;
+    const count=['plans','records','done'].includes(field) ? `<span>${amount} ${t('项')}</span>` : amount;
+    return `<div data-overview-cell>${count}<span class="overview-metric-label">${icon(symbols[field] || 'bar-chart')}${t(label)}</span>${meter}</div>`;
   }).join('')}${staffing ? content : ''}</div>`;
   return `<a href="#${href}" class="module-card${staffing?' staffing-overview':''}" data-overview="${key}"><span class="overview-watermark" aria-hidden="true">${icon(symbol)}</span><div class="module-card-top"><span class="kpi-icon ${color}">${icon(symbol)}</span><div><h3>${t(title)}</h3>${subtitle ? `<small>${subtitle}</small>` : ''}</div>${icon('chevron-right')}</div>${content && !staffing ? `<div class="module-card-body">${values}${content}</div>` : values}</a>`;
 }
@@ -99,22 +100,14 @@ function renderOverview(report,sync,asOf) {
     {key:'idl',title:'IDL 招募',symbol:'people-fill',color:'purple',metrics:[['已入职',total?.hired,'hired'],['招聘需求',total?.demand,'demand'],['达成率',total?.achievement,'achievement'],['待招募',total?.pending,'pending']]},
     {key:'idl-turnover',href:'idl',title:'IDL离职情况',subtitle:`${e(turnover?turnoverPeriodLabel(turnover):periodLabel(report))}${turnoverImportStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'person-dash',color:'orange',metrics:[['在职',turnoverTotal?.active,'active'],['离职',turnoverTotal?.resignations,'resignations'],['离职率',turnoverRate(turnoverTotal),'turnoverRate']]},
     {key:'training',title:'培训管理',symbol:'mortarboard',color:'green',metrics:[['培训计划',saved(training),'plans'],['已完成',saved(training.filter(row=>row.status === '已完成')),'done']]},
-    {key:'relations',title:'员工关系',symbol:'people',color:'orange',metrics:[['服务与活动',saved(relations),'records'],['已完成',saved(relations.filter(row=>row.status === '已完成')),'done']]},
-    {key:'seed-instructors',href:'training',title:'种子教官',subtitle:seedInstructorStore.error ? t('同步失败') : 'BU3',symbol:'person-workspace',color:'purple',
+    {key:'relations',title:'活动管理',symbol:'people',color:'orange',metrics:[['活动计划',saved(relations),'records'],['已完成',saved(relations.filter(row=>row.status === '已完成')),'done']]},
+    {key:'seed-instructors',href:'training',title:'种子教育培训情况',subtitle:seedInstructorStore.error ? t('同步失败') : 'BU3',symbol:'person-workspace',color:'purple',
       metrics:seedFields.map((field,index)=>[seedLabels[index],seedValues[index],field])},
     {key:'cases',href:'relations',title:'员关数据',subtitle:`${periodLabel(report)}${relationsSummaryStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'chat-left-text',color:'purple',metrics:[
       ['咨询',caseSummary?.consultations,'consultations','次'],['投诉',caseSummary?.complaints,'complaints','件'],
       ['惩处',eventCount('penalty'),'penalties','次'],['工伤',eventCount('injury'),'injuries','起']
     ]},
   ];
-  const progressCard=card=>{
-    if(!['training','relations'].includes(card.key))return overviewCard(card);
-    const rows=card.key==='training' ? training : relations;
-    const done=rows.filter(row=>row.status==='已完成').length;
-    const ratio=rows.length ? done/rows.length : 0;
-    const counts=rows.filter(row=>Number.isSafeInteger(row.count));
-    return overviewCard({...card,content:`<div class="overview-completion overview-rate-ring" data-overview-cell>${rateArc(moduleStore.loaded ? ratio : null)}<span>${t('完成率')}</span><b data-overview-metric="completion">${animatedNumber(moduleStore.loaded ? ratio : null,{format:'percent'})}</b></div><div class="overview-progress-total"><div class="overview-meter" role="meter" aria-label="${e(t('完成率'))}" aria-valuemin="0" aria-valuemax="100" ${moduleStore.loaded ? `aria-valuenow="${ratio*100}"` : ''}><span data-overview-fill style="width:${moduleStore.loaded ? ratio*100 : 0}%"></span></div><span>${moduleStore.loaded ? `${number(done)} / ${number(rows.length)}` : '—'}</span></div><div class="overview-participants">${icon('people')}${t('人数')} <strong data-overview-metric="participants">${animatedNumber(moduleStore.loaded && counts.length ? counts.reduce((sum,row)=>sum+row.count,0) : null)}</strong></div>`});
-  };
   const recruitment=comparisonPanel('recruitment-comparison','招聘达成情况',[[dlTotal?.channelHires ?? dlTotal?.newHires,dlTotal?.demand,dlTotal?.recruitmentRate],[total?.hired,total?.demand,total?.achievement]],['在职/已入职','招聘需求'],'达成率');
   const resignations=comparisonPanel('turnover-comparison','离职人数周对比',[[dlTotal?.resignations,previousDL?.resignations],[turnoverTotal?.resignations,previousIDLTotal?.resignations]],['本周','上周']);
   for(const card of cards) {
@@ -124,7 +117,43 @@ function renderOverview(report,sync,asOf) {
       card.content=change(row?.resignations,previous?.resignations);
     }
   }
-  return `<section class="dashboard-overview report-board" aria-labelledby="dashboard-overview-title"><div class="report-board-heading"><h2 id="dashboard-overview-title">${icon('calendar3')}<span data-no-translate>${reportImageTitle(report)}</span></h2>${renderWeekPicker(report)}</div><div class="module-grid dashboard-overview-grid">${cards.map(progressCard).join('')}${recruitment}${resignations}${renderCompletedActivities({week:report.start,asOf,reportMode:true})}</div></section>`;
+  const card=key=>cards.find(item=>item.key===key);
+  const group=(theme,symbol,title,caption,content)=>`<section class="hr-group hr-${theme}">
+    <header><h3>${icon(symbol)}${t(title)}</h3><span>${t(caption)}</span></header>
+    <div class="hr-body">${content}</div></section>`;
+  const summary=(key,rows)=>{
+    const done=rows.filter(row=>row.status==='已完成').length;
+    const ratio=moduleStore.loaded && rows.length ? done/rows.length : null;
+    const counts=rows.filter(row=>Number.isSafeInteger(row.count));
+    const people=moduleStore.loaded && counts.length ? counts.reduce((sum,row)=>sum+row.count,0) : null;
+    return overviewCard({...card(key),content:`<div class="hr-stat">${rateArc(ratio)}<div>${t('完成率')}<b data-overview-metric="completion">${animatedNumber(ratio,{format:'percent'})}</b></div></div>
+      <div class="hr-stat"><div>${icon('people-fill')}${t('参加人数')}<b data-overview-metric="participants">${animatedNumber(people)} <span>${t('人')}</span></b></div></div>`});
+  };
+  const list=(symbol,title,items)=>`<section class="hr-list"><h3>${icon(symbol)}${t(title)}</h3>
+    ${items.length ? items.map(([text,value,done])=>`<div>${icon(done?'check-circle-fill':'circle')}<span data-user-content>${e(text)}</span><b>${e(value)}</b></div>`).join('') : `<p>${t('暂无记录')}</p>`}</section>`;
+  const activityDate=row=>row.completionDate||row.date;
+  const shortDate=date=>date ? new Intl.DateTimeFormat(getLocale(),{timeZone:'UTC',month:'2-digit',day:'2-digit'}).format(new Date(date)) : '—';
+  const lessons=report.activities.rows.filter(row=>row.module==='training');
+  const planned=training.filter(row=>row.status!=='已完成' && row.date>=report.start && row.date<=report.end && !lessons.some(item=>item.id===row.id));
+  const lessonRows=[...lessons,...planned].map(row=>[row.title,shortDate(activityDate(row)),row.status==='已完成']);
+  const next=relations.filter(row=>row.date>report.end && row.date<=dateOffset(7,report.end) && row.status!=='已完成')
+    .map(row=>[row.title,shortDate(row.date),false]);
+  const focus=(caseSummary?.handlingStatuses||[]).map(({label,count})=>[t(label),number(count)+' '+t('项'),label==='已完成']);
+  const groups=[
+    group('hire','people-fill','招聘管理','人员招聘 · 入职统计 · 达成分析',
+      `<div class="hr-hires">${overviewCard(card('dl'))}${overviewCard(card('idl'))}</div>${recruitment}`),
+    group('learn','mortarboard-fill','培训管理','培训计划 · 实施跟踪 · 种子教育',
+      summary('training',training)+list('mortarboard-fill','本周培训动态',lessonRows)+overviewCard(card('seed-instructors'))),
+    group('care','people-fill','员工关系','劳动关系 · 工伤管理 · 惩处管理 · 员工咨询',
+      overviewCard(card('cases'))+list('clipboard-check-fill','本周重点事项',focus)),
+    group('events','flag-fill','活动管理','员工活动 · 文化建设 · 关怀活动',
+      summary('relations',relations)+renderCompletedActivities({week:report.start,asOf,reportMode:true})+list('calendar-event','下周活动计划',next))
+  ];
+  return `<section class="dashboard-overview report-board hr-week" aria-labelledby="dashboard-overview-title">
+    <div class="report-board-heading"><h2 id="dashboard-overview-title">${icon('calendar3')}<span data-no-translate>${reportImageTitle(report)}</span></h2>${renderWeekPicker(report)}</div>
+    <div class="hr-quadrants">${groups.join('')}</div>
+    <details class="hr-turnover" data-export-exclude><summary>${t('离职数据')}</summary><div>${overviewCard(card('dl-turnover'))}${overviewCard(card('idl-turnover'))}${resignations}</div></details>
+  </section>`;
 }
 
 function renderReportToolbar(report,refreshing) {

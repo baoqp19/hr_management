@@ -1,5 +1,14 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '招聘管理':'Quản lý tuyển dụng',
+  '人员招聘 · 入职统计 · 达成分析':'Tuyển dụng · Nhận việc · Kết quả',
+  '培训计划 · 实施跟踪 · 种子教育':'Kế hoạch · Tiến độ · Đào tạo nguồn',
+  '劳动关系 · 工伤管理 · 惩处管理 · 员工咨询':'Tư vấn · Tai nạn lao động · Xử phạt',
+  '员工活动 · 文化建设 · 关怀活动':'Hoạt động · Văn hóa · Chăm sóc nhân viên',
+  '活动管理':'Quản lý hoạt động', '活动计划':'Kế hoạch hoạt động', '本周培训动态':'Đào tạo trong tuần',
+  '种子教育培训情况':'Đào tạo giảng viên nguồn', '本周重点事项':'Trọng tâm trong tuần',
+  '下周活动计划':'Kế hoạch tuần sau', '离职数据':'Dữ liệu nghỉ việc',
+
   '员关数据':'Dữ liệu quan hệ nhân viên', '惩处':'Xử phạt', '工伤':'Tai nạn lao động',
   '次':'lần', '件':'vụ', '起':'vụ',
   '已保存，记录日期不在所选周内。':'Đã lưu. Ngày của bản ghi nằm ngoài tuần đang chọn.',

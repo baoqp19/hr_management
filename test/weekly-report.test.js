@@ -106,7 +106,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   const choose=week=>{const select=document.querySelector('[data-report-week]');select.querySelector(`[value="${week}"]`).selected=true;select.dispatchEvent(new DOMEvent('change'));};
   try {
     setLocale('vi-VN');render();
-    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','dl-turnover','idl','idl-turnover','training','relations','seed-instructors','cases','recruitment-comparison','turnover-comparison']);
+    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','idl','recruitment-comparison','training','seed-instructors','cases','relations','dl-turnover','idl-turnover','turnover-comparison']);
     const dlCard=document.querySelector('[data-overview="dl"]');
     assert.equal(dlCard.querySelectorAll('.overview-channels > div > div').length,3);
     assert.match(dlCard.querySelector('.overview-channels').textContent,/100%/);
@@ -144,9 +144,12 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     document.querySelectorAll('canvas').forEach(canvas=>{canvas.toDataURL=()=> 'data:image/png;base64,dGVzdA==';});
     const snapshot=createReportSnapshot({overview:document.querySelector('.dashboard-overview'),report:document.querySelector('#weekly-report'),week:{start:'2026-11-28',end:'2026-12-04'}},document);
     assert.match(snapshot.querySelector('.activity-participants').textContent,/125/);
-    assert.equal(snapshot.querySelectorAll('.overview-comparison svg').length,2);
+    assert.equal(snapshot.querySelectorAll('.overview-comparison svg').length,1);
+    assert.equal(snapshot.querySelectorAll('.hr-quadrants > .hr-group').length,4);
+    assert.ok(snapshot.querySelector('.hr-events .completed-activities-panel'));
+    assert.equal(snapshot.querySelector('.hr-turnover'),null);
     const circles=snapshot.querySelectorAll('.rate-arc circle');
-    assert.equal(circles.length,10);
+    assert.equal(circles.length,6);
     for (const circle of circles) {
       assert.equal(circle.getAttribute('fill'),'none');
       assert.match(circle.getAttribute('stroke'),/^#[0-9a-f]{6}$/i);
