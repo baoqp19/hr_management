@@ -14,7 +14,6 @@ import {turnoverImportStore} from './turnover-import-store.js';
 import {turnoverPeriodLabel} from './idl-turnover.js';
 import {relationsSummaryStore} from './relations-summary-store.js';
 import {relationsWeek} from './relations-summary-model.js';
-import {renderBusinessTypeSummary,mountBusinessTypeSummary} from './relations-summary.js';
 import {downloadReportImage,reportImageBusy,cancelReportImageExport} from './report-image.js';
 import {reportImageTitle} from './report-image.js';
 import {comparisonPanel} from './overview-comparison.js';
@@ -48,12 +47,13 @@ function rateArc(value, stroke = colors.target) {
 function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,content=''}) {
   const staffing=['dl','idl','dl-turnover','idl-turnover'].includes(key);
   const symbols={hired:'person-check',demand:'people',achievement:'bullseye',pending:'hourglass-split',active:'person-badge',resignations:'person-dash',turnoverRate:'graph-down',plans:'journal-bookmark',done:'check2-circle',records:'calendar-event',consultations:'chat-dots',complaints:'chat-left-text'};
-  const values=`<div class="module-data">${metrics.map(([label,value,field])=>{
+  const values=`<div class="module-data">${metrics.map(([label,value,field,unit])=>{
     const percentage=['achievement','turnoverRate'].includes(field);
     const total=metrics.find(([, ,name])=>['plans','records'].includes(name))?.[1];
     const ratio=field==='achievement' ? value : field==='done' && typeof total==='number' && total>0 && typeof value==='number' ? value/total : null;
     const meter=typeof ratio==='number' && Number.isFinite(ratio) ? `<div class="overview-meter" role="meter" aria-label="${e(t(label))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.max(0,ratio*100))}" aria-valuetext="${e(percent(ratio))}"><span data-overview-fill style="width:${Math.min(100,Math.max(0,ratio*100))}%"></span></div>` : '';
     const amount = `<strong data-overview-metric="${field}" data-count-digits="${field==='turnoverRate'?2:1}">${animatedNumber(value,{format:percentage?'percent':'number',text:overviewMetric(value,field)})}</strong>`;
+    if (unit) return `<div data-overview-cell><span class="overview-metric-label">${t(label)}</span><span class="staffing-amount">${amount} ${t(unit)}</span></div>`;
     if (staffing) {
       const ring = percentage && key !== 'dl';
       const display = ring
@@ -87,6 +87,8 @@ function renderOverview(report,sync,asOf) {
     const delta=Number.isFinite(current)&&Number.isFinite(previous) ? current-previous : null;
     return `<div class="overview-week-change ${delta===null?'':delta>0?'is-up':delta<0?'is-down':'is-flat'}"><b>${delta===null?'—':`${delta>0?'+':''}${animatedNumber(delta)} ${t('人')}`}</b><span>${t('较上周')}</span></div>`;
   };
+  const events=moduleStore.rows('relations').filter(row=>row.date && row.date>=report.start && row.date<=report.end);
+  const eventCount=section=>saved(events.filter(row=>row.relationSection===section));
   const caseSummary=relationsSummaryStore.loaded ? relationsWeek(relationsSummaryStore.data,{week:report.start}) : null;
   const saved = rows => moduleStore.loaded ? rows.length : null;
   const seedValues = seedInstructorStore.loaded ? seedTotals(seedInstructorStore.current().rows) : [];
@@ -100,7 +102,10 @@ function renderOverview(report,sync,asOf) {
     {key:'relations',title:'员工关系',symbol:'people',color:'orange',metrics:[['服务与活动',saved(relations),'records'],['已完成',saved(relations.filter(row=>row.status === '已完成')),'done']]},
     {key:'seed-instructors',href:'training',title:'种子教官',subtitle:seedInstructorStore.error ? t('同步失败') : 'BU3',symbol:'person-workspace',color:'purple',
       metrics:seedFields.map((field,index)=>[seedLabels[index],seedValues[index],field])},
-    {key:'cases',href:'relations',title:'咨询与异常处理',subtitle:`${periodLabel(report)}${relationsSummaryStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'chat-left-text',color:'purple',metrics:[['本周咨询',caseSummary?.consultations,'consultations'],['本周投诉',caseSummary?.complaints,'complaints']],content:renderBusinessTypeSummary(caseSummary)},
+    {key:'cases',href:'relations',title:'员关数据',subtitle:`${periodLabel(report)}${relationsSummaryStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'chat-left-text',color:'purple',metrics:[
+      ['咨询',caseSummary?.consultations,'consultations','次'],['投诉',caseSummary?.complaints,'complaints','件'],
+      ['惩处',eventCount('penalty'),'penalties','次'],['工伤',eventCount('injury'),'injuries','起']
+    ]},
   ];
   const progressCard=card=>{
     if(!['training','relations'].includes(card.key))return overviewCard(card);
@@ -154,8 +159,6 @@ export function updateReportCapture(active = false) {
 
 export function bindDashboard(render, sync) {
   bindCompletedActivities(render);
-  const businessWeek=document.querySelector('[data-business-week]')?.dataset.businessWeek;
-  if(businessWeek && relationsSummaryStore.loaded)mountBusinessTypeSummary(relationsWeek(relationsSummaryStore.data,{week:businessWeek}));
   document.querySelector('[data-report-week]')?.addEventListener('change',event=>{selectedWeek=event.target.value;render();});
   document.querySelector('[data-report-refresh]')?.addEventListener('click',async event=>{
     const button=event.currentTarget;

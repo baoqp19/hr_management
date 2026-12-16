@@ -80,10 +80,10 @@
 .comparison-legend span:nth-child(2) i { background:var(--accent) }
 .comparison-legend span:nth-child(3) i { background:var(--target); height:3px }
 .report-board .overview-business-types { margin-top:12px; border:0; padding:0 }
-.report-board [data-overview="cases"] .module-card-body { display:grid; grid-template-columns:minmax(0,3fr) minmax(90px,1fr); gap:10px }
-.report-board [data-overview="cases"] .module-data { grid-column:2; grid-row:1; grid-template-columns:1fr }
-.report-board [data-overview="cases"] .module-data > div { border:1px solid var(--border); border-radius:12px; padding:10px 4px }
-.report-board [data-overview="cases"] .overview-business-types { grid-column:1; grid-row:1 }
+.report-board .dashboard-overview-grid [data-overview="cases"] .module-data { flex:1; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.report-board [data-overview="cases"] .module-data > div { background:var(--blue-soft); border:1px solid var(--border); border-radius:10px; padding:12px 4px }
+.report-board [data-overview="cases"] .staffing-amount { color:var(--primary); font-size:14px; white-space:nowrap }
+.report-board [data-overview="cases"] .staffing-amount strong { display:inline; color:var(--accent); font-weight:650 }
 .report-board .overview-business-types h4 { display:none }
 .report-board .overview-business-body { display:grid; grid-template-columns:1fr 1fr; gap:8px }
 .report-board .relations-pie-canvas { height:150px; min-height:0 }

@@ -1,5 +1,7 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '员关数据':'Dữ liệu quan hệ nhân viên', '惩处':'Xử phạt', '工伤':'Tai nạn lao động',
+  '次':'lần', '件':'vụ', '起':'vụ',
   '已保存，记录日期不在所选周内。':'Đã lưu. Ngày của bản ghi nằm ngoài tuần đang chọn.',
   '上一周':'Tuần trước', '下一周':'Tuần sau', '新增':'Thêm mới', '暂无记录':'Chưa có bản ghi', '确认删除此记录？':'Xóa bản ghi này?',
   '工伤与惩处周统计':'Tai nạn lao động và xử phạt theo tuần',

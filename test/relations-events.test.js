@@ -56,7 +56,7 @@ test('relations page shows four weekly cards, Vietnamese pending label and week 
     setLocale('vi-VN');
     moduleStore.loaded=true;
     moduleStore.status='ready';
-    moduleStore.entries=[entry('penalty',null),entry('injury',today()),entry('injury',today()),entry('penalty',dateOffset(7))];
+    moduleStore.entries=[entry('penalty',null),entry('injury',today()),{...entry('injury',today()),name:'Nguyễn An'},entry('penalty',dateOffset(7))];
     const render=()=>{
       globalThis.document=parseHTML('<html><body>'+renderBasicModule('relations')+'</body></html>').document;
       bindEvents(render);
@@ -65,10 +65,29 @@ test('relations page shows four weekly cards, Vietnamese pending label and week 
     render();
     assert.deepEqual(values(),['2','1','0','0']);
     assert.match(document.body.textContent,/Chờ bổ sung thông tin/);
+    assert.equal(document.querySelector('[data-event-all]'),null);
+    const weeklyRows=kind=>Array.from(document.querySelectorAll(`[data-event-panel="${kind}"] > .event-rows [data-event-row]`)).filter(row=>!row.hidden);
+    assert.equal(weeklyRows('injury').length,2);
+    assert.equal(weeklyRows('penalty').length,0);
+    const panel=document.querySelector('[data-event-panel="injury"]');
+    for(const button of panel.querySelectorAll('button')){
+      assert.ok(button.getAttribute('aria-label'));
+      assert.equal(button.textContent.trim(),'');
+    }
+    panel.querySelector('[data-event-search]').click();
+    const search=panel.querySelector('[data-event-query]');
+    assert.equal(search.hidden,false);
+    search.value='nguyen';
+    search.oninput();
+    assert.equal(weeklyRows('injury').length,1);
+    assert.deepEqual(values(),['2','1','0','0']);
     document.querySelector('[data-event-action="next"]').click();
     assert.deepEqual(values(),['0','0','1','1']);
+    assert.equal(weeklyRows('penalty').length,1);
+    assert.equal(weeklyRows('injury').length,0);
     document.querySelector('[data-event-action="today"]').click();
     assert.deepEqual(values(),['2','1','0','0']);
+    assert.equal(weeklyRows('injury').length,2);
   } finally {
     resetEvents();moduleStore.clear();setLocale('zh-CN');globalThis.document=previous;
   }

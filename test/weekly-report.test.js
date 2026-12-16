@@ -91,6 +91,8 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   globalThis.document=document;globalThis.window={scrollTo(){},dispatchEvent(){}};
   let reads=0;
   Object.assign(moduleStore,{entries:[activity({title:'<script>bad</script>',count:125}),
+    ...['2026-11-28','2026-12-04',null].map(date=>({module:'relations',relationSection:'penalty',date,employeeId:'A'})),
+    {module:'relations',relationSection:'injury',date:'2026-12-01'},
     activity({id:'consultation',module:'relations',type:'咨询',date:'2026-12-02',status:'进行中'}),
     activity({id:'exception-1',module:'relations',type:'异常',date:'2026-12-03'}),
     activity({id:'exception-2',module:'relations',type:'异常',date:'2026-12-04'}),
@@ -128,9 +130,9 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.equal(document.querySelector('[data-overview="seed-instructors"]').getAttribute('href'),'#training');
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['0','0']);
-    assert.deepEqual(overviewValues('cases'),['1','2']);
-    assert.ok(document.querySelector('[data-overview="cases"] canvas#overview-business-types'));
-    assert.match(document.querySelector('[data-overview="cases"] .relations-pie-legend').textContent,/人事服务266,67%其他133,33%/);
+    assert.deepEqual(overviewValues('cases'),['1','2','2','1']);
+    assert.equal(document.querySelector('[data-overview="cases"] h3').textContent,'Dữ liệu quan hệ nhân viên');
+    assert.deepEqual([...document.querySelectorAll('[data-overview="cases"] .staffing-amount')].map(el=>el.textContent),['1 lần','2 vụ','2 lần','1 vụ']);
     assert.equal(document.querySelector('[data-overview="cases"]').getAttribute('href'),'#relations');
     assert.equal(document.querySelector('[data-action="export-all"], [data-action="new-task"]'), null);
     assert.ok(document.querySelector('.dashboard-overview + .weekly-report-toolbar + .weekly-report'));
@@ -168,9 +170,8 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.equal(document.querySelector('[data-overview="headcount"]'),null);
     assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
     assert.equal(document.querySelector('[data-overview="idl-turnover"] small').textContent,'01/12/2026 – 07/12/2026');
-    assert.deepEqual(overviewValues('cases'),['0','0']);
+    assert.deepEqual(overviewValues('cases'),['0','0','0','0']);
     assert.equal(document.querySelector('[data-overview="cases"] canvas'),null);
-    assert.match(document.querySelector('[data-overview="cases"] .relations-pie-empty').textContent,/Tuần này chưa/);
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['0','0']);
     assert.equal(document.querySelectorAll('[data-completed-entry]').length,0);
@@ -205,7 +206,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     await new Promise(resolve=>setImmediate(resolve));assert.equal(reads,2);
     moduleStore.loaded=false;moduleStore.status='error';moduleStore.error='NETWORK';render();
     assert.deepEqual(overviewValues('training'),['—','—']);
-    assert.deepEqual(overviewValues('cases'),['0','0']);
+    assert.deepEqual(overviewValues('cases'),['0','0','—','—']);
     assert.match(document.querySelector('.weekly-report-footer').textContent,/Đồng bộ thất bại/);
   } finally {
     seedInstructorStore.loaded=seedLoaded;
