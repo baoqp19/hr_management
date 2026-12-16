@@ -76,7 +76,7 @@
 .report-board .overview-comparison svg { width:100%; display:block; font-size:15px; fill:var(--primary); overflow:visible }
 .comparison-legend { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; font-size:12px; margin:12px 0 0 }
 .comparison-legend span { display:flex; align-items:center; gap:5px }
-.comparison-legend i { width:16px; height:9px; background:var(--green); border-radius:2px }
+.comparison-legend i { width:16px; height:9px; background:var(--cyan); border-radius:2px }
 .comparison-legend span:nth-child(2) i { background:var(--accent) }
 .comparison-legend span:nth-child(3) i { background:var(--target); height:3px }
 .report-board .overview-business-types { margin-top:12px; border:0; padding:0 }

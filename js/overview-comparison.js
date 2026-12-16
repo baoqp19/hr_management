@@ -13,10 +13,9 @@ export function comparisonPanel(key,title,series,labels,rateLabel) {
     const value=ceiling*i/4,top=y(value);
     return `<line x1="52" y1="${top}" x2="420" y2="${top}" stroke="${colors.grid}"/><text x="45" y="${top+5}" text-anchor="end">${number(value)}</text>${rateLabel ? `<text x="430" y="${top+5}">${percent(rateMax*i/4)}</text>` : ''}`;
   }).join('');
-  const firstColor=key==='turnover-comparison' ? colors.cyan : colors.green;
   const bars=series.map((row,i)=>{
     const x=115+i*190;
-    return row.slice(0,2).map((value,j)=>Number.isFinite(value) ? `<rect class="comparison-bar" style="--bar-delay:${i*120+j*70}ms" x="${x+j*55-45}" y="${y(value)}" width="53" height="${220-y(value)}" rx="4" fill="${j ? colors.blue : firstColor}"/><text class="comparison-value" x="${x+j*55-18}" y="${y(value)-8}" text-anchor="middle" fill="${colors.text}">${number(value)}</text>` : '').join('')+`<text x="${x+10}" y="249" text-anchor="middle">${i ? 'IDL' : 'DL'}</text>`;
+    return row.slice(0,2).map((value,j)=>Number.isFinite(value) ? `<rect class="comparison-bar" style="--bar-delay:${i*120+j*70}ms" x="${x+j*55-45}" y="${y(value)}" width="53" height="${220-y(value)}" rx="4" fill="${j ? colors.blue : colors.cyan}"/><text class="comparison-value" x="${x+j*55-18}" y="${y(value)-8}" text-anchor="middle" fill="${colors.text}">${number(value)}</text>` : '').join('')+`<text x="${x+10}" y="249" text-anchor="middle">${i ? 'IDL' : 'DL'}</text>`;
   }).join('');
   const points=series.map((row,i)=>Number.isFinite(row[2]) ? `${125+i*190},${ry(row[2])}` : null);
   const line=points.every(Boolean) ? `<polyline class="comparison-line" pathLength="1" points="${points.join(' ')}" stroke="${colors.target}" stroke-width="3" fill="none"/>` : '';

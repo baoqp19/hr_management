@@ -333,7 +333,6 @@ body :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 .report-board .staffing-overview[data-overview="dl"] .module-data > :nth-child(3)::after { background:transparent }
 .report-board .overview-comparison h3 .bi { color:var(--accent) }
 .report-board .comparison-legend { color:var(--muted) }
-[data-overview="turnover-comparison"] .comparison-legend span:first-child i { background:var(--cyan) }
 .report-board .staffing-overview .kpi-icon,.panel-title-icon,.report-board .kpi-icon { background:var(--secondary); color:var(--accent) }
 .overview-channels span:last-child { color:var(--channel) }
 .kpi-card:has(.kpi-icon.green) .kpi-value,.kpi-card .kpi-icon.green { color:var(--green) }
