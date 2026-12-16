@@ -1,5 +1,9 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '工伤与惩处全部记录':'Toàn bộ lịch sử tai nạn lao động và xử phạt',
+  '全部日期':'Tất cả các ngày', '返回周统计':'Trở về thống kê tuần', '查看全部记录':'Xem toàn bộ lịch sử',
+  '累计工伤事故数':'Tổng số vụ tai nạn lao động', '累计工伤人数':'Tổng số người gặp tai nạn',
+  '累计惩处记录数':'Tổng số lần xử phạt', '累计受惩处人数':'Tổng số người bị xử phạt',
   '最近有记录的一周':'Tuần gần nhất có dữ liệu',
   '咨询与投诉 · 惩处与工伤 · 离职情况':'Tư vấn và khiếu nại · Xử phạt và tai nạn · Nghỉ việc',
   '招聘管理':'Quản lý tuyển dụng',

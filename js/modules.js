@@ -70,15 +70,14 @@ function renderRelations() {
   const cases = rows.filter(row => relationSection(row) === 'cases');
   const activities = rows.filter(row => relationSection(row) === 'activities');
   const sourceWeek=currentRelationsSummary();
-  return `<div data-basic-module="relations">` + heading('员工关系','咨询与异常处理，活动安排与完成记录。',`<button class="btn btn-light" data-module-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button>`)
-    + `<div class="mode-strip"><span>${icon('info-circle')}${t(moduleStore.mode === 'demo' ? '演示模式：培训及员工关系更改保存在此浏览器。' : '培训及员工关系记录共享保存，可随时新增和编辑。')}</span></div>
+  return `<div data-basic-module="relations">` + heading('员工关系','',`<button class="btn btn-light" data-module-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button>`)
+    + `
     ${moduleStore.error ? `<div class="auth-feedback error" role="alert">${moduleError()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(t(message))}</div>` : ''}
-    ${eventStats()}
-    <div class="kpi-grid basic-stats">${[
+    ${eventStats([
       {label:'本周咨询与投诉',value:sourceWeek?.total,icon:'chat-left-text',source:true},
       {label:'员关活动',value:activities.length,icon:'calendar-event',color:'purple'},
       {label:'已完成',value:activities.filter(row=>row.status === '已完成').length,icon:'check2-circle',color:'green'},
-    ].map(data=>kpi({...data,value:(data.source ? relationsSummaryStore.loaded : moduleStore.loaded) ? data.value : '—',unit:'项',meta:t(data.source ? '报告周' : '当前记录')})).join('')}</div>`
+    ].map(data=>kpi({...data,value:(data.source ? relationsSummaryStore.loaded : moduleStore.loaded) ? data.value : '—',unit:'项',meta:null})).join(''))}`
     + eventTables() + renderRelationsSummary() + `<details class="relations-manual-records"><summary>${t('已保存的手动记录')} (${number(cases.length)})</summary>${relationPanel('cases',cases,writable,busy)}</details>` + relationPanel('activities',activities,writable,busy) + '</div>';
 }
 

@@ -1,6 +1,6 @@
 ﻿import {moduleStore as store} from './module-store.js';
 import {eventSections} from './module-model.js';
-import {eventWeek,eventEntry,workbookEvents} from './relations-events-model.js';
+import {eventPeriod,eventWeek,eventEntry,workbookEvents} from './relations-events-model.js';
 import {readTurnoverFile} from './turnover-file-reader.js';
 import {dateOffset,dateLabel,today,icon,kpi,escapeHtml as e} from './utils.js';
 import {t} from './i18n.js';
@@ -9,16 +9,22 @@ const labels={
   injury:['工伤管理表','事发日期','事故类别'],
   penalty:['惩处管理表','奖惩日期','处分类型']
 };
-let selected='', queries={}, draft=null, feedback='';
-export function resetEvents() {selected='';queries={};draft=null;feedback='';}
+let historyMode=false, selected='', queries={}, draft=null, feedback='';
+export function resetEvents() {historyMode=false;selected='';queries={};draft=null;feedback='';}
 const week=()=>eventWeek(store.rows('relations'),selected||today());
+function displayedEvents(){
+  if(!historyMode)return week();
+  const data=eventPeriod(store.rows('relations'),{start:'2000-01-01',end:'2099-12-31'});
+  for(const section of eventSections)data[section].weekly.sort((a,b)=>b.date.localeCompare(a.date));
+  return data;
+}
 const latestDate=()=>store.rows('relations').reduce((last,row)=>
   eventSections.includes(row.relationSection) && row.date>last ? row.date : last,'');
 const disabled=()=>store.status==='ready'?'':'disabled';
 const action=(key,title,symbol)=>`<button type="button" class="btn btn-light" data-event-action="${key}" aria-label="${e(t(title))}" title="${e(t(title))}">${icon(symbol)}</button>`;
 
-export function eventStats() {
-  const {start,end,injury,penalty}=week();
+export function eventStats(otherCards='') {
+  const {start,end,injury,penalty}=displayedEvents();
   const latest=latestDate();
   const metrics=[
     ['本周工伤事故数',injury.weekly.length,'bandaid','red'],
@@ -27,18 +33,19 @@ export function eventStats() {
     ['本周受惩处人数',penalty.people,'person-badge','blue']
   ];
   return `<section class="event-stats">
-    <div class="panel-head relations-summary-heading"><h2>${t('工伤与惩处周统计')}</h2>
+    <div class="panel-head relations-summary-heading"><h2>${t(historyMode?'工伤与惩处全部记录':'工伤与惩处周统计')}</h2>
       <div class="relations-summary-controls">
         ${action('prev','上一周','chevron-left')}
-        <label class="event-period">${icon('calendar-week')}${dateLabel(start)} – ${dateLabel(end)}
-          <input type="date" min="2000-01-01" max="2099-12-31" data-event-date aria-label="${t('选择周内日期')}" value="${selected||today()}">
+        <label class="event-period">${icon('calendar-week')}${historyMode?t('全部日期'):dateLabel(start)+' – '+dateLabel(end)}
+          <input type="date" min="2000-01-01" max="2099-12-31" data-event-date aria-label="${t('选择周内日期')}" value="${historyMode?'':selected||today()}">
         </label>
         ${action('next','下一周','chevron-right')}
         ${action('today','本周','calendar-check')}
+        <button type="button" class="btn ${historyMode?'btn-primary':'btn-light'}" data-event-action="history" aria-pressed="${historyMode}" ${hint(historyMode?'返回周统计':'查看全部记录')}>${icon('calendar-range')}</button>
         ${latest ? action('latest',t('最近有记录的一周')+' · '+dateLabel(latest),'clock-history') : ''}
       </div>
     </div>
-    <div class="kpi-grid" aria-live="polite">${metrics.map(([label,n,symbol,color])=>kpi({label:t(label),value:store.loaded?n:'—',icon:symbol,color,meta:null})).join('')}</div>
+    <div class="kpi-grid" aria-live="polite">${metrics.map(([label,n,symbol,color])=>kpi({label:t(historyMode?label.replace('本周','累计'):label),value:store.loaded?n:'—',icon:symbol,color,meta:null})).join('')}${otherCards}</div>
   </section>`;
 }
 
@@ -88,7 +95,7 @@ function table(section,data) {
 }
 
 export function eventTables() {
-  const data=week();
+  const data=displayedEvents();
   return `<div class="relations-summary-controls mb-3">
     <label class="btn btn-light" ${hint('导入员工关爱月报')}>${icon('upload')}<input class="visually-hidden" type="file" data-event-file aria-label="${t('导入员工关爱月报')}" accept=".xlsx" ${disabled()}></label>
     <span role="status">${e(feedback)}</span>
@@ -99,7 +106,7 @@ export function bindEvents(render) {
   const root=document.querySelector('[data-basic-module="relations"]');
   if(!root)return;
   const refresh=()=>{feedback='';render();};
-  const changeWeek=day=>{selected=day;queries={};draft=null;refresh();};
+  const changeWeek=day=>{historyMode=false;selected=day;queries={};draft=null;refresh();};
   const find=id=>store.rows('relations').find(r=>r.id===id && eventSections.includes(r.relationSection));
   root.querySelector('[data-event-date]').onchange=({target})=>{
     if(target.value && target.validity.valid)changeWeek(target.value);
@@ -131,12 +138,13 @@ export function bindEvents(render) {
   root.querySelectorAll('[data-event-action]').forEach(button=>button.onclick=()=>{
     const key=button.dataset.eventAction;
     if(key==='cancel'){draft=null;refresh();return;}
+    if(key==='history'){historyMode=!historyMode;queries={};refresh();return;}
     if(key==='latest'){changeWeek(latestDate());return;}
     changeWeek(key==='today'?'':dateOffset(key==='prev'?-7:7,week().start));
   });
   root.querySelectorAll('[data-event-add],[data-event-edit]').forEach(button=>button.onclick=()=>{
     const {eventAdd,eventEdit}=button.dataset;
-    draft=eventAdd?{relationSection:eventAdd,date:selected||today()}:{...find(eventEdit)};
+    draft=eventAdd?{relationSection:eventAdd,date:historyMode?today():selected||today()}:{...find(eventEdit)};
     refresh();
     document.querySelector('[data-event-form] input')?.focus();
   });
@@ -159,7 +167,7 @@ export function bindEvents(render) {
         if(saved && epoch===store.epoch){
           draft=null;
           const {start,end}=week();
-          feedback=saved.date && (saved.date<start || saved.date>end)
+          feedback=!historyMode && saved.date && (saved.date<start || saved.date>end)
             ? t('已保存，记录日期不在所选周内。') : t('保存成功');
           render();
         }

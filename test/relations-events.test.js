@@ -61,8 +61,10 @@ test('relations page shows four weekly cards, Vietnamese pending label and week 
       globalThis.document=parseHTML('<html><body>'+renderBasicModule('relations')+'</body></html>').document;
       bindEvents(render);
     };
-    const values=()=>Array.from(document.querySelectorAll('.event-stats .kpi-value'),n=>n.textContent);
+    const values=()=>Array.from(document.querySelectorAll('.event-stats .kpi-value'),n=>n.textContent).slice(0,4);
     render();
+    assert.equal(document.querySelectorAll('.event-stats .kpi-grid > .kpi-card').length,7);
+    assert.equal(document.querySelector('[data-basic-module="relations"] .mode-strip, .page-heading p'),null);
     assert.deepEqual(values(),['2','1','0','0']);
     assert.match(document.body.textContent,/Chờ bổ sung thông tin/);
     assert.equal(document.querySelector('[data-event-all]'),null);
@@ -91,6 +93,13 @@ test('relations page shows four weekly cards, Vietnamese pending label and week 
     document.querySelector('[data-event-action="latest"]').click();
     assert.deepEqual(values(),['0','0','1','1']);
     assert.equal(weeklyRows('penalty').length,1);
+    document.querySelector('[data-event-action="history"]').click();
+    assert.equal(document.querySelector('[data-event-action="history"]').getAttribute('aria-pressed'),'true');
+    assert.deepEqual(values(),['2','1','1','1']);
+    assert.equal(weeklyRows('injury').length,2);
+    assert.equal(weeklyRows('penalty').length,1);
+    document.querySelector('[data-event-action="history"]').click();
+    assert.deepEqual(values(),['0','0','1','1']);
   } finally {
     resetEvents();moduleStore.clear();setLocale('zh-CN');globalThis.document=previous;
   }
