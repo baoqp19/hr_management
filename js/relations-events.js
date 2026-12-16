@@ -67,7 +67,7 @@ function eventRows(rows,date,detail) {
     ${[row.employeeId,row.name,row.detail].map(v=>`<td data-user-content>${e(v||'—')}</td>`).join('')}
     <td class="text-nowrap"><button class="btn btn-sm btn-light" data-event-edit="${row.id}" ${hint('编辑')} ${disabled()}>${icon('pencil')}</button>
     <button class="btn btn-sm btn-light" data-event-delete="${row.id}" ${hint('删除')} ${disabled()}>${icon('trash')}</button></td>
-  </tr>`).join('')}<tr data-event-empty ${rows.length?'hidden':''}><td colspan="5" class="text-center">${t('暂无记录')}</td></tr></tbody></table></div>`;
+  </tr>`).join('')}<tr data-event-empty ${rows.length?'hidden':''}><td colspan="5" class="text-center">${t(rows.length?'暂无记录':'无')}</td></tr></tbody></table></div>`;
 }
 
 function table(section,data) {
