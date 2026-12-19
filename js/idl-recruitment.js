@@ -1,5 +1,5 @@
 import { pageChartAnimation } from './page-motion.js';
-import { recruitmentContext, recruitmentHeading, filterBar, chartPanel, mappingNotice, chartEmpty } from './recruitment-ui.js';
+import { recruitmentTone, recruitmentContext, recruitmentHeading, filterBar, chartPanel, mappingNotice, chartEmpty } from './recruitment-ui.js';
 import { kpi, number, percent, escapeHtml as e, empty } from './utils.js';
 import { groupSnapshots, sourceSummary } from './recruitment-data.js';
 import { chart, barSet, lineSet, colors } from './charts.js';
@@ -13,14 +13,14 @@ export function renderIDL(sync) {
   if (sync.get('idl').data?.layout === 'idl-detail') return renderIDLDetails(sync, context);
   return recruitmentHeading('idl', sync, {compact:true}) + filterBar('idl', sync) + mappingNotice('idl', sync) + `<div class="kpi-grid six-kpi">${[
     ['编制', 'budget', 'diagram-3', ''], ['在职', 'active', 'people', 'green'], ['招聘需求', 'demand', 'person-plus', 'orange'], ['已招聘', 'hired', 'person-check', 'green'], ['待招聘', 'pending', 'hourglass-split', 'purple'], ['达成率', 'achievement', 'bullseye', ''],
-  ].map(([label, field, icon, color]) => kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: null })).join('')}</div>${sync.mode === 'live' ? '' : renderIDLChannels(context.records)}${idlRecruitmentChart()}${renderIDLTurnover(sync)}${renderStaffing()}`;
+  ].map(([label, field, icon, color]) => kpi({ label, tone: recruitmentTone(field,summary?.[field]), countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: null })).join('')}</div>${sync.mode === 'live' ? '' : renderIDLChannels(context.records)}${idlRecruitmentChart()}${renderIDLTurnover(sync)}${renderStaffing()}`;
 }
 function renderIDLDetails(sync, context) {
   const { summary } = context;
   return recruitmentHeading('idl', sync, {compact:true}) + filterBar('idl', sync) + mappingNotice('idl', sync) + `<div class="kpi-grid idl-summary-grid">${[
     ['招募需求', 'demand', 'person-plus', 'orange'], ['流程中', 'processing', 'hourglass-split', 'purple'], ['已入职', 'hired', 'person-check', 'green'], ['待招募', 'pending', 'people', ''], ['招募达成率', 'achievement', 'bullseye', ''],
   ].map(([label, field, icon, color]) => {
-    const card = kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: field === 'pending' ? '点击查看在招岗位' : context.cumulative ? '按需求开始日期累计' : null });
+    const card = kpi({ label, tone: recruitmentTone(field,summary?.[field]), countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: field === 'achievement' ? percent(summary?.[field]) : number(summary?.[field]), icon, color, meta: field === 'pending' ? '点击查看在招岗位' : context.cumulative ? '按需求开始日期累计' : null });
     return field === 'pending' ? card.replace('class="kpi-card ', 'class="kpi-card idl-pending-card ').replace('</article>', `<button type="button" class="idl-pending-trigger" data-idl-open-positions aria-haspopup="dialog" aria-controls="idl-positions-dialog" aria-label="${t('查看待招募岗位')}"></button></article>`) : card;
   }).join('')}</div>${sync.mode === 'live' ? '' : renderIDLChannels(context.records)}${idlRecruitmentChart()}${renderIDLTurnover(sync)}${renderStaffing()}`;
 }
@@ -100,14 +100,14 @@ export function mountIDLCharts(sync, { enteredAt } = {}) {
       y: { beginAtZero: true, title: { display: true, text: t('人数') }, ticks: { precision: 0 }, grid: { color: colors.grid }, border: { display: false } },
       achievement: {
         type: 'linear', position: 'right', beginAtZero: true, suggestedMax: 100,
-        title: { display: true, text: t('招募达成率'), color: colors.text },
-        ticks: { color: colors.text, callback: value => `${number(value)}%` },
+        title: { display: true, text: t('招募达成率'), color: colors.muted },
+        ticks: { color: colors.muted, callback: value => `${number(value)}%` },
         grid: { drawOnChartArea: false }, border: { display: false },
       },
     },
     plugins: {
       tooltip: {
-        backgroundColor: colors.text, padding: 11, cornerRadius: 6,
+        backgroundColor: colors.tooltip, padding: 11, cornerRadius: 6,
         callbacks: { label: context => `${context.dataset.label}: ${number(context.parsed.y)}${context.dataset.yAxisID === 'achievement' ? '%' : ''}` },
       },
     },

@@ -59,7 +59,7 @@ a:focus-visible,button:focus-visible { outline-color:var(--blue); }
   --bs-table-border-color:var(--border);
   --bs-table-striped-color:var(--text);
   --bs-table-striped-bg:var(--blue-soft);
-  --bs-table-hover-color:var(--primary);
+  --bs-table-hover-color:var(--text);
   --bs-table-hover-bg:var(--blue-soft);
 }
 .table > :not(caption) > * > * { border-color:var(--border); }
@@ -185,10 +185,10 @@ a:focus-visible,button:focus-visible { outline-color:var(--blue); }
   --bs-info:var(--accent); --bs-info-rgb:40,126,245;
   --bs-secondary:var(--primary); --bs-secondary-rgb:24,85,185;
   --bs-light:var(--blue-soft); --bs-dark:var(--primary);
-  --bs-emphasis-color-rgb:23,36,61;
-  --bs-secondary-color-rgb:87,109,142;
-  --bs-tertiary-color:var(--primary);
-  --bs-code-color:var(--primary);
+  --bs-emphasis-color-rgb:23,43,77;
+  --bs-secondary-color-rgb:107,119,140;
+  --bs-tertiary-color:var(--muted);
+  --bs-code-color:var(--text);
   --bs-border-color-translucent:var(--secondary);
   --bs-box-shadow:none;
 }
@@ -212,7 +212,7 @@ body :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 .form-select { --bs-form-select-bg-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%231855B9' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E") }
 .modal-backdrop,.offcanvas-backdrop { background:var(--primary) }
 .btn-close { --bs-btn-close-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath stroke='%231855B9' stroke-width='2' d='m2 2 12 12M14 2 2 14'/%3E%3C/svg%3E"); opacity:1 }
-.table { --bs-table-hover-bg:var(--blue-soft); --bs-table-hover-color:var(--primary) }
+.table { --bs-table-hover-bg:var(--blue-soft); --bs-table-hover-color:var(--text) }
 .table thead th,.table.recruitment-detail-table thead th,.table.staffing-table thead th,
 [data-work-items] .work-items-table thead th,.weekly-report .table thead th { background:var(--secondary); color:var(--primary) }
 .table tbody tr:hover > * { --bs-table-bg-state:var(--blue-soft) }
@@ -267,9 +267,9 @@ body :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 .metric-change.is-down,.report-board .staffing-overview .overview-week-change.is-down b { color:var(--red) }
 .metric-change.is-up::before,.overview-week-change.is-up b::before { content:"↑ " }
 .metric-change.is-down::before,.overview-week-change.is-down b::before { content:"↓ " }
-.tag.green,.visa-valid,.auth-feedback.success,.mode-strip.live { background:var(--success-soft); color:#087856; border-color:var(--success-soft) }
+.tag.green,.visa-valid,.auth-feedback.success,.mode-strip.live { background:var(--success-soft); color:var(--text-positive); border-color:var(--success-soft) }
 .tag.red,.visa-expired,.auth-feedback.error,.mode-strip.error { background:var(--danger-soft); color:var(--red); border-color:var(--danger-soft) }
-.tag.orange,.visa-soon { background:var(--amber-soft); color:#AC6200 }
+.tag.orange,.visa-soon { background:var(--amber-soft); color:var(--text-warning) }
 .alert,.alert-info { --bs-alert-bg:var(--blue-soft); --bs-alert-border-color:var(--secondary); --bs-alert-color:var(--primary) }
 .alert-success { --bs-alert-bg:var(--success-soft); --bs-alert-border-color:var(--green) }
 .alert-warning { --bs-alert-border-color:var(--target) }
@@ -280,7 +280,7 @@ body :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 }
 .app-toast[data-tone="success"] { --notice-background:var(--success-soft); --notice-border:var(--green) }
 .app-toast[data-tone="error"] { --notice-border:var(--red); --notice-color:var(--red) }
-.weekly-warning { color:#AC6200; background:var(--amber-soft) }
+.weekly-warning { color:var(--text-warning); background:var(--amber-soft) }
 @media (max-width: 576px) {
   .dl-week-filter .filters label .form-select { flex:1 1 250px; min-width:0; font-size:14px }
 }
@@ -335,10 +335,10 @@ body :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 .report-board .comparison-legend { color:var(--muted) }
 .report-board .staffing-overview .kpi-icon,.panel-title-icon,.report-board .kpi-icon { background:var(--secondary); color:var(--accent) }
 .overview-channels span:last-child { color:var(--channel) }
-.kpi-card:has(.kpi-icon.green) .kpi-value,.kpi-card .kpi-icon.green { color:var(--green) }
-.kpi-card:has(.kpi-icon.orange) .kpi-value,.kpi-card .kpi-icon.orange { color:var(--target) }
-.kpi-card:has(.kpi-icon.red) .kpi-value,.kpi-card .kpi-icon.red { color:var(--red) }
-.kpi-card:has(.kpi-icon.purple) .kpi-value,.kpi-card .kpi-icon.purple { color:var(--cyan) }
+.kpi-card .kpi-icon.green { color:var(--green) }
+.kpi-card .kpi-icon.orange { color:var(--target) }
+.kpi-card .kpi-icon.red { color:var(--red) }
+.kpi-card .kpi-icon.purple { color:var(--cyan) }
 [data-work-items] .work-items-table tbody tr:nth-child(odd) { background:var(--blue-soft) }
 [data-work-items] .work-items-table :is(.form-control,.form-select) { background-color:var(--surface) }
 

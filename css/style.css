@@ -16,8 +16,14 @@
   --white:#FFF;
   --blue:var(--primary);
   --blue-hover:var(--accent);
-  --text:#17243D;
-  --muted:#576D8E;
+  --text-core:#172B4D;
+  --text:#42526E;
+  --muted:#6B778C;
+  --text-emphasis:#2878E8;
+  --text-positive:#00A878;
+  --text-negative:#E45757;
+  --text-warning:#D99A22;
+  --text-inverse:#FFFFFF;
   --border:#DFEBFA;
   --cyan:#19B4D3;
   --amber-soft:#FFF7E9;
@@ -39,19 +45,19 @@
   --card-shadow:none;
   --bs-primary:var(--primary);
   --bs-primary-rgb:24,85,185;
-  --bs-link-color:var(--primary);
-  --bs-link-color-rgb:24,85,185;
-  --bs-link-hover-color:var(--accent);
-  --bs-link-hover-color-rgb:40,126,245;
+  --bs-link-color:var(--text-emphasis);
+  --bs-link-color-rgb:40,120,232;
+  --bs-link-hover-color:var(--text-emphasis);
+  --bs-link-hover-color-rgb:40,120,232;
   --bs-body-color:var(--text);
-  --bs-body-color-rgb:23,36,61;
+  --bs-body-color-rgb:66,82,110;
   --bs-body-bg:var(--background);
   --bs-body-bg-rgb:239,245,253;
   --bs-border-color:var(--border);
   --bs-secondary-color:var(--muted);
   --bs-secondary-bg:var(--blue-soft);
   --bs-tertiary-bg:var(--background);
-  --bs-emphasis-color:var(--text);
+  --bs-emphasis-color:var(--text-core);
   --bs-focus-ring-color:var(--accent);
 }
 
@@ -711,11 +717,11 @@ main {
 
 .btn-light,.btn-outline-secondary {
   --bs-btn-bg:var(--surface);
-  --bs-btn-color:var(--primary);
+  --bs-btn-color:var(--text);
   --bs-btn-border-color:var(--border);
   --bs-btn-hover-bg:var(--blue-soft);
   --bs-btn-hover-border-color:var(--border);
-  --bs-btn-hover-color:var(--blue)
+  --bs-btn-hover-color:var(--text-emphasis)
 }
 
 .btn-sm {

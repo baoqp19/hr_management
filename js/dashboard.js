@@ -53,7 +53,7 @@ function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,conte
     const total=metrics.find(([, ,name])=>['plans','records'].includes(name))?.[1];
     const ratio=field==='achievement' ? value : field==='done' && typeof total==='number' && total>0 && typeof value==='number' ? value/total : null;
     const meter=typeof ratio==='number' && Number.isFinite(ratio) ? `<div class="overview-meter" role="meter" aria-label="${e(t(label))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.max(0,ratio*100))}" aria-valuetext="${e(percent(ratio))}"><span data-overview-fill style="width:${Math.min(100,Math.max(0,ratio*100))}%"></span></div>` : '';
-    const amount = `<strong data-overview-metric="${field}" data-count-digits="${field==='turnoverRate'?2:1}">${animatedNumber(value,{format:percentage?'percent':'number',text:overviewMetric(value,field)})}</strong>`;
+    const amount = `<strong data-overview-metric="${field}"${ratio>=1 ? ' data-text-tone="positive"' : ''} data-count-digits="${field==='turnoverRate'?2:1}">${animatedNumber(value,{format:percentage?'percent':'number',text:overviewMetric(value,field)})}</strong>`;
     if (unit) return `<div data-overview-cell><span class="overview-metric-label">${icon(({consultations:"chat-dots-fill",complaints:"people-fill",penalties:"hammer",injuries:"bandaid-fill"})[field])}${t(label)}</span><span class="staffing-amount">${amount} ${t(unit)}</span></div>`;
     if (staffing) {
       const ring = percentage && key !== 'dl';
@@ -127,7 +127,7 @@ function renderOverview(report,sync,asOf) {
     const ratio=moduleStore.loaded && rows.length ? done/rows.length : null;
     const counts=rows.filter(row=>Number.isSafeInteger(row.count));
     const people=moduleStore.loaded && counts.length ? counts.reduce((sum,row)=>sum+row.count,0) : null;
-    return overviewCard({...card(key),content:`<div class="hr-stat">${rateArc(ratio)}<div>${t('完成率')}<b data-overview-metric="completion">${animatedNumber(ratio,{format:'percent'})}</b></div></div>
+    return overviewCard({...card(key),content:`<div class="hr-stat">${rateArc(ratio)}<div>${t('完成率')}<b data-overview-metric="completion"${ratio>=1 ? ' data-text-tone="positive"' : ''}>${animatedNumber(ratio,{format:'percent'})}</b></div></div>
       <div class="hr-stat"><div>${icon('people-fill')}${t('参加人数')}<b data-overview-metric="participants">${animatedNumber(people)} <span>${t('人')}</span></b></div></div>`});
   };
   const list=(symbol,title,items)=>!items.length ? '' : `<section class="hr-list"><h3>${icon(symbol)}${t(title)}</h3>

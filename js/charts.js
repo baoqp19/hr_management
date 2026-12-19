@@ -4,7 +4,7 @@ export const fontFamily = '"Microsoft YaHei","微软雅黑","Segoe UI","PingFang
 // Chart.js and exported SVGs use the same flat palette as the application.
 export const colors = {
   blue:'#287EF5', green:'#0CA875', target:'#F8A51F', red:'#DF5344',
-  primary:'#1855B9', cyan:'#19B4D3', text:'#17243D', muted:'#576D8E', grid:'#DFEBFA', surface:'#FFFFFF',
+  primary:'#1855B9', cyan:'#19B4D3', tooltip:'#17243D', text:'#172B4D', muted:'#6B778C', positive:'#00A878', negative:'#E45757', grid:'#DFEBFA', surface:'#FFFFFF',
   soft:'#F5F9FF', track:'#E7F1FF', successSoft:'#E5F8F1',
 };
 export const chartPalette = [colors.blue,colors.cyan,colors.primary,colors.green,'#83BAFF'];
@@ -33,7 +33,7 @@ export function chart(id, type, labels, datasets, options = {}) {
       responsive: true, maintainAspectRatio: false,
       animation: doughnut && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches && !document.body.classList.contains('weekly-report-capture')
         ? {duration:1050,easing:'easeOutQuart',animateRotate:true,animateScale:false} : false,
-      plugins: { legend: { display: false }, tooltip: { backgroundColor: colors.text, titleColor: colors.surface, bodyColor: colors.surface, borderColor: colors.blue, borderWidth: 1, padding: 11, cornerRadius: 6 }, ...plugins },
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: colors.tooltip, titleColor: colors.surface, bodyColor: colors.surface, borderColor: colors.blue, borderWidth: 1, padding: 11, cornerRadius: 6 }, ...plugins },
       ...(doughnut ? { cutout: '80%', borderWidth: 0 } : { scales: { x: { grid: { display: false }, border: { display: false }, ticks: { maxRotation: 0 } }, y: { beginAtZero: true, grid: { color: colors.grid, drawTicks: false }, border: { display: false }, ticks: { padding: 10, precision: 0 } }, ...scales } }),
       ...rest,
     },

@@ -41,8 +41,8 @@ export function animatedNumber(value, { format = 'number', text = format === 'pe
   if (typeof value !== 'number' || !Number.isFinite(value)) return escapeHtml(text);
   return `<span class="counter-number" data-count-value="${value}" data-count-format="${format}" data-no-translate aria-label="${escapeHtml(text)}"><span data-counter-display aria-hidden="true">${escapeHtml(text)}</span></span>`;
 }
-export function kpi({ label, value, countValue = value, countFormat = 'number', unit = '', icon: name, color = '', meta = '' }) {
-  return `<article class="kpi-card kpi-${color || 'blue'}"><div class="kpi-top"><span>${escapeHtml(label)}</span><span class="kpi-icon ${color}">${icon(name)}</span></div><div class="kpi-value">${animatedNumber(countValue, { format: countFormat, text: typeof value === 'number' ? number(value) : String(value ?? '') })}${unit ? `<small>${escapeHtml(unit)}</small>` : ''}</div>${meta === null ? '' : `<div class="kpi-meta">${meta}</div>`}</article>`;
+export function kpi({ label, value, countValue = value, countFormat = 'number', unit = '', icon: name, color = '', tone = '', meta = '' }) {
+  return `<article class="kpi-card kpi-${color || 'blue'}"><div class="kpi-top"><span>${escapeHtml(label)}</span><span class="kpi-icon ${color}">${icon(name)}</span></div><div class="kpi-value"${tone && Number.isFinite(countValue) ? ` data-text-tone="${escapeHtml(tone)}"` : ''}>${animatedNumber(countValue, { format: countFormat, text: typeof value === 'number' ? number(value) : String(value ?? '') })}${unit ? `<small>${escapeHtml(unit)}</small>` : ''}</div>${meta === null ? '' : `<div class="kpi-meta">${meta}</div>`}</article>`;
 }
 export function heading(title, subtitle, actions = '') {
   return `<div class="page-heading"><div><h1>${escapeHtml(title)}</h1>${subtitle ? `<p>${escapeHtml(subtitle)}</p>` : ''}</div><div class="heading-actions">${actions}</div></div>`;

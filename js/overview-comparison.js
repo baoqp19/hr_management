@@ -28,7 +28,7 @@ export function comparisonPanel(key,title,series,labels,rateLabel) {
   const changes=key==='turnover-comparison' ? series.map((row,i)=>{
     if (!row.slice(0,2).every(Number.isFinite) || row.length<2) return '';
     const delta=row[0]-row[1];
-    const color=delta>0 ? colors.green : delta<0 ? colors.red : colors.primary;
+    const color=delta>0 ? colors.positive : delta<0 ? colors.negative : colors.text;
     const label=`${i ? 'IDL' : 'DL'} ${delta>0 ? '↑ +' : delta<0 ? '↓ -' : ''}${number(Math.abs(delta))}`;
     const width=Math.max(104,label.length*10+24),center=125+i*190;
     return `<g class="comparison-change-label"><rect x="${center-width/2}" y="3" width="${width}" height="28" rx="8" fill="${colors.soft}"/><text x="${center}" y="23" fill="${color}" text-anchor="middle">${label}</text></g>`;

@@ -36,8 +36,8 @@ export function renderBasicModule(type) {
   const busy = ['loading', 'saving'].includes(moduleStore.status);
   return `<div data-basic-module="${type}">` + heading(training ? '培训管理' : '员工关系', training ? '帮助员工成长，让每一次学习都有收获。' : '连接团队与员工，共建有温度的工作环境。', `<button class="btn btn-light" data-module-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-module-new ${writable ? '' : 'disabled'}>${icon('plus-lg')}${t(training ? '新增培训' : '新增员工关系事项')}</button>`) + `<div class="mode-strip"><span>${icon('info-circle')}${t(moduleStore.mode === 'demo' ? '演示模式：培训及员工关系更改保存在此浏览器。' : '培训及员工关系记录共享保存，可随时新增和编辑。')}</span></div>${moduleStore.error ? `<div class="auth-feedback error" role="alert">${moduleError()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(t(message))}</div>` : ''}<div class="kpi-grid basic-stats">${[
     { label: training ? '培训计划' : '服务与活动', value: rows.length, icon: training ? 'mortarboard' : 'people' },
-    { label: '待开展 / 进行中', value: rows.length - done, icon: 'clock-history', color: 'orange' },
-    { label: '已完成', value: done, icon: 'check2-circle', color: 'green' },
+    { label: '待开展 / 进行中', value: rows.length - done, icon: 'clock-history', color: 'orange', tone: 'warning' },
+    { label: '已完成', value: done, icon: 'check2-circle', color: 'green', tone: 'positive' },
   ].map(data => kpi({ ...data, value:moduleStore.loaded ? data.value : '—', unit: '项', meta: t('当前计划') })).join('')}</div>
     ${training ? renderSeedInstructors() : ''}
     <section class="panel"><div class="panel-head"><h2>${t(training ? '培训计划清单' : '员工关系工作清单')}</h2><span class="tag blue">${t(moduleStore.mode === 'demo' ? '示例工作区' : '共享团队工作区')}</span></div>
@@ -56,7 +56,7 @@ function modulePhotoCell(row, writable) {
 function moduleRow(row, training, writable) {
   const completed = row.status === '已完成';
   return `<tr><td data-user-content>${e(row.title)}</td><td data-user-content><span class="tag ${training ? 'purple' : 'blue'}">${e(row.type)}</span></td><td data-user-content>${e(row.owner)}</td>
-    ${training ? `<td>${number(row.count)} ${t('人')}</td><td>${dateLabel(row.completionDate)}</td>` : `<td>${dateLabel(row.date)}</td>`}
+    ${training ? `<td>${number(row.count)} ${t('人')}</td><td class="date-cell">${dateLabel(row.completionDate)}</td>` : `<td class="date-cell">${dateLabel(row.date)}</td>`}
     <td><span class="tag ${completed ? 'green' : 'orange'}">${t(row.status)}</span></td><td class="module-photo-cell">${modulePhotoCell(row,writable)}</td>
     <td><button class="btn btn-primary" data-module-edit="${e(row.id)}" aria-label="${e(t('编辑 {title}', {title:row.title}))}" ${writable ? '' : 'disabled'}>${icon('pencil-square')}${t('编辑')}</button></td></tr>`;
 }
@@ -76,7 +76,7 @@ function renderRelations() {
     ${eventStats([
       {label:'本周咨询与投诉',value:sourceWeek?.total,icon:'chat-left-text',source:true},
       {label:'员关活动',value:activities.length,icon:'calendar-event',color:'purple'},
-      {label:'已完成',value:activities.filter(row=>row.status === '已完成').length,icon:'check2-circle',color:'green'},
+      {label:'已完成',value:activities.filter(row=>row.status === '已完成').length,icon:'check2-circle',color:'green',tone:'positive'},
     ].map(data=>kpi({...data,value:(data.source ? relationsSummaryStore.loaded : moduleStore.loaded) ? data.value : '—',unit:'项',meta:null})).join(''))}`
     + eventTables() + renderRelationsSummary() + `<details class="relations-manual-records"><summary>${t('已保存的手动记录')} (${number(cases.length)})</summary>${relationPanel('cases',cases,writable,busy)}</details>` + relationPanel('activities',activities,writable,busy) + '</div>';
 }
@@ -88,7 +88,7 @@ function relationPanel(section, rows, writable, busy) {
   return `<section class="panel relations-section" data-relation-section="${section}" aria-labelledby="relation-${section}-title"><div class="panel-head"><div class="relations-section-heading"><span class="kpi-icon ${cases ? '' : 'purple'}">${icon(cases ? 'chat-left-text' : 'calendar-event')}</span><div><h2 id="relation-${section}-title">${t(title)}</h2><p>${t(cases ? '记录咨询、异常与处理进展。' : '安排员工活动，保存完成记录与活动照片。')}</p></div></div><button class="btn btn-primary" data-module-new="${section}" ${writable ? '' : 'disabled'}>${icon('plus-lg')}${t(cases ? '新增咨询 / 异常' : '新增员关活动')}</button></div>
     <div class="table-responsive"><table class="table basic-module-table relation-${section}-table"><caption class="visually-hidden">${t(title)}</caption><thead><tr>${columns.map(label=>`<th scope="col">${t(label)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(row=>{
       const status = `<span class="tag ${row.status === '已完成' ? 'green' : 'orange'}">${t(cases ? caseStatus(row.status) : row.status)}</span>`;
-      return `<tr><td data-user-content>${e(row.title)}</td>${cases ? `<td>${dateLabel(row.date)}</td><td><span class="tag ${row.type === '异常' ? 'orange' : 'blue'}">${t(row.type)}</span></td><td data-user-content>${e(row.owner)}</td><td>${status}${row.completionNotes ? `<p class="relation-completion-notes" data-user-content>${e(row.completionNotes)}</p>` : ''}</td>` : `<td data-user-content>${e(row.owner)}</td><td>${number(row.count)}</td><td>${dateLabel(row.date)}</td><td>${status}</td><td class="module-photo-cell">${modulePhotoCell(row,writable)}</td>`}<td><div class="module-row-actions"><button class="btn btn-primary${cases ? '' : ' module-icon-action'}" data-module-edit="${e(row.id)}" aria-label="${e(t('编辑 {title}', {title:row.title}))}" ${writable ? '' : 'disabled'}>${icon('pencil-square')}${cases ? t('编辑') : ''}</button>${cases ? '' : `<button class="btn btn-outline-danger module-icon-action" data-module-delete="${e(row.id)}" aria-label="${e(t('删除 {title}', {title:row.title}))}" ${writable ? '' : 'disabled'}>${icon('trash')}</button>`}</div></td></tr>`;
+      return `<tr><td data-user-content>${e(row.title)}</td>${cases ? `<td class="date-cell">${dateLabel(row.date)}</td><td><span class="tag ${row.type === '异常' ? 'orange' : 'blue'}">${t(row.type)}</span></td><td data-user-content>${e(row.owner)}</td><td>${status}${row.completionNotes ? `<p class="relation-completion-notes" data-user-content>${e(row.completionNotes)}</p>` : ''}</td>` : `<td data-user-content>${e(row.owner)}</td><td>${number(row.count)}</td><td class="date-cell">${dateLabel(row.date)}</td><td>${status}</td><td class="module-photo-cell">${modulePhotoCell(row,writable)}</td>`}<td><div class="module-row-actions"><button class="btn btn-primary${cases ? '' : ' module-icon-action'}" data-module-edit="${e(row.id)}" aria-label="${e(t('编辑 {title}', {title:row.title}))}" ${writable ? '' : 'disabled'}>${icon('pencil-square')}${cases ? t('编辑') : ''}</button>${cases ? '' : `<button class="btn btn-outline-danger module-icon-action" data-module-delete="${e(row.id)}" aria-label="${e(t('删除 {title}', {title:row.title}))}" ${writable ? '' : 'disabled'}>${icon('trash')}</button>`}</div></td></tr>`;
     }).join('') : `<tr><td colspan="${cases ? 6 : 7}" class="text-center py-5 text-secondary">${t(busy ? '正在加载…' : '暂无数据')}</td></tr>`}</tbody></table></div></section>`;
 }
 

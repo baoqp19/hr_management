@@ -9,14 +9,14 @@ export function createWorkItemsSnapshot(root,doc=document) {
   host.style.cssText='position:fixed;left:-20000px;top:0;pointer-events:none;';
   host.setAttribute('aria-hidden','true');host.inert=true;
   const stage=doc.createElement('div');
-  stage.style.cssText='width:1400px;padding:48px;background:#EFF5FD;color:#17243D;font-family:"Microsoft YaHei","微软雅黑",sans-serif;box-sizing:border-box;';
+  stage.style.cssText='width:1400px;padding:48px;background:#EFF5FD;color:var(--text);font-family:"Microsoft YaHei","微软雅黑",sans-serif;box-sizing:border-box;';
   stage.setAttribute('data-no-translate','');
   const title=doc.createElement('h1');title.textContent='工作事项';
-  title.style.cssText='margin:0 0 20px;font-size:38px;color:#17243D;border-left:8px solid #1855B9;padding-left:18px;';
+  title.style.cssText='margin:0 0 20px;font-size:38px;color:var(--text-core);border-left:8px solid #1855B9;padding-left:18px;';
   const caption=doc.createElement('p');caption.textContent=workItemsCaption;
-  caption.style.cssText='font-size:24px;line-height:1.7;margin:0 0 32px;color:#576D8E;';
+  caption.style.cssText='font-size:24px;line-height:1.7;margin:0 0 32px;color:var(--muted);';
   const table=doc.createElement('table');
-  table.style.cssText='width:100%;border-collapse:collapse;table-layout:fixed;font-size:24px;color:#17243D;';
+  table.style.cssText='width:100%;border-collapse:collapse;table-layout:fixed;font-size:24px;color:var(--text);';
   const head=doc.createElement('thead'),header=doc.createElement('tr');
   ['项目','工作内容','负责人','完成时间'].forEach((label,index)=>{
     const cell=doc.createElement('th');cell.textContent=label;

@@ -84,8 +84,8 @@ export function mountIDLTurnoverChart(_sync,{enteredAt}={}) {
   ],{
     inlinePlugins:[valueLabels],layout:{padding:{top:24}},animation:pageChartAnimation(enteredAt),interaction:{mode:'index',intersect:false},
     onClick:(_event,elements)=>{const hit=elements.find(item=>item.datasetIndex===1||item.datasetIndex===2);if(hit)openDetails(data,rows[hit.index].group);},
-    scales:{y:{beginAtZero:true,title:{display:true,text:t('人数')},ticks:{precision:0},grid:{color:colors.grid},border:{display:false}},achievement:{type:'linear',position:'right',beginAtZero:true,title:{display:true,text:t('离职率'),color:colors.text},ticks:{color:colors.text,callback:rateLabel},grid:{drawOnChartArea:false},border:{display:false}}},
-    plugins:{valueLabels:{fontSize:18},tooltip:{backgroundColor:colors.text,padding:11,cornerRadius:6,callbacks:{label:context=>`${context.dataset.label}: ${context.dataset.yAxisID==='achievement'?rateLabel(context.parsed.y):number(context.parsed.y)}`}}},
+    scales:{y:{beginAtZero:true,title:{display:true,text:t('人数')},ticks:{precision:0},grid:{color:colors.grid},border:{display:false}},achievement:{type:'linear',position:'right',beginAtZero:true,title:{display:true,text:t('离职率'),color:colors.muted},ticks:{color:colors.muted,callback:rateLabel},grid:{drawOnChartArea:false},border:{display:false}}},
+    plugins:{valueLabels:{fontSize:18},tooltip:{backgroundColor:colors.tooltip,padding:11,cornerRadius:6,callbacks:{label:context=>`${context.dataset.label}: ${context.dataset.yAxisID==='achievement'?rateLabel(context.parsed.y):number(context.parsed.y)}`}}},
   });chartEmpty('idl-turnover',true);
 }
 export function bindIDLTurnover(root=document,{load=true}={}) {

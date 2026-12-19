@@ -70,7 +70,7 @@ function eventRows(rows,date,detail) {
   return `<div class="table-responsive event-rows"><table class="table"><thead><tr>
     ${[date,'工号','姓名',detail,'操作'].map(label=>`<th>${t(label)}</th>`).join('')}
   </tr></thead><tbody>${rows.map(row=>`<tr data-event-row>
-    <td>${row.date?dateLabel(row.date):`<span class="badge text-bg-warning">${t('待补充信息')}</span>`}</td>
+    <td class="date-cell">${row.date?dateLabel(row.date):`<span class="badge text-bg-warning">${t('待补充信息')}</span>`}</td>
     ${[row.employeeId,row.name,row.detail].map(v=>`<td data-user-content>${e(v||'—')}</td>`).join('')}
     <td class="text-nowrap"><button class="btn btn-sm btn-light" data-event-edit="${row.id}" ${hint('编辑')} ${disabled()}>${icon('pencil')}</button>
     <button class="btn btn-sm btn-light" data-event-delete="${row.id}" ${hint('删除')} ${disabled()}>${icon('trash')}</button></td>

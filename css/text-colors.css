@@ -1,0 +1,88 @@
+/* Text roles only. Module surfaces, chart series and icon colors stay independent. */
+.page-heading h1, [data-work-items] .page-heading h1, .hr-week .report-board-heading h2,
+.report-board-heading h2, .weekly-report-heading h2, .modal-title, .staffing-editor-heading h2,
+.login-wall h1, .breadcrumb-label strong, .account-panel h3 { color:var(--text-core) }
+.hr-week .hr-group > header, .hr-week .hr-group > header h3 { color:var(--text-inverse) }
+
+.panel-head h2, .section-heading h2, .dl-board h2, .module-card h3, .staffing-rate-heading h3,
+.kpi-card .kpi-top, .seed-stat .seed-stat-label, .dl-board .dl-stat, .visa-summary,
+.report-board .module-card .module-data .overview-metric-label, .hr-week .hr-stat,
+.report-board .overview-channels > div > div, .report-board .overview-channels > b,
+.completed-activity-heading h3 a, .completed-activities-scroll td a,
+.dl-hire-channels span, .localization-kpi > span, .recruitment-group-badge, .recruitment-grade-badge, [data-relations-count] + span, .owner-cell .avatar,
+.setting-label, .staffing-editor label, .form-label, .filters label, .priority-label,
+.tab-button, .table .task-name, .owner-cell, .form-control:focus, .form-select:focus,
+.filters .date-filter input:focus, .staffing-rate, .staffing-rate.purple,
+[data-work-items] .work-items-table :is(.form-control,.form-select) { color:var(--text) }
+body .table thead th, body .table.training-gantt thead th, body .table.recruitment-detail-table thead th,
+body .table.staffing-table thead th, body [data-work-items] .work-items-table thead th,
+body .weekly-report .table thead th, .table .tag[data-task-category] { color:var(--text) }
+
+/* Counts and rates do not inherit the color of a card's icon. */
+.progress-cell, .panel [data-relations-count], .kpi-grid .kpi-card .kpi-value, .dl-board .dl-stat b, .dl-hire-channels b,
+.seed-stat .seed-stat-content strong, .completion-center strong, .completion-legend strong,
+.visa-summary strong, .localization-kpi strong, .localization-ratio strong,
+.idl-turnover-summary strong, .staffing-rate strong, .staffing-table .staffing-ratio,
+.seed-table .seed-number, .table .recruitment-metric, .table .recruitment-achievement strong, .table .recruitment-number-cell,
+.table.recruitment-detail-table tbody td.recruitment-number-cell, .table .summary-row td,
+.turnover-summary-table strong, .weekly-work-counts strong, .basic-stats .basic-stat strong,
+.hr-week .hr-body .activity-participants strong, .report-board .overview-channels div b,
+.report-board .overview-channels span:last-child, .hr-week .hr-body .overview-week-change b,
+.hr-week .hr-body .module-card .module-data strong[data-overview-metric],
+.hr-week .hr-body .hr-stat b, .relations-pie-legend strong { color:var(--text-core) }
+
+/* Supporting information, dates and units */
+.hr-week .hr-hires .staffing-overview [data-overview-cell]:nth-child(4) .staffing-amount,
+.directory-card p, .login-wall p, .table .task-name small, .metric-change.is-flat,
+.table tbody td.date-cell, .table.recruitment-detail-table tbody td.date-cell, .table tbody td small,
+time, .topbar time, .page-heading p, .panel-head p, .form-hint, .form-control::placeholder,
+.form-control:disabled, .form-select:disabled, .table-footer, .app-footer, .sync-meta,
+.empty-state, .info-note, .data-caption, .turnover-note, .report-image-message,
+.report-board .report-board-week, .report-board .report-board-week select, .event-period,
+.report-board .hr-list > div b, .hr-week .hr-body .activity-participants,
+.hr-week .hr-body .completed-activity-meta, .report-activity-count, .weekly-work-table td small,
+.hr-week .hr-body .module-card .staffing-amount, .hr-week .module-data [data-overview-cell] > span:has(> strong),
+.hr-week .hr-exits .overview-week-change > span, .hr-stat b > span:not([data-count-value]),
+.kpi-card .kpi-value small, .seed-stat strong small, .dl-board small, .kpi-meta,
+.report-export-period, .completed-activity-meta, .table .recruitment-metric.is-missing,
+[data-work-items] .work-items-footer, [data-work-items] .work-items-table input[type=date],
+.table.recruitment-detail-table.dl-daily-table tbody td:nth-child(2) { color:var(--muted) }
+
+.text-secondary { color:var(--muted) !important }
+.btn-light, .btn-outline-secondary { --bs-btn-active-color:var(--text-emphasis); --bs-btn-disabled-color:var(--muted) }
+.btn.btn-outline-danger:not(:hover) { color:var(--text-negative) }
+
+/* Status and interactive emphasis */
+.panel-action, .tab-button.active, .seed-tabs [aria-selected="true"], .filter-reset,
+.turnover-count, .table a, .kpi-meta .accent, .tag.blue, .tag.purple, .eyebrow,
+.hr-turnover summary, .sync-line button, .btn-link { color:var(--text-emphasis) }
+.tag.green, .visa-valid, .auth-feedback.success, .mode-strip.live, .sync-line.success,
+.kpi-meta .good, .metric-change.is-up, .seed-stat--completed .seed-stat-content strong,
+.hr-week .hr-body .overview-week-change.is-up b { color:var(--text-positive) }
+.tag.red, .visa-expired, .auth-feedback.error, .mode-strip.error, .sync-line.error,
+.kpi-meta .danger, .metric-change.is-down, .required, .form-error, .date-overdue,
+.hr-week .hr-body .overview-week-change.is-down b { color:var(--text-negative) }
+.tag.orange, .visa-soon, .weekly-warning, .table .tag:is([data-task-status="inprogress"],[data-task-status="todo"]),
+.seed-stat--beginner-progress .seed-stat-content strong, .seed-stat--intermediate-progress .seed-stat-content strong,
+.table .recruitment-metric.metric-processing, [data-work-items] .work-items-warning { color:var(--text-warning) }
+.app-toast { --notice-color:var(--text) }
+.app-toast[data-tone="success"] { --notice-color:var(--text-positive) }
+.app-toast[data-tone="error"] { --notice-color:var(--text-negative) }
+.alert-info { --bs-alert-color:var(--text-emphasis) }
+.alert-success { --bs-alert-color:var(--text-positive) }
+.alert-warning { --bs-alert-color:var(--text-warning) }
+.alert-danger { --bs-alert-color:var(--text-negative) }
+
+/* Specific business states take priority over the default numeric role. */
+[data-text-tone="positive"], [data-overview-metric="done"]:has([data-count-value]),
+[data-overview-metric$="Completed"]:has([data-count-value]) { color:var(--text-positive) !important }
+[data-text-tone="negative"] { color:var(--text-negative) !important }
+[data-text-tone="warning"], [data-overview-metric$="InProgress"]:has([data-count-value]),
+[data-overview-metric="pending"]:has([data-count-value]:not([data-count-value="0"])) { color:var(--text-warning) !important }
+[data-text-tone="emphasis"], :is([data-overview-metric="achievement"],[data-overview-metric="completion"]):not([data-text-tone]):has([data-count-value]) { color:var(--text-emphasis) !important }
+
+/* SVG charts and HTML legends, including the report export clone */
+.dl-plot svg, .report-board .overview-comparison svg { fill:var(--muted) }
+.dl-plot .dl-bar-label, .dl-plot .dl-pct { fill:var(--text-core) }
+.chart-legend, .dl-board .dl-legend, .hr-body .comparison-legend, .localization-legend,
+.report-board .relations-pie-legend { color:var(--muted) }
