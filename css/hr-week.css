@@ -31,6 +31,7 @@
 .hr-stat b > span:not([data-count-value]) { font-size:14px; color:var(--ink) }
 .hr-stat .rate-arc { position:static; width:31%; height:auto; max-width:62px; transform:rotate(-90deg) }
 .hr-learn .hr-body,.hr-events .hr-body { grid-template-rows:auto 1fr }
+:is(.hr-learn,.hr-events) .hr-body:not(:has(> .hr-list)) { grid-template-columns:minmax(0,1fr) }
 .hr-week .hr-body :is(.hr-list h3,.panel-head h2,.module-card-top h3,.overview-comparison h3) { display:flex; align-items:center; gap:9px; background:linear-gradient(100deg,var(--wash),#f5f9fc); padding:7px 10px; font-size:17px; font-weight:750; color:var(--ink); border-radius:10px; border:0; margin:0 }
 .hr-body h3 i,.hr-body h2 i { color:var(--tone) }
 .hr-list { align-self:stretch; border:1px solid #edf3fc; border-radius:12px; overflow:hidden }

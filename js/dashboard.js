@@ -129,8 +129,8 @@ function renderOverview(report,sync,asOf) {
     return overviewCard({...card(key),content:`<div class="hr-stat">${rateArc(ratio)}<div>${t('完成率')}<b data-overview-metric="completion">${animatedNumber(ratio,{format:'percent'})}</b></div></div>
       <div class="hr-stat"><div>${icon('people-fill')}${t('参加人数')}<b data-overview-metric="participants">${animatedNumber(people)} <span>${t('人')}</span></b></div></div>`});
   };
-  const list=(symbol,title,items)=>`<section class="hr-list"><h3>${icon(symbol)}${t(title)}</h3>
-    ${items.length ? items.map(([text,value,done])=>`<div>${icon(done?'check-circle-fill':'circle')}<span data-user-content>${e(text)}</span><b>${e(value)}</b></div>`).join('') : `<p>${t('无')}</p>`}</section>`;
+  const list=(symbol,title,items)=>!items.length ? '' : `<section class="hr-list"><h3>${icon(symbol)}${t(title)}</h3>
+    ${items.map(([text,value,done])=>`<div>${icon(done?'check-circle-fill':'circle')}<span data-user-content>${e(text)}</span><b>${e(value)}</b></div>`).join('')}</section>`;
   const activityDate=row=>row.completionDate||row.date;
   const shortDate=date=>date ? new Intl.DateTimeFormat(getLocale(),{timeZone:'UTC',month:'2-digit',day:'2-digit'}).format(new Date(date)) : '—';
   const lessons=report.activities.rows.filter(row=>row.module==='training');
