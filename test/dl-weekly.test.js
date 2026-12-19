@@ -253,14 +253,14 @@ test('DL card uses only recorded daily channel counts in the selected department
     ['合计','实际入职','直招',99,99,99,99,99],
   ],config);
   const report = options => dlWeeklyReport(data.records,options);
-  assert.deepEqual(report({asOf:'2026-12-13'}).channels.map(c=>c.count),[2,2,1]);
-  assert.deepEqual(report().channels.map(c=>[c.count,c.share]),[[5,.5],[3,.3],[2,.2]]);
+  assert.deepEqual(report({asOf:'2026-12-13'}).channels.map(c=>c.count),[2,3]);
+  assert.deepEqual(report().channels.map(c=>[c.count,c.share]),[[5,.5],[5,.5]]);
   assert.equal(report().summary.newHires,104);
-  assert.deepEqual(report({group:'A项目'}).channels.map(c=>c.share),[.75,.25,0]);
+  assert.deepEqual(report({group:'A项目'}).channels.map(c=>c.share),[.75,.25]);
   assert.ok(report({asOf:'2026-12-19'}).channels.every(c=>c.count===null && c.share===null));
   const html = renderDL({mode:'live',interval:60000,get:()=>({status:'success',data})});
   const card = parseHTML(html).document.querySelector('.dl-hire-channels');
-  assert.match(card.textContent,/直招5.*50%.*派驻3.*30%.*劳务2.*20%/);
+  assert.match(card.textContent,/直招5.*50%.*劳务5.*50%/);
 });
 
 test('DL board shows overall progress and keeps department rates above 100% on the chart', context => {

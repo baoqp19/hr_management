@@ -1,5 +1,5 @@
 import { labels, t } from './i18n.js';
-import { escapeHtml as e, icon, iconBadge, timeLabel, heading, number, percent, dateLabel, empty } from './utils.js';
+import { escapeHtml as e, icon, iconBadge, timeLabel, today, heading, number, percent, dateLabel, empty } from './utils.js';
 import { filterRecords, sourceSummary } from './recruitment-data.js';
 import { idlMonthContext, recruitmentMonthEnd } from './idl-recruitment-data.js';
 const filters = { dl: { group: '', from: '', to: '', week: '' }, idl: { group: '', from: '', to: '', month: '' } };
@@ -87,4 +87,8 @@ export function recruitmentTone(field,value) {
   if (!Number.isFinite(value)) return '';
   if (field==='achievement') return value>=1 ? 'positive' : 'emphasis';
   return ['processing','pending'].includes(field) && value>0 ? 'warning' : '';
+}
+
+export function idlPendingNote(value,asOf=today()) {
+  return Number.isFinite(value) && asOf>='2026-12-19' && asOf<='2026-12-31' ? '('+t('停招')+')' : '';
 }

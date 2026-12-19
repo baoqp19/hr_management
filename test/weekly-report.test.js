@@ -105,12 +105,23 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
   };
   const choose=week=>{const select=document.querySelector('[data-report-week]');select.querySelector(`[value="${week}"]`).selected=true;select.dispatchEvent(new DOMEvent('change'));};
   try {
+    setLocale('zh-CN');
+    const pendingText=asOf=>{
+      const view=parseHTML(renderDashboard(reportSync,{asOf})).document;
+      const stage=createReportSnapshot({overview:view.querySelector('.dashboard-overview'),
+        report:view.querySelector('#weekly-report'),week:{start:'2026-12-26',end:'2027-01-01'}},document);
+      const text=stage.querySelector('[data-overview="idl"] [data-overview-cell]:nth-child(4) .staffing-amount').textContent;
+      stage.parentElement.remove();
+      return text;
+    };
+    assert.match(pendingText('2026-12-31'),/2 人 \(停招\)/);
+    assert.doesNotMatch(pendingText('2027-01-01'),/停招/);
     setLocale('vi-VN');render();
     assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','idl','recruitment-comparison','training','seed-instructors','cases','dl-turnover','idl-turnover','relations','turnover-comparison']);
     const dlCard=document.querySelector('[data-overview="dl"]');
-    assert.equal(dlCard.querySelectorAll('.overview-channels > div > div').length,3);
+    assert.equal(dlCard.querySelectorAll('.overview-channels > div > div').length,2);
     assert.deepEqual([...dlCard.querySelectorAll('.overview-channels i')].map(i=>i.className),
-      ['bi bi-person-plus-fill','bi bi-geo-alt-fill','bi bi-briefcase-fill']);
+      ['bi bi-person-plus-fill','bi bi-briefcase-fill']);
     assert.match(dlCard.querySelector('.overview-channels').textContent,/100%/);
     assert.equal(dlCard.querySelector('.overview-rate-ring'),null);
     assert.ok(document.querySelector('[data-overview="idl"] .overview-rate-ring [data-overview-metric="achievement"]'));

@@ -2,7 +2,9 @@ import { today, dateOffset } from './utils.js';
 
 export const legacyGroups = ['BU1', 'BU3'];
 export const dlMetrics = ['budget', 'active', 'demand', 'newHires', 'resignations'];
-const channelFields = [['直招','directHires'], ['派驻','dispatchHires'], ['劳务','laborHires']];
+// The sheet mapper normalizes 派驻 to 派遣. Report dispatch and labor hires together.
+const channelGroups = [['直招',['directHires']], ['劳务',['dispatchHires','laborHires']]];
+const channelFields = channelGroups.flatMap(([,fields])=>fields);
 const supplied = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 export const sumDL = values => values.length && values.every(supplied) ? values.reduce((sum, value) => sum + value, 0) : null;
 export const dlRate = (active, budget) => supplied(active) && supplied(budget) && budget > 0 ? active / budget : null;
@@ -22,7 +24,7 @@ export function dlWeeklyReport(records = [], { week = '', group = '', asOf = tod
   const latest = daily.filter(row => supplied(row.active)).map(row => row.date).sort().at(-1);
   const current = dlWeek(asOf);
   const hasCurrentPlan = records.some(row => !row.isTotal && row.date >= current.start && row.date <= current.end &&
-    (supplied(row.demand) || channelFields.some(([,key]) => supplied(row[key]))));
+    (supplied(row.demand) || channelFields.some(key => supplied(row[key]))));
   const selected = dlWeek(week || (hasCurrentPlan ? asOf : latest) || asOf);
   const dates = Array.from({ length: 7 }, (_, index) => dateOffset(index, selected.start));
   const rows = daily.filter(row => row.date >= selected.start && row.date <= selected.end);
@@ -33,8 +35,8 @@ export function dlWeeklyReport(records = [], { week = '', group = '', asOf = tod
   const channelWeek = week ? selected : current;
   const weekHires = daily.filter(row => row.date >= channelWeek.start && row.date <= channelWeek.end && !row.isTotal);
   const channelRows = weekHires.filter(row => !group || row.group === group);
-  const channels = channelFields.map(([label,key]) => ({
-    label, count: sumDL(channelRows.map(row => row[key]).filter(supplied)),
+  const channels = channelGroups.map(([label,fields]) => ({
+    label, count: sumDL(channelRows.flatMap(row => fields.map(key=>row[key])).filter(supplied)),
   }));
   const channelTotal = sumDL(channels.map(item => item.count).filter(supplied));
   for (const item of channels) item.share = channelTotal > 0 && supplied(item.count) ? item.count / channelTotal : null;
@@ -52,7 +54,7 @@ export function dlWeeklyReport(records = [], { week = '', group = '', asOf = tod
       summary[`${field}Days`] = values.length;
     }
     summary.channelHires = sumDL(weekHires.filter(row => row.group === bu)
-      .flatMap(row => channelFields.map(([,key]) => row[key])).filter(supplied));
+      .flatMap(row => channelFields.map(key => row[key])).filter(supplied));
     summary.recruitmentRate = dlRate(summary.channelHires,summary.demand);
     summary.pending=dlPending(summary);
     return summary;

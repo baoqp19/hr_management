@@ -150,6 +150,6 @@ function staffingOverview({summary,channels}, cards, latest) {
     <div class="dl-info"><span>${t('在职数据截至')} ${latest}</span>
       ${[['本周入职','newHires'],['本周离职','resignations']].map(([label,key])=>`<span>${t(label)} ${number(summary[key==='newHires'?'channelHires':key])} · ${t('已录入 {days}/7 天',{days:summary[key+'Days']})}</span>`).join('')}
     </div>
-    <p class="data-caption">${t('满编率')} = ${t('在职')} ÷ ${t('编制')} × 100% · ${t('招聘达成率 = 本周三条渠道实际入职人数 ÷ 全周招聘需求 × 100%。')}</p>
+    <p class="data-caption">${t('满编率')} = ${t('在职')} ÷ ${t('编制')} × 100% · ${t('招聘达成率 = 本周直招和劳务实际入职人数 ÷ 全周招聘需求 × 100%。')}</p>
   </section>`;
 }

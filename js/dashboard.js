@@ -1,3 +1,4 @@
+import { idlPendingNote } from './recruitment-ui.js';
 import { seedInstructorStore } from './seed-instructors-store.js';
 import { colors } from './charts.js';
 import { seedTotals, seedFields } from './seed-instructors-model.js';
@@ -55,7 +56,7 @@ function weekChange(current,previous,unit='人',field) {
   return `<div class="overview-week-change ${direction}"><b${tone?` data-text-tone="${tone}"`:''}>${text}</b><span>${t('较上周')}</span></div>`;
 }
 
-function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,content=''}) {
+function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,content='',pendingNote=''}) {
   const staffing=['dl','idl','dl-turnover','idl-turnover'].includes(key);
   const symbols={hired:'person-check',demand:'people',achievement:'bullseye',pending:'hourglass-split',active:'person-badge',resignations:'person-dash',turnoverRate:'graph-down',plans:'journal-bookmark',done:'check2-circle',records:'calendar-event',consultations:'chat-dots',complaints:'chat-left-text'};
   const values=`<div class="module-data">${metrics.map(([label,value,field,unit,previous])=>{
@@ -70,7 +71,7 @@ function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,conte
       const ring = percentage && key !== 'dl';
       const display = ring
         ? `<span class="overview-rate-ring">${rateArc(value, field==='turnoverRate' ? colors.blue : colors.target)}${amount}</span>`
-        : `<span class="staffing-amount">${amount}${percentage?'':' '+t('人')}</span>`;
+        : `<span class="staffing-amount">${amount}${percentage?'':' '+t('人')}${field==='pending' && pendingNote ? ` <span class="idl-report-pause">${pendingNote}</span>` : ''}</span>`;
       return `<div data-overview-cell><span class="overview-metric-label">${t(label)}</span>${display}</div>`;
     }
     const count=['plans','records','done'].includes(field) ? `<span>${amount} ${t('项')}</span>` : amount;
@@ -80,7 +81,7 @@ function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,conte
 }
 
 function hiringChannels(channels = []) {
-  const sources = [['直招','person-plus-fill'],['派驻','geo-alt-fill'],['劳务','briefcase-fill']];
+  const sources = [['直招','person-plus-fill'],['劳务','briefcase-fill']];
   return `<div class="overview-channels"><b>${t('入职渠道占比')}</b><div>${sources.map(([label,symbol])=>{
     const channel = channels.find(item => item.label===label);
     return `<div><span>${icon(symbol)}${t(label)}</span><b>${number(channel?.count)}${channel?.count==null?'':' '+t('人')}</b><span>${percent(channel?.share)}</span></div>`;
@@ -109,7 +110,7 @@ function renderOverview(report,sync,asOf) {
   const cards = [
     {key:'dl',title:'DL 招募',symbol:'people-fill',content:hiringChannels(report.dl?.channels),metrics:[['计划',dlTotal?.demand,'demand'],['入职',dlTotal?.channelHires ?? dlTotal?.newHires,'hired'],['达成率',dlTotal?.recruitmentRate,'achievement']]},
     {key:'dl-turnover',href:'dl',title:'DL离职情况',subtitle:periodLabel(report),symbol:'person-dash',color:'orange',metrics:[['在职',dlTotal?.active,'active'],['离职',dlTotal?.resignations,'resignations'],['离职率',turnoverRate(dlTotal),'turnoverRate']]},
-    {key:'idl',title:'IDL 招募',symbol:'people-fill',color:'purple',metrics:[['已入职',total?.hired,'hired'],['招聘需求',total?.demand,'demand'],['达成率',total?.achievement,'achievement'],['待招募',total?.pending,'pending']]},
+    {key:'idl',title:'IDL 招募',pendingNote:idlPendingNote(total?.pending,asOf),symbol:'people-fill',color:'purple',metrics:[['已入职',total?.hired,'hired'],['招聘需求',total?.demand,'demand'],['达成率',total?.achievement,'achievement'],['待招募',total?.pending,'pending']]},
     {key:'idl-turnover',href:'idl',title:'IDL离职情况',subtitle:`${e(turnover?turnoverPeriodLabel(turnover):periodLabel(report))}${turnoverImportStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'person-dash',color:'orange',metrics:[['在职',turnoverTotal?.active,'active'],['离职',turnoverTotal?.resignations,'resignations'],['离职率',turnoverRate(turnoverTotal),'turnoverRate']]},
     {key:'training',title:'培训管理',symbol:'mortarboard',color:'green',metrics:[['培训计划',saved(training),'plans'],['已完成',saved(training.filter(row=>row.status === '已完成')),'done']]},
     {key:'relations',title:'活动管理',symbol:'people',color:'orange',metrics:[['活动计划',saved(relations),'records'],['已完成',saved(relations.filter(row=>row.status === '已完成')),'done']]},

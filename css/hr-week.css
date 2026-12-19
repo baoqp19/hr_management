@@ -156,6 +156,8 @@
 .hr-turnover { margin-top:18px }
 .hr-turnover summary { color:var(--accent); font-weight:650 }
 .hr-turnover > div { max-width:660px; margin:12px auto }
+.idl-report-pause { display:none }
+:is(.weekly-report-capture,.report-export-stage) .idl-report-pause { display:inline; white-space:nowrap }
 .weekly-report-capture .hr-turnover { display:none }
 @media(max-width:1280px) {
   main .hr-quadrants { grid-template-columns:1fr }

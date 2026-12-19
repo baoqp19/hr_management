@@ -1,3 +1,4 @@
+import { idlPendingNote } from '../js/recruitment-ui.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mapSheet } from '../server/data-mapper.js';
@@ -31,4 +32,12 @@ test('monthly channel totals exclude subtotals and calculate weighted shares', (
   assert.match(html, /75(?:[.,]0)?%/);
   data.records[0].dispatchHires = null;
   assert.equal(idlMonthContext(data, { month: '2026-01' }).summary.dispatchHires, null);
+});
+
+test('IDL hiring pause applies only to available counts through the end of 2026',()=>{
+  assert.equal(idlPendingNote(27,'2026-12-18'),'');
+  assert.equal(idlPendingNote(27,'2026-12-19'),'(停招)');
+  assert.equal(idlPendingNote(27,'2026-12-31'),'(停招)');
+  assert.equal(idlPendingNote(null,'2026-12-31'),'');
+  assert.equal(idlPendingNote(27,'2027-01-01'),'');
 });

@@ -1,5 +1,6 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '停招':'Tạm dừng tuyển',
   '持平':'Không đổi',
   '咨询与投诉':'Tư vấn và khiếu nại',
   '已有相同记录，请编辑原记录。':'Đã có bản ghi giống hệt. Hãy chỉnh sửa bản ghi hiện có.',
@@ -39,7 +40,7 @@ export const vi = {
   '确认新增 {count} 条记录？':'Thêm {count} bản ghi?', '已新增 {count} 条记录':'Đã thêm {count} bản ghi',
   '导入未完成，请检查文件及已保存的记录。':'Nhập chưa hoàn tất. Hãy kiểm tra tệp và các bản ghi đã lưu.',
   '入职渠道占比':'Tỷ trọng theo kênh tuyển', '计划':'Kế hoạch',
-  '招聘达成率 = 本周三条渠道实际入职人数 ÷ 全周招聘需求 × 100%。': 'Tỷ lệ đạt tuyển dụng = Tổng số nhận việc qua 3 kênh trong tuần ÷ Nhu cầu tuyển cả tuần × 100%.',
+  '招聘达成率 = 本周直招和劳务实际入职人数 ÷ 全周招聘需求 × 100%。': 'Tỷ lệ đạt tuyển dụng = Tổng số nhận việc qua tuyển trực tiếp và dịch vụ lao động trong tuần ÷ Nhu cầu tuyển cả tuần × 100%.',
   '总需求':'Tổng nhu cầu', '整体达成率':'Tỷ lệ đạt chung',
   'DL 满编情况':'Tình hình biên chế DL', '需求':'Nhu cầu', '入职渠道分布':'Kênh tuyển dụng',
   '较上月 {delta}': 'So với tháng trước {delta}',
