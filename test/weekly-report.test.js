@@ -77,6 +77,31 @@ test('one selected period controls DL and activities without falling back; IDL s
   ],'2026-12-05').rows.map(row=>row.hired),[2]);
 });
 
+test('participant totals count completed activities only in the selected week and module',()=>{
+  const {entries,loaded}=moduleStore;
+  const sync={get:()=>({status:'success',data:null})};
+  try {
+    moduleStore.loaded=true;
+    moduleStore.entries=[
+      activity({id:'old',completionDate:'2026-11-27',count:87}),
+      activity({id:'lesson',count:17}),
+      activity({id:'ongoing',status:'进行中',completionDate:null,count:25}),
+      activity({id:'event',module:'relations',relationSection:'activities',count:18}),
+      activity({id:'other',module:'relations',relationSection:'activities',completionDate:null,date:'2026-11-28',count:4}),
+      activity({id:'next',module:'relations',relationSection:'activities',completionDate:'2026-12-06',count:38}),
+    ];
+    const totals=()=>{
+      const doc=parseHTML(renderDashboard(sync,{asOf:'2026-12-05'})).document;
+      return ['training','relations'].map(key=>doc.querySelector(`[data-overview="${key}"] [data-overview-metric="participants"]`).textContent.trim().split(' ')[0]);
+    };
+    assert.deepEqual(totals(),['17','22']);
+    moduleStore.entries=[];
+    assert.deepEqual(totals(),['0','0']);
+    moduleStore.loaded=false;
+    assert.deepEqual(totals(),['—','—']);
+  } finally { Object.assign(moduleStore,{entries,loaded}); }
+});
+
 test('dashboard week control, capture/escape/navigation, refresh and failure labels work without modifying saved entries',async()=>{
   const original={document:globalThis.document,window:globalThis.window};
   const seedLoaded=seedInstructorStore.loaded;
@@ -142,6 +167,8 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('seed-instructors'),['219','3','216','12','22','2']);
     assert.equal(document.querySelector('[data-overview="seed-instructors"]').getAttribute('href'),'#training');
     assert.deepEqual(overviewValues('training'),['1','1']);
+    const trainingPeople=()=>document.querySelector('[data-overview="training"] [data-overview-metric="participants"]').textContent;
+    assert.match(trainingPeople(),/^125 /);
     assert.deepEqual(overviewValues('relations'),['0','0']);
     assert.deepEqual(overviewValues('cases'),['1','2','2','1']);
     const changes=()=>[...document.querySelectorAll('[data-overview="cases"] .overview-week-change b')].map(node=>node.textContent);
@@ -195,6 +222,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
     assert.equal(document.querySelector('[data-overview="idl-turnover"] small').textContent,'01/12/2026 – 07/12/2026');
     assert.deepEqual(overviewValues('cases'),['0','0','0','0']);
+    assert.match(trainingPeople(),/^0 /);
     assert.deepEqual(changes(),['-1 lần','-2 vụ','-2 lần','-1 vụ']);
     assert.deepEqual(tones('.overview-week-change b'),['emphasis','positive','positive','positive']);
     assert.deepEqual(tones('[data-overview-metric]'),['','positive','positive','positive']);
