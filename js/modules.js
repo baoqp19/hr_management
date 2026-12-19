@@ -68,17 +68,19 @@ function renderRelations() {
   const writable = moduleStore.status === 'ready';
   const busy = ['loading','saving'].includes(moduleStore.status);
   const cases = rows.filter(row => relationSection(row) === 'cases');
+  const legacyPanel = relationsSummaryStore.mode==='live' || relationsSummaryStore.record ? '' :
+    `<details class="relations-manual-records"><summary>${t('已保存的手动记录')} (${number(cases.length)})</summary>${relationPanel('cases',cases,writable,busy)}</details>`;
   const activities = rows.filter(row => relationSection(row) === 'activities');
   const sourceWeek=currentRelationsSummary();
   return `<div data-basic-module="relations">` + heading('员工关系','',`<button class="btn btn-light" data-module-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button>`)
     + `
     ${moduleStore.error ? `<div class="auth-feedback error" role="alert">${moduleError()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(t(message))}</div>` : ''}
     ${eventStats([
-      {label:'本周咨询与投诉',value:sourceWeek?.total,icon:'chat-left-text',source:true},
+      {label:'本周咨询与投诉',value:sourceWeek ? sourceWeek.consultations+sourceWeek.complaints : null,icon:'chat-left-text',source:true},
       {label:'员关活动',value:activities.length,icon:'calendar-event',color:'purple'},
       {label:'已完成',value:activities.filter(row=>row.status === '已完成').length,icon:'check2-circle',color:'green',tone:'positive'},
     ].map(data=>kpi({...data,value:(data.source ? relationsSummaryStore.loaded : moduleStore.loaded) ? data.value : '—',unit:'项',meta:null})).join(''))}`
-    + eventTables() + renderRelationsSummary() + `<details class="relations-manual-records"><summary>${t('已保存的手动记录')} (${number(cases.length)})</summary>${relationPanel('cases',cases,writable,busy)}</details>` + relationPanel('activities',activities,writable,busy) + '</div>';
+    + eventTables() + renderRelationsSummary() + legacyPanel + relationPanel('activities',activities,writable,busy) + '</div>';
 }
 
 function relationPanel(section, rows, writable, busy) {
@@ -104,7 +106,7 @@ function editorForm() {
   const input = (name, label, type='text', limit=100, required=true) => `<label>${t(label)}<input class="form-control" name="${name}" type="${type}" ${type === 'number' ? 'min="0" max="1000000" step="1"' : `maxlength="${limit}" ${required ? 'required' : ''}`} value="${e(draft[name] ?? '')}"></label>`;
   return `<form data-module-form><div class="staffing-editor-heading"><h2 id="module-editor-title">${t(draft.revision ? '编辑记录' : training ? '新增培训' : cases ? '新增咨询 / 异常' : '新增员关活动')}</h2><button type="button" class="btn-close" data-module-cancel aria-label="${t('关闭')}"></button></div>
     <div class="module-editor-fields">${input('title', training ? '培训项目' : cases ? '问题' : '活动名称', 'text', 200)}
-    ${training ? input('type', '类别', 'text', 80) : `<label>${t('所属分类')}<select class="form-select" name="relationSection"><option value="cases" ${cases ? 'selected' : ''}>${t('咨询与异常处理')}</option><option value="activities" ${cases ? '' : 'selected'}>${t('员关活动')}</option></select></label>`}
+    ${training ? input('type', '类别', 'text', 80) : !cases && (relationsSummaryStore.mode==='live' || relationsSummaryStore.record) ? '' : `<label>${t('所属分类')}<select class="form-select" name="relationSection"><option value="cases" ${cases ? 'selected' : ''}>${t('咨询与异常处理')}</option><option value="activities" ${cases ? '' : 'selected'}>${t('员关活动')}</option></select></label>`}
     ${cases ? `<label>${t('类型')}<select class="form-select" name="type">${relationCaseTypes.map(type=>`<option value="${type}" ${draft.type === type ? 'selected' : ''}>${t(type)}</option>`).join('')}</select></label>` : ''}
     ${input('owner', training ? '责任人' : cases ? 'DRI（负责人）' : '负责人')}
     ${training ? input('count', '人数', 'number') + input('completionDate', '完成日期', 'date', 100, false) : input('date', cases ? '日期' : '活动日期', 'date') + (cases ? '' : input('count','人数','number') + input('completionDate','完成日期','date',100,false))}

@@ -53,7 +53,7 @@ export class RelationsSummaryStore extends EventTarget {
         this.storage().setItem('vnhr.demo.relations-cases.v1',JSON.stringify(saved));
       } else {
         if(!this.authenticated())throw new Error('SIGN_IN_REQUIRED');
-        saved=validateCasesRecord(await this.saver(record),{remote:true});
+        saved=validateCasesRecord(await this.saver(record,this.record),{remote:true});
       }
       if(epoch!==this.epoch)return;
       this.applyRecord(saved);return saved;
@@ -63,4 +63,4 @@ export class RelationsSummaryStore extends EventTarget {
     } finally {if(epoch===this.epoch){this.status='ready';this.emit();}}
   }
 }
-export const relationsSummaryStore=new RelationsSummaryStore();
+export const relationsSummaryStore=new RelationsSummaryStore({interval:60000});

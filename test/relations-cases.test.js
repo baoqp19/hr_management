@@ -44,7 +44,7 @@ test('Excel parser handles duplicate date/month headers, dates without timezone 
 test('registry authorizes before seed/database access, validates writes and prevents lost concurrent edits',async()=>{
   let reads=0,writes=0,current=null;
   const database={get:async()=>{reads++;return {record:current,etag:'etag'};},put:async(record,etag)=>{assert.equal(etag,'etag');writes++;current=record;}};
-  const deps={env:{DATA_MODE:'live'},database,requireUser:async()=>{}};
+  const deps={env:{DATA_MODE:'live'},seed,database,requireUser:async()=>{}};
   let result=res();await createRelationsCasesHandler({...deps,requireUser:async()=>{throw new HttpError(401,'SIGN_IN_REQUIRED');}})(request('GET'),result);
   assert.equal(result.statusCode,401);assert.equal(reads,0);
   const handler=createRelationsCasesHandler(deps);
@@ -58,6 +58,40 @@ test('registry authorizes before seed/database access, validates writes and prev
   result=res();await handler(request('PUT',{entries:'bad'}),result);assert.equal(result.statusCode,400);
   result=res();await createRelationsCasesHandler({...deps,database:{get:async()=>{throw new Error('PRIVATE_KEY');}}})(request('GET'),result);
   assert.equal(result.statusCode,503);assert.doesNotMatch(JSON.stringify(result.body),/PRIVATE_KEY/);
+});
+test('sheet rows, saved edits and new cases share a single weekly report after refresh',async()=>{
+  const rows=[
+    ['日期','分类','业务类型','问题类型','反馈内容','进度'],
+    ['2026-12-15','咨询','A','B','Question','处理中'],
+    ['2026-12-16','咨询','A','C','Other','待处理'],
+  ];
+  let stored=null;
+  const handler=createRelationsCasesHandler({
+    env:{DATA_MODE:'live'},requireUser:async()=>{},
+    readSheet:async config=>{assert.equal(config.sheetName,'Trang tính1');return rows;},
+    database:{get:async()=>({record:stored,etag:'v1'}),put:async record=>{stored=record;}},
+  });
+  async function call(method,body) {
+    const result=res();
+    await handler(request(method,body),result);
+    assert.ok([200,201].includes(result.statusCode));
+    return result.body.record;
+  }
+  const first=await call('GET');
+  assert.equal(first.entries.length,2);
+  assert.equal(stored,null);
+  const edit={...first.entries[0],classification:'投诉',progress:'已完成'};
+  const added={...first.entries[1],id:'new-case',feedback:'New question'};
+  const saved=await call('PUT',{...first,entries:[edit,added]});
+  assert.equal(saved.entries.length,3);
+  assert.equal(stored.entries.length,2);
+  rows[2][5]='已完成';
+  rows.push(['2026-12-17','咨询','A','B','From sheet','待处理']);
+  const refreshed=await call('GET');
+  assert.equal(refreshed.entries.length,4);
+  assert.equal(refreshed.entries.find(row=>row.id===first.entries[1].id).progress,'已完成');
+  const [week]=summarizeCases(refreshed.entries,{asOf:'2026-12-18'}).weeks;
+  assert.deepEqual([week.consultations,week.complaints],[3,1]);
 });
 test('registry database uses a conditional shared write and propagates ETag conflicts',async()=>{
   const calls=[];let status=200;

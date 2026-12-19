@@ -1,3 +1,4 @@
+import {caseStatus} from '../js/relations-cases-model.js';
 import {parseDate} from './data-mapper.js';
 import {dlWeek} from '../js/dl-weekly-data.js';
 import {emptyRelationsWeek,validSummaryDate} from '../js/relations-summary-model.js';
@@ -18,6 +19,7 @@ export function mapRelationsSummary(values,{asOf}={}) {
     if(matches.length!==1)throw new Error('RELATIONS_AMBIGUOUS_HEADER');
     return [key,matches[0]];
   }));
+  const progress=values[header].findIndex(cell=>clean(cell)==='进度');
   const weeks=new Map();
   let invalidDates=0;
   for (const cells of values.slice(header+1)) {
@@ -28,6 +30,7 @@ export function mapRelationsSummary(values,{asOf}={}) {
     const start=dlWeek(date).start;
     const row=weeks.get(start) || emptyRelationsWeek(start);
     row.total++;
+    if(progress>=0)add(row.handlingStatuses??=[],caseStatus(cells[progress]));
     const classification=label(cells[columns.classification]);
     for (const field of ['classification','businessTypes','issueTypes']) add(row[field],label(cells[columns[field]]));
     if (classification==='投诉') row.complaints++;

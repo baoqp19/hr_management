@@ -11,7 +11,7 @@ const fields=[['classification','分类'],['businessTypes','业务类型'],['iss
 const palette=chartPalette;
 const percentage=(count,total)=>`${new Intl.NumberFormat(getLocale(),{maximumFractionDigits:2}).format(total ? count/total*100 : 0)}%`;
 export function resetRelationsSummary(){selectedWeek='';resetCasesView();}
-export function currentRelationsSummary({week=selectedWeek,asOf=today()}={}) {
+export function currentRelationsSummary({week=selectedWeek,asOf=store.data?.asOf || today()}={}) {
   if(!store.loaded)return null;
   const row=relationsWeek(store.data,{week,asOf});
   return store.record && !row.handlingStatuses ? {...row,handlingStatuses:[]} : row;
@@ -50,7 +50,7 @@ export function renderRelationsSummary() {
   const weeks=[...new Set([period.start,defaultReportWeek().start,...(store.data?.weeks || []).map(row=>row.start)])].sort().reverse();
   const typeCount=row ? row.issueTypes.filter(item=>item.label!=='未分类').length : null;
   const metrics=[['投诉',row?.complaints,'chat-square-text'],['咨询',row?.consultations,'chat-left-text'],['问题类型',typeCount,'tags']];
-  return `<section class="relations-summary-section" aria-labelledby="relations-summary-title"><div class="panel-head relations-summary-heading"><h2 id="relations-summary-title">${iconBadge('pie-chart')}${t('咨询与异常处理')}</h2><div class="relations-summary-controls"><label>${t('报告周')}<select class="form-select" data-relations-week aria-label="${t('报告周')}">${weeks.map(start=>{const week=relationsWeek(null,{week:start});return `<option value="${start}" ${start===period.start ? 'selected' : ''}>${dateLabel(start)} – ${dateLabel(week.end)}</option>`;}).join('')}</select></label><button class="btn btn-light" data-relations-refresh ${store.status==='loading' ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button></div></div>
+  return `<section class="relations-summary-section" aria-labelledby="relations-summary-title"><div class="panel-head relations-summary-heading"><h2 id="relations-summary-title">${iconBadge('pie-chart')}${t('咨询与投诉')}</h2><div class="relations-summary-controls"><label>${t('报告周')}<select class="form-select" data-relations-week aria-label="${t('报告周')}">${weeks.map(start=>{const week=relationsWeek(null,{week:start});return `<option value="${start}" ${start===period.start ? 'selected' : ''}>${dateLabel(start)} – ${dateLabel(week.end)}</option>`;}).join('')}</select></label></div></div>
     ${store.error ? `<p class="info-note" role="status">${t(store.loaded ? '咨询与投诉同步失败，保留上次成功数据。' : '暂时无法读取咨询与投诉数据，请刷新重试。')}</p>` : ''}
     ${store.data?.invalidDates ? `<p class="info-note" role="status">${t('有 {count} 条记录日期无效，未计入周统计。',{count:number(store.data.invalidDates)})}</p>` : ''}
     <div class="relations-summary-metrics">${metrics.map(([label,value,symbol])=>`<article class="panel"><span class="kpi-icon">${icon(symbol)}</span><div><strong data-relations-count="${label}">${animatedNumber(value)}</strong><span>${t(label)}</span></div></article>`).join('')}</div>
@@ -95,7 +95,6 @@ export function mountRelationsSummaryCharts() {
 }
 export function bindRelationsSummary(render) {
   document.querySelector('[data-relations-week]')?.addEventListener('change',event=>{selectedWeek=event.target.value;render();});
-  document.querySelector('[data-relations-refresh]')?.addEventListener('click',()=>store.load({refresh:true}));
-  bindCasesPanel(render);
+  bindCasesPanel(render,date=>{selectedWeek=relationsWeek(null,{week:date}).start;});
   mountRelationsSummaryCharts();
 }

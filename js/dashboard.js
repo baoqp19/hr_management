@@ -175,8 +175,8 @@ function renderReportToolbar(report,refreshing) {
 export function renderDashboard(sync, {asOf = today()} = {}) {
   const report = dashboardReport(sync, moduleStore.entries, getTasks(), {week:selectedWeek,asOf});
   report.weeks=[...new Set([...report.weeks,...Array.from({length:12},(_,index)=>dateOffset(-7*index,report.start)),...(relationsSummaryStore.data?.weeks || []).map(row=>row.start)])].sort().reverse();
-  const refreshing = ['dl','idl'].some(module=>sync.get(module).status === 'loading') || ['loading','saving'].includes(moduleStore.status);
-  const activityStatus = moduleStore.error ? '同步失败' : ['loading','saving'].includes(moduleStore.status) ? '正在加载…' : moduleStore.loaded ? '已加载活动' : '正在加载…';
+  const refreshing = relationsSummaryStore.status==='loading' || ['dl','idl'].some(module=>sync.get(module).status === 'loading') || ['loading','saving'].includes(moduleStore.status);
+  const activityStatus = moduleStore.error || relationsSummaryStore.error ? '同步失败' : ['loading','saving'].includes(moduleStore.status) ? '正在加载…' : moduleStore.loaded ? '已加载活动' : '正在加载…';
   return heading('工作总览','',`<button data-action="settings" class="icon-button" title="${t('连接设置')}" aria-label="${t('连接设置')}">${icon('plug')}</button>`) + renderOverview(report,sync,asOf) + renderReportToolbar(report,refreshing) + `
     <article class="weekly-report" id="weekly-report">
     <footer class="weekly-report-footer"><span class="ms-auto">${t('数据状态')} · ${t(activityStatus)}</span></footer></article>`;

@@ -107,9 +107,12 @@ export async function fetchRelationsCases() {
   const result=await fetchJson('/api/relations-cases');
   return result.record;
 }
-export async function saveRelationsCases(record) {
+export async function saveRelationsCases(record,previous) {
   if(!hasToken())throw new ApiError('SIGN_IN_REQUIRED',401);
-  const result=await fetchJson('/api/relations-cases',{'Content-Type':'application/json','X-VNHR-Request':'1'},{method:'PUT',body:JSON.stringify(record)});
+  // Send only user edits. Unchanged sheet rows remain live on the next refresh.
+  const before=new Map(previous.entries.map(row=>[row.id,JSON.stringify(row)]));
+  const changes={...record,entries:record.entries.filter(row=>before.get(row.id)!==JSON.stringify(row))};
+  const result=await fetchJson('/api/relations-cases',{'Content-Type':'application/json','X-VNHR-Request':'1'},{method:'PUT',body:JSON.stringify(changes)});
   return result.record;
 }
 export async function fetchTurnoverWeeks() {

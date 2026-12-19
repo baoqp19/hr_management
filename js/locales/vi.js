@@ -1,5 +1,7 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '咨询与投诉':'Tư vấn và khiếu nại',
+  '已有相同记录，请编辑原记录。':'Đã có bản ghi giống hệt. Hãy chỉnh sửa bản ghi hiện có.',
   '缺少前后离职日期，无法估算，请补填日期。':'Thiếu ngày nghỉ ở trước hoặc sau dòng này. Vui lòng bổ sung ngày nghỉ.',
   '两份文件中已跳过无职级记录：{count}':'Số dòng không có cấp bậc đã bỏ qua trong hai file: {count}',
   '本周估算离职日期：{count}':'Số người có ngày nghỉ ước tính trong tuần: {count}',
