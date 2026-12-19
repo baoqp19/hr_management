@@ -97,20 +97,52 @@
 .hr-body .overview-comparison { display:flex; flex-direction:column; justify-content:center; border:1px solid #eaf2fb; border-radius:12px; padding:6px; box-shadow:0 3px 12px #145aad10 }
 .hr-body .overview-comparison svg { flex:1; min-height:170px; font-size:18px; font-weight:600 }
 .hr-body .comparison-legend { font-size:12px; gap:8px; color:var(--ink) }
+
+/* Share the available row height with the adjacent report panel. */
+.hr-week :is(.hr-lessons,.hr-events .completed-activities-panel,.hr-learn .hr-list) {
+  display:flex; flex-direction:column; gap:6px; min-width:0; container-type:inline-size;
+}
+.hr-week .hr-learn .hr-list > div { flex:1; font-size:clamp(14px,4cqi,17px) }
+.hr-week .hr-learn .hr-list:has(> div:nth-of-type(3)) > div { padding:6px 9px; font-size:14px }
 .hr-week :is(.hr-events,.hr-lessons) .panel-head { padding:0; display:block }
-.hr-week :is(.hr-events,.hr-lessons) .completed-activity-grid { display:grid; grid-template-columns:1fr; grid-auto-rows:max-content; padding-top:6px; gap:6px; max-height:226px }
-:is(.hr-events,.hr-lessons) .completed-activity-card { display:grid; grid-template-columns:42% minmax(0,1fr); gap:5px 10px; align-items:center; padding:6px; background:white }
-:is(.hr-events,.hr-lessons) .completed-activity-card > :last-child { grid-column:1; grid-row:1/4 }
-:is(.hr-events,.hr-lessons) .completed-activity-heading .tag,.hr-week :is(.hr-events,.hr-lessons) .completed-activity-meta > :is(:first-child,:last-child) { display:none }
-.hr-week :is(.hr-events,.hr-lessons) .completed-activity-heading { margin-bottom:0 }
-.hr-week :is(.hr-events,.hr-lessons) .completed-activity-heading h3 { display:block; font-size:13px; line-height:1.3 }
-.hr-week :is(.hr-events,.hr-lessons) .completed-activity-meta { display:flex; margin-bottom:0; font-size:12px; line-height:1.25; color:var(--ink) }
-.hr-week :is(.hr-events,.hr-lessons) .activity-participants { padding:0; font-size:12px; line-height:1.2 }
-.hr-week :is(.hr-events,.hr-lessons) .activity-participants strong { font-size:16px }
-.hr-week :is(.hr-events,.hr-lessons) .completed-activity-card { gap:2px 9px }
-.hr-week :is(.hr-events,.hr-lessons) .completed-activity-photos button img { height:80px!important }
-.hr-week :is(.hr-events,.hr-lessons) .completed-activity-card > .text-secondary { font-size:13px; text-align:center; background:var(--wash); padding:16px 2px; border-radius:8px }
-:is(.hr-events,.hr-lessons) .completed-activity-photos button img { object-fit:cover }
+.hr-week .hr-body .completed-activity-grid {
+  --title:clamp(16px,5cqi,19px); --detail:15px; --photo:130px;
+  display:flex; flex:1 0 auto; flex-wrap:wrap; align-content:stretch; align-items:stretch;
+  padding:0; gap:7px; overflow:visible;
+}
+.hr-week .completed-activity-grid:has(> :nth-child(2)),
+.hr-week .hr-lessons:has(.hr-list) .completed-activity-grid {
+  --title:clamp(14px,4cqi,16px); --detail:13px; --photo:84px;
+}
+.hr-week .completed-activity-grid:has(> :nth-child(3)) {
+  --title:14px; --detail:12px; --photo:70px;
+}
+.hr-week .hr-body .completed-activity-card {
+  display:grid; flex:1 1 290px; grid-template-columns:44% minmax(0,1fr);
+  grid-template-rows:auto auto auto; gap:3px 9px; padding:6px; align-items:center;
+  background:white; overflow-wrap:anywhere; overflow:visible;
+}
+.hr-week .completed-activity-card:has(> .text-secondary) { grid-template-columns:minmax(0,1fr) }
+.hr-week .completed-activity-card > .text-secondary,
+.hr-week .completed-activity-heading .tag,
+.hr-week .completed-activity-meta > :is(:first-child,:last-child),
+.report-export-stage .hr-week .report-activity-more { display:none }
+.hr-week .hr-body .completed-activity-heading { margin:0; align-self:end }
+.hr-week .hr-body .completed-activity-heading h3 { display:block; font-size:var(--title); line-height:1.3 }
+.hr-week .hr-body .completed-activity-meta { display:flex; margin:0; font-size:var(--detail); line-height:1.25; color:var(--ink) }
+.hr-week .hr-body .activity-participants { align-self:start; padding:0; font-size:var(--detail); line-height:1.2 }
+.hr-week .hr-body .activity-participants strong { font-size:1.25em }
+.hr-week .hr-body .completed-activity-photos {
+  grid-column:1; grid-row:1/4; align-self:stretch; display:grid; align-items:stretch;
+  grid-template-columns:1fr; grid-auto-rows:1fr; min-height:var(--photo); gap:3px; overflow:hidden;
+}
+.hr-week .completed-activity-photos:has(> :nth-child(2)) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.hr-week .completed-activity-photos > :nth-child(3):last-child { grid-column:1/-1 }
+.hr-week .completed-activity-photos button { position:relative; min-height:0 }
+.hr-week .hr-body .completed-activity-photos button img {
+  position:absolute; inset:0; height:100%!important; max-height:none; object-fit:cover;
+}
+.hr-week .report-activity-count { padding:0 }
 .hr-turnover { margin-top:18px }
 .hr-turnover summary { color:var(--accent); font-weight:650 }
 .hr-turnover > div { max-width:660px; margin:12px auto }
