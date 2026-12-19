@@ -45,16 +45,21 @@ function rateArc(value, stroke = colors.target) {
   </svg>`;
 }
 
+function weekChange(current,previous,unit='人') {
+  const delta=Number.isFinite(current)&&Number.isFinite(previous) ? current-previous : null;
+  return `<div class="overview-week-change ${delta===null?'':delta>0?'is-up':delta<0?'is-down':'is-flat'}"><b>${delta===null?'—':`${delta>0?'+':''}${animatedNumber(delta)} ${t(unit)}`}</b><span>${t('较上周')}</span></div>`;
+};
+
 function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,content=''}) {
   const staffing=['dl','idl','dl-turnover','idl-turnover'].includes(key);
   const symbols={hired:'person-check',demand:'people',achievement:'bullseye',pending:'hourglass-split',active:'person-badge',resignations:'person-dash',turnoverRate:'graph-down',plans:'journal-bookmark',done:'check2-circle',records:'calendar-event',consultations:'chat-dots',complaints:'chat-left-text'};
-  const values=`<div class="module-data">${metrics.map(([label,value,field,unit])=>{
+  const values=`<div class="module-data">${metrics.map(([label,value,field,unit,previous])=>{
     const percentage=['achievement','turnoverRate'].includes(field);
     const total=metrics.find(([, ,name])=>['plans','records'].includes(name))?.[1];
     const ratio=field==='achievement' ? value : field==='done' && typeof total==='number' && total>0 && typeof value==='number' ? value/total : null;
     const meter=typeof ratio==='number' && Number.isFinite(ratio) ? `<div class="overview-meter" role="meter" aria-label="${e(t(label))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.max(0,ratio*100))}" aria-valuetext="${e(percent(ratio))}"><span data-overview-fill style="width:${Math.min(100,Math.max(0,ratio*100))}%"></span></div>` : '';
     const amount = `<strong data-overview-metric="${field}"${field==='achievement' && ratio>=1 ? ' data-text-tone="positive"' : ''} data-count-digits="${field==='turnoverRate'?2:1}">${animatedNumber(value,{format:percentage?'percent':'number',text:overviewMetric(value,field)})}</strong>`;
-    if (unit) return `<div data-overview-cell><span class="overview-metric-label">${icon(({consultations:"chat-dots-fill",complaints:"people-fill",penalties:"hammer",injuries:"bandaid-fill"})[field])}${t(label)}</span><span class="staffing-amount">${amount} ${t(unit)}</span></div>`;
+    if (unit) return `<div data-overview-cell><span class="overview-metric-label">${icon(({consultations:"chat-dots-fill",complaints:"people-fill",penalties:"hammer",injuries:"bandaid-fill"})[field])}${t(label)}</span><span class="staffing-amount">${amount} ${t(unit)}</span>${weekChange(value,previous,unit)}</div>`;
     if (staffing) {
       const ring = percentage && key !== 'dl';
       const display = ring
@@ -86,11 +91,11 @@ function renderOverview(report,sync,asOf) {
   const previousDL=sync.get('dl').data?.layout==='dl-weekly' ? dlWeeklyReport(sync.get('dl').data.records,{week:dateOffset(-7,report.start),asOf}).total : null;
   const previousIDL=turnover && turnoverImportStore.currentWeeks.find(row=>row.start===dateOffset(-7,turnover.start));
   const previousIDLTotal=previousIDL?.records?.find(row=>row.isTotal);
-  const change=(current,previous)=>{
-    const delta=Number.isFinite(current)&&Number.isFinite(previous) ? current-previous : null;
-    return `<div class="overview-week-change ${delta===null?'':delta>0?'is-up':delta<0?'is-down':'is-flat'}"><b>${delta===null?'—':`${delta>0?'+':''}${animatedNumber(delta)} ${t('人')}`}</b><span>${t('较上周')}</span></div>`;
-  };
-  const events=eventPeriod(moduleStore.rows('relations'),report);
+  const eventRows=moduleStore.rows('relations');
+  const events=eventPeriod(eventRows,report);
+  const previousStart=dateOffset(-7,report.start);
+  const previousEvents=eventPeriod(eventRows,{start:previousStart,end:dateOffset(-1,report.start)});
+  const previousCases=relationsSummaryStore.loaded ? relationsWeek(relationsSummaryStore.data,{week:previousStart}) : null;
   const caseSummary=relationsSummaryStore.loaded ? relationsWeek(relationsSummaryStore.data,{week:report.start}) : null;
   const saved = rows => moduleStore.loaded ? rows.length : null;
   const seedValues = seedInstructorStore.loaded ? seedTotals(seedInstructorStore.current().rows) : [];
@@ -105,8 +110,8 @@ function renderOverview(report,sync,asOf) {
     {key:'seed-instructors',href:'training',title:'种子教育培训情况',subtitle:seedInstructorStore.error ? t('同步失败') : 'BU3',symbol:'person-workspace',color:'purple',
       metrics:seedFields.map((field,index)=>[seedLabels[index],seedValues[index],field])},
     {key:'cases',href:'relations',title:'员关数据',subtitle:`${periodLabel(report)}${relationsSummaryStore.error ? ` · ${t('同步失败')}` : ''}`,symbol:'chat-left-text',color:'purple',metrics:[
-      ['咨询',caseSummary?.consultations,'consultations','次'],['投诉',caseSummary?.complaints,'complaints','件'],
-      ['惩处',saved(events.penalty.weekly),'penalties','次'],['工伤',saved(events.injury.weekly),'injuries','起']
+      ['咨询',caseSummary?.consultations,'consultations','次',previousCases?.consultations],['投诉',caseSummary?.complaints,'complaints','件',previousCases?.complaints],
+      ['惩处',saved(events.penalty.weekly),'penalties','次',saved(previousEvents.penalty.weekly)],['工伤',saved(events.injury.weekly),'injuries','起',saved(previousEvents.injury.weekly)]
     ]},
   ];
   const recruitment=comparisonPanel('recruitment-comparison','招聘达成情况',[[dlTotal?.channelHires ?? dlTotal?.newHires,dlTotal?.demand,dlTotal?.recruitmentRate],[total?.hired,total?.demand,total?.achievement]],['在职/已入职','招聘需求'],'达成率');
@@ -115,7 +120,7 @@ function renderOverview(report,sync,asOf) {
     if(['dl-turnover','idl-turnover'].includes(card.key)) {
       const row=card.key==='dl-turnover'?dlTotal:turnoverTotal;
       const previous=card.key==='dl-turnover'?previousDL:previousIDLTotal;
-      card.content=change(row?.resignations,previous?.resignations);
+      card.content=weekChange(row?.resignations,previous?.resignations);
     }
   }
   const card=key=>cards.find(item=>item.key===key);

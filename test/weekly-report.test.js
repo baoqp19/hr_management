@@ -133,6 +133,8 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['0','0']);
     assert.deepEqual(overviewValues('cases'),['1','2','2','1']);
+    const changes=()=>[...document.querySelectorAll('[data-overview="cases"] .overview-week-change b')].map(node=>node.textContent);
+    assert.deepEqual(changes(),['+1 lần','+2 vụ','+2 lần','+1 vụ']);
     assert.equal(document.querySelector('[data-overview="cases"] h3').textContent,'Dữ liệu quan hệ nhân viên');
     assert.deepEqual([...document.querySelectorAll('[data-overview="cases"] .staffing-amount')].map(el=>el.textContent),['1 lần','2 vụ','2 lần','1 vụ']);
     assert.equal(document.querySelector('[data-overview="cases"]').getAttribute('href'),'#relations');
@@ -180,6 +182,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
     assert.equal(document.querySelector('[data-overview="idl-turnover"] small').textContent,'01/12/2026 – 07/12/2026');
     assert.deepEqual(overviewValues('cases'),['0','0','0','0']);
+    assert.deepEqual(changes(),['-1 lần','-2 vụ','-2 lần','-1 vụ']);
     assert.equal(document.querySelector('[data-overview="cases"] canvas'),null);
     assert.deepEqual(overviewValues('training'),['1','1']);
     assert.deepEqual(overviewValues('relations'),['0','0']);
