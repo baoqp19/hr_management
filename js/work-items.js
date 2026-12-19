@@ -3,6 +3,7 @@ import { t } from './i18n.js';
 import { downloadWorkItemsImage } from './work-items-image.js';
 import { workItemOwnerStyle, workItemOwnerPhotos, normalizeWorkItemOwner } from './work-items-owners.js';
 import { workItemDeadline } from './work-items-deadline.js';
+import { readWorkBoard, saveWorkBoard } from './api.js';
 
 const owners=['阿德','庆璃','秋梅','茂丹','英诗','ALL'];
 const key='vnhr.work-items.v1';
@@ -15,18 +16,46 @@ function rowMarkup(row,index) {
     <td><input class="form-control" name="date" type="date" aria-label="${t('完成时间')}" value="${e(row.date)}"></td>
     <td><div class="work-items-progress"><div class="work-items-track" role="progressbar" aria-label="${t('完成进度')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${row.progress}"><span style="width:${row.progress}%"></span></div><label class="work-items-number"><input name="progress" aria-label="${t('完成进度')}" type="number" min="0" max="100" step="1" required value="${row.progress}"><span>%</span></label></div></td><td class="work-items-actions"><button type="button" class="work-items-icon" data-work-edit aria-label="${t('编辑')}" title="${t('编辑')}">${icon('pencil-square')}</button><button type="button" class="work-items-delete" data-remove="${index}" aria-label="${t('删除')}" title="${t('删除')}">${icon('trash')}</button></td></tr>`;
 }
-export function renderWorkItems() {
+const originalRows=rows;
+let shared=false, revision, dirty=false, session=0, saving=false;
+export function resetWorkItems() {
+  session++;
+  rows=originalRows;
+  revision=undefined;
+  dirty=saving=false;
+}
+export function renderWorkItems(live=shared,enter=false) {
+  shared=live;
+  if(shared && enter && !dirty && !saving) revision=undefined;
+  if(shared && revision===undefined) return `<section data-work-items data-loading role="status">${t('正在加载…')}</section>`;
   return `<section data-work-items>${heading(t('工作事项'),t('对工作事项进行跟踪与管理，明确责任人、完成时间及进度。'),`<button class="work-items-icon" type="button" data-work-filter-toggle aria-expanded="false" aria-controls="work-items-filter" aria-label="${t('筛选')}" title="${t('筛选')}">${icon('funnel')}</button><button class="work-items-icon" type="button" data-work-add aria-label="${t('新增任务')}" title="${t('新增任务')}">${icon('plus-lg')}</button><button class="work-items-icon work-items-save" type="submit" form="work-items-form" aria-label="${t('保存')}" title="${t('保存')}">${icon('pencil')}</button>`)}
     <div id="work-items-filter" class="work-items-filter" hidden><label>${t('负责人')} <select class="form-select" data-work-filter data-no-translate><option value="">ALL</option>${owners.map(owner=>`<option>${owner}</option>`).join('')}</select></label></div><form id="work-items-form" data-work-form>
     <div class="work-items-panel"><div class="table-responsive" role="region" tabindex="0" aria-label="${t('工作事项')}">
       <table class="table work-items-table"><thead><tr>${[['项目','clipboard'],['工作内容','layers'],['负责人','person'],['完成时间','calendar4'],['完成进度','bar-chart']].map(([label,symbol])=>`<th scope="col">${icon(symbol)}<span>${t(label)}</span></th>`).join('')}<th scope="col" aria-label="${t('编辑')}">${icon('pencil-square')}</th></tr></thead>
       <tbody>${rows.map(rowMarkup).join('')||`<tr><td colspan="6" class="text-center p-5">${t('暂无数据')}</td></tr>`}</tbody></table>
-    </div></div><div class="work-items-footer"><small>${t('工作事项仅保存在当前浏览器。')}</small><span role="status" data-work-message></span></div></form></section>`;
+    </div></div><div class="work-items-footer"><small>${t(!shared?'工作事项仅保存在当前浏览器。':revision===null?'保存后将与团队共享此列表。':'团队共享列表，请保存进度以更新提醒。')}</small><span role="status" data-work-message></span></div></form></section>`;
 }
 export function bindWorkItems() {
   const root=document.querySelector('[data-work-items]');if(!root)return;
   const read=()=>[...root.querySelectorAll('tbody tr')].filter(row=>row.querySelector('[name="project"]')).map(row=>Object.fromEntries(['project','content','owner','date','progress'].map(name=>{const value=row.querySelector(`[name="${name}"]`).value;return [name,name==='progress'?Number(value):value];})));
   const redraw=()=>{root.outerHTML=renderWorkItems();bindWorkItems();};
+  const epoch=session;
+  if(root.hasAttribute('data-loading')){
+    readWorkBoard().then(board=>{
+      if(epoch!==session || !root.isConnected)return;
+      if(!Array.isArray(board.rows) || !(board.revision===null || typeof board.revision==='string'))throw new Error();
+      revision=board.revision;
+      rows=revision===null ? originalRows.slice() : board.rows;
+      redraw();
+    }).catch(()=>{
+      if(epoch!==session || !root.isConnected)return;
+      root.innerHTML=`<button class="btn btn-light" type="button">${t('刷新数据')}</button>`;
+      root.querySelector('button').onclick=redraw;
+    });
+    return;
+  }
+  root.querySelector('form').addEventListener('input',()=>{dirty=true;});
+  root.querySelectorAll('[data-work-add],[data-remove]').forEach(button=>button.addEventListener('click',()=>{dirty=true;}));
   const updateDeadlines=()=>root.querySelectorAll('tbody tr').forEach(row=>{
     row.querySelector('[data-work-warning]')?.remove();
     const state=workItemDeadline(row.querySelector('[name="date"]')?.value||'',row.querySelector('[name="progress"]')?.value);
@@ -79,8 +108,27 @@ export function bindWorkItems() {
     const row=input.closest('tr'),bar=row.querySelector('[role="progressbar"]');bar.setAttribute('aria-valuenow',String(value));bar.firstElementChild.style.width=`${value}%`;
   }));
   root.querySelector('form').addEventListener('input',()=>{rows=read();root.querySelector('[data-work-message]').textContent='';});
-  root.querySelector('form').addEventListener('submit',event=>{
+  root.querySelector('form').addEventListener('submit',async event=>{
     event.preventDefault();if(!event.target.reportValidity())return;rows=read();
+    if(shared){
+      if(saving)return;
+      saving=dirty=true;
+      const snapshot=rows;
+      const message=root.querySelector('[data-work-message]');
+      message.textContent=t('正在保存…');
+      try{
+        const result=await saveWorkBoard(snapshot,revision);
+        if(epoch!==session)return;
+        if(typeof result.revision!=='string')throw new Error();
+        revision=result.revision;
+        dirty=rows!==snapshot;
+        root.querySelector('.work-items-footer small').textContent=t('团队共享列表，请保存进度以更新提醒。');
+        if(!dirty)message.textContent=t('已保存');
+      }catch(error){
+        message.textContent=t(error.code==='WORK_CONFLICT'?'列表已更改，请复制未保存的内容后重新加载页面。':'保存失败，请重试。');
+      }finally{if(epoch===session)saving=false;}
+      return;
+    }
     try {if(!globalThis.localStorage)throw new Error('STORAGE');globalThis.localStorage.setItem(key,JSON.stringify(rows));root.querySelector('[data-work-message]').textContent=t('已保存');}
     catch {root.querySelector('[data-work-message]').textContent=t('保存失败，请重试。');}
   });

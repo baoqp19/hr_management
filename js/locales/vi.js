@@ -1,5 +1,8 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '保存后将与团队共享此列表。':'Bấm Lưu để chia sẻ danh sách này với nhóm.',
+  '团队共享列表，请保存进度以更新提醒。':'Danh sách chung của nhóm. Hãy lưu tiến độ để cập nhật nhắc việc.',
+  '列表已更改，请复制未保存的内容后重新加载页面。':'Danh sách đã thay đổi. Hãy sao chép phần chưa lưu rồi tải lại trang.',
   '工伤与惩处全部记录':'Toàn bộ lịch sử tai nạn lao động và xử phạt',
   '全部日期':'Tất cả các ngày', '返回周统计':'Trở về thống kê tuần', '查看全部记录':'Xem toàn bộ lịch sử',
   '累计工伤事故数':'Tổng số vụ tai nạn lao động', '累计工伤人数':'Tổng số người gặp tai nạn',

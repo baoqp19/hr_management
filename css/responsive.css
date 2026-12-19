@@ -18,9 +18,11 @@
 }
 
 @media(max-width:1250px) {
-  .sidebar { padding:12px 24px; grid-template-columns:minmax(0,1fr); gap:12px }
-  .sidebar .brand { justify-self:center }
-  #navigation { grid-column:1; grid-row:2; padding-bottom:4px }
+  body { --sidebar-width:218px }
+  .sidebar { padding:16px 8px; gap:12px }
+  .sidebar .brand img { width:42px; height:42px }
+  .sidebar .brand small { letter-spacing:1px }
+  #navigation .nav-item { font-size:16px; gap:6px }
   .brand {
     font-size:21px
   }
@@ -64,6 +66,18 @@
 }
 
 @media(max-width:1023px) {
+  body { --sidebar-width:68px }
+  .sidebar { padding:12px 6px }
+  .sidebar .brand { justify-content:center; padding:0 0 12px }
+  #navigation .nav-item { justify-content:center; padding:6px; min-height:48px }
+  .sidebar .brand > span, #navigation .nav-item > span {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap
+  }
   .topbar {
     height:68px
   }
@@ -76,27 +90,19 @@
   .module-data {
     gap:40px
   }
-  .brand {
-    font-size:23px
-  }
-  .brand-cn {
-    font-size:19px
-  }
 }
 
 @media(max-width:767px) {
-  .sidebar { padding:12px 16px; gap:12px }
+  body { --sidebar-width:56px }
+  .sidebar { padding:10px 4px; gap:8px }
   .sidebar .profile > div { display:none }
   .sidebar .profile > .avatar { display:none }
   .sidebar .profile { gap:8px; padding-left:10px }
   .sidebar-bottom { gap:4px }
   .sidebar .nav-item { padding:8px 10px }
   .sidebar .navigation-settings { padding:8px }
-  #navigation { gap:6px; margin-inline:-4px; padding-inline:4px }
-  #navigation .nav-item { flex-basis:145px; min-height:56px; font-size:18px; padding:10px 12px }
+  #navigation { gap:4px }
   #navigation .nav-item > .bi { width:34px; height:34px; font-size:23px }
-  .sidebar .brand img { width:42px; height:42px }
-  .sidebar .brand small { letter-spacing:1.2px }
   main {
     padding:22px 18px 8px
   }

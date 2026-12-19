@@ -100,7 +100,9 @@ test('case UI shows the selected week, fourth status chart and safely escaped wo
 test('new routes share the existing function and private seed is excluded from static build inputs',async()=>{
   const config=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url)));
   assert.equal(config.rewrites.find(row=>row.source==='/api/relations-cases').destination,'/api/training?section=relations-cases');
-  const entries=await readdir(new URL('../api/',import.meta.url));assert.equal(entries.filter(name=>name.endsWith('.js')).length,10);
+  const entries=await readdir(new URL('../api/',import.meta.url));
+  assert.equal(entries.includes('relations-cases.js'),false);
+  assert.equal(entries.filter(name=>name.endsWith('.js')).length,12);
   assert.ok(!entries.includes('relations-cases.js'));assert.ok(!entries.includes('relations-summary.js'));
   const build=await readFile(new URL('../scripts/build.mjs',import.meta.url),'utf8');assert.doesNotMatch(build,/['"]server['"]/);
 });

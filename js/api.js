@@ -91,6 +91,11 @@ export async function saveStaffingPeriod(period) {
   try { return validateStaffingPeriod(result.period, { remote: true }); }
   catch { throw new ApiError('INVALID_RESPONSE'); }
 }
+export const readWorkBoard = () => fetchJson('/api/work-items');
+export const saveWorkBoard = (rows,revision) => fetchJson('/api/work-items',
+  {'Content-Type':'application/json','X-VNHR-Request':'1'},
+  {method:'PUT',body:JSON.stringify({rows,revision})});
+
 export async function fetchModuleEntries() {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
   const result = await fetchJson('/api/modules');
