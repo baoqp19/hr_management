@@ -40,12 +40,12 @@ function activityPhotos(entry) {
   return entry.photos?.length ? `<div class="completed-activity-photos">${entry.photos.map(photo=>`<button type="button" data-activity-photo="${e(photo.id)}" data-activity-entry="${e(entry.id)}" aria-label="${e(t('查看 {title} 的活动照片',{title:entry.title}))}"><img src="${e(photo.dataUrl)}" alt="${e(photo.name)}" loading="lazy"></button>`).join('')}</div>` : `<span class="text-secondary">${t('暂无照片')}</span>`;
 }
 
-function activityCards(rows,emptyLabel) {
+export function activityCards(rows,emptyLabel) {
   return rows.length ? `<div class="completed-activity-grid">${rows.map(entry=>`<article class="completed-activity-card" data-completed-entry="${e(entry.id)}"><div class="completed-activity-heading"><span class="tag ${entry.module === 'training' ? 'purple' : 'blue'}">${t(areas[entry.module])}</span><h3 data-user-content><a href="#${entry.module}">${e(entry.title)}</a></h3></div><div class="completed-activity-meta"><span data-user-content>${e(entry.owner)}</span><span>${dateLabel(entry.completedOn)}</span><span class="tag ${entry.status === '已完成' ? 'green' : 'orange'}">${t(entry.status)}</span></div><div class="activity-participants">${icon("people")}${t("人数")} <strong>${number(entry.count)}</strong></div>${activityPhotos(entry)}</article>`).join('')}</div>` : `<p class="text-center py-5 text-secondary" role="status">${t(emptyLabel)}</p>`;
 }
 
-export function renderCompletedActivities({week = selectedWeek, asOf = today(), reportMode = false} = {}) {
-  const report = completedActivities(moduleStore.entries,{week,asOf,area:reportMode ? '' : selectedArea});
+export function renderCompletedActivities({week = selectedWeek, asOf = today(), reportMode = false, reportArea = ''} = {}) {
+  const report = completedActivities(reportMode && reportArea ? moduleStore.rows(reportArea) : moduleStore.entries,{week,asOf,area:reportMode ? '' : selectedArea});
   const busy = ['loading','saving'].includes(moduleStore.status);
   const failed = moduleStore.status === 'error';
   const emptyLabel = failed && !moduleStore.loaded ? '无法加载活动，请刷新重试。' : !moduleStore.loaded ? '正在加载…' : '本周暂无符合条件的活动。';
@@ -58,7 +58,7 @@ export function renderCompletedActivities({week = selectedWeek, asOf = today(), 
 }
 
 export function bindCompletedActivities(render) {
-  const root = document.querySelector('.completed-activities-panel');
+  const root = document.querySelector('.hr-quadrants') || document.querySelector('.completed-activities-panel');
   if (!root) return;
   root.querySelector('[data-completed-week]')?.addEventListener('change',event=>{selectedWeek=event.target.value;render();});
   root.querySelectorAll('[data-completed-area]').forEach(button=>button.addEventListener('click',()=>{selectedArea=button.dataset.completedArea;render();}));

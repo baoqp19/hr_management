@@ -2,7 +2,7 @@ import { seedInstructorStore } from './seed-instructors-store.js';
 import { colors } from './charts.js';
 import { seedTotals, seedFields } from './seed-instructors-model.js';
 import { icon, number, percent, dateLabel, dateOffset, today, animatedNumber, escapeHtml as e } from './utils.js';
-import { renderCompletedActivities, bindCompletedActivities } from './completed-activities.js';
+import { activityCards, renderCompletedActivities, bindCompletedActivities } from './completed-activities.js';
 import { heading } from './utils.js';
 import { dashboardReport } from './weekly-report-data.js';
 import { moduleStore } from './module-store.js';
@@ -131,22 +131,25 @@ function renderOverview(report,sync,asOf) {
   };
   const list=(symbol,title,items)=>!items.length ? '' : `<section class="hr-list"><h3>${icon(symbol)}${t(title)}</h3>
     ${items.map(([text,value,done])=>`<div>${icon(done?'check-circle-fill':'circle')}<span data-user-content>${e(text)}</span><b>${e(value)}</b></div>`).join('')}</section>`;
-  const activityDate=row=>row.completionDate||row.date;
   const shortDate=date=>date ? new Intl.DateTimeFormat(getLocale(),{timeZone:'UTC',month:'2-digit',day:'2-digit'}).format(new Date(date)) : '—';
   const lessons=report.activities.rows.filter(row=>row.module==='training');
   const planned=training.filter(row=>row.status!=='已完成' && row.date>=report.start && row.date<=report.end && !lessons.some(item=>item.id===row.id));
-  const lessonRows=[...lessons,...planned].map(row=>[row.title,shortDate(activityDate(row)),row.status==='已完成']);
+  const lessonRows=planned.map(row=>[row.title,shortDate(row.date),false]);
+  const trainingPanel=lessons.length ? `<section class="hr-lessons">
+    <div class="panel-head"><h2>${icon('mortarboard-fill')}${t('本周培训动态')}</h2></div>
+    ${activityCards(lessons)}${list('calendar-event','培训计划',lessonRows)}</section>`
+    : list('mortarboard-fill','本周培训动态',lessonRows);
   const next=relations.filter(row=>row.date>report.end && row.date<=dateOffset(7,report.end) && row.status!=='已完成')
     .map(row=>[row.title,shortDate(row.date),false]);
   const groups=[
     group('hire','people-fill','招聘管理','人员招聘 · 入职统计 · 达成分析',
       `<div class="hr-hires">${overviewCard(card('dl'))}${overviewCard(card('idl'))}</div>${recruitment}`),
     group('learn','mortarboard-fill','培训管理','培训计划 · 实施跟踪 · 种子教育',
-      summary('training',training)+list('mortarboard-fill','本周培训动态',lessonRows)+overviewCard(card('seed-instructors'))),
+      summary('training',training)+trainingPanel+overviewCard(card('seed-instructors'))),
     group('care','people-fill','员工关系','咨询与投诉 · 惩处与工伤 · 离职情况',
       overviewCard(card('cases'))+`<div class="hr-exits">${overviewCard(card('dl-turnover'))}${overviewCard(card('idl-turnover'))}</div>`),
     group('events','flag-fill','活动管理','员工活动 · 文化建设 · 关怀活动',
-      summary('relations',relations)+renderCompletedActivities({week:report.start,asOf,reportMode:true})+list('calendar-event','下周活动计划',next))
+      summary('relations',relations)+renderCompletedActivities({week:report.start,asOf,reportMode:true,reportArea:'relations'})+list('calendar-event','下周活动计划',next))
   ];
   return `<section class="dashboard-overview report-board hr-week" aria-labelledby="dashboard-overview-title">
     <div class="report-board-heading"><h2 id="dashboard-overview-title">${icon('calendar3')}<span data-no-translate>${reportImageTitle(report)}</span></h2>${renderWeekPicker(report)}</div>

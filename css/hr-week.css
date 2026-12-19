@@ -31,7 +31,7 @@
 .hr-stat b > span:not([data-count-value]) { font-size:14px; color:var(--ink) }
 .hr-stat .rate-arc { position:static; width:31%; height:auto; max-width:62px; transform:rotate(-90deg) }
 .hr-learn .hr-body,.hr-events .hr-body { grid-template-rows:auto 1fr }
-:is(.hr-learn,.hr-events) .hr-body:not(:has(> .hr-list)) { grid-template-columns:minmax(0,1fr) }
+:is(.hr-learn,.hr-events) .hr-body:not(:has(> .hr-list, > .hr-lessons)) { grid-template-columns:minmax(0,1fr) }
 .hr-week .hr-body :is(.hr-list h3,.panel-head h2,.module-card-top h3,.overview-comparison h3) { display:flex; align-items:center; gap:9px; background:linear-gradient(100deg,var(--wash),#f5f9fc); padding:7px 10px; font-size:17px; font-weight:750; color:var(--ink); border-radius:10px; border:0; margin:0 }
 .hr-body h3 i,.hr-body h2 i { color:var(--tone) }
 .hr-list { align-self:stretch; border:1px solid #edf3fc; border-radius:12px; overflow:hidden }
@@ -97,20 +97,20 @@
 .hr-body .overview-comparison { display:flex; flex-direction:column; justify-content:center; border:1px solid #eaf2fb; border-radius:12px; padding:6px; box-shadow:0 3px 12px #145aad10 }
 .hr-body .overview-comparison svg { flex:1; min-height:170px; font-size:18px; font-weight:600 }
 .hr-body .comparison-legend { font-size:12px; gap:8px; color:var(--ink) }
-.hr-week .hr-events .panel-head { padding:0; display:block }
-.hr-week .hr-events .completed-activity-grid { display:grid; grid-template-columns:1fr; grid-auto-rows:max-content; padding-top:6px; gap:6px; max-height:226px }
-.hr-events .completed-activity-card { display:grid; grid-template-columns:42% minmax(0,1fr); gap:5px 10px; align-items:center; padding:6px; background:white }
-.hr-events .completed-activity-card > :last-child { grid-column:1; grid-row:1/4 }
-.hr-events .completed-activity-heading .tag,.hr-week .hr-events .completed-activity-meta > :is(:first-child,:last-child) { display:none }
-.hr-week .hr-events .completed-activity-heading { margin-bottom:0 }
-.hr-week .hr-events .completed-activity-heading h3 { display:block; font-size:13px; line-height:1.3 }
-.hr-week .hr-events .completed-activity-meta { display:flex; margin-bottom:0; font-size:12px; line-height:1.25; color:var(--ink) }
-.hr-week .hr-events .activity-participants { padding:0; font-size:12px; line-height:1.2 }
-.hr-week .hr-events .activity-participants strong { font-size:16px }
-.hr-week .hr-events .completed-activity-card { gap:2px 9px }
-.hr-week .hr-events .completed-activity-photos button img { height:80px!important }
-.hr-week .hr-events .completed-activity-card > .text-secondary { font-size:13px; text-align:center; background:var(--wash); padding:16px 2px; border-radius:8px }
-.hr-events .completed-activity-photos button img { object-fit:cover }
+.hr-week :is(.hr-events,.hr-lessons) .panel-head { padding:0; display:block }
+.hr-week :is(.hr-events,.hr-lessons) .completed-activity-grid { display:grid; grid-template-columns:1fr; grid-auto-rows:max-content; padding-top:6px; gap:6px; max-height:226px }
+:is(.hr-events,.hr-lessons) .completed-activity-card { display:grid; grid-template-columns:42% minmax(0,1fr); gap:5px 10px; align-items:center; padding:6px; background:white }
+:is(.hr-events,.hr-lessons) .completed-activity-card > :last-child { grid-column:1; grid-row:1/4 }
+:is(.hr-events,.hr-lessons) .completed-activity-heading .tag,.hr-week :is(.hr-events,.hr-lessons) .completed-activity-meta > :is(:first-child,:last-child) { display:none }
+.hr-week :is(.hr-events,.hr-lessons) .completed-activity-heading { margin-bottom:0 }
+.hr-week :is(.hr-events,.hr-lessons) .completed-activity-heading h3 { display:block; font-size:13px; line-height:1.3 }
+.hr-week :is(.hr-events,.hr-lessons) .completed-activity-meta { display:flex; margin-bottom:0; font-size:12px; line-height:1.25; color:var(--ink) }
+.hr-week :is(.hr-events,.hr-lessons) .activity-participants { padding:0; font-size:12px; line-height:1.2 }
+.hr-week :is(.hr-events,.hr-lessons) .activity-participants strong { font-size:16px }
+.hr-week :is(.hr-events,.hr-lessons) .completed-activity-card { gap:2px 9px }
+.hr-week :is(.hr-events,.hr-lessons) .completed-activity-photos button img { height:80px!important }
+.hr-week :is(.hr-events,.hr-lessons) .completed-activity-card > .text-secondary { font-size:13px; text-align:center; background:var(--wash); padding:16px 2px; border-radius:8px }
+:is(.hr-events,.hr-lessons) .completed-activity-photos button img { object-fit:cover }
 .hr-turnover { margin-top:18px }
 .hr-turnover summary { color:var(--accent); font-weight:650 }
 .hr-turnover > div { max-width:660px; margin:12px auto }

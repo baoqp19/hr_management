@@ -170,7 +170,8 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.equal(document.querySelector('.weekly-work-counts'),null);
     assert.equal(document.querySelector('#completed-activities-title').textContent,'Hoạt động trong tuần');
     assert.equal(document.querySelector('.weekly-work'),null);
-    assert.ok(document.querySelector('.dashboard-overview .completed-activities-panel .completed-activity-grid'));
+    assert.ok(document.querySelector('.dashboard-overview .hr-learn .completed-activity-grid'));
+    assert.equal(document.querySelector('.hr-events .completed-activity-grid'),null);
     choose('2026-12-05');
     assert.equal(document.querySelectorAll('[data-overview]').length,10);
     assert.equal(document.querySelector('[data-overview="headcount"]'),null);
