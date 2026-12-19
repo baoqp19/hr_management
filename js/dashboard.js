@@ -45,10 +45,15 @@ function rateArc(value, stroke = colors.target) {
   </svg>`;
 }
 
-function weekChange(current,previous,unit='人') {
+const adverseMetrics=new Set(['complaints','penalties','injuries']);
+function weekChange(current,previous,unit='人',field) {
   const delta=Number.isFinite(current)&&Number.isFinite(previous) ? current-previous : null;
-  return `<div class="overview-week-change ${delta===null?'':delta>0?'is-up':delta<0?'is-down':'is-flat'}"><b>${delta===null?'—':`${delta>0?'+':''}${animatedNumber(delta)} ${t(unit)}`}</b><span>${t('较上周')}</span></div>`;
-};
+  const direction=delta===null?'':delta>0?'is-up':delta<0?'is-down':'is-flat';
+  const tone=!field ? '' : delta===null || delta===0 ? 'muted' : adverseMetrics.has(field)
+    ? (delta>0?'negative':'positive') : 'emphasis';
+  const text=delta===null?'—':field && delta===0 ? `→ ${t('持平')}` : `${delta>0?'+':''}${animatedNumber(delta)} ${t(unit)}`;
+  return `<div class="overview-week-change ${direction}"><b${tone?` data-text-tone="${tone}"`:''}>${text}</b><span>${t('较上周')}</span></div>`;
+}
 
 function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,content=''}) {
   const staffing=['dl','idl','dl-turnover','idl-turnover'].includes(key);
@@ -58,8 +63,9 @@ function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,conte
     const total=metrics.find(([, ,name])=>['plans','records'].includes(name))?.[1];
     const ratio=field==='achievement' ? value : field==='done' && typeof total==='number' && total>0 && typeof value==='number' ? value/total : null;
     const meter=typeof ratio==='number' && Number.isFinite(ratio) ? `<div class="overview-meter" role="meter" aria-label="${e(t(label))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.max(0,ratio*100))}" aria-valuetext="${e(percent(ratio))}"><span data-overview-fill style="width:${Math.min(100,Math.max(0,ratio*100))}%"></span></div>` : '';
-    const amount = `<strong data-overview-metric="${field}"${field==='achievement' && ratio>=1 ? ' data-text-tone="positive"' : ''} data-count-digits="${field==='turnoverRate'?2:1}">${animatedNumber(value,{format:percentage?'percent':'number',text:overviewMetric(value,field)})}</strong>`;
-    if (unit) return `<div data-overview-cell><span class="overview-metric-label">${icon(({consultations:"chat-dots-fill",complaints:"people-fill",penalties:"hammer",injuries:"bandaid-fill"})[field])}${t(label)}</span><span class="staffing-amount">${amount} ${t(unit)}</span>${weekChange(value,previous,unit)}</div>`;
+    const positive=(field==='achievement' && ratio>=1) || (adverseMetrics.has(field) && value===0);
+    const amount = `<strong data-overview-metric="${field}"${positive ? ' data-text-tone="positive"' : ''} data-count-digits="${field==='turnoverRate'?2:1}">${animatedNumber(value,{format:percentage?'percent':'number',text:overviewMetric(value,field)})}</strong>`;
+    if (unit) return `<div data-overview-cell><span class="overview-metric-label">${icon(({consultations:"chat-dots-fill",complaints:"people-fill",penalties:"hammer",injuries:"bandaid-fill"})[field])}${t(label)}</span><span class="staffing-amount">${amount} ${t(unit)}</span>${weekChange(value,previous,unit,field)}</div>`;
     if (staffing) {
       const ring = percentage && key !== 'dl';
       const display = ring

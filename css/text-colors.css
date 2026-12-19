@@ -77,6 +77,7 @@ time, .topbar time, .page-heading p, .panel-head p, .form-hint, .form-control::p
 [data-text-tone="positive"],
 [data-overview-metric$="Completed"]:has([data-count-value]) { color:var(--text-positive) !important }
 [data-text-tone="negative"] { color:var(--text-negative) !important }
+[data-text-tone="muted"] { color:var(--muted) !important }
 [data-text-tone="warning"], [data-overview-metric$="InProgress"]:has([data-count-value]),
 [data-overview-metric="pending"]:has([data-count-value]:not([data-count-value="0"])) { color:var(--text-warning) !important }
 [data-text-tone="emphasis"], [data-overview-metric="achievement"]:not([data-text-tone]):has([data-count-value]) { color:var(--text-emphasis) !important }
