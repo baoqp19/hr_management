@@ -55,7 +55,10 @@
 .hr-week .hr-exits .module-card { grid-area:auto; border:1px solid #ffd9e9; display:flex; flex-direction:column }
 .hr-week .hr-exits .module-card-top { display:flex; min-height:0; padding:7px 10px; margin:0; border:0; background:var(--wash) }
 .hr-week .hr-exits .module-card-top > div { display:flex; flex:1; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap }
-.hr-week .hr-exits .module-card-top h3 { background:none; font-size:16px; padding:0 }
+.hr-week .hr-exits .module-card-top h3 { background:none; padding:0 }
+.hr-week .hr-exits .module-card-top h3,
+.hr-week .hr-body .completed-activity-heading h3,
+.hr-week .hr-body .hr-list > div > span { font-size:16px; font-weight:750 }
 .hr-week .hr-exits .module-card-top small { display:block; font-size:12px; color:var(--muted); margin:0 }
 .hr-exits .kpi-icon { display:none }
 .hr-week .hr-exits .module-card .module-data { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:auto; gap:0; align-items:stretch }
@@ -105,16 +108,16 @@
 .hr-week .hr-learn .hr-list:has(> div:nth-of-type(3)) > div { padding:6px 9px; font-size:14px }
 .hr-week :is(.hr-events,.hr-lessons) .panel-head { padding:0; display:block }
 .hr-week .hr-body .completed-activity-grid {
-  --title:clamp(16px,5cqi,19px); --detail:15px; --photo:130px;
+  --detail:15px; --photo:130px;
   display:flex; flex:1 0 auto; flex-wrap:wrap; align-content:stretch; align-items:stretch;
   padding:0; gap:7px; overflow:visible;
 }
 .hr-week .completed-activity-grid:has(> :nth-child(2)),
 .hr-week .hr-lessons:has(.hr-list) .completed-activity-grid {
-  --title:clamp(14px,4cqi,16px); --detail:13px; --photo:84px;
+  --detail:13px; --photo:84px;
 }
 .hr-week .completed-activity-grid:has(> :nth-child(3)) {
-  --title:14px; --detail:12px; --photo:70px;
+  --detail:12px; --photo:70px;
 }
 .hr-week .hr-body .completed-activity-card {
   display:grid; flex:1 1 290px; grid-template-columns:44% minmax(0,1fr);
@@ -127,7 +130,7 @@
 .hr-week .completed-activity-meta > :is(:first-child,:last-child),
 .report-export-stage .hr-week .report-activity-more { display:none }
 .hr-week .hr-body .completed-activity-heading { margin:0; align-self:end }
-.hr-week .hr-body .completed-activity-heading h3 { display:block; font-size:var(--title); line-height:1.3 }
+.hr-week .hr-body .completed-activity-heading h3 { display:block; line-height:1.3 }
 .hr-week .hr-body .completed-activity-heading h3 a,
 .hr-week .hr-learn .hr-list > div span { color:var(--text) }
 .hr-week .hr-body .completed-activity-meta { display:flex; margin:0; font-size:var(--detail); line-height:1.25; color:var(--muted) }
