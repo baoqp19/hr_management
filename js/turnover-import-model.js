@@ -15,7 +15,7 @@ export const fieldAliases = {
   group:['所属处级单位','统计单位','bu','事业部','事业群','单位','所属单位','所属BU/中央单位','所属总处级单位','khoi','don vi','business unit','group'],
   department:['部门','部门名称','所属部门','一级部门','bo phan','phong ban','department','dept'],
   supervisor:['主管','直属主管','直接主管','主管姓名','直属上级','上级主管','chu quan','quan ly','quan ly truc tiep','supervisor','manager','line manager'],
-  grade:['职级','级别','职等','级等','cap bac','bac','grade','level','job grade'],
+  grade:['职级','级别','职等','级等','職級','cap bac','cap','bac','grade','level','job grade'],
   reason:['离职原因','离职原因1','离职理由','离职原因说明','ly do nghi viec','ly do','reason','resignation reason','termination reason'],
   departureDate:['离职日期','离职时间','最后工作日','实际离职日期','ngay nghi viec','ngay nghi','ngay thoi viec','termination date','departure date','resignation date','last working day'],
 };
@@ -57,8 +57,10 @@ export function canonicalGroup(value) {
 export function organizationGroup(value) {
   return canonicalGroup(value)===operationsGroup?operationsGroup:'周边';
 }
+export const rosterFields = kind => kind==='active' ? ['employeeId','group','grade'] : employeeFields;
+export const requiredRosterFields = kind => kind==='active' ? rosterFields(kind) : ['employeeId','name','group','grade','departureDate'];
 export function detectHeader(rows, kind) {
-  const fields=kind==='active' ? ['employeeId','group'] : employeeFields;
+  const fields=rosterFields(kind);
   let best={headerRow:0,mapping:{},score:-1};
   rows.slice(0,30).forEach((row,headerRow)=>{
     const mapping={}; let score=0;
@@ -77,18 +79,32 @@ export function detectHeader(rows, kind) {
 }
 const fail = (code, row) => { const error=new Error(code);error.code=code;if(row)error.row=row;throw error; };
 export function mapRoster(table, {kind,headerRow,mapping,groups={}}) {
-  const fields=kind==='active' ? ['employeeId','group'] : employeeFields;
-  const required=kind==='active' ? fields : ['employeeId','name','group','departureDate'];
+  const fields=rosterFields(kind);
+  const required=requiredRosterFields(kind);
   if (!Number.isInteger(headerRow) || headerRow<0 || headerRow>=table.rows.length)fail('TURNOVER_MAPPING');
   const used=fields.map(field=>mapping[field]).filter(index=>Number.isInteger(index)&&index>=0);
   if(required.some(field=>!Number.isInteger(mapping[field])||mapping[field]<0) || new Set(used).size!==used.length)fail('TURNOVER_MAPPING');
-  const records=[];const seen=new Map();let duplicates=0;
+  const records=[];const seen=new Map();let duplicates=0, skippedGrade=0;
+  const pending=[];
+  let previousDate=null;
+  function add(record,line) {
+    const key=kind==='leavers'?`${record.employeeId}\u0000${record.departureDate}`:record.employeeId;
+    if(seen.has(key)) {
+      const first=seen.get(key);
+      if(Object.keys(first).some(field=>field!=='estimatedDate' && first[field]!==record[field]))fail('TURNOVER_DUPLICATE',line);
+      if(!record.estimatedDate)delete first.estimatedDate;
+      duplicates++;return;
+    }
+    seen.set(key,record);records.push(record);
+  }
   for(let index=headerRow+1;index<table.rows.length;index++) {
     const row=table.rows[index];
     if(row.every(value=>value===null || value===undefined || String(value).trim()===''))continue;
     const read=field=>mapping[field]>=0 ? (field==='departureDate'?row[mapping[field]]:table.displayRows?.[index]?.[mapping[field]]??row[mapping[field]]) : null;
     const employeeId=String(read('employeeId') ?? '').trim();
     if(['合计','总计','小计','total','grandtotal'].includes(normalizeHeader(employeeId)))continue;
+    const grade=String(read('grade')??'').trim();
+    if(!grade || /^(?:[-—–]+|N\/?A|无|无职级|无级别|không có cấp)$/i.test(grade)){skippedGrade++;continue;}
     if(!employeeId || employeeId.length>100)fail('TURNOVER_EMPLOYEE_ID',index+1);
     const groupValue=String(read('group')??'').trim();
     const organizationColumn=normalizeHeader(table.rows[headerRow][mapping.group])===normalizeHeader('所属处级单位');
@@ -98,17 +114,30 @@ export function mapRoster(table, {kind,headerRow,mapping,groups={}}) {
     if(kind==='leavers') {
       for(const field of ['name','department','supervisor','grade','reason'])record[field]=String(read(field) ?? '').trim();
       if(!record.name)fail('TURNOVER_NAME',index+1);
-      record.departureDate=parseDepartureDate(read('departureDate'),table.date1904);
+      const rawDate=read('departureDate');
+      if(!String(rawDate??'').trim()) {
+        pending.push({record,line:index+1});
+        continue;
+      }
+      record.departureDate=parseDepartureDate(rawDate,table.date1904);
       if(!record.departureDate)fail('TURNOVER_DATE',index+1);
+      // Interpolate in original file order before selecting the reporting week.
+      if(pending.length) {
+        if(!previousDate)fail('TURNOVER_DATE_BOUNDS',pending[0].line);
+        const days=(Date.parse(record.departureDate)-Date.parse(previousDate))/86400000;
+        pending.forEach(({record:missing,line},i)=>{
+          missing.departureDate=dateOffset(Math.round(days*(i+1)/(pending.length+1)),previousDate);
+          missing.estimatedDate=true;
+          add(missing,line);
+        });
+        pending.length=0;
+      }
+      previousDate=record.departureDate;
     }
-    const key=kind==='leavers'?`${employeeId}\u0000${record.departureDate}`:employeeId;
-    if(seen.has(key)) {
-      if(JSON.stringify(seen.get(key))!==JSON.stringify(record))fail('TURNOVER_DUPLICATE',index+1);
-      duplicates++;continue;
-    }
-    seen.set(key,record);records.push(record);
+    add(record,index+1);
   }
-  return {records,duplicates};
+  if(pending.length)fail('TURNOVER_DATE_BOUNDS',pending[0].line);
+  return {records,duplicates,skippedGrade};
 }
 function cleanText(value, max, required=false) {
   if(typeof value!=='string' || value.length>max || (required&&!value.trim()))fail('INVALID_TURNOVER_WEEK');
@@ -131,7 +160,7 @@ export function validateTurnoverWeek(input,{remote=false}={}) {
     if(!row||!groups.includes(row.group)||!validTurnoverDate(row.departureDate)||row.departureDate<input.start||row.departureDate>input.end||row.departureDate>input.snapshotDate)fail('INVALID_TURNOVER_WEEK');
     const employeeId=cleanText(row.employeeId,100,true);
     if(seen.has(employeeId))fail('INVALID_TURNOVER_WEEK');seen.add(employeeId);
-    return {employeeId,group:row.group,departureDate:row.departureDate,name:cleanText(row.name,200,true),department:cleanText(row.department??'',200),supervisor:cleanText(row.supervisor??'',200),grade:cleanText(row.grade??'',100),reason:cleanText(row.reason??'',2000)};
+    return {employeeId,group:row.group,departureDate:row.departureDate,...(row.estimatedDate===true?{estimatedDate:true}:{}),name:cleanText(row.name,200,true),department:cleanText(row.department??'',200),supervisor:cleanText(row.supervisor??'',200),grade:cleanText(row.grade??'',100),reason:cleanText(row.reason??'',2000)};
   });
   const revision=input.revision??null;
   if(revision!==null&&(typeof revision!=='string'||!/^[\w-]{1,80}$/.test(revision)))fail('INVALID_TURNOVER_WEEK');

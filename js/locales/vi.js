@@ -1,5 +1,9 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '缺少前后离职日期，无法估算，请补填日期。':'Thiếu ngày nghỉ ở trước hoặc sau dòng này. Vui lòng bổ sung ngày nghỉ.',
+  '两份文件中已跳过无职级记录：{count}':'Số dòng không có cấp bậc đã bỏ qua trong hai file: {count}',
+  '本周估算离职日期：{count}':'Số người có ngày nghỉ ước tính trong tuần: {count}',
+  '估算':'Ước tính',
   '保存后将与团队共享此列表。':'Bấm Lưu để chia sẻ danh sách này với nhóm.',
   '团队共享列表，请保存进度以更新提醒。':'Danh sách chung của nhóm. Hãy lưu tiến độ để cập nhật nhắc việc.',
   '列表已更改，请复制未保存的内容后重新加载页面。':'Danh sách đã thay đổi. Hãy sao chép phần chưa lưu rồi tải lại trang.',
