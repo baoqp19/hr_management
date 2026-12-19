@@ -74,12 +74,12 @@ time, .topbar time, .page-heading p, .panel-head p, .form-hint, .form-control::p
 .alert-danger { --bs-alert-color:var(--text-negative) }
 
 /* Specific business states take priority over the default numeric role. */
-[data-text-tone="positive"], [data-overview-metric="done"]:has([data-count-value]),
+[data-text-tone="positive"],
 [data-overview-metric$="Completed"]:has([data-count-value]) { color:var(--text-positive) !important }
 [data-text-tone="negative"] { color:var(--text-negative) !important }
 [data-text-tone="warning"], [data-overview-metric$="InProgress"]:has([data-count-value]),
 [data-overview-metric="pending"]:has([data-count-value]:not([data-count-value="0"])) { color:var(--text-warning) !important }
-[data-text-tone="emphasis"], :is([data-overview-metric="achievement"],[data-overview-metric="completion"]):not([data-text-tone]):has([data-count-value]) { color:var(--text-emphasis) !important }
+[data-text-tone="emphasis"], [data-overview-metric="achievement"]:not([data-text-tone]):has([data-count-value]) { color:var(--text-emphasis) !important }
 
 /* SVG charts and HTML legends, including the report export clone */
 .dl-plot svg, .report-board .overview-comparison svg { fill:var(--muted) }
