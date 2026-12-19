@@ -1,5 +1,5 @@
 ﻿/* One layout for the interactive report and its fixed-width PNG clone. */
-.hr-week.report-board { background:linear-gradient(150deg,#ebf5ff,#f8fcff); color:#101e50; padding:18px; --ink:#101e50 }
+.hr-week.report-board { background:linear-gradient(150deg,#ebf5ff,#f8fcff); color:var(--ink); padding:18px; --ink:var(--muted) }
 .hr-week .report-board-heading h2 { color:#081654; letter-spacing:-.035em }
 .hr-week .report-board-heading h2 i { color:#086aff }
 .hr-week .report-board-week { background:white; box-shadow:0 4px 10px #126cc321; font-weight:650 }
