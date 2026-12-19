@@ -77,8 +77,9 @@
 .hr-week .hr-hires .module-card-top { display:flex; justify-content:center; text-align:center; background:#dcedff; border:0; margin:0; padding:3px; border-radius:12px }
 .hr-hires .module-card-top .kpi-icon { display:none }
 .hr-week .hr-hires .module-card-top h3 { color:#075abb; padding:0; background:none; font-size:19px; max-width:3.5em; word-break:keep-all; overflow-wrap:anywhere }
-.hr-week .hr-hires [data-overview="idl"] .module-card-top { background:#d7f6f6 }
-.hr-week .hr-hires [data-overview="idl"] h3 { color:#00898f }
+.hr-week .hr-hires [data-overview="idl"] { background:#f4fcf9; border-color:#d4f2e8 }
+.hr-week .hr-hires [data-overview="idl"] .module-card-top { background:#d7f6ec }
+.hr-week .hr-hires [data-overview="idl"] h3 { color:#007f70 }
 .hr-week .hr-hires .module-card .module-data { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto auto; gap:0 }
 .hr-week .hr-hires .module-card .module-data > div { background:none; box-shadow:none; padding:5px 1px; gap:2px; border:0; border-radius:0 }
 .hr-week .hr-hires .module-card .module-data > :nth-child(-n+3) { border-bottom:1px solid #dceaff }

@@ -109,6 +109,8 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','idl','recruitment-comparison','training','seed-instructors','cases','dl-turnover','idl-turnover','relations','turnover-comparison']);
     const dlCard=document.querySelector('[data-overview="dl"]');
     assert.equal(dlCard.querySelectorAll('.overview-channels > div > div').length,3);
+    assert.deepEqual([...dlCard.querySelectorAll('.overview-channels i')].map(i=>i.className),
+      ['bi bi-person-plus-fill','bi bi-geo-alt-fill','bi bi-briefcase-fill']);
     assert.match(dlCard.querySelector('.overview-channels').textContent,/100%/);
     assert.equal(dlCard.querySelector('.overview-rate-ring'),null);
     assert.ok(document.querySelector('[data-overview="idl"] .overview-rate-ring [data-overview-metric="achievement"]'));

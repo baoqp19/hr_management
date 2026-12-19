@@ -69,9 +69,10 @@ function overviewCard({key,href=key,title,subtitle,symbol,color='',metrics,conte
 }
 
 function hiringChannels(channels = []) {
-  return `<div class="overview-channels"><b>${t('入职渠道占比')}</b><div>${['直招','派驻','劳务'].map(label=>{
+  const sources = [['直招','person-plus-fill'],['派驻','geo-alt-fill'],['劳务','briefcase-fill']];
+  return `<div class="overview-channels"><b>${t('入职渠道占比')}</b><div>${sources.map(([label,symbol])=>{
     const channel = channels.find(item => item.label===label);
-    return `<div><span>${t(label)}</span><b>${number(channel?.count)}${channel?.count==null?'':' '+t('人')}</b><span>${percent(channel?.share)}</span></div>`;
+    return `<div><span>${icon(symbol)}${t(label)}</span><b>${number(channel?.count)}${channel?.count==null?'':' '+t('人')}</b><span>${percent(channel?.share)}</span></div>`;
   }).join('')}</div></div>`;
 }
 

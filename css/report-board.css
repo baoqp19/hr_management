@@ -164,7 +164,8 @@
 .overview-channels > div > div:nth-child(2) { --channel:var(--green) }
 .overview-channels > div > div:nth-child(3) { --channel:var(--primary) }
 .overview-channels span { font-size:14px; line-height:1.25; text-align:center }
-.overview-channels span:first-child::before { content:""; display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; background:var(--channel) }
+.overview-channels span:first-child { display:flex; align-items:center; justify-content:center; gap:5px; overflow-wrap:anywhere }
+.overview-channels span .bi { color:var(--channel); font-size:16px; line-height:1 }
 .overview-channels span:last-child { color:var(--primary); font-weight:650; margin-top:5px }
 .overview-channels div b { font-size:18px; color:var(--primary) }
 @container (max-width:290px) {
