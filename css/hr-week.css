@@ -89,7 +89,9 @@
 .hr-week .hr-hires .module-data strong { font-size:22px }
 .hr-week .hr-hires .overview-rate-ring { display:inline; width:auto; height:auto }
 .hr-hires .overview-rate-ring svg { display:none }
-.hr-week .hr-hires .overview-rate-ring strong { color:#00b567 }
+.hr-week .hr-hires .overview-rate-ring strong,
+.hr-week .hr-hires [data-overview="idl"] .module-data .staffing-amount,
+.hr-week .hr-hires [data-overview="idl"] .module-data .staffing-amount strong { color:#00b567 }
 .hr-week .hr-hires .module-data .overview-channels { display:block; font-size:12px }
 .hr-week .hr-hires .overview-channels > div { margin:3px 0 0 }
 .hr-week .hr-hires .overview-channels > div > div { gap:0 }
