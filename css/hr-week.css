@@ -132,6 +132,8 @@
 .report-export-stage .hr-week .report-activity-more { display:none }
 .hr-week .hr-body .completed-activity-heading { margin:0; align-self:end }
 .hr-week .hr-body .completed-activity-heading h3 { display:block; font-size:var(--title); line-height:1.3 }
+.hr-week .hr-body .completed-activity-heading h3 a,
+.hr-week .hr-learn .hr-list > div span { color:var(--ink) }
 .hr-week .hr-body .completed-activity-meta { display:flex; margin:0; font-size:var(--detail); line-height:1.25; color:var(--ink) }
 .hr-week .hr-body .activity-participants { align-self:start; padding:0; font-size:var(--detail); line-height:1.2 }
 .hr-week .hr-body .activity-participants strong { font-size:1.25em }
