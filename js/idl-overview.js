@@ -50,7 +50,7 @@ export function renderOverview({state,summary}) {
     }
     return card;
   }).join('');
-  return `<div class="kpi-grid idl-summary-grid">${cards}</div>
+  return `<div class="kpi-grid idl-summary-grid summary-cards">${cards}</div>
     <div class="idl-overview">
       ${plot('idl-headcount','IDL招聘达成情况')}
       <section class="panel idl-completion"><h2>${icon('bar-chart-fill')}<span>${t('招聘完成情况')}</span> · <span>${t('总需求')}</span> ${number(demand)}</h2>

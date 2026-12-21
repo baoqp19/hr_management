@@ -15,8 +15,8 @@ const dlChartOptions = animation => ({
 export function renderDL(sync) {
   if (sync.get('dl').data?.layout === 'dl-weekly') return renderDLWeekly(sync);
   const { records, summary } = recruitmentContext('dl', sync);
-  return recruitmentHeading('dl', sync, {compact:true}) + filterBar('dl', sync) + mappingNotice('dl', sync) + `<div class="kpi-grid">${[
-    ['编制', 'budget', 'diagram-3', ''], ['在职', 'active', 'people', 'green'], ['本周招聘需求', 'demand', 'person-plus', 'orange'], ['每日新招聘人数', 'newHires', 'person-check', 'purple'],
+  return recruitmentHeading('dl', sync, {compact:true}) + filterBar('dl', sync) + mappingNotice('dl', sync) + `<div class="kpi-grid summary-cards">${[
+    ['编制', 'budget', 'diagram-3-fill', 'blue'], ['在职', 'active', 'people-fill', 'green'], ['本周招聘需求', 'demand', 'person-plus-fill', 'orange'], ['每日新招聘人数', 'newHires', 'person-check-fill', 'blue'],
   ].map(([label, field, icon, color]) => kpi({ label, countValue: summary?.[field], countFormat: field === 'achievement' ? 'percent' : 'number', value: number(summary?.[field]), unit: '人', icon, color, meta:null })).join('')}</div><div class="recruitment-chart-grid">${chartPanel('dl-headcount', '编制与在职对比', '最新日期 · 按部门', legend('编制', '在职'))}${chartPanel('dl-daily', '每日新招聘人数', '每日数据 · 按源表日期展示')}${chartPanel('dl-weekly', '每周招聘需求', '每周数据 · 不根据在职人数推算')}</div>${recruitmentTable(records, ['budget', 'active', 'demand', 'newHires'])}`;
 }
 export function mountDLCharts(sync, { enteredAt } = {}) {
@@ -48,7 +48,7 @@ function renderDLWeekly(sync) {
         <div class="idl-filter-popover"><label>${t('报告周')}<select class="form-select" data-recruit-filter="week" aria-label="${t('报告周')}">${[...new Set([report.start, ...report.weeks])].sort().reverse().map(start => `<option value="${e(start)}" ${start === report.start ? 'selected' : ''}>${periodLabel(start, dlWeek(start).end)}</option>`).join('')}</select></label></div>
       </details>
       <details class="idl-filter-control" name="dl-filters"><summary class="idl-filter-icon ${filter.group ? 'is-active' : ''}" title="${t('部门')}" aria-label="${t('部门')}">${icon('people')}</summary>
-        <div class="idl-filter-popover"><label>${t('部门')}<select class="form-select" data-recruit-filter="group" aria-label="${t('部门')}"><option value="">${t('全部部门')}</option>${report.departments.map(bu => `<option value="${e(bu)}" ${filter.group === bu ? 'selected' : ''}>${e(bu)}</option>`).join('')}</select></label></div>
+        <div class="idl-filter-popover"><label>${t('部门')}<select class="form-select" data-recruit-filter="group" aria-label="${t('部门')}"><option value="">${t('全部部门')}</option>${report.departments.map(bu => `<option data-source-content value="${e(bu)}" ${filter.group === bu ? 'selected' : ''}>${e(bu)}</option>`).join('')}</select></label></div>
       </details>
       <button type="button" class="idl-filter-icon" id="reset-recruit-filters" title="${t('重置筛选')}" aria-label="${t('重置筛选')}">${icon('arrow-counterclockwise')}</button>
     </div>`
@@ -60,7 +60,7 @@ function renderDLWeekly(sync) {
 function dlDailyTable(records, report, group) {
   const rows = records.filter(row => row.date >= report.start && row.date <= report.end && (!group || row.group === group));
   const fields = ['budget','active','newHires','resignations','achievement'];
-  return `<section class="panel recruitment-data-panel"><div class="panel-head"><h2>${iconBadge('table')}${t('每日人力明细')}</h2></div><div class="table-responsive recruitment-detail-scroll"><table class="table recruitment-detail-table dl-daily-table"><caption class="visually-hidden">${t('每日人力明细')}</caption><thead><tr>${['部门','日期','编制','在职','入职','离职','满编率'].map(label => `<th scope="col">${t(label)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr class="${row.isTotal ? 'summary-row' : ''}"><td>${row.isTotal ? t('合计') : e(row.group)}</td><td>${dateLabel(row.date)}</td>${fields.map(field => `<td class="recruitment-number-cell">${field === 'achievement' ? percent(row[field]) : number(row[field])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="data-caption">${t('入职使用源表“实际入职 / 实际”。空白日期不按 0 处理；周累计仅合计已录入日期，请核对录入天数。')}</p></section>`;
+  return `<section class="panel recruitment-data-panel"><div class="panel-head"><h2>${iconBadge('table')}${t('每日人力明细')}</h2></div><div class="table-responsive recruitment-detail-scroll"><table class="table recruitment-detail-table dl-daily-table"><caption class="visually-hidden">${t('每日人力明细')}</caption><thead><tr>${['部门','日期','编制','在职','入职','离职','满编率'].map(label => `<th scope="col">${t(label)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr class="${row.isTotal ? 'summary-row' : ''}"><td${row.isTotal ? '' : ' data-source-content'}>${row.isTotal ? t('合计') : e(row.group)}</td><td>${dateLabel(row.date)}</td>${fields.map(field => `<td class="recruitment-number-cell">${field === 'achievement' ? percent(row[field]) : number(row[field])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="data-caption">${t('入职使用源表“实际入职 / 实际”。空白日期不按 0 处理；周累计仅合计已录入日期，请核对录入天数。')}</p></section>`;
 }
 
 function mountDLWeeklyCharts(sync, { enteredAt } = {}) {
@@ -107,7 +107,7 @@ function comparisonChart(rows, available = 960) {
     const slot = Math.min(100, step * (step < 100 ? .5 : .37));
     const barWidth = slot * .72;
     return `<g data-dl-group="${e(row.group)}" transform="translate(${x(i)},0)" text-anchor="middle">
-      <text y="249">${label}</text>
+      <text y="249"${row.isTotal ? '' : ' data-source-content'}>${label}</text>
       ${['budget','active'].map((key,j) => {
         const height = 196*(row[key]??0)/(tick*6);
         const center = (j - .5) * slot;
@@ -134,10 +134,11 @@ function channelBreakdown(channels) {
 }
 
 function staffingOverview({summary,channels}, cards, latest) {
-  const stats = [['周需求','people-fill','demand'],['在职','people-fill','active'],['本周入职','person-plus-fill','channelHires'],['整体达成率','bullseye','recruitmentRate']];
+  const stats = [['周需求','people-fill','demand','blue'],['在职','person-check-fill','active','green'],['本周入职','person-plus-fill','channelHires','orange'],['整体达成率','bullseye','recruitmentRate','rate']];
   return `<section class="dl-board" aria-label="${t('每周人力概览')}">
-    <div class="dl-totals">${stats.map(([label,symbol,key]) => `<article>
-      <div class="dl-stat">${icon(symbol)}<div>${t(label)}<b>${key==='recruitmentRate'?percent(summary[key]):number(summary[key])+' <small>'+t('人')+'</small>'}</b></div></div>
+    <div class="dl-totals summary-cards">${stats.map(([label,symbol,key,color]) => `<article class="kpi-card kpi-${color}">
+      <div class="dl-stat"><div class="kpi-top"><span>${t(label)}</span><span class="kpi-icon">${icon(symbol)}</span></div>
+      <b class="kpi-value">${key==='recruitmentRate'?percent(summary[key]):number(summary[key])+' <small>'+t('人')+'</small>'}</b></div>
       ${key==='channelHires'?channelBreakdown(channels):''}
       ${key==='recruitmentRate'?`<div class="dl-meter"><i style="width:${Math.min(100,100*(summary.recruitmentRate??0))}%"></i></div>`:''}
     </article>`).join('')}</div>

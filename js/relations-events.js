@@ -27,10 +27,10 @@ export function eventStats(otherCards='') {
   const {start,end,injury,penalty}=displayedEvents();
   const latest=latestDate();
   const metrics=[
-    ['本周工伤事故数',injury.weekly.length,'bandaid','red'],
-    ['本周工伤人数',injury.people,'people','orange'],
-    ['本周惩处记录数',penalty.weekly.length,'clipboard-check','purple'],
-    ['本周受惩处人数',penalty.people,'person-badge','blue']
+    ['本周工伤事故数',injury.weekly.length,'bandaid-fill','red'],
+    ['本周工伤人数',injury.people,'people-fill','orange'],
+    ['本周惩处记录数',penalty.weekly.length,'clipboard-check-fill','blue'],
+    ['本周受惩处人数',penalty.people,'person-badge-fill','orange']
   ];
   return `<section class="event-stats">
     <div class="panel-head relations-summary-heading"><h2>${t(historyMode?'工伤与惩处全部记录':'工伤与惩处周统计')}</h2>
@@ -45,7 +45,7 @@ export function eventStats(otherCards='') {
         ${latest ? action('latest',t('最近有记录的一周')+' · '+dateLabel(latest),'clock-history') : ''}
       </div>
     </div>
-    <div class="kpi-grid" aria-live="polite">${metrics.map(([label,n,symbol,color])=>kpi({label:t(historyMode?label.replace('本周','累计'):label),value:store.loaded?n:'—',icon:symbol,color,meta:null})).join('')}${otherCards}</div>
+    <div class="kpi-grid summary-cards" aria-live="polite">${metrics.map(([label,n,symbol,color])=>kpi({label:t(historyMode?label.replace('本周','累计'):label),value:store.loaded?n:'—',icon:symbol,color,meta:null})).join('')}${otherCards}</div>
   </section>`;
 }
 

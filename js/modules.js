@@ -77,9 +77,9 @@ function renderRelations() {
     + `
     ${moduleStore.error ? `<div class="auth-feedback error" role="alert">${moduleError()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(t(message))}</div>` : ''}
     ${eventStats([
-      {label:'本周咨询与投诉',value:sourceWeek ? sourceWeek.consultations+sourceWeek.complaints : null,icon:'chat-left-text',source:true},
-      {label:'员关活动',value:activities.length,icon:'calendar-event',color:'purple'},
-      {label:'已完成',value:activities.filter(row=>row.status === '已完成').length,icon:'check2-circle',color:'green',tone:'positive'},
+      {label:'本周咨询与投诉',value:sourceWeek ? sourceWeek.consultations+sourceWeek.complaints : null,icon:'chat-left-text-fill',source:true},
+      {label:'员关活动',value:activities.length,icon:'calendar-event-fill',color:'blue'},
+      {label:'已完成',value:activities.filter(row=>row.status === '已完成').length,icon:'check-circle-fill',color:'green',tone:'positive'},
     ].map(data=>kpi({...data,value:(data.source ? relationsSummaryStore.loaded : moduleStore.loaded) ? data.value : '—',unit:'项',meta:null})).join(''))}`
     + eventTables() + renderRelationsSummary() + legacyPanel + relationPanel('activities',activities,writable,busy)
     + renderActivityPlan() + '</div>';
