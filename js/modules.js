@@ -1,3 +1,4 @@
+import {renderActivityPlan, bindActivityPlan, clearActivityPlan} from './relations-plan.js';
 import {eventStats,eventTables,resetEvents} from './relations-events.js';
 import { heading, icon, kpi, number, escapeHtml as e, dateLabel, today } from './utils.js';
 import { moduleStore } from './module-store.js';
@@ -80,7 +81,8 @@ function renderRelations() {
       {label:'员关活动',value:activities.length,icon:'calendar-event',color:'purple'},
       {label:'已完成',value:activities.filter(row=>row.status === '已完成').length,icon:'check2-circle',color:'green',tone:'positive'},
     ].map(data=>kpi({...data,value:(data.source ? relationsSummaryStore.loaded : moduleStore.loaded) ? data.value : '—',unit:'项',meta:null})).join(''))}`
-    + eventTables() + renderRelationsSummary() + legacyPanel + relationPanel('activities',activities,writable,busy) + '</div>';
+    + eventTables() + renderRelationsSummary() + legacyPanel + relationPanel('activities',activities,writable,busy)
+    + renderActivityPlan() + '</div>';
 }
 
 function relationPanel(section, rows, writable, busy) {
@@ -133,7 +135,7 @@ export function closeBasicModuleEditor(page) {
 }
 
 export function configureBasicModules(config) { message = ''; closeBasicModuleEditor(); configureSeedInstructors(config); configureTrainingPlan(config); moduleStore.configure(config); }
-export function clearBasicModules() { resetEvents(); message = ''; closeBasicModuleEditor(); clearSeedInstructors(); clearTrainingPlan(); moduleStore.clear(); }
+export function clearBasicModules() { resetEvents(); clearActivityPlan(); message = ''; closeBasicModuleEditor(); clearSeedInstructors(); clearTrainingPlan(); moduleStore.clear(); }
 
 function syncEditor() {
   if (!draft) return;
@@ -254,6 +256,7 @@ export function bindBasicModule(type) {
   const root = document.querySelector(`[data-basic-module="${type}"]`);
   if (!root) return;
   if (type === 'training') { bindSeedInstructors(root); bindTrainingPlan(root); }
+  if (type === 'relations') bindActivityPlan(root, moduleStore.mode);
   root.querySelector('[data-module-refresh]').addEventListener('click', () => { message = ''; moduleStore.load({refresh:true}); if(type==='relations')relationsSummaryStore.load({refresh:true}); if(type==='training'){root.querySelector('[data-seed-refresh]')?.click();root.querySelector('[data-training-refresh]')?.click();} });
   const open = entry => { if (entry.module === 'relations') entry.relationSection = relationSection(entry); draft = entry; message = ''; moduleStore.error = ''; syncEditor(); };
   root.querySelectorAll('[data-module-new]').forEach(button=>button.addEventListener('click', () => {

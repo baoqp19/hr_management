@@ -138,6 +138,12 @@ export async function fetchSeedInstructors() {
   try { return result.record === null ? null : validateSeedRecord(result.record, {remote:true}); }
   catch { throw new ApiError('INVALID_RESPONSE'); }
 }
+const activityPlanUrl = '/api/training?section=relations-plan';
+export const fetchActivityPlan = () => fetchJson(activityPlanUrl);
+export const saveActivityStatus = (id, done) => fetchJson(
+  activityPlanUrl + '&' + new URLSearchParams({ id, done }),
+  { 'X-VNHR-Request': '1' }, { method: 'PUT' }
+);
 export async function fetchTrainingPlan() {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
   const result = await fetchJson('/api/training-plan');

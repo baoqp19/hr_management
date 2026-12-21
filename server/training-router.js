@@ -1,3 +1,4 @@
+import { createActivityPlanHandler } from './relations-plan-handler.js';
 import { createModuleHandler } from './module-handler.js';
 import { createSeedInstructorHandler } from './seed-instructors-handler.js';
 import { createTrainingPlanHandler } from './training-plan-handler.js';
@@ -11,6 +12,7 @@ export function createTrainingRouter(handlers = {
   'seed-instructors': createSeedInstructorHandler(),
   'training-plan': createTrainingPlanHandler(),
   'relations-cases': createRelationsCasesHandler(),
+  'relations-plan': createActivityPlanHandler(),
   'relations-summary': createRelationsSummaryHandler(),
 }) {
   return (req, res) => {

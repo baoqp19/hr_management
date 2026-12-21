@@ -1,0 +1,31 @@
+﻿.activity-plan.panel { padding:0; overflow:hidden; margin-bottom:24px; background:#fff; }
+.activity-plan header, .activity-filters { display:flex; align-items:center; flex-wrap:wrap; gap:14px; padding:14px 18px; }
+.activity-plan header { background:linear-gradient(145deg,#eaf4ff 55%,#c5e0ff); }
+.activity-plan header i { display:grid; place-items:center; width:42px; height:42px; border-radius:12px; background:#1576df; color:white; font-size:23px; }
+.activity-plan h2 { font-size:21px; font-weight:750; margin:0 0 4px; }
+.activity-filters { background:#f4f9ff; gap:12px 24px; }
+.activity-filters strong { display:inline-block; padding:6px 18px; border:1px solid #bed4ef; border-radius:7px; background:white; }
+.activity-filters label { display:flex; align-items:center; gap:8px; white-space:nowrap; }
+.activity-filters form { margin-left:auto; max-width:390px; flex:1 1 255px; }
+.activity-plan output { display:block; padding:6px 18px; font-size:14px; color:#425a77; }
+.activity-scroll { max-height:68vh; overflow:auto; }
+.activity-plan table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; font-size:15px; }
+.activity-plan :is(th,td) { padding:8px 14px; text-align:center; border-right:1px solid #dce8f7; border-bottom:1px solid #dce8f7; }
+.activity-plan thead th { position:sticky; top:0; z-index:1; background:#166fd5; color:white; }
+.activity-plan thead th:first-child { width:16%; }
+.activity-plan thead th:last-child { width:190px; }
+.activity-plan tbody th { text-align:left; font-weight:600; overflow-wrap:anywhere; }
+.activity-plan tbody tr:nth-child(even) { background:#f5f9ff; }
+.activity-plan tbody tr:hover { background:#edf6ff; }
+.activity-plan td span { display:inline-block; padding:3px 10px; border-radius:7px; background:#e0efff; color:#125eb8; font-weight:700; }
+.activity-plan td select { border:0; border-radius:20px; padding-block:4px; width:auto; margin:auto; font-size:14px; font-weight:650; cursor:pointer; }
+.activity-plan select.implemented { background-color:#d8f6dd; color:#13632a; }
+.activity-plan select.pending { background-color:#ffebcb; color:#a44400; }
+@media(max-width:650px) {
+  .activity-filters form { max-width:none; }
+  .activity-plan :is(th,td) { padding:7px 4px; font-size:13px; }
+  .activity-plan thead th:first-child { width:18%; }
+  .activity-plan thead th:last-child { width:130px; }
+  .activity-plan td span { padding:3px; }
+  .activity-plan td select { font-size:12px; padding-inline:6px 22px; background-position:right 4px center; }
+}

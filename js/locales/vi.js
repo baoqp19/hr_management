@@ -1,5 +1,8 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '27年活动规划':'Kế hoạch hoạt động năm 2027', '员工关系与文化活动年度计划':'Kế hoạch hoạt động quan hệ nhân viên và văn hóa doanh nghiệp',
+  '未落实':'Chưa triển khai', '已落实':'Đã triển khai', '请输入活动名称关键词':'Nhập tên hoạt động',
+  '未找到匹配的活动':'Không tìm thấy hoạt động phù hợp', '年度':'Năm', '2027年':'2027',
   'LD库（JD库）': 'Kho LD (Kho JD)', '岗位JD资料库，供团队成员参考使用': 'Thư viện mô tả công việc dành cho các thành viên trong nhóm',
   '请输入岗位名称关键词': 'Nhập từ khóa chức danh', '岗位名称': 'Chức danh', '全部': 'Tất cả',
   '工作职责（主要内容）': 'Nội dung công việc', '任职要求': 'Yêu cầu',
