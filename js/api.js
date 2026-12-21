@@ -138,16 +138,16 @@ export async function fetchSeedInstructors() {
   try { return result.record === null ? null : validateSeedRecord(result.record, {remote:true}); }
   catch { throw new ApiError('INVALID_RESPONSE'); }
 }
-const activityPlanUrl = '/api/training?section=relations-plan';
-export const fetchActivityPhotos = id => fetchJson(activityPlanUrl + '&field=photos&id=' + encodeURIComponent(id));
-export const saveActivityField = (id, field, value) => fetchJson(
-  activityPlanUrl + '&' + new URLSearchParams({ id, field }),
+const activityPlanUrl = scope => '/api/training?section=relations-plan' + (scope === 'training' ? '&scope=training' : '');
+export const fetchActivityPhotos = (id, scope) => fetchJson(activityPlanUrl(scope) + '&field=photos&id=' + encodeURIComponent(id));
+export const saveActivityField = (id, field, value, scope) => fetchJson(
+  activityPlanUrl(scope) + '&' + new URLSearchParams({ id, field }),
   { 'Content-Type':'application/json', 'X-VNHR-Request':'1' },
   { method:'PUT', body: JSON.stringify({ [field]: value }) }
 );
-export const fetchActivityPlan = () => fetchJson(activityPlanUrl);
-export const saveActivityStatus = (id, done) => fetchJson(
-  activityPlanUrl + '&' + new URLSearchParams({ id, done }),
+export const fetchActivityPlan = scope => fetchJson(activityPlanUrl(scope));
+export const saveActivityStatus = (id, done, scope) => fetchJson(
+  activityPlanUrl(scope) + '&' + new URLSearchParams({ id, done }),
   { 'X-VNHR-Request': '1' }, { method: 'PUT' }
 );
 export async function fetchTrainingPlan() {

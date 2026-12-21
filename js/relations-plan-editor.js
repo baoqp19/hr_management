@@ -3,7 +3,7 @@ import { prepareModulePhoto, validateModulePhotos, maxModulePhotos } from './mod
 import { escapeHtml as e } from './utils.js';
 import { t } from './i18n.js';
 
-export function editActivityField(row, field, count, mode, demoKey, onSaved) {
+export function editActivityField(row, field, count, { mode, demoKey, scope, storage }, onSaved) {
   const dialog = document.createElement('dialog');
   const images = field === 'photos';
   const key = demoKey + '.' + field + '.' + row.id;
@@ -12,7 +12,7 @@ export function editActivityField(row, field, count, mode, demoKey, onSaved) {
   dialog.setAttribute('aria-labelledby','plan-editor-title');
   dialog.innerHTML = `<form>
     <h2 id="plan-editor-title">${title}</h2>
-    <p data-source-content>${t('{month}月',{month:row.month})} · ${e(row.name)}</p>
+    <p data-source-content>${row.period ?? t('{month}月',{month:row.month})} · ${e(row.name)}</p>
     <fieldset>${images ? `
       <div class="plan-gallery"></div>
       <input type="file" hidden accept="image/jpeg,image/png,image/webp">
@@ -46,7 +46,7 @@ export function editActivityField(row, field, count, mode, demoKey, onSaved) {
   async function loadPhotos() {
     lock(true,'正在加载…');
     try {
-      const value = mode === 'demo' ? JSON.parse(localStorage.getItem(key) || '[]') : (await fetchActivityPhotos(row.id)).photos;
+      const value = mode === 'demo' ? JSON.parse(storage().getItem(key) || '[]') : (await fetchActivityPhotos(row.id, scope)).photos;
       photos = validateModulePhotos(value);
       gallery();
       lock(false);
@@ -94,9 +94,9 @@ export function editActivityField(row, field, count, mode, demoKey, onSaved) {
     find('[data-cancel]').disabled = true;
     lock(true,'正在保存…');
     try {
-      if (mode === 'demo') localStorage.setItem(key, JSON.stringify(value));
+      if (mode === 'demo') storage().setItem(key, JSON.stringify(value));
       else {
-        const result = await saveActivityField(row.id, field, value);
+        const result = await saveActivityField(row.id, field, value, scope);
         if (!result.saved || result.id !== row.id) throw Error();
       }
     } catch {

@@ -1,3 +1,4 @@
+import { bindActivityPlan, clearActivityPlan, renderActivityPlan } from './relations-plan.js';
 import { trainingPlanStore as store } from './training-plan-store.js';
 import { validateTrainingPlan } from './training-plan-model.js';
 import { icon, number, timeLabel, escapeHtml as e } from './utils.js';
@@ -32,21 +33,31 @@ export function renderTrainingPlan() {
     return `<tr>${months}<td>${editButton(row)}</td></tr>`;
   }).join('');
   const saved=store.loaded && Boolean(record.revision);
-  return `<section class="panel training-year-plan" data-training-plan aria-labelledby="training-plan-title"><div class="panel-head"><div><h2 id="training-plan-title">${icon('calendar-range')}${t('2027年培训规划')}</h2><p>${t('甘特图 · 点击色条可编辑培训安排')}</p></div><div class="training-plan-actions"><button class="btn btn-light" data-training-refresh ${busy?'disabled':''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-light" data-training-save ${!writable||saved?'disabled':''}>${icon('check2-circle')}${t(saved?'已保存':'保存规划')}</button><button class="btn btn-primary" data-training-new ${!writable||record.rows.length>=100?'disabled':''}>${icon('plus-lg')}${t('新增规划项目')}</button></div></div>
+  const actions = `<div class="training-plan-actions"><button class="btn btn-light" data-training-refresh ${busy?'disabled':''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-light" data-training-save ${!writable||saved?'disabled':''}>${icon('check2-circle')}${t(saved?'已保存':'保存规划')}</button><button class="btn btn-primary" data-training-new ${!writable||record.rows.length>=100?'disabled':''}>${icon('plus-lg')}${t('新增规划项目')}</button></div>`;
+  const notices = `${store.error?`<p class="auth-feedback error" role="alert">${errorText()}</p>`:''}${message?`<p class="auth-feedback success" role="status">${t(message)}</p>`:''}`;
+  return `<section class="training-year-plan" data-training-plan aria-labelledby="training-plan-title">
+    ${renderActivityPlan({scope:'training',actions,notices})}
+    <details class="panel training-schedule">
+      <summary>${icon('calendar-range')}${t('甘特图 · 点击色条可编辑培训安排')}</summary>
     <div class="training-plan-summary"><span>${t('{count} 个培训项目',{count:number(record.rows.length)})}</span><div class="training-plan-legend">${organizers.map(organizer=>`<span data-source-content><b style="background:${organizerColor(organizer)}"></b>${e(organizer)}</span>`).join('')}</div><span role="status">${t(!store.loaded ? busy?'正在加载已保存的数据…':'尚未加载已保存的数据；当前显示图片初始规划。' : saved ? store.mode==='demo'?'规划已保存在此浏览器。':'规划已共享保存，重新打开仍可查看。' : '图片初始规划尚未保存，请点击保存规划。')}${saved?` · ${timeLabel(record.updatedAt)}`:''}</span></div>
-    ${store.error?`<p class="auth-feedback error" role="alert">${errorText()}</p>`:''}${message?`<p class="auth-feedback success" role="status">${t(message)}</p>`:''}
     <div class="table-responsive training-gantt-scroll"><table class="table training-gantt"><caption class="visually-hidden">${t('2027年培训规划')} · ${t('甘特图')}</caption><colgroup>${'<col class="training-gantt-month-col">'.repeat(12)}<col class="training-gantt-action-col"></colgroup><thead><tr>${[1,2,3,4].map(quarter=>`<th colspan="3" scope="colgroup">${t('第 {quarter} 季度',{quarter})}</th>`).join('')}<th rowspan="2" scope="col" title="${t('操作')}" aria-label="${t('操作')}">${icon('pencil')}</th></tr><tr>${Array.from({length:12},(_,i)=>`<th scope="col">${monthLabel(i+1)}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="13" class="text-center py-4">${t('暂无培训规划，请新增项目。')}</td></tr>`}</tbody></table></div>
+    </details>
   </section>`;
 }
 
 function updateSection() {
   if(typeof document==='undefined')return;
   const section=document.querySelector('[data-training-plan]');
-  if(section) {section.outerHTML=renderTrainingPlan();bindTrainingPlan(document);}
+  if(section) {
+    const expanded=section.querySelector('.training-schedule')?.open;
+    section.outerHTML=renderTrainingPlan();
+    if(expanded)document.querySelector('.training-schedule').open=true;
+    bindTrainingPlan(document);
+  }
   syncEditor();
 }
-export function configureTrainingPlan(config) {closeTrainingPlanEditor();message='';store.configure(config);}
-export function clearTrainingPlan() {closeTrainingPlanEditor();message='';store.clear();}
+export function configureTrainingPlan(config) {closeTrainingPlanEditor();clearActivityPlan('training');message='';store.configure(config);}
+export function clearTrainingPlan() {closeTrainingPlanEditor();clearActivityPlan('training');message='';store.clear();}
 export function closeTrainingPlanEditor(page) {
   if(page==='training')return;
   draft=null;editorError='';editorLocale='';
@@ -114,6 +125,9 @@ function syncEditor() {
 }
 export function bindTrainingPlan(root=document) {
   const section=root.querySelector('[data-training-plan]');if(!section)return;
+  const rows=store.current().rows.map(row=>({id:row.id,name:row.title,period:period(row),month:row.startMonth}))
+    .sort((a,b)=>a.month-b.month);
+  bindActivityPlan(section,store.mode,{scope:'training',rows,storage:store.storage,writable:store.status==='ready'});
   section.querySelector('[data-training-refresh]').addEventListener('click',()=>{message='';store.load({refresh:true});});
   section.querySelector('[data-training-save]').addEventListener('click',async()=>{
     if(store.status!=='ready')return;
@@ -125,11 +139,13 @@ export function bindTrainingPlan(root=document) {
     if(store.status!=='ready'||store.current().rows.length>=100)return;
     draft={action:'add',revision:store.current().revision,row:{id:crypto.randomUUID(),title:'',organizer:'',startMonth:1,endMonth:1,notes:''}};editorError='';message='';syncEditor();
   });
-  section.querySelectorAll('[data-training-edit]').forEach(button=>button.addEventListener('click',()=>{
+  section.addEventListener('click',event=>{
+    const button=event.target.closest('[data-training-edit]');
+    if(!button)return;
     if(store.status!=='ready')return;
     const row=store.current().rows.find(row=>row.id===button.dataset.trainingEdit);if(!row)return;
     draft={action:'edit',revision:store.current().revision,row:structuredClone(row)};editorError='';message='';syncEditor();
-  }));
+  });
   syncEditor();
   if(store.status==='idle')store.load();
 }

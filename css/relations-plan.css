@@ -1,7 +1,16 @@
 ﻿.activity-plan.panel { padding:0; overflow:hidden; margin-bottom:24px; background:#fff; }
 .activity-plan header, .activity-filters { display:flex; align-items:center; flex-wrap:wrap; gap:14px; padding:14px 18px; }
 .activity-plan header { background:linear-gradient(145deg,#eaf4ff 55%,#c5e0ff); }
-.activity-plan header i { display:grid; place-items:center; width:42px; height:42px; border-radius:12px; background:#1576df; color:white; font-size:23px; }
+.activity-plan header > i { display:grid; place-items:center; width:42px; height:42px; border-radius:12px; background:#1576df; color:white; font-size:23px; }
+.activity-plan .training-plan-actions { margin-left:auto; }
+.activity-plan .auth-feedback { margin:10px 18px; }
+.training-title-edit { text-align:left; padding:4px 0; background:transparent; color:inherit; border:none; font:inherit; overflow-wrap:anywhere; }
+.training-title-edit i { color:#2373ce; margin-left:5px; font-size:.9em; }
+.training-title-edit:hover { color:#155cb5; text-decoration:underline; }
+.training-year-plan .activity-scroll th:first-child { width:16%; }
+.training-year-plan .activity-scroll td:first-child span { white-space:nowrap; padding-inline:5px; }
+.training-schedule summary { padding:16px 20px; color:#154983; cursor:pointer; font-weight:650; }
+.training-schedule summary i { margin:0 8px; }
 .activity-plan h2 { font-size:21px; font-weight:750; margin:0 0 4px; }
 .activity-filters { background:#f4f9ff; gap:12px 24px; }
 .activity-filters strong { display:inline-block; padding:6px 18px; border:1px solid #bed4ef; border-radius:7px; background:white; }

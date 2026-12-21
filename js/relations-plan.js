@@ -4,22 +4,29 @@ import { escapeHtml as e } from './utils.js';
 import { t } from './i18n.js';
 import { editActivityField } from './relations-plan-editor.js';
 
-const demoKey = 'vnhr.demo.relations-plan.2027';
 const initial = () => ({ statuses: null, counts: {}, photoCounts: {}, filter: '', query: '', busy: '', error: '' });
-let state = initial();
-export function clearActivityPlan() { state.dialog?.close(); state = initial(); }
+const plans = { relations:initial(), training:initial() };
+export function clearActivityPlan(scope = 'relations') {
+  plans[scope].dialog?.close();
+  plans[scope] = initial();
+}
 
 function options(value) {
   return ['未落实', '已落实'].map((label, i) =>
     `<option value="${i}" ${String(i) === value ? 'selected' : ''}>${t(label)}</option>`).join('');
 }
 
-export function renderActivityPlan() {
-  return `<section class="panel activity-plan" aria-labelledby="activity-plan-title">
+export function renderActivityPlan({scope = 'relations', actions = '', notices = ''} = {}) {
+  const state = plans[scope];
+  const training = scope === 'training';
+  const heading = training ? 'training-plan-title' : 'activity-plan-title';
+  return `<section class="panel activity-plan" aria-labelledby="${heading}">
     <header><i class="bi bi-calendar-week-fill" aria-hidden="true"></i>
-      <div><h2 id="activity-plan-title">${t('27年活动规划')}</h2>
-      <small>${t('员工关系与文化活动年度计划')}</small></div>
+      <div><h2 id="${heading}">${t(training ? '2027年培训规划' : '27年活动规划')}</h2>
+      <small>${t(training ? '点击培训名称可编辑培训安排' : '员工关系与文化活动年度计划')}</small></div>
+      ${actions}
     </header>
+    ${notices}
     <div class="activity-filters">
       <span>${t('年度')} <strong>${t('2027年')}</strong></span>
       <label>${t('状态')} <select class="form-select" data-status-filter>
@@ -31,7 +38,7 @@ export function renderActivityPlan() {
       </form>
     </div>
     <output></output>
-    <div class="activity-scroll" tabindex="0" role="region" aria-labelledby="activity-plan-title">
+    <div class="activity-scroll" tabindex="0" role="region" aria-labelledby="${heading}">
       <table><thead><tr><th>${t('月份')}</th><th>${t('活动名称')}</th><th>${t('状态')}</th><th>${t('参加人数')}</th><th>${t('活动图片')}</th></tr></thead>
       <tbody></tbody></table>
     </div>
@@ -39,20 +46,22 @@ export function renderActivityPlan() {
 }
 
 function draw(s) {
-  const { panel, statuses } = s;
+  const { panel } = s;
+  const statuses = s.writable ? s.statuses : null;
   const output = panel.querySelector('output');
   const keyword = s.query.trim().toLowerCase();
-  const rows = activityPlan.filter(row => row.name.toLowerCase().includes(keyword)
+  const rows = s.rows.filter(row => row.name.toLowerCase().includes(keyword)
     && (!s.filter || String(Number(!!statuses?.[row.id])) === s.filter));
-  output.textContent = s.error ? t(s.error) : s.busy ? t(s.busy) : `${rows.length} / ${activityPlan.length}`;
+  output.textContent = s.error ? t(s.error) : s.busy ? t(s.busy) : `${rows.length} / ${s.rows.length}`;
   if (!statuses && s.error) output.innerHTML = `<button type="button" class="btn btn-link" data-retry>${t(s.error)}</button>`;
-  panel.querySelector('tbody').innerHTML = rows.map(({ id, month, name }) => {
-    const label = t('{month}月', { month });
+  panel.querySelector('tbody').innerHTML = rows.map(({ id, month, name, period }) => {
+    const label = period ?? t('{month}月', { month });
+    const title = s.scope === 'training' ? `<button type="button" class="training-title-edit" data-training-edit="${id}" ${s.writable ? '' : 'disabled'}>${e(name)} <i class="bi bi-pencil" aria-hidden="true"></i></button>` : e(name);
     const done = statuses?.[id] === true;
     const button = (field, title, value, icon) => statuses ? `<button type="button" class="btn btn-sm btn-outline-primary"
       data-field="${field}" data-id="${id}" aria-label="${e(label + ' ' + name + ' ' + t(title) + ' ' + value)}" ${s.busy ? 'disabled' : ''}>
       <i class="bi bi-${icon}" aria-hidden="true"></i> ${e(String(value))}</button>` : '—';
-    return `<tr><td><span>${label}</span></td><th scope="row" data-source-content>${e(name)}</th>
+    return `<tr><td><span>${label}</span></td><th scope="row" data-source-content>${title}</th>
       <td>${statuses ? `<select data-activity="${id}" class="form-select ${done ? 'implemented' : 'pending'}"
         aria-label="${e(label + ' ' + name + ' ' + t('状态'))}" ${s.busy ? 'disabled' : ''}>
         ${options(done ? '1' : '0')}</select>` : '—'}</td>
@@ -67,14 +76,15 @@ async function load(s) {
   s.error = '';
   draw(s);
   try {
-    const data = s.mode === 'demo' ? { statuses:JSON.parse(localStorage.getItem(demoKey) || '{}') } : await fetchActivityPlan();
+    const {demoKey, storage} = s;
+    const data = s.mode === 'demo' ? { statuses:JSON.parse(storage().getItem(demoKey) || '{}') } : await fetchActivityPlan(s.scope);
     s.statuses = data.statuses;
     s.counts = data.counts || {};
     s.photoCounts = data.photoCounts || {};
     if (s.mode === 'demo') {
-      for (const {id} of activityPlan) {
-        s.counts[id] = JSON.parse(localStorage.getItem(demoKey + '.count.' + id) || 'null');
-        s.photoCounts[id] = JSON.parse(localStorage.getItem(demoKey + '.photos.' + id) || '[]').length;
+      for (const {id} of s.rows) {
+        s.counts[id] = JSON.parse(storage().getItem(demoKey + '.count.' + id) || 'null');
+        s.photoCounts[id] = JSON.parse(storage().getItem(demoKey + '.photos.' + id) || '[]').length;
       }
     }
     if (!s.statuses) throw Error();
@@ -94,9 +104,9 @@ async function save(s, id, done) {
   const next = { ...s.statuses, [id]: done };
   draw(s);
   try {
-    if (s.mode === 'demo') localStorage.setItem(demoKey, JSON.stringify(next));
+    if (s.mode === 'demo') s.storage().setItem(s.demoKey, JSON.stringify(next));
     else {
-      const result = await saveActivityStatus(id, done);
+      const result = await saveActivityStatus(id, done, s.scope);
       if (result.id !== id || result.done !== done) throw Error();
     }
     s.statuses = next;
@@ -108,13 +118,12 @@ async function save(s, id, done) {
   }
 }
 
-export function bindActivityPlan(root, mode) {
+export function bindActivityPlan(root, mode, {scope='relations',rows=activityPlan,storage=()=>globalThis.localStorage,writable=true} = {}) {
   const panel = root.querySelector('.activity-plan');
   if (!panel) return;
-  if (state.mode !== mode) clearActivityPlan();
-  const s = state;
-  s.panel = panel;
-  s.mode = mode;
+  if (plans[scope].mode !== mode) clearActivityPlan(scope);
+  const s = plans[scope];
+  Object.assign(s,{scope,rows,storage,writable,panel,mode,demoKey:`vnhr.demo.${scope}-plan.2027`});
   function filter() {
     s.query = panel.querySelector('input').value;
     s.filter = panel.querySelector('[data-status-filter]').value || '';
@@ -129,10 +138,10 @@ export function bindActivityPlan(root, mode) {
   });
   panel.querySelector('tbody').addEventListener('click', event => {
     const button = event.target.closest('[data-field]');
-    if (!button || s.busy || s.dialog?.open) return;
+    if (!button || !s.writable || s.busy || s.dialog?.open) return;
     const { id, field } = button.dataset;
-    const row = activityPlan.find(item => item.id === id);
-    s.dialog = editActivityField(row, field, s.counts[id], s.mode, demoKey, value => {
+    const row = s.rows.find(item => item.id === id);
+    s.dialog = editActivityField(row, field, s.counts[id], s, value => {
       if (field === 'count') s.counts[id] = value;
       else s.photoCounts[id] = value.length;
       draw(s);
@@ -140,7 +149,8 @@ export function bindActivityPlan(root, mode) {
     });
   });
   panel.addEventListener('click', event => { if (event.target.matches('[data-retry]')) load(s); });
-  root.querySelector('[data-module-refresh]')?.addEventListener('click', () => load(s));
+  root.querySelector(scope === 'training' ? '[data-training-refresh]' : '[data-module-refresh]')?.addEventListener('click', () => load(s));
+  if (!writable) { draw(s); return; }
   if (!s.statuses && !s.busy) return load(s);
   draw(s);
 }

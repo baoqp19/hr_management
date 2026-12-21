@@ -145,3 +145,34 @@ test('plan buttons open an editor, preserve zero, and allow removing a saved pho
     else delete globalThis.localStorage;
   }
 });
+
+test('training uses saved course IDs and separate paths for status, attendance and photos', async () => {
+  const calls = [];
+  const handler = createActivityPlanHandler({
+    env:{ DATA_MODE:'live', TASKS_DATABASE_URL:'https://demo.firebaseio.com' },
+    requireUser:async () => {}, accessToken:async () => 'test',
+    trainingDatabase:{get:async()=>({record:{rows:[{id:'custom-course'}]}})},
+    fetch:async (url, options) => {
+      calls.push([url, options.method, options.body]);
+      return Response.json(options.method === 'GET'
+        ? {statuses:{'custom-course':true}, counts:{'custom-course':21}, photoCounts:{'custom-course':2}}
+        : true);
+    },
+  });
+  const res = {setHeader(){},status(code){this.code=code;return this;},json(value){this.data=value;}};
+  const url = '/api/training?section=relations-plan&scope=training';
+  const path = 'https://demo.firebaseio.com/vnhr/trainingActivities';
+  await handler({method:'GET',url},res);
+  assert.equal(res.data.statuses['custom-course'],true);
+  assert.equal(res.data.counts['custom-course'],21);
+  assert.equal(res.data.photoCounts['custom-course'],2);
+  await handler({method:'PUT',url:url+'&id=m1a1&done=true'},res);
+  assert.equal(res.code,400);
+  await handler({method:'PUT',url:url+'&id=custom-course&done=true'},res);
+  assert.deepEqual(calls.at(-1),[path+'/2027/statuses/custom-course.json','PUT','true']);
+  const put = {method:'PUT',headers:{'content-type':'application/json'}};
+  await handler({...put,url:url+'&id=custom-course&field=count',body:{count:18}},res);
+  assert.deepEqual(calls.at(-1),[path+'/2027/counts/custom-course.json','PUT','18']);
+  await handler({...put,url:url+'&id=custom-course&field=photos',body:{photos:[]}},res);
+  assert.deepEqual(calls.at(-1),[path+'.json','PATCH',JSON.stringify({'2027/photoCounts/custom-course':0,'photos2027/custom-course':null})]);
+});

@@ -1,5 +1,6 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '点击培训名称可编辑培训安排':'Nhấn vào tên khóa học để chỉnh sửa lịch đào tạo',
   '入职占比':'Tỷ lệ nhận việc',
   '待入职':'Chờ nhận việc', '本月离职':'Nghỉ việc trong tháng', '招聘达成率':'Tỷ lệ đạt tuyển dụng',
   'IDL招聘达成情况':'Kết quả tuyển dụng IDL', '招聘完成情况':'Tiến độ tuyển dụng',
