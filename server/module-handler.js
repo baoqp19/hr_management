@@ -84,7 +84,7 @@ export function createModuleDatabase(env = process.env, dependencies = {}) {
   };
 }
 
-async function jsonBody(req) {
+export async function readModuleBody(req, validate = req.method === 'DELETE' ? validateModuleDeletion : validateModuleEntry) {
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) throw new HttpError(415, 'INVALID_MODULE_ENTRY');
   let body = req.body;
   if (body === undefined) {
@@ -99,7 +99,7 @@ async function jsonBody(req) {
   try {
     if (typeof body === 'string' || Buffer.isBuffer(body)) body = JSON.parse(String(body));
     if (Buffer.byteLength(JSON.stringify(body)) > maxModuleBodyBytes) throw new HttpError(413, 'MODULE_PHOTOS_TOO_LARGE');
-    return req.method === 'DELETE' ? validateModuleDeletion(body) : validateModuleEntry(body);
+    return validate(body);
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw new HttpError(400, error.message === 'INVALID_MODULE_PHOTOS' ? 'INVALID_MODULE_PHOTOS' : 'INVALID_MODULE_ENTRY');
@@ -117,7 +117,7 @@ export function createModuleHandler(dependencies = {}) {
       await (dependencies.requireUser || requireUser)(req, env);
       const database = dependencies.database || createModuleDatabase(env);
       if (req.method === 'GET') return res.status(200).json({entries:validateModuleEntries(await database.list())});
-      const input = await jsonBody(req);
+      const input = await readModuleBody(req);
       const previous = await database.get(input.id);
       if ((previous.entry?.revision || null) !== input.revision
         || (previous.entry && previous.entry.module !== input.module)) throw new HttpError(409, 'MODULE_CONFLICT');

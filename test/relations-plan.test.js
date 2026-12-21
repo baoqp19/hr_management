@@ -64,3 +64,84 @@ test('only valid 2027 activity IDs can be updated, one Firebase child at a time'
   }
   assert.equal(calls.length,2);
 });
+
+test('attendance and images save independently, including zero and clearing either field', async () => {
+  const calls = [];
+  const photo = { id:'test', name:'event.png', dataUrl:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkWsAAAAASUVORK5CYII=' };
+  const handler = createActivityPlanHandler({
+    env:{ DATA_MODE:'live', TASKS_DATABASE_URL:'https://demo.firebaseio.com' },
+    requireUser:async () => {}, accessToken:async () => 'test',
+    fetch:async (url, options) => {
+      calls.push([url, options.method, options.body]);
+      return Response.json(url.endsWith('photos2027/m1a1.json') ? [photo] : {counts:{m1a1:0}, photoCounts:{m1a1:1}, m1a1:true});
+    },
+  });
+  const res = {setHeader(){},status(code){this.code=code;return this;},json(value){this.data=value;}};
+  const url = '/api/training?section=relations-plan';
+  async function put(field, value) {
+    await handler({method:'PUT',url:url+'&id=m1a1&field='+field,headers:{'content-type':'application/json'},body:{[field]:value}},res);
+    return res.code;
+  }
+  for (const invalid of [-1, 1.25, '2', 1000001]) assert.equal(await put('count', invalid),400);
+  assert.equal(await put('photos',[{...photo,dataUrl:'invalid'}]),400);
+  assert.equal(await put('photos',Array(5).fill(photo)),400);
+  assert.equal(calls.length,0);
+  for (const n of [21,0,null]) {
+    assert.equal(await put('count',n),200);
+    assert.deepEqual(calls.at(-1),['https://demo.firebaseio.com/vnhr/relationsPlans/2027/counts/m1a1.json','PUT',JSON.stringify(n)]);
+  }
+  for (const photos of [[photo],[{...photo,id:'new'}],[]]) {
+    assert.equal(await put('photos',photos),200);
+    assert.equal(calls.at(-1)[1],'PATCH');
+    assert.deepEqual(JSON.parse(calls.at(-1)[2]),{'2027/photoCounts/m1a1':photos.length,'photos2027/m1a1':photos.length ? photos : null});
+  }
+  await handler({method:'GET',url:url+'&id=m1a1&field=photos'},res);
+  assert.deepEqual(res.data.photos,[photo]);
+  await handler({method:'GET',url},res);
+  assert.equal(res.data.counts.m1a1,0);
+  assert.equal(res.data.photoCounts.m1a1,1);
+  assert.equal(res.data.statuses.m1a1,true);
+});
+
+test('plan buttons open an editor, preserve zero, and allow removing a saved photo', async () => {
+  const {document, Event} = parseHTML('<html><body>'+renderActivityPlan()+'</body></html>');
+  const previous = globalThis.document;
+  const storage = Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  const values = new Map();
+  const key = 'vnhr.demo.relations-plan.2027.photos.m1a1';
+  values.set(key,JSON.stringify([{id:'img',name:'a.png',dataUrl:'data:image/png;base64,iVBORw0KGgo='}]));
+  globalThis.document = document;
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)}});
+  const create = document.createElement.bind(document);
+  document.createElement = tag => {
+    const element = create(tag);
+    if (tag === 'dialog') {
+      element.showModal = () => { element.open = true; };
+      element.close = () => { element.open = false; element.remove(); };
+    }
+    return element;
+  };
+  const find = selector => document.querySelector(selector);
+  try {
+    await bindActivityPlan(document,'demo');
+    assert.equal(document.querySelectorAll('thead th').length,5);
+    const count = '[data-id="m1a1"][data-field="count"]';
+    for (const n of ['16','0']) {
+      find(count).click();
+      find('dialog input').value = n;
+      await find('dialog form').onsubmit(new Event('submit'));
+      assert.equal(find(count).textContent.trim(),n);
+    }
+    find('[data-id="m1a1"][data-field="photos"]').click();
+    assert.ok(find('dialog img'));
+    find('dialog fieldset').onclick({target:find('[data-remove]')});
+    await find('dialog form').onsubmit(new Event('submit'));
+    assert.equal(values.get(key),'[]');
+    assert.equal(find(count).textContent.trim(),'0');
+  } finally {
+    clearActivityPlan();
+    globalThis.document = previous;
+    if (storage) Object.defineProperty(globalThis,'localStorage',storage);
+    else delete globalThis.localStorage;
+  }
+});

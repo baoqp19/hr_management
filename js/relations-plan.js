@@ -2,11 +2,12 @@
 import { fetchActivityPlan, saveActivityStatus } from './api.js';
 import { escapeHtml as e } from './utils.js';
 import { t } from './i18n.js';
+import { editActivityField } from './relations-plan-editor.js';
 
 const demoKey = 'vnhr.demo.relations-plan.2027';
-const initial = () => ({ statuses: null, filter: '', query: '', busy: '', error: '' });
+const initial = () => ({ statuses: null, counts: {}, photoCounts: {}, filter: '', query: '', busy: '', error: '' });
 let state = initial();
-export function clearActivityPlan() { state = initial(); }
+export function clearActivityPlan() { state.dialog?.close(); state = initial(); }
 
 function options(value) {
   return ['未落实', '已落实'].map((label, i) =>
@@ -31,7 +32,7 @@ export function renderActivityPlan() {
     </div>
     <output></output>
     <div class="activity-scroll" tabindex="0" role="region" aria-labelledby="activity-plan-title">
-      <table><thead><tr><th>${t('月份')}</th><th>${t('活动名称')}</th><th>${t('状态')}</th></tr></thead>
+      <table><thead><tr><th>${t('月份')}</th><th>${t('活动名称')}</th><th>${t('状态')}</th><th>${t('参加人数')}</th><th>${t('活动图片')}</th></tr></thead>
       <tbody></tbody></table>
     </div>
   </section>`;
@@ -48,11 +49,16 @@ function draw(s) {
   panel.querySelector('tbody').innerHTML = rows.map(({ id, month, name }) => {
     const label = t('{month}月', { month });
     const done = statuses?.[id] === true;
+    const button = (field, title, value, icon) => statuses ? `<button type="button" class="btn btn-sm btn-outline-primary"
+      data-field="${field}" data-id="${id}" aria-label="${e(label + ' ' + name + ' ' + t(title) + ' ' + value)}" ${s.busy ? 'disabled' : ''}>
+      <i class="bi bi-${icon}" aria-hidden="true"></i> ${e(String(value))}</button>` : '—';
     return `<tr><td><span>${label}</span></td><th scope="row" data-source-content>${e(name)}</th>
       <td>${statuses ? `<select data-activity="${id}" class="form-select ${done ? 'implemented' : 'pending'}"
         aria-label="${e(label + ' ' + name + ' ' + t('状态'))}" ${s.busy ? 'disabled' : ''}>
-        ${options(done ? '1' : '0')}</select>` : '—'}</td></tr>`;
-  }).join('') || `<tr><td colspan="3">${t('未找到匹配的活动')}</td></tr>`;
+        ${options(done ? '1' : '0')}</select>` : '—'}</td>
+      <td>${button('count','参加人数',s.counts[id] ?? t('添加人数'),s.counts[id] == null ? 'plus-lg' : 'pencil')}</td>
+      <td>${button('photos','活动图片',s.photoCounts[id] || t('添加照片'),s.photoCounts[id] ? 'images' : 'plus-lg')}</td></tr>`;
+  }).join('') || `<tr><td colspan="5">${t('未找到匹配的活动')}</td></tr>`;
 }
 
 async function load(s) {
@@ -61,7 +67,16 @@ async function load(s) {
   s.error = '';
   draw(s);
   try {
-    s.statuses = s.mode === 'demo' ? JSON.parse(localStorage.getItem(demoKey) || '{}') : (await fetchActivityPlan()).statuses;
+    const data = s.mode === 'demo' ? { statuses:JSON.parse(localStorage.getItem(demoKey) || '{}') } : await fetchActivityPlan();
+    s.statuses = data.statuses;
+    s.counts = data.counts || {};
+    s.photoCounts = data.photoCounts || {};
+    if (s.mode === 'demo') {
+      for (const {id} of activityPlan) {
+        s.counts[id] = JSON.parse(localStorage.getItem(demoKey + '.count.' + id) || 'null');
+        s.photoCounts[id] = JSON.parse(localStorage.getItem(demoKey + '.photos.' + id) || '[]').length;
+      }
+    }
     if (!s.statuses) throw Error();
   } catch {
     s.statuses = null;
@@ -111,6 +126,18 @@ export function bindActivityPlan(root, mode) {
   panel.querySelector('[data-status-filter]').addEventListener('change', filter);
   panel.querySelector('tbody').addEventListener('change', ({ target }) => {
     if (target.dataset.activity) save(s, target.dataset.activity, target.value === '1');
+  });
+  panel.querySelector('tbody').addEventListener('click', event => {
+    const button = event.target.closest('[data-field]');
+    if (!button || s.busy || s.dialog?.open) return;
+    const { id, field } = button.dataset;
+    const row = activityPlan.find(item => item.id === id);
+    s.dialog = editActivityField(row, field, s.counts[id], s.mode, demoKey, value => {
+      if (field === 'count') s.counts[id] = value;
+      else s.photoCounts[id] = value.length;
+      draw(s);
+      s.panel.querySelector(`[data-field="${field}"][data-id="${id}"]`)?.focus({preventScroll:true});
+    });
   });
   panel.addEventListener('click', event => { if (event.target.matches('[data-retry]')) load(s); });
   root.querySelector('[data-module-refresh]')?.addEventListener('click', () => load(s));

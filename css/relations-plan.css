@@ -12,8 +12,11 @@
 .activity-plan table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; font-size:15px; }
 .activity-plan :is(th,td) { padding:8px 14px; text-align:center; border-right:1px solid #dce8f7; border-bottom:1px solid #dce8f7; }
 .activity-plan thead th { position:sticky; top:0; z-index:1; background:#166fd5; color:white; }
-.activity-plan thead th:first-child { width:16%; }
-.activity-plan thead th:last-child { width:190px; }
+.activity-plan table { min-width:810px; }
+.activity-plan thead th:first-child { width:12%; }
+.activity-plan thead th:nth-child(3) { width:190px; }
+.activity-plan thead th:nth-child(n+4) { width:145px; }
+.activity-plan [data-field] { min-width:72px; border-radius:9px; }
 .activity-plan tbody th { text-align:left; font-weight:600; overflow-wrap:anywhere; }
 .activity-plan tbody tr:nth-child(even) { background:#f5f9ff; }
 .activity-plan tbody tr:hover { background:#edf6ff; }
@@ -24,8 +27,17 @@
 @media(max-width:650px) {
   .activity-filters form { max-width:none; }
   .activity-plan :is(th,td) { padding:7px 4px; font-size:13px; }
-  .activity-plan thead th:first-child { width:18%; }
-  .activity-plan thead th:last-child { width:130px; }
+  .activity-plan table { min-width:670px; }
+  .activity-plan thead th:nth-child(3) { width:138px; }
+  .activity-plan thead th:nth-child(n+4) { width:120px; }
   .activity-plan td span { padding:3px; }
   .activity-plan td select { font-size:12px; padding-inline:6px 22px; background-position:right 4px center; }
 }
+.plan-editor { width:min(94vw,620px); max-height:90vh; border:none; border-radius:18px; padding:24px; color:var(--text); }
+.plan-editor::backdrop { background:rgb(15 35 65 / 45%); }
+.plan-editor h2 { font-size:21px; font-weight:700; }
+.plan-editor small, .plan-editor output { display:block; margin-top:10px; }
+.plan-editor footer, .plan-gallery figcaption { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
+.plan-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr)); gap:12px; }
+.plan-gallery img { width:100%; height:190px; object-fit:contain; background:#eff5fb; border-radius:10px; }
+.plan-gallery figcaption { flex-wrap:wrap; justify-content:center; }

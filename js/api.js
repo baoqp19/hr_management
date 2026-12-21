@@ -139,6 +139,12 @@ export async function fetchSeedInstructors() {
   catch { throw new ApiError('INVALID_RESPONSE'); }
 }
 const activityPlanUrl = '/api/training?section=relations-plan';
+export const fetchActivityPhotos = id => fetchJson(activityPlanUrl + '&field=photos&id=' + encodeURIComponent(id));
+export const saveActivityField = (id, field, value) => fetchJson(
+  activityPlanUrl + '&' + new URLSearchParams({ id, field }),
+  { 'Content-Type':'application/json', 'X-VNHR-Request':'1' },
+  { method:'PUT', body: JSON.stringify({ [field]: value }) }
+);
 export const fetchActivityPlan = () => fetchJson(activityPlanUrl);
 export const saveActivityStatus = (id, done) => fetchJson(
   activityPlanUrl + '&' + new URLSearchParams({ id, done }),

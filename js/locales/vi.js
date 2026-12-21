@@ -1,5 +1,6 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '活动图片':'Ảnh hoạt động', '更换照片':'Thay ảnh', '添加人数':'Thêm số người',
   '27年活动规划':'Kế hoạch hoạt động năm 2027', '员工关系与文化活动年度计划':'Kế hoạch hoạt động quan hệ nhân viên và văn hóa doanh nghiệp',
   '未落实':'Chưa triển khai', '已落实':'Đã triển khai', '请输入活动名称关键词':'Nhập tên hoạt động',
   '未找到匹配的活动':'Không tìm thấy hoạt động phù hợp', '年度':'Năm', '2027年':'2027',

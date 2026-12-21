@@ -1,6 +1,16 @@
 ﻿import { requireUser, HttpError } from './auth.js';
 import { databaseAccessToken, taskDatabaseUrl } from './task-database.js';
 import { activityPlan } from '../data/relations-plan-2027.js';
+import { validateModulePhotos } from '../js/module-photos.js';
+import { readModuleBody } from './module-handler.js';
+
+function validateField(field, body) {
+  if (!body || !Object.hasOwn(body, field)) throw new Error();
+  if (field === 'photos' && Array.isArray(body.photos)) return validateModulePhotos(body.photos);
+  const count = body.count;
+  if (field === 'count' && (count === null || (Number.isSafeInteger(count) && count >= 0 && count <= 1000000))) return count;
+  throw new Error();
+}
 
 export function createActivityPlanHandler(deps = {}) {
   return async (req, res) => {
@@ -13,21 +23,33 @@ export function createActivityPlanHandler(deps = {}) {
       await (deps.requireUser || requireUser)(req, env);
       const writing = req.method === 'PUT';
       const query = new URL(req.url, 'http://localhost').searchParams;
-      const id = query.get('id');
-      const done = query.get('done');
-      if (writing && (!activityPlan.some(row => row.id === id) || !['true', 'false'].includes(done))) {
+      const id = req.query?.id ?? query.get('id');
+      const done = req.query?.done ?? query.get('done');
+      const field = req.query?.field ?? query.get('field');
+      if ((writing || field) && !activityPlan.some(row => row.id === id)) throw new HttpError(400, 'INVALID_ACTIVITY');
+      if (field && field !== 'photos' && !(writing && field === 'count')) throw new HttpError(400, 'INVALID_ACTIVITY_FIELD');
+      if (writing && !field && !['true', 'false'].includes(done)) {
         throw new HttpError(400, 'INVALID_ACTIVITY_STATUS');
       }
+      const input = writing && field ? await readModuleBody(req, body => validateField(field, body)) : null;
       const token = await (deps.accessToken || databaseAccessToken)(env);
-      const path = '/vnhr/relationsPlans/2027' + (writing ? '/' + id : '');
-      const response = await (deps.fetch || fetch)(taskDatabaseUrl(env) + path + '.json', {
-        method: req.method, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-        body: writing ? done : undefined, signal: AbortSignal.timeout(15000), redirect: 'error',
+      // Keep full images outside the annual list. Update the badge and files atomically.
+      const patch = writing && field === 'photos';
+      const path = patch ? '' : field === 'photos' ? '/photos2027/' + id : field === 'count'
+        ? '/2027/counts/' + id : '/2027' + (writing ? '/' + id : '');
+      const body = patch ? JSON.stringify({ ['2027/photoCounts/' + id]: input.length, ['photos2027/' + id]: input.length ? input : null })
+        : field === 'count' ? JSON.stringify(input) : writing ? done : undefined;
+      const response = await (deps.fetch || fetch)(taskDatabaseUrl(env) + '/vnhr/relationsPlans' + path + '.json', {
+        method: patch ? 'PATCH' : req.method, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body, signal: AbortSignal.timeout(15000), redirect: 'error',
       });
       if (!response.ok) throw new HttpError(503, 'ACTIVITY_PLAN_UNAVAILABLE');
+      if (writing && field) return res.status(200).json({ id, saved: true });
       const value = await response.json();
+      if (field === 'photos') return res.status(200).json({photos:validateModulePhotos(value)});
       if (writing) return res.status(200).json({ id, done: value });
-      return res.status(200).json({ statuses: Object.fromEntries(activityPlan.map(({ id }) => [id, value?.[id] === true])) });
+      return res.status(200).json({ counts:value?.counts || {}, photoCounts:value?.photoCounts || {},
+        statuses: Object.fromEntries(activityPlan.map(({ id }) => [id, value?.[id] === true])) });
     } catch (error) {
       const failure = error instanceof HttpError ? error : new HttpError(503, 'ACTIVITY_PLAN_UNAVAILABLE');
       return res.status(failure.status).json({ code: failure.code });
