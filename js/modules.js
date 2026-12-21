@@ -35,11 +35,11 @@ export function renderBasicModule(type) {
   const done = rows.filter(item => item.status === '已完成').length;
   const writable = moduleStore.status === 'ready';
   const busy = ['loading', 'saving'].includes(moduleStore.status);
-  return `<div data-basic-module="${type}">` + heading(training ? '培训管理' : '员工关系', training ? '帮助员工成长，让每一次学习都有收获。' : '连接团队与员工，共建有温度的工作环境。', `<button class="btn btn-light" data-module-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-module-new ${writable ? '' : 'disabled'}>${icon('plus-lg')}${t(training ? '新增培训' : '新增员工关系事项')}</button>`) + `<div class="mode-strip"><span>${icon('info-circle')}${t(moduleStore.mode === 'demo' ? '演示模式：培训及员工关系更改保存在此浏览器。' : '培训及员工关系记录共享保存，可随时新增和编辑。')}</span></div>${moduleStore.error ? `<div class="auth-feedback error" role="alert">${moduleError()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(t(message))}</div>` : ''}<div class="kpi-grid basic-stats">${[
-    { label: training ? '培训计划' : '服务与活动', value: rows.length, icon: training ? 'mortarboard' : 'people' },
-    { label: '待开展 / 进行中', value: rows.length - done, icon: 'clock-history', color: 'orange', tone: 'warning' },
-    { label: '已完成', value: done, icon: 'check2-circle', color: 'green', tone: 'positive' },
-  ].map(data => kpi({ ...data, value:moduleStore.loaded ? data.value : '—', unit: '项', meta: t('当前计划') })).join('')}</div>
+  return `<div data-basic-module="${type}">` + heading(training ? '培训管理' : '员工关系', training ? '帮助员工成长，让每一次学习都有收获。' : '连接团队与员工，共建有温度的工作环境。', `<button class="btn btn-light" data-module-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button><button class="btn btn-primary" data-module-new ${writable ? '' : 'disabled'}>${icon('plus-lg')}${t(training ? '新增培训' : '新增员工关系事项')}</button>`) + `<div class="mode-strip"><span>${icon('info-circle')}${t(moduleStore.mode === 'demo' ? '演示模式：培训及员工关系更改保存在此浏览器。' : '培训及员工关系记录共享保存，可随时新增和编辑。')}</span></div>${moduleStore.error ? `<div class="auth-feedback error" role="alert">${moduleError()}</div>` : ''}${message ? `<div class="auth-feedback success" role="status">${e(t(message))}</div>` : ''}<div class="kpi-grid basic-stats summary-cards">${[
+    { label: '培训计划', value: rows.length, icon: 'mortarboard-fill', color: 'blue' },
+    { label: '待开展 / 进行中', value: rows.length - done, icon: 'clock-fill', color: 'orange' },
+    { label: '已完成', value: done, icon: 'check-circle-fill', color: 'green' },
+  ].map(data => kpi({ ...data, value:moduleStore.loaded ? data.value : '—', unit: '项', meta:null })).join('')}</div>
     ${training ? renderSeedInstructors() : ''}
     <section class="panel"><div class="panel-head"><h2>${t(training ? '培训计划清单' : '员工关系工作清单')}</h2><span class="tag blue">${t(moduleStore.mode === 'demo' ? '示例工作区' : '共享团队工作区')}</span></div>
     <div class="table-responsive mt-3"><table class="table basic-module-table"><caption class="visually-hidden">${t(training ? '培训计划清单' : '员工关系工作清单')}</caption>

@@ -21,6 +21,14 @@
 .summary-cards .kpi-top { overflow-wrap:anywhere; flex-wrap:nowrap }
 .summary-cards .kpi-top > span:first-child { min-width:0 }
 .summary-cards .kpi-card .kpi-icon i { color:inherit; background:none; border:none }
+.seed-summary.summary-cards { gap:10px }
+.seed-summary .seed-stat.kpi-card { display:block; overflow:visible }
+.seed-summary .seed-stat::after { content:none }
+.seed-summary .seed-stat .kpi-value { font-weight:700 }
+@media(max-width:700px) {
+  .basic-stats.summary-cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .basic-stats.summary-cards .kpi-card:first-child { grid-column:1/-1 }
+}
 .summary-cards .visa-summary { gap:0; align-items:flex-start; justify-content:flex-start }
 .summary-cards .visa-summary:is(:hover,.selected) { outline:2px solid var(--ink); outline-offset:-4px }
 .summary-cards .visa-summary:focus-visible { outline:3px solid #144baa; outline-offset:1px }

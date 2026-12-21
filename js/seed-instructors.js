@@ -12,16 +12,19 @@ let message = '';
 let returnFocus;
 
 const summaryStyles = [
-  ['people-fill', 'total'],
-  ['mortarboard-fill', 'beginner-progress'],
-  ['graph-up-arrow', 'completed'],
-  ['mortarboard', 'intermediate-progress'],
-  ['award', 'completed']
+  ['people-fill', 'blue'],
+  ['mortarboard-fill', 'orange'],
+  ['check-circle-fill', 'green'],
+  ['book-half', 'orange'],
+  ['award-fill', 'green']
 ];
 
 function summaryCard([label, value], index) {
   const [symbol, tone] = summaryStyles[index];
-  return `<article class="seed-stat seed-stat--${tone}"><span class="seed-stat-icon" aria-hidden="true">${icon(symbol)}</span><div class="seed-stat-content"><span class="seed-stat-label" data-source-content>${e(label)}</span><strong>${number(value)}<small>${t('人')}</small></strong></div></article>`;
+  return `<article class="seed-stat kpi-card kpi-${tone}">
+    <div class="kpi-top"><span data-source-content>${e(label)}</span><span class="kpi-icon" aria-hidden="true">${icon(symbol)}</span></div>
+    <strong class="kpi-value">${number(value)}<small>${t('人')}</small></strong>
+  </article>`;
 }
 
 function errorText(code = seedInstructorStore.error) {
@@ -58,7 +61,7 @@ export function renderSeedInstructors() {
     <div class="seed-tabs" role="tablist" aria-label="${e(t('种子教官工作表'))}">${seedInstructors.sheets.map(sheet => `<button type="button" role="tab" id="seed-tab-${sheet.id}" aria-controls="seed-panel-${sheet.id}" aria-selected="${sheet.id === selectedSheet}" tabindex="${sheet.id === selectedSheet ? 0 : -1}" data-seed-tab="${sheet.id}" data-source-content>${e(sheet.name)}</button>`).join('')}</div>
     ${sheets.map(sheet => `<div role="tabpanel" id="seed-panel-${sheet.id}" aria-labelledby="seed-tab-${sheet.id}" tabindex="0" ${sheet.id === selectedSheet ? '' : 'hidden'}>
       <div class="seed-sheet-heading"><h3 data-source-content>${e(sheet.title)}</h3>${sheet.summaryTitle ? `<p data-source-content>${e(sheet.summaryTitle)}</p>` : ''}</div>
-      ${sheet.summary ? `<div class="seed-summary">${sheet.summary.map(summaryCard).join('')}</div><h4 class="seed-table-title" data-source-content>${e(sheet.tableTitle)}</h4>` : ''}
+      ${sheet.summary ? `<div class="seed-summary summary-cards">${sheet.summary.map(summaryCard).join('')}</div><h4 class="seed-table-title" data-source-content>${e(sheet.tableTitle)}</h4>` : ''}
       ${sheetTable(sheet)}
     </div>`).join('')}
   </section>`;
