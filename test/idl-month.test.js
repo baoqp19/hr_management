@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { idlMonthContext, recruitmentMonthEnd } from '../js/idl-recruitment-data.js';
+import { idlMonthContext, idlTrend, recruitmentMonthEnd } from '../js/idl-recruitment-data.js';
 import { groupSnapshots, sourceSummary } from '../js/recruitment-data.js';
 
 const request = (group,startDate,metrics={}) => ({group,startDate,isDetail:true,rowType:'snapshot',date:null,demand:4,processing:0,hired:1,pending:3,...metrics});
@@ -10,6 +10,16 @@ const data = () => ({layout:'idl-detail',records:[
   {group:'BU1',isSubtotal:true,rowType:'snapshot',demand:999,hired:999,pending:999},
   {group:'合计',isTotal:true,rowType:'snapshot',demand:9999,hired:9999,pending:9999},
 ]});
+
+test('three month trend crosses December, respects BU and leaves missing snapshots empty', () => {
+  const trend = idlTrend(data(), '2026-02', 'BU1');
+  assert.deepEqual(trend.map(row => row.month), ['2025-12','2026-01','2026-02']);
+  assert.deepEqual(trend.map(row => row.demand), [4,4,8]);
+  assert.deepEqual(trend.map(row => row.hired), [1,1,2]);
+  assert.deepEqual(idlTrend(data(), '2026-03', 'BU3').map(row => row.demand), [null,null,4]);
+  const snapshots = {records:[{rowType:'snapshot',date:'2025-12-27',demand:10,hired:8,achievement:.8}]};
+  assert.deepEqual(idlTrend(snapshots,'2026-02').map(row => row.achievement), [.8,null,null]);
+});
 
 test('month ends include leap day and December, rejecting malformed months', () => {
   assert.equal(recruitmentMonthEnd('2024-02'),'2024-02-29');

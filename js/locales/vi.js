@@ -1,5 +1,10 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '入职占比':'Tỷ lệ nhận việc',
+  '待入职':'Chờ nhận việc', '本月离职':'Nghỉ việc trong tháng', '招聘达成率':'Tỷ lệ đạt tuyển dụng',
+  'IDL招聘达成情况':'Kết quả tuyển dụng IDL', '招聘完成情况':'Tiến độ tuyển dụng',
+  '近3个月招聘趋势':'Xu hướng tuyển dụng 3 tháng gần nhất', '较上月变化（百分点）':'Thay đổi so với tháng trước (điểm phần trăm)',
+  '离职数据覆盖 {days} 天':'Dữ liệu nghỉ việc bao gồm {days} ngày',
   '活动图片':'Ảnh hoạt động', '更换照片':'Thay ảnh', '添加人数':'Thêm số người',
   '27年活动规划':'Kế hoạch hoạt động năm 2027', '员工关系与文化活动年度计划':'Kế hoạch hoạt động quan hệ nhân viên và văn hóa doanh nghiệp',
   '未落实':'Chưa triển khai', '已落实':'Đã triển khai', '请输入活动名称关键词':'Nhập tên hoạt động',

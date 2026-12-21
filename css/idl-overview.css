@@ -1,0 +1,57 @@
+﻿.idl-summary-grid.kpi-grid {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:0 0 14px;
+}
+.idl-summary-grid .kpi-card {
+  --ink:#2085fa; --wash:#e3f1ff; position:relative; min-height:104px;
+  padding:15px 10px 12px 52px; border:4px solid white; border-radius:15px;
+  background:linear-gradient(145deg,#fafdff,var(--wash)); box-shadow:0 1px 6px #205aa414;
+}
+.idl-summary-grid .kpi-green { --ink:#24b96b; --wash:#e2f9ef }
+.idl-summary-grid .kpi-orange { --ink:#ed8100; --wash:#fff1df }
+.idl-summary-grid .kpi-red { --ink:#f46565; --wash:#ffe8ed }
+.idl-summary-grid .kpi-rate { --ink:#087aff; --wash:#e4f2ff }
+.idl-summary-grid .kpi-top { font-size:15px; line-height:1.3; font-weight:650; color:#17315b }
+.idl-summary-grid .kpi-card .kpi-icon { position:absolute; left:10px; top:14px; width:34px; height:34px; font-size:26px; background:none; color:var(--ink) }
+.idl-summary-grid .kpi-card .kpi-value { display:inline-block; margin:5px 0 0; line-height:1.1; font-size:clamp(24px,2.1vw,34px); color:#0d3067; overflow-wrap:anywhere }
+.idl-summary-grid :is(.kpi-rate,.kpi-orange).kpi-card .kpi-value { color:var(--ink) }
+.idl-change { font-weight:650; font-size:12px; color:#13834c; white-space:nowrap; margin-left:4px }
+.idl-change.down { color:#be3a3a }
+.idl-breakdown { display:block; font-size:12px; margin:4px 0 0 -38px; color:#814904; text-align:center }
+.idl-overview { display:grid; grid-template-columns:minmax(0,3fr) minmax(310px,2fr); gap:14px; margin-bottom:24px; --bar:#2084f8 }
+.idl-overview .panel { min-width:0; margin:0; padding:16px 18px; border-radius:16px; border:1px solid #dae9fb; background:#fff; box-shadow:0 2px 9px #1c559108 }
+.idl-overview h2 { font-size:17px; line-height:1.4; color:#103469; margin:0; font-weight:700 }
+.idl-overview h2 i { color:var(--bar); margin-right:9px }
+.idl-plot header,.idl-key,.idl-completion-body { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+.idl-plot header { justify-content:space-between }
+.idl-key { color:#264365; font-size:13px; font-weight:500 }
+.idl-key i { display:inline-block; width:15px; height:10px; margin-right:5px; border-radius:2px; background:var(--bar) }
+.idl-key .green { background:#49bf7c }
+.idl-key .light { background:#bbddff }
+.idl-key .line { position:relative; height:2px; width:21px; vertical-align:middle; background:var(--line,#f8a51f) }
+.idl-key .line::after { content:''; position:absolute; left:7px; top:-3px; width:8px; height:8px; border-radius:50%; border:2px solid var(--line,#f8a51f); background:white }
+.idl-canvas { height:220px; margin-top:10px; position:relative }
+.idl-completion { display:flex; flex-direction:column }
+.idl-completion-body { flex:1; justify-content:space-evenly; gap:18px; padding:16px 0 4px }
+.idl-completion .idl-key { flex-direction:column; align-items:flex-start; gap:16px; font-size:14px }
+.idl-completion .idl-key i { width:13px; height:13px; vertical-align:middle }
+.idl-ring { display:grid; place-items:center; width:clamp(136px,13vw,192px); aspect-ratio:1; border-radius:50%; background:conic-gradient(#117bff var(--filled),#bbddff 0) }
+.idl-ring div { width:68%; aspect-ratio:1; border-radius:50%; background:white; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#153663; font-size:13px }
+.idl-ring strong { font-size:clamp(20px,1.7vw,28px) }
+.idl-overview .idl-plot:last-of-type,.idl-scope { grid-column:1/-1; --line:#0ea5ed }
+.idl-scope { margin:-6px 4px 0; color:#506685 }
+@media(max-width:1220px) {
+  .idl-summary-grid .kpi-card { padding:12px 8px }
+  .idl-summary-grid .kpi-card .kpi-icon { position:static; font-size:20px; width:22px; height:24px }
+  .idl-summary-grid .kpi-top { gap:6px; font-size:14px }
+  .idl-breakdown { margin-left:0 }
+}
+@media(max-width:980px) {
+  .idl-overview { grid-template-columns:1fr }
+  .idl-summary-grid.kpi-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
+@media(max-width:600px) {
+  .idl-summary-grid.kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .idl-summary-grid .kpi-rate { grid-column:1/-1 }
+  .idl-overview .panel { padding:14px 9px }
+  .idl-key { font-size:12px }
+}
