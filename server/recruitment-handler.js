@@ -11,6 +11,10 @@ export function createRecruitmentHandler(module, dependencies = {}) {
     try {
       if (env.DATA_MODE !== 'live') throw new HttpError(503, 'LIVE_MODE_DISABLED');
       await (dependencies.requireUser || requireUser)(req, env);
+      if (module === 'idl' && new URL(req.url || '/', 'http://localhost').searchParams.get('library') === 'jd') {
+        const { default: jobs } = await import('./idl-jobs.js');
+        return res.status(200).json({ jobs });
+      }
       if (module === 'idl' && new URL(req.url || '/', 'http://localhost').searchParams.get('weekly') === '1') {
         const { readWeeklyIDL } = await import('./idl-weekly.js');
         return res.status(200).json({ weeks: await readWeeklyIDL() });

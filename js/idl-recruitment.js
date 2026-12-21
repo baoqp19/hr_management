@@ -7,7 +7,11 @@ import { t, localize } from './i18n.js';
 import { valueLabels } from './chart-value-labels.js';
 import { renderStaffing } from './staffing-ui.js';
 import {renderIDLTurnover,mountIDLTurnoverChart} from './idl-turnover.js';
+import { renderJobLibrary, bindJobLibrary } from './idl-jobs.js';
 export function renderIDL(sync) {
+  return renderRecruitment(sync) + renderJobLibrary();
+}
+function renderRecruitment(sync) {
   const context = recruitmentContext('idl', sync);
   const { summary } = context;
   if (sync.get('idl').data?.layout === 'idl-detail') return renderIDLDetails(sync, context);
@@ -37,6 +41,7 @@ export function closeIDLPositions() {
   dialog?.remove();
 }
 export function bindIDLRecruitment(sync, root = document) {
+  bindJobLibrary(root, sync);
   let dialog = document.querySelector('#idl-positions-dialog');
   const update = () => {
     const context = recruitmentContext('idl', sync);

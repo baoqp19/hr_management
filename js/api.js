@@ -41,6 +41,7 @@ async function fetchJson(url, headers = {}, options = {}) {
     throw new ApiError(error.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK');
   } finally { clearTimeout(timer); }
 }
+export const fetchIDLJobs = () => fetchJson('/api/idl?library=jd');
 export async function getRuntimeConfig() {
   try {
     const config = await fetchJson('/api/config');

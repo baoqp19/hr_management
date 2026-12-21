@@ -13,6 +13,7 @@ import {bindRelationsSummary,resetRelationsSummary} from './relations-summary.js
 import { resetStaffingMotion } from './staffing-motion.js';
 import { initTaskActions, openTask, exportTasks } from './tasks.js';
 import { renderDL, mountDLCharts } from './dl-recruitment.js';
+import { clearJobLibrary } from './idl-jobs.js';
 import { renderIDL, mountIDLCharts, bindIDLRecruitment, closeIDLPositions } from './idl-recruitment.js';
 import { renderBasicModule, renderModules, configureBasicModules, clearBasicModules, bindBasicModule, closeBasicModuleEditor } from './modules.js';
 import { moduleStore } from './module-store.js';
@@ -120,6 +121,7 @@ async function start() {
   sync = new SyncController({ mode: runtime.mode });
   if (runtime.mode === 'unavailable') for (const module of ['dl', 'idl']) { sync.entries[module].status = 'error'; sync.entries[module].error = 'NETWORK'; }
   configureAuth(runtime, () => { render(); localize(document); sync.start(); startTaskSync(); moduleStore.load({refresh:true}); seedInstructorStore.load({refresh:true}); relationsSummaryStore.start(); turnoverImportStore.load({refresh:true}); }, () => {
+    clearJobLibrary(sync);
     stopTaskSync(); clearStaffing(); clearBasicModules(); resetVisas();visaStore.clear(); resetIDLTurnover();turnoverImportStore.clear(); sync.clear(); relationsSummaryStore.clear();resetRelationsSummary();
     for (const id of ['task-modal', 'confirm-modal']) window.bootstrap.Modal.getInstance(document.getElementById(id))?.hide();
     resetWorkItems();

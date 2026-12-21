@@ -1,0 +1,27 @@
+﻿.jd-library.panel { padding:0; overflow:hidden; margin-top:18px; background:white; }
+.jd-library header, .jd-filter { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:16px 20px; }
+.jd-library header { background:linear-gradient(110deg,#e3efff,#f4f9ff); }
+.jd-library header i { display:grid; place-items:center; width:42px; height:42px; background:#2476da; color:white; border-radius:13px; font-size:22px; }
+.jd-library h2 { font-size:20px; font-weight:750; margin:0 0 3px; }
+.jd-library header div { flex:1 1 230px; }
+.jd-library form { flex:1 1 280px; max-width:410px; }
+.jd-filter { padding-block:12px; background:#f7faff; }
+.jd-filter select { width:170px; }
+.jd-filter output { margin-left:auto; font-size:14px; }
+.jd-scroll { max-height:70vh; overflow:auto; }
+.jd-library table { table-layout:fixed; width:100%; min-width:760px; border-spacing:0; border-collapse:separate; font-size:14px; line-height:1.65; }
+.jd-library :is(td,th) { padding:12px; border-right:1px solid #d9e5f4; border-bottom:1px solid #d9e5f4; overflow-wrap:anywhere; text-align:center; }
+.jd-library thead th { position:sticky; top:0; color:white; background:#236fd1; }
+.jd-library thead th:first-child { width:11%; }
+.jd-library thead th:nth-child(2) { width:17%; }
+.jd-library tbody tr:nth-child(even) { background:#f5f9ff; }
+.jd-library tbody tr:hover { background:#edf5ff; }
+.jd-library td:nth-child(n+3) { text-align:left; vertical-align:top; white-space:pre-line; }
+.jd-library td span { display:inline-block; padding:2px 10px; min-width:48px; border-radius:8px; font-weight:700; }
+.jd-bu { background:#dcedff; color:#0757bd; }
+.jd-support { background:#dcf6e5; color:#11673a; }
+@media(max-width:640px) {
+  .jd-library form { max-width:none; }
+  .jd-library header, .jd-filter { padding:12px; gap:8px; }
+  .jd-library :is(td,th) { padding:8px; }
+}

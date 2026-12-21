@@ -1,5 +1,10 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  'LD库（JD库）': 'Kho LD (Kho JD)', '岗位JD资料库，供团队成员参考使用': 'Thư viện mô tả công việc dành cho các thành viên trong nhóm',
+  '请输入岗位名称关键词': 'Nhập từ khóa chức danh', '岗位名称': 'Chức danh', '全部': 'Tất cả',
+  '工作职责（主要内容）': 'Nội dung công việc', '任职要求': 'Yêu cầu',
+  '未找到匹配的岗位': 'Không tìm thấy chức danh phù hợp', '正在加载岗位…': 'Đang tải JD…',
+  '加载失败，点击重试': 'Tải thất bại, nhấn để thử lại', 'JD示例': 'JD minh họa',
   '停招':'Tạm dừng tuyển',
   '持平':'Không đổi',
   '咨询与投诉':'Tư vấn và khiếu nại',
