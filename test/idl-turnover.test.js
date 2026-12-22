@@ -50,7 +50,7 @@ test('weekly turnover source outages retain saved summaries and logout clears em
   store.clear();assert.deepEqual(store.weeks,[]);assert.equal(store.details.size,0);
 });
 
-test('IDL departure chart uses two count bars and a separate percentage line, displays numeric labels and source totals, and supports Vietnamese',()=>{
+test('IDL departure table keeps dates and totals without a chart or formula and supports Vietnamese',()=>{
   const original={document:globalThis.document,window:globalThis.window};
   const charts=new Map();
   globalThis.window={dispatchEvent(){},Chart:class{static defaults={font:{}};constructor(canvas,config){charts.set(canvas.id,config);}destroy(){}}};
@@ -72,15 +72,13 @@ test('IDL departure chart uses two count bars and a separate percentage line, di
       assert.ok(control.getAttribute('title'));assert.ok(control.getAttribute('aria-label'));
     }
     assert.ok([...toolbar.querySelectorAll('details')].every(control=>!control.hasAttribute('open')));
-    const config=charts.get('idl-turnover');
-    assert.deepEqual(config.data.labels,[operationsGroup,'周边']);
-    assert.deepEqual(config.data.datasets[0].data,[584,90]);
-    assert.deepEqual(config.data.datasets[1].data,[2,0]);
-    const line=config.data.datasets[2];
-    assert.equal(line.type,'line');assert.equal(line.yAxisID,'achievement');assert.equal(line.spanGaps,false);
-    for(const [index,expected] of [200/586,0].entries()) assert.ok(Math.abs(line.data[index]-expected)<1e-10);
-    assert.equal(line.valueLabel(line.data[0]),'0.34%');
-    assert.equal(config.options.scales.achievement.position,'right');
+    const section=document.querySelector('.idl-turnover-section');
+    assert.equal(charts.has('idl-turnover'),false);
+    assert.equal(section.querySelector('canvas,.chart-legend'),null);
+    assert.doesNotMatch(section.textContent,/离职率 =|÷/);
+    assert.ok(section.textContent.includes('2026/11/28 – 2026/12/04 · 在职截止日期 2026/12/04'));
+    assert.deepEqual([...section.querySelectorAll('tbody tr')].map(row=>[...row.children].map(cell=>cell.textContent)),
+      [[operationsGroup,'584','2','0.34%'],['周边','90','0','0%']]);
     assert.match(document.querySelector('.idl-turnover-summary').textContent,/0.3%/);
     assert.match(document.querySelector('.idl-turnover-section').textContent,/2026\/11\/28/);
     setLocale('vi-VN');localize(document);

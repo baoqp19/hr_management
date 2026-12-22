@@ -7,7 +7,7 @@ import { chart, barSet, lineSet, colors } from './charts.js';
 import { t, localize } from './i18n.js';
 import { valueLabels } from './chart-value-labels.js';
 import { renderStaffing } from './staffing-ui.js';
-import {renderIDLTurnover,mountIDLTurnoverChart} from './idl-turnover.js';
+import {renderIDLTurnover} from './idl-turnover.js';
 import { renderJobLibrary, bindJobLibrary } from './idl-jobs.js';
 export function renderIDL(sync) {
   return renderRecruitment(sync) + renderJobLibrary();
@@ -77,7 +77,6 @@ export function mountIDLCharts(sync, { enteredAt } = {}) {
   const groups = groupSnapshots(records);
   drawRecruitment('idl-headcount', groups, groups.map(row => t(row.group)), enteredAt);
   updateLeavers();
-  mountIDLTurnoverChart(sync,{enteredAt});
 }
 function drawRecruitment(id, groups, labels, enteredAt) {
   const trend = id === 'idl-trend';

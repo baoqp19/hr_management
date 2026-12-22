@@ -1633,10 +1633,6 @@ body:has(.idl-positions-dialog[open]) { overflow:hidden }
   vertical-align:middle
 }
 
-.data-caption {
-  font-size:14px;
-  color:var(--primary);
-  padding:12px 23px;
   border-top:1px solid var(--border);
   margin:0
 }
