@@ -18,11 +18,10 @@
 }
 
 @media(max-width:1250px) {
-  body { --sidebar-width:218px }
-  .sidebar { padding:16px 8px; gap:12px }
+  .sidebar { padding:8px 16px; gap:12px }
   .sidebar .brand img { width:42px; height:42px }
   .sidebar .brand small { letter-spacing:1px }
-  #navigation .nav-item { font-size:16px; gap:6px }
+  #navigation .nav-item { font-size:15px; gap:5px; padding:8px }
   .brand {
     font-size:21px
   }
@@ -66,11 +65,8 @@
 }
 
 @media(max-width:1023px) {
-  body { --sidebar-width:68px }
-  .sidebar { padding:12px 6px }
-  .sidebar .brand { justify-content:center; padding:0 0 12px }
-  #navigation .nav-item { justify-content:center; padding:6px; min-height:48px }
-  .sidebar .brand > span, #navigation .nav-item > span {
+  .sidebar { padding:6px 10px; gap:8px }
+  .sidebar .brand > span {
     position:absolute;
     width:1px;
     height:1px;
@@ -93,16 +89,11 @@
 }
 
 @media(max-width:767px) {
-  body { --sidebar-width:56px }
-  .sidebar { padding:10px 4px; gap:8px }
   .sidebar .profile > div { display:none }
   .sidebar .profile > .avatar { display:none }
   .sidebar .profile { gap:8px; padding-left:10px }
   .sidebar-bottom { gap:4px }
-  .sidebar .nav-item { padding:8px 10px }
   .sidebar .navigation-settings { padding:8px }
-  #navigation { gap:4px }
-  #navigation .nav-item > .bi { width:34px; height:34px; font-size:23px }
   main {
     padding:22px 18px 8px
   }

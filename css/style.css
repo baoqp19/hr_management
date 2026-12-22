@@ -196,7 +196,6 @@
 
 
 body {
-  --sidebar-width:244px;
   margin:0;
   min-height:100vh;
   display:flex;
@@ -252,58 +251,53 @@ h3 {
 }
 
 .sidebar {
-  position:fixed;
-  inset:0 auto 0 0;
-  width:var(--sidebar-width);
+  position:sticky;
+  top:0;
+  flex:none;
   background:var(--surface);
-  border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
   box-shadow:none;
   color:var(--text);
   font-weight:700;
   display:grid;
-  grid-template-columns:minmax(0,1fr);
-  grid-template-rows:auto minmax(0,1fr);
-  gap:16px;
-  padding:20px 12px;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:20px;
+  padding:10px 24px;
   z-index:1020
 }
 
 #navigation {
   display:flex;
-  flex-direction:column;
-  align-items:stretch;
-  gap:6px;
+  gap:4px;
   min-width:0;
-  overflow:auto;
-  overscroll-behavior:contain;
+  overflow:auto hidden;
+  overscroll-behavior-x:contain;
   scrollbar-width:thin;
   scrollbar-color:var(--primary) transparent;
-  scroll-padding-block:8px
+  scroll-padding-inline:8px
 }
 
 #navigation .nav-item {
   flex:none;
   min-width:0;
-  min-height:54px;
-  justify-content:flex-start;
-  text-align:left;
-  white-space:normal;
-  font-size:17px;
-  padding:9px 10px;
-  gap:10px
+  min-height:44px;
+  justify-content:center;
+  font-size:16px;
+  padding:8px 12px;
+  gap:7px
 }
 
 #navigation .nav-item > span { min-width:0 }
-#navigation .nav-item > .bi { width:36px; height:36px; font-size:24px }
+#navigation .nav-item > .bi { width:22px; height:22px; font-size:20px }
 
-#navigation [data-management-nav]:not([hidden]) { display:flex; flex-direction:column; gap:6px }
+#navigation [data-management-nav]:not([hidden]) { display:flex; gap:inherit }
 
 .brand {
   display:flex;
   gap:9px;
   align-items:center;
-  padding:0 6px 18px;
-  border-bottom:1px solid rgb(255 255 255 / 25%);
+  padding:0;
   color:var(--navy);
   font-weight:750;
   font-size:23px;
@@ -542,7 +536,6 @@ h3 {
 .sub-nav a:is(:hover,.active) .nav-tag { color:var(--blue) }
 
 .app-shell {
-  margin-left:var(--sidebar-width);
   min-width:0;
   min-height:0;
   flex:1;
