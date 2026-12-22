@@ -71,7 +71,8 @@ function dlDailyTable(detail, report, group) {
       const cells = columns.map(column => `<td>${e(values[column.index])}</td>`).join('');
       return `<tr${metric==='总实际入职'?' class="dl-arrivals"':''}>${department}<th scope="row">${e(label)}</th>${cells}</tr>`;
     }).join('');
-    return `<tbody class="${block.total?'dl-source-total':''}">${rows}</tbody>`;
+    const groupClass = block.total ? 'dl-source-total' : /^S\s*项目$/i.test(block.group) ? 'dl-project-s' : '';
+    return `<tbody class="${groupClass}">${rows}</tbody>`;
   }).join('');
   return `<section class="panel recruitment-data-panel">
     <div class="panel-head"><h2>${iconBadge('table')}${t('每日人力明细')}</h2>

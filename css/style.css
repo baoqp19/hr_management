@@ -1573,12 +1573,15 @@ main {
 .dl-daily-table time,.dl-daily-table small { display:block }
 .dl-daily-table small { color:var(--muted); font-weight:500 }
 .table.dl-daily-table th[scope="row"] { text-align:left; font-weight:500 }
-.table.dl-daily-table tbody tr:nth-child(even) td,.table.dl-daily-table tbody tr:nth-child(even) th { background:var(--blue-soft) }
-.table.dl-daily-table .dl-department { background:var(--secondary); color:var(--primary) }
+.table.dl-daily-table tbody { --dl-group-bg:var(--white) }
+.table.dl-daily-table tbody.dl-project-s { --dl-group-bg:#e7f1ff }
+.table.dl-daily-table tbody tr > * { background:var(--dl-group-bg); --bs-table-bg-state:var(--dl-group-bg) }
+.table.dl-daily-table tbody tr:hover > * { --bs-table-bg-state:var(--dl-group-bg) }
+.table.dl-daily-table .dl-department { color:var(--primary) }
 .table.dl-daily-table tbody + tbody tr:first-child > * { border-top:2px solid var(--border) }
-.table.dl-daily-table tbody.dl-source-total tr > * { background:var(--secondary); font-weight:600 }
+.table.dl-daily-table tbody.dl-source-total tr > * { font-weight:600 }
 .table.dl-daily-table tbody tr.dl-arrivals > * { color:var(--primary); font-weight:700 }
-.table.dl-daily-table th[scope="row"] { position:sticky; left:108px; background-color:var(--surface); z-index:1 }
+.table.dl-daily-table th[scope="row"] { position:sticky; left:108px; z-index:1 }
 .table.dl-daily-table .dl-department,.table.dl-daily-table thead th:first-child { position:sticky; left:0; width:108px; min-width:108px; max-width:108px; white-space:normal; overflow-wrap:anywhere; z-index:1 }
 .table.dl-daily-table thead th:nth-child(2) { left:108px }
 .table.dl-daily-table thead th:nth-child(-n+2) { z-index:3 }

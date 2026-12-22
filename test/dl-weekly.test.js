@@ -268,7 +268,9 @@ test('DL card uses only recorded daily channel counts in the selected department
   assert.deepEqual(report({group:'A项目'}).channels.map(c=>c.share),[.75,.25]);
   assert.ok(report({asOf:'2026-12-19'}).channels.every(c=>c.count===null && c.share===null));
   const html = renderDL({mode:'live',interval:60000,get:()=>({status:'success',data})});
-  const card = parseHTML(html).document.querySelector('.dl-hire-channels');
+  const {document} = parseHTML(html);
+  const card = document.querySelector('.dl-hire-channels');
+  assert.deepEqual([...document.querySelectorAll('.dl-daily-table tbody.dl-project-s .dl-department')].map(cell=>cell.textContent),['S项目']);
   assert.match(card.textContent,/直招5.*50%.*劳务5.*50%/);
 });
 
