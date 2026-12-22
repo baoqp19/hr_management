@@ -10,7 +10,7 @@ export const colors = {
 // High-contrast series for dark chart panels. Keep doughnuts on their light palette.
 export const plotColors = {
   ...colors, blue:'#42baff', green:'#12e587', red:'#ff987e', target:'#ffd35c',
-  cyan:'#12e587', text:'#ffffff', muted:'#ffffff', grid:'rgba(224,241,255,.16)', labelOutline:'#1a425b',
+  cyan:'#12e587', text:'#ffffff', muted:'#ffffff', grid:'rgba(220,255,240,.16)', labelOutline:'#19463f',
 };
 export const chartPalette = [colors.blue,colors.cyan,colors.primary,colors.green,'#83BAFF'];
 export function destroyCharts() { charts.forEach(chart => chart.destroy()); charts.clear(); }
