@@ -167,6 +167,7 @@ test('DL weekly UI and charts share week/BU filters, expose incomplete coverage 
   };
   try {
     render();
+    assert.equal(document.querySelectorAll('.heading-actions [data-refresh="dl"] + .idl-month-filter .idl-filter-icon').length,3);
     assert.equal(document.querySelectorAll('[data-dl-group]').length,3);
     assert.equal(document.querySelector('[data-dl-group="合计"] [data-dl-metric="active"]').textContent,'2,896');
     assert.match(document.querySelector('[data-dl-group="合计"]').textContent,/97.9%/);

@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Grep",
+      "Glob",
+      "Edit(/**/*.otio)",
+      "mcp__owlie-studio__validate_otio",
+      "mcp__owlie-studio__compile_ffmpeg_argv",
+      "mcp__owlie-studio__generate_srt",
+      "mcp__owlie-studio__detect_filler_words",
+      "mcp__owlie-studio__media_metadata"
+    ]
+  }
+}

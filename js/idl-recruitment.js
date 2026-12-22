@@ -14,7 +14,7 @@ export function renderIDL(sync) {
 }
 function renderRecruitment(sync) {
   const context = recruitmentContext('idl', sync);
-  return recruitmentHeading('idl',sync,{compact:true}) + filterBar('idl',sync) + mappingNotice('idl',sync)
+  return recruitmentHeading('idl',sync,{compact:true, controls:filterBar('idl',sync)}) + mappingNotice('idl',sync)
     + renderOverview(context) + (sync.mode === 'live' ? '' : renderIDLChannels(context.records))
     + renderIDLTurnover(sync) + renderStaffing();
 }

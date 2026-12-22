@@ -38,6 +38,7 @@ test('IDL combines demand and hires with the supplied achievement percentage on 
       assert.deepEqual([...document.querySelectorAll('canvas')].map(canvas=>canvas.id), ['idl-headcount']);
       assert.equal(document.querySelector('#idl-trend, .idl-scope'), null);
       assert.ok(document.querySelector('.idl-ring'));
+      assert.equal(document.querySelectorAll('.heading-actions [data-refresh="idl"] + .idl-month-filter .idl-filter-icon').length,4);
       assert.equal(document.querySelector('#idl-demand, #idl-rate, #idl-progress'), null);
       mountIDLCharts(sync);
       const [demand, hires, achievement] = chartConfig.data.datasets;
