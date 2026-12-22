@@ -54,13 +54,35 @@ function renderDLWeekly(sync) {
     </div>`
     + staffingOverview(report, cards, latest)
     + `<div class="dl-flows">${chartPanel('dl-weekly-flows', '本周入职与离职', '周六至周五 · 每日数据', legend('入职', '离职', 'green', 'coral'))}</div>`
-    + dlDailyTable(sync.get('dl').data.records, report, filter.group);
+    + dlDailyTable(sync.get('dl').data.detail, report, filter.group);
 }
 
-function dlDailyTable(records, report, group) {
-  const rows = records.filter(row => row.date >= report.start && row.date <= report.end && (!group || row.group === group));
-  const fields = ['budget','active','newHires','resignations','achievement'];
-  return `<section class="panel recruitment-data-panel"><div class="panel-head"><h2>${iconBadge('table')}${t('每日人力明细')}</h2></div><div class="table-responsive recruitment-detail-scroll"><table class="table recruitment-detail-table dl-daily-table"><caption class="visually-hidden">${t('每日人力明细')}</caption><thead><tr>${['部门','日期','编制','在职','入职','离职','满编率'].map(label => `<th scope="col">${t(label)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr class="${row.isTotal ? 'summary-row' : ''}"><td${row.isTotal ? '' : ' data-source-content'}>${row.isTotal ? t('合计') : e(row.group)}</td><td>${dateLabel(row.date)}</td>${fields.map(field => `<td class="recruitment-number-cell">${field === 'achievement' ? percent(row[field]) : number(row[field])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="data-caption">${t('入职使用源表“实际入职 / 实际”。空白日期不按 0 处理；周累计仅合计已录入日期，请核对录入天数。')}</p></section>`;
+function dlDailyTable(detail, report, group) {
+  const columns = (detail?.columns || []).map((column,index)=>({...column,index}))
+    .filter(({date})=>date >= report.start && date <= report.end);
+  const blocks = (detail?.blocks || []).filter(block=>!group || block.group === group);
+  const week = columns.find(column=>column.week)?.week;
+  const header = columns.map(({date,day}) =>
+    `<th scope="col"><time datetime="${e(date)}">${dateLabel(date)}</time><small>${e(day)}</small></th>`).join('');
+  const body = blocks.map(block => {
+    const rows = block.rows.map(({metric,channel,values},index) => {
+      const department = index ? '' : `<th scope="rowgroup" rowspan="${block.rows.length}" class="dl-department" data-source-content>${e(block.total?t(block.group):block.group)}</th>`;
+      const label = channel ? `${t(metric)} · ${t(channel)}` : t(metric);
+      const cells = columns.map(column => `<td>${e(values[column.index])}</td>`).join('');
+      return `<tr${metric==='总实际入职'?' class="dl-arrivals"':''}>${department}<th scope="row">${e(label)}</th>${cells}</tr>`;
+    }).join('');
+    return `<tbody class="${block.total?'dl-source-total':''}">${rows}</tbody>`;
+  }).join('');
+  return `<section class="panel recruitment-data-panel">
+    <div class="panel-head"><h2>${iconBadge('table')}${t('每日人力明细')}</h2>
+      <span class="recruitment-source-badge">${week?e(week)+' · ':''}${periodLabel(report.start,report.end)}</span>
+    </div>
+    ${columns.length && blocks.length ? `<div class="table-responsive recruitment-detail-scroll">
+      <table class="table dl-daily-table"><caption class="visually-hidden">${t('每日人力明细')}</caption>
+        <thead><tr><th scope="col">${t('部门')}</th><th scope="col">${t('指标')}</th>${header}</tr></thead>
+        ${body}
+      </table></div>` : `<p class="empty-state">${t('暂无数据')}</p>`}
+  </section>`;
 }
 
 function mountDLWeeklyCharts(sync, { enteredAt } = {}) {

@@ -235,6 +235,7 @@ export const vi = {
   '报告周': 'Tuần báo cáo', '本周入职': 'Vào làm trong tuần', '本周离职': 'Nghỉ việc trong tuần',
   '入职': 'Vào làm', '离职': 'Nghỉ việc', '满编率': 'Tỷ lệ đủ biên chế',
   '在职数据截至': 'Số tại chức đến ngày', '每周人力概览': 'Tổng quan nhân lực trong tuần',
+  '指标':'Chỉ tiêu', '放弃':'Từ bỏ', '实际入职':'Nhận việc thực tế', '实际':'Thực tế', '总实际入职':'Tổng nhận việc thực tế', '总计':'Tổng cộng',
   '已录入 {days}/7 天': 'Đã nhập {days}/7 ngày', '每日人力明细': 'Chi tiết nhân lực theo ngày',
   '报告周内最新在职数据': 'Số tại chức mới nhất trong tuần báo cáo',
   '本周入职与离职': 'Vào làm và nghỉ việc trong tuần', '周六至周五 · 每日数据': 'Thứ Bảy đến thứ Sáu · Dữ liệu từng ngày',

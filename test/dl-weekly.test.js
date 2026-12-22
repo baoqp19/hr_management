@@ -176,7 +176,10 @@ test('DL weekly UI and charts share week/BU filters, expose incomplete coverage 
     choose('group','BU1');
     assert.equal(document.querySelectorAll('[data-dl-group]').length,1);
     assert.deepEqual(chartConfigs.get('dl-weekly-flows').data.datasets[0].data,[0,0,0,0,0,0,0]);
-    assert.equal(document.querySelectorAll('.dl-daily-table tbody tr').length,7);
+    assert.equal(document.querySelectorAll('.dl-daily-table tbody tr').length,6);
+    assert.equal(document.querySelectorAll('.dl-daily-table time').length,7);
+    assert.equal(document.querySelector('.dl-daily-table .dl-department').textContent,'BU1');
+    assert.equal(document.querySelector('.dl-daily-table tbody tr:nth-child(2) td:last-child').textContent,'');
     choose('week','2026-12-05');
     assert.match(document.querySelector('[data-dl-group="BU1"]').textContent,/—/);
     assert.ok(document.querySelector('[data-chart-box="dl-weekly-flows"] .empty-state'));
@@ -227,6 +230,12 @@ test('DL project blocks read daily actual totals once and retain historical chan
     ['','总实际入职','',null,18],
     ['合计','实际入职','',9,23],
   ], config);
+  const [,project,total] = data.detail.blocks;
+  assert.equal(project.rows[0].values[0],2.019);
+  assert.deepEqual(project.rows.slice(3,6).map(row=>row.channel),['直招','派遣','劳务']);
+  assert.deepEqual(project.rows.at(-1).values.slice(0,2),[null,18]);
+  assert.deepEqual(total.rows[0].values.slice(0,2),[9,23]);
+  assert.deepEqual(data.detail.blocks[0].rows[2].values.slice(0,2),[null,0]);
   const report = dlWeeklyReport(data.records,{asOf:'2026-11-30'});
   assert.deepEqual(report.departments,['A项目','S项目']);
   assert.deepEqual(report.groups.map(row => row.active),[710,2124]);

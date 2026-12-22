@@ -45,8 +45,7 @@ time, .topbar time, .page-heading p, .panel-head p, .form-hint, .form-control::p
 .hr-week .hr-exits .overview-week-change > span, .hr-stat b > span:not([data-count-value]),
 .kpi-card .kpi-value small, .seed-stat strong small, .dl-board small, .kpi-meta,
 .report-export-period, .completed-activity-meta, .table .recruitment-metric.is-missing,
-[data-work-items] .work-items-footer, [data-work-items] .work-items-table input[type=date],
-.table.recruitment-detail-table.dl-daily-table tbody td:nth-child(2) { color:var(--muted) }
+[data-work-items] .work-items-footer, [data-work-items] .work-items-table input[type=date] { color:var(--muted) }
 
 .text-secondary { color:var(--muted) !important }
 .btn-light, .btn-outline-secondary { --bs-btn-active-color:var(--text-emphasis); --bs-btn-disabled-color:var(--muted) }

@@ -1567,7 +1567,26 @@ main {
 .dl-bu-card dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 12px; margin:22px 0 0 }
 .dl-bu-card dt,.dl-bu-card small { font-size:15px; font-weight:400; color:var(--muted) }
 .dl-bu-card dd { margin:4px 0; font-size:26px; font-weight:650; font-variant-numeric:tabular-nums }
-.dl-daily-table { min-width:750px }
+.table.dl-daily-table { min-width:980px; border-collapse:separate; border-spacing:0; font-variant-numeric:tabular-nums }
+.table.dl-daily-table tr > * { padding:9px 12px; font-size:14px; text-align:center; border-right:1px solid var(--border) }
+.table.dl-daily-table thead th { position:sticky; top:0; z-index:2; background:var(--secondary); color:var(--text-core) }
+.dl-daily-table time,.dl-daily-table small { display:block }
+.dl-daily-table small { color:var(--muted); font-weight:500 }
+.table.dl-daily-table th[scope="row"] { text-align:left; font-weight:500 }
+.table.dl-daily-table tbody tr:nth-child(even) td,.table.dl-daily-table tbody tr:nth-child(even) th { background:var(--blue-soft) }
+.table.dl-daily-table .dl-department { background:var(--secondary); color:var(--primary) }
+.table.dl-daily-table tbody + tbody tr:first-child > * { border-top:2px solid var(--border) }
+.table.dl-daily-table tbody.dl-source-total tr > * { background:var(--secondary); font-weight:600 }
+.table.dl-daily-table tbody tr.dl-arrivals > * { color:var(--primary); font-weight:700 }
+.table.dl-daily-table th[scope="row"] { position:sticky; left:108px; background-color:var(--surface); z-index:1 }
+.table.dl-daily-table .dl-department,.table.dl-daily-table thead th:first-child { position:sticky; left:0; width:108px; min-width:108px; max-width:108px; white-space:normal; overflow-wrap:anywhere; z-index:1 }
+.table.dl-daily-table thead th:nth-child(2) { left:108px }
+.table.dl-daily-table thead th:nth-child(-n+2) { z-index:3 }
+@media(max-width:640px) {
+  .table.dl-daily-table th[scope="row"],.table.dl-daily-table thead th:nth-child(2) { left:0; white-space:normal; max-width:145px }
+  .table.dl-daily-table .dl-department,.table.dl-daily-table thead th:first-child { left:auto; z-index:auto }
+  .table.dl-daily-table thead th:first-child { z-index:2 }
+}
 @media(max-width:767px) {
   .dl-bu-grid { grid-template-columns:1fr }
   .dl-week-filter .filters label,.dl-week-filter .filters label .form-select { width:100%; min-width:0 }
