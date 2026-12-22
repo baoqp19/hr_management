@@ -155,7 +155,6 @@
 .seed-instructors [role="tabpanel"][hidden] { display:none }
 .seed-sheet-heading { padding:20px 20px 0 }
 .seed-sheet-heading h3 { margin:0; font-size:19px }
-.seed-sheet-heading p { margin:4px 0 0; font-size:15px; color:var(--muted) }
 .seed-summary { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; padding:16px 20px; margin:16px 0; background:var(--blue-soft) }
 .seed-stat { --seed-accent:var(--primary); --seed-number:var(--primary); position:relative; display:flex; align-items:center; gap:16px; min-width:0; overflow:hidden; padding:20px 16px; background:var(--blue-soft); border:1px solid var(--border); border-radius:18px; box-shadow:none }
 .seed-stat::after { content:""; position:absolute; right:0; bottom:0; width:34%; height:24px; background:var(--blue-soft); border-radius:100% 0 0 0; pointer-events:none }

@@ -10,6 +10,8 @@ const documentFor = html => parseHTML(`<html><body>${html}</body></html>`).docum
 
 test('Training contains one subsection per original sheet with reconciled source totals', () => {
   const doc = documentFor(renderBasicModule('training'));
+  assert.equal(doc.querySelector('.page-heading p, [data-basic-module] > .mode-strip, #seed-panel-bu3 .seed-sheet-heading'), null);
+  assert.ok(doc.querySelector('#seed-panel-departments .seed-sheet-heading'));
   assert.equal(doc.querySelector('#seed-instructors-title').textContent, '种子教官');
   assert.deepEqual([...doc.querySelectorAll('[data-seed-tab]')].map(tab => tab.textContent), ['种子教官专案BU3', '部门明细']);
   assert.equal(doc.querySelectorAll('.seed-stat').length, 5);

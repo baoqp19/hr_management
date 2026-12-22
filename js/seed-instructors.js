@@ -60,7 +60,7 @@ export function renderSeedInstructors() {
     ${!seedInstructorStore.loaded ? `<p class="seed-load-hint" role="status">${t(busy ? '正在加载已保存的数据…' : '尚未加载已保存的数据；当前显示 Excel 初始值。')}</p>` : ''}
     <div class="seed-tabs" role="tablist" aria-label="${e(t('种子教官工作表'))}">${seedInstructors.sheets.map(sheet => `<button type="button" role="tab" id="seed-tab-${sheet.id}" aria-controls="seed-panel-${sheet.id}" aria-selected="${sheet.id === selectedSheet}" tabindex="${sheet.id === selectedSheet ? 0 : -1}" data-seed-tab="${sheet.id}" data-source-content>${e(sheet.name)}</button>`).join('')}</div>
     ${sheets.map(sheet => `<div role="tabpanel" id="seed-panel-${sheet.id}" aria-labelledby="seed-tab-${sheet.id}" tabindex="0" ${sheet.id === selectedSheet ? '' : 'hidden'}>
-      <div class="seed-sheet-heading"><h3 data-source-content>${e(sheet.title)}</h3>${sheet.summaryTitle ? `<p data-source-content>${e(sheet.summaryTitle)}</p>` : ''}</div>
+      ${sheet.id === 'bu3' ? '' : `<div class="seed-sheet-heading"><h3 data-source-content>${e(sheet.title)}</h3></div>`}
       ${sheet.summary ? `<div class="seed-summary summary-cards">${sheet.summary.map(summaryCard).join('')}</div><h4 class="seed-table-title" data-source-content>${e(sheet.tableTitle)}</h4>` : ''}
       ${sheetTable(sheet)}
     </div>`).join('')}
