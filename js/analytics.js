@@ -2,7 +2,7 @@ import { getTasks, taskStats, isOverdue } from './task-store.js';
 import { labels } from './i18n.js';
 import { heading, kpi, percent, escapeHtml as e } from './utils.js';
 import { chartPanel } from './recruitment-ui.js';
-import { chart, barSet, colors } from './charts.js';
+import { chart, barSet, plotColors as colors } from './charts.js';
 export function renderAnalytics() {
   const tasks = getTasks();
   const stats = taskStats();

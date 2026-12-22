@@ -1,0 +1,88 @@
+/* Keep the dark palette local to figures and charts. */
+:root {
+  --metric-panel:linear-gradient(112deg,#12483f,#116c49);
+  --metric-grid:#ffffff2b;
+  --metric-blue:#42baff;
+  --metric-green:#12e587;
+  --metric-yellow:#ffd35c;
+}
+
+body :is(.kpi-card,.localization-kpi,.localization-card,.dl-comparison article,.hr-week .hr-hires .module-card,
+         .metric-plot,.idl-overview .panel,.hr-body .overview-comparison) {
+  --text-core:#fff;
+  --text:#f5fffa;
+  --muted:#d4eee3;
+  --text-positive:#82ffc2;
+  --text-negative:#ffb39f;
+  --text-warning:var(--metric-yellow);
+  --text-emphasis:#fff;
+  --ink:var(--metric-green);
+  --line:var(--metric-grid);
+  --chart-blue:var(--metric-blue);
+  --chart-green:var(--metric-green);
+  --chart-coral:#ff987e;
+  background:var(--metric-panel);
+  border-color:transparent;
+  box-shadow:none;
+  color:white;
+}
+
+/* Alternate the gradient across the row without changing the grid on mobile. */
+body :is(.summary-cards,.kpi-grid,.localization-summary) > :is(.kpi-card,.localization-kpi) {
+  background:linear-gradient(112deg,#14493f,#155e47);
+  border:0;
+  border-radius:10px;
+}
+body :is(.summary-cards,.kpi-grid,.localization-summary) > :nth-child(2n) { background:linear-gradient(112deg,#135740,#146b47) }
+body :is(.summary-cards,.kpi-grid,.localization-summary) > :last-child { background:linear-gradient(112deg,#146b47,#127946) }
+body .kpi-card :is(.kpi-top,.kpi-value,.dl-stat,.dl-hire-channels b,.dl-hire-channels span),
+body .localization-kpi :is(b,strong) { color:white }
+body .summary-cards .kpi-card .kpi-value { font-weight:750; color:white }
+body .kpi-card :is(small,.kpi-meta,.idl-breakdown) { color:var(--muted) }
+body .kpi-card .idl-change,.localization-kpi .metric-change.is-up { color:var(--text-positive) }
+body .kpi-card .idl-change.down,.localization-kpi .metric-change.is-down { color:var(--text-negative) }
+.localization-kpi .metric-change.is-flat { color:inherit }
+body .summary-cards .kpi-card .kpi-icon,.localization-summary .localization-kpi .panel-title-icon i { color:#80ffc1 }
+body .kpi-card.kpi-orange .kpi-icon { color:var(--metric-yellow) }
+body .kpi-card.kpi-red .kpi-icon { color:#ffb39f }
+.dl-totals .dl-hire-channels { border-color:var(--metric-grid) }
+.dl-totals .dl-meter { background:var(--metric-grid) }
+.dl-totals .dl-meter i { background:var(--metric-green) }
+.dl-totals .dl-hire-channels div:first-child span::before,
+.dl-comparison .dl-legend span:first-child::before { background:var(--metric-blue) }
+.dl-totals .dl-hire-channels div:nth-child(2) span::before,
+.dl-comparison .dl-legend span:nth-child(2)::before { background:var(--metric-green) }
+.dl-comparison .dl-legend span:last-child::before { background:var(--metric-yellow) }
+
+body .dl-comparison article,body .staffing-section :is(.localization-kpi,.localization-card),
+body .hr-week .hr-body .overview-comparison { background:var(--metric-panel); border-color:transparent }
+body .idl-overview .panel,body .panel.metric-plot { background:var(--metric-panel); border-color:transparent }
+body :is(.metric-plot,.idl-overview,.dl-comparison,.localization-card) :is(h2,h3,.empty-state,.idl-key,.localization-chart,.localization-ratio) { color:white }
+.metric-plot .panel-head { background:transparent; border-color:var(--metric-grid) }
+.metric-plot .panel-head .panel-title-icon i { color:white }
+.localization-card .localization-bars { border-color:var(--metric-grid) }
+body :is(.metric-plot,.localization-card,.localization-kpi) .panel-title-icon,
+.idl-overview h2 i,.dl-board .dl-title h2 i {
+  display:inline-grid; place-items:center; width:28px; height:28px;
+  color:white; background:#00af58; border-radius:50%; font-size:16px
+}
+.idl-overview .idl-key .blue,.localization-card .localization-legend span::before { background:var(--metric-blue) }
+.idl-overview .idl-key .green,.localization-card .localization-legend span+span::before { background:var(--metric-green) }
+.idl-completion .idl-key .blue { background:var(--metric-green) }
+.idl-overview .idl-key .line { --line:var(--metric-yellow) }
+.idl-overview .idl-key .light { background:#ffffff45 }
+.idl-completion .idl-ring { background:conic-gradient(var(--metric-green) var(--filled),#ffffff45 0) }
+.idl-completion .idl-ring div { color:white; background:#145744 }
+.dl-board .dl-plot svg { fill:var(--muted) }
+.dl-board .dl-plot :is(.dl-bar-label,.dl-pct) { fill:white; stroke:#12493e }
+.localization-card .staffing-rate-heading,.localization-card .localization-ratio small { background:#ffffff12 }
+.localization-card .localization-bar.cnAssigned { background:linear-gradient(var(--metric-blue) 5px,#42baff55 5px) }
+.localization-card .localization-bar.vnActive { background:linear-gradient(var(--metric-green) 5px,#12e58755 5px) }
+.hr-week .hr-body .overview-comparison h3 { background:transparent; color:white }
+.hr-week .hr-body .overview-comparison h3 i { color:var(--metric-green) }
+.hr-week .comparison-legend span:first-child i { background:var(--metric-green) }
+.hr-week .comparison-legend span:nth-child(2) i { background:var(--metric-blue) }
+.hr-week .comparison-legend span:nth-child(3) i { background:var(--metric-yellow) }
+.hr-week .hr-hires .module-card .module-card-top { background:#ffffff10 }
+.hr-week .hr-hires .module-card .module-data > :nth-child(-n+3) { border-color:var(--metric-grid) }
+.hr-week .hr-hires .module-card .overview-metric-label i { color:var(--metric-green) }

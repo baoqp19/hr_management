@@ -48,7 +48,7 @@ export function bindRecruitmentFilters(module, render) {
 }
 export function chartPanel(id, title, subtitle, legend = '') {
   const symbol = id.endsWith('daily') ? 'graph-up-arrow' : id.endsWith('weekly') ? 'calendar-week' : 'bar-chart-line';
-  return `<section class="panel"><div class="panel-head"><div><h2>${iconBadge(symbol)}${title}</h2><p>${subtitle}</p></div>${legend}</div><div class="panel-body"><div class="chart-box" data-chart-box="${id}"><canvas id="${id}" role="img" aria-label="${e(title)}"></canvas></div></div></section>`;
+  return `<section class="panel metric-plot"><div class="panel-head"><div><h2>${iconBadge(symbol)}${title}</h2><p>${subtitle}</p></div>${legend}</div><div class="panel-body"><div class="chart-box" data-chart-box="${id}"><canvas id="${id}" role="img" aria-label="${e(title)}"></canvas></div></div></section>`;
 }
 export function chartEmpty(id, hasData) {
   if (!hasData) { const box = document.querySelector(`[data-chart-box="${id}"]`); if (box) box.innerHTML = empty('当前筛选下没有源数据'); }

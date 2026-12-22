@@ -3,37 +3,38 @@
   --bs-font-sans-serif:var(--font-family);
   --bs-body-font-family:var(--font-family);
   --bs-body-font-size:18px;
-  --primary:#1855B9;
-  --accent:#287EF5;
-  --background:#EFF5FD;
+  --brand:#00B14F;
+  --primary:#007E3A;
+  --accent:#006832;
+  --background:#F3F5F7;
   --surface:#FFFFFF;
-  --blue-soft:#F5F9FF;
-  --secondary:#E7F1FF;
-  --success-soft:#E5F8F1;
+  --blue-soft:#F5FAF7;
+  --secondary:#E5F7ED;
+  --success-soft:#E5F7ED;
   --green:#0CA875;
   --red:#DF5344;
   --target:#F8A51F;
   --white:#FFF;
   --blue:var(--primary);
   --blue-hover:var(--accent);
-  --text-core:#172B4D;
-  --text:#42526E;
-  --muted:#6B778C;
-  --text-emphasis:#2878E8;
-  --text-positive:#00A878;
+  --text-core:#172B25;
+  --text:#344540;
+  --muted:#607169;
+  --text-emphasis:#007A38;
+  --text-positive:#00833D;
   --text-negative:#E45757;
   --text-warning:#D99A22;
   --text-inverse:#FFFFFF;
-  --border:#DFEBFA;
+  --border:#DFE7E2;
   --cyan:#19B4D3;
   --amber-soft:#FFF7E9;
   --danger-soft:#FFF1EE;
   --navy:var(--primary);
   --navy-light:var(--accent);
   --brand-green:var(--green);
-  --chart-blue:var(--accent);
+  --chart-blue:#287EF5;
   --chart-green:var(--green);
-  --chart-purple:var(--primary);
+  --chart-purple:#6853BA;
   --chart-orange:var(--target);
   --chart-coral:var(--red);
   --purple:var(--primary);
@@ -44,15 +45,15 @@
   --coral-soft:var(--blue-soft);
   --card-shadow:none;
   --bs-primary:var(--primary);
-  --bs-primary-rgb:24,85,185;
+  --bs-primary-rgb:0,126,58;
   --bs-link-color:var(--text-emphasis);
-  --bs-link-color-rgb:40,120,232;
+  --bs-link-color-rgb:0,122,56;
   --bs-link-hover-color:var(--text-emphasis);
-  --bs-link-hover-color-rgb:40,120,232;
+  --bs-link-hover-color-rgb:0,122,56;
   --bs-body-color:var(--text);
-  --bs-body-color-rgb:66,82,110;
+  --bs-body-color-rgb:52,69,64;
   --bs-body-bg:var(--background);
-  --bs-body-bg-rgb:239,245,253;
+  --bs-body-bg-rgb:243,245,247;
   --bs-border-color:var(--border);
   --bs-secondary-color:var(--muted);
   --bs-secondary-bg:var(--blue-soft);
@@ -712,7 +713,7 @@ main {
   --bs-btn-active-border-color:var(--blue-hover);
   --bs-btn-disabled-bg:var(--blue);
   --bs-btn-disabled-border-color:var(--blue);
-  --bs-btn-focus-shadow-rgb:24,85,185
+  --bs-btn-focus-shadow-rgb:0,126,58
 }
 
 .btn-light,.btn-outline-secondary {

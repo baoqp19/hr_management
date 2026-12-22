@@ -1,4 +1,4 @@
-import {colors} from './charts.js';
+import {plotColors as colors} from './charts.js';
 import {t} from './i18n.js';
 import {number, percent, escapeHtml as e, icon} from './utils.js';
 
@@ -11,7 +11,7 @@ export function comparisonPanel(key,title,series,labels,rateLabel) {
   const ry=value=>220-(value || 0)/rateMax*165;
   const ticks=Array.from({length:5},(_,i)=>{
     const value=ceiling*i/4,top=y(value);
-    return `<line x1="52" y1="${top}" x2="420" y2="${top}" stroke="${colors.grid}"/><text x="45" y="${top+5}" text-anchor="end">${number(value)}</text>${rateLabel ? `<text x="430" y="${top+5}">${percent(rateMax*i/4)}</text>` : ''}`;
+    return `<line x1="52" y1="${top}" x2="420" y2="${top}" stroke="${colors.grid}" stroke-dasharray="7 5"/><text x="45" y="${top+5}" text-anchor="end">${number(value)}</text>${rateLabel ? `<text x="430" y="${top+5}">${percent(rateMax*i/4)}</text>` : ''}`;
   }).join('');
   const bars=series.map((row,i)=>{
     const x=115+i*190;
@@ -23,12 +23,12 @@ export function comparisonPanel(key,title,series,labels,rateLabel) {
     if (!points[i]) return '';
     const label=`${i ? 'IDL' : 'DL'} ${percent(row[2])}`;
     const center=125+i*190, width=label.length*7+14;
-    return `<g class="comparison-rate-label" font-size="12"><rect x="${center-width/2}" y="8" width="${width}" height="18" rx="5" fill="${colors.target}"/><text x="${center}" y="21" fill="${colors.text}" text-anchor="middle">${label}</text></g><circle cx="${center}" cy="${ry(row[2])}" r="5" fill="${colors.target}"/>`;
+    return `<g class="comparison-rate-label" font-size="12"><rect x="${center-width/2}" y="8" width="${width}" height="18" rx="5" fill="${colors.target}"/><text x="${center}" y="21" fill="${colors.tooltip}" text-anchor="middle">${label}</text></g><circle cx="${center}" cy="${ry(row[2])}" r="5" fill="${colors.target}"/>`;
   }).join('');
   const changes=key==='turnover-comparison' ? series.map((row,i)=>{
     if (!row.slice(0,2).every(Number.isFinite) || row.length<2) return '';
     const delta=row[0]-row[1];
-    const color=delta>0 ? colors.positive : delta<0 ? colors.negative : colors.text;
+    const color=delta>0 ? colors.positive : delta<0 ? colors.negative : colors.tooltip;
     const label=`${i ? 'IDL' : 'DL'} ${delta>0 ? '↑ +' : delta<0 ? '↓ -' : ''}${number(Math.abs(delta))}`;
     const width=Math.max(104,label.length*10+24),center=125+i*190;
     return `<g class="comparison-change-label"><rect x="${center-width/2}" y="3" width="${width}" height="28" rx="8" fill="${colors.soft}"/><text x="${center}" y="23" fill="${color}" text-anchor="middle">${label}</text></g>`;

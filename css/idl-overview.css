@@ -5,15 +5,15 @@
 .idl-change.down { color:#be3a3a }
 .idl-breakdown { display:block; font-size:12px; margin:4px 0 0 -38px; color:#814904; text-align:center }
 .idl-overview { display:grid; grid-template-columns:minmax(0,3fr) minmax(310px,2fr); gap:14px; margin-bottom:24px; --bar:#2084f8 }
-.idl-overview .panel { min-width:0; margin:0; padding:16px 18px; border-radius:16px; border:1px solid #dae9fb; background:#fff; box-shadow:0 2px 9px #1c559108 }
-.idl-overview h2 { font-size:17px; line-height:1.4; color:#103469; margin:0; font-weight:700 }
+.idl-overview .panel { min-width:0; margin:0; padding:16px 18px; border-radius:16px; border:1px solid var(--border); background:#fff; box-shadow:0 2px 9px #153b240a }
+.idl-overview h2 { font-size:17px; line-height:1.4; color:var(--text-core); margin:0; font-weight:700 }
 .idl-overview h2 i { color:var(--bar); margin-right:9px }
 .idl-plot header,.idl-key,.idl-completion-body { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
 .idl-plot header { justify-content:space-between }
-.idl-key { color:#264365; font-size:13px; font-weight:500 }
+.idl-key { color:var(--text); font-size:13px; font-weight:500 }
 .idl-key i { display:inline-block; width:15px; height:10px; margin-right:5px; border-radius:2px; background:var(--bar) }
 .idl-key .green { background:#49bf7c }
-.idl-key .light { background:#bbddff }
+.idl-key .light { background:#ccefdc }
 .idl-key .line { position:relative; height:2px; width:21px; vertical-align:middle; background:var(--line,#f8a51f) }
 .idl-key .line::after { content:''; position:absolute; left:7px; top:-3px; width:8px; height:8px; border-radius:50%; border:2px solid var(--line,#f8a51f); background:white }
 .idl-canvas { height:220px; margin-top:10px; position:relative }
@@ -21,8 +21,8 @@
 .idl-completion-body { flex:1; justify-content:space-evenly; gap:18px; padding:16px 0 4px }
 .idl-completion .idl-key { flex-direction:column; align-items:flex-start; gap:16px; font-size:14px }
 .idl-completion .idl-key i { width:13px; height:13px; vertical-align:middle }
-.idl-ring { display:grid; place-items:center; width:clamp(136px,13vw,192px); aspect-ratio:1; border-radius:50%; background:conic-gradient(#117bff var(--filled),#bbddff 0) }
-.idl-ring div { width:68%; aspect-ratio:1; border-radius:50%; background:white; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#153663; font-size:13px }
+.idl-ring { display:grid; place-items:center; width:clamp(136px,13vw,192px); aspect-ratio:1; border-radius:50%; background:conic-gradient(var(--brand) var(--filled),#ccefdc 0) }
+.idl-ring div { width:68%; aspect-ratio:1; border-radius:50%; background:white; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:var(--text-core); font-size:13px }
 .idl-ring strong { font-size:clamp(20px,1.7vw,28px) }
 @media(max-width:1220px) {
   .idl-breakdown { margin-left:0 }

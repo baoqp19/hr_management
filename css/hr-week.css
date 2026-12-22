@@ -1,13 +1,13 @@
 ﻿/* One layout for the interactive report and its fixed-width PNG clone. */
-.hr-week.report-board { background:linear-gradient(150deg,#ebf5ff,#f8fcff); color:var(--text); padding:18px }
+.hr-week.report-board { background:var(--background); color:var(--text); padding:18px }
 .hr-week .report-board-heading h2 { color:var(--text-core); letter-spacing:-.035em }
-.hr-week .report-board-heading h2 i { color:#086aff }
-.hr-week .report-board-week { background:white; box-shadow:0 4px 10px #126cc321; font-weight:650 }
+.hr-week .report-board-heading h2 i { color:var(--primary) }
+.hr-week .report-board-week { background:white; box-shadow:0 4px 10px #183c2814; font-weight:650 }
 .hr-quadrants { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 18px }
-.hr-group { --tone:#087aff; --light:#39a6ff; --wash:#edf6ff; display:flex; flex-direction:column; min-width:0; border-radius:21px; background:linear-gradient(110deg,var(--light),var(--tone) 52%); box-shadow:0 6px 14px #2263a515; padding:1px }
-.hr-learn { --tone:#00ac80; --light:#22cd9a; --wash:#ebfaf6 }
-.hr-care { --tone:#ef438b; --light:#ff78b1; --wash:#fff0f6 }
-.hr-events { --tone:#06b8b6; --light:#2dd4c5; --wash:#eafafa }
+.hr-group { --tone:var(--primary); --light:#009745; --wash:#f1fbf5; display:flex; flex-direction:column; min-width:0; border-radius:21px; background:linear-gradient(110deg,var(--light),var(--tone) 52%); box-shadow:0 6px 14px #13392214; padding:1px }
+.hr-learn { --tone:#06685e; --light:#108575; --wash:#ebfaf6 }
+.hr-care { --tone:#a93263; --light:#c84079; --wash:#fff0f6 }
+.hr-events { --tone:#17616f; --light:#13808b; --wash:#eafafa }
 .hr-group > header { display:flex; align-items:center; justify-content:space-between; padding:9px 22px 19px; color:var(--text-inverse); gap:12px; line-height:1.2 }
 .hr-group > header h3 { display:flex; align-items:center; gap:14px; color:var(--text-inverse); font-size:clamp(21px,1.65vw,29px); font-weight:800 }
 .hr-group > header span { text-align:right; font-size:clamp(12px,1vw,17px); font-weight:600 }
@@ -17,7 +17,7 @@
 .hr-body .module-card:hover { outline:2px solid var(--tone) }
 .hr-body .module-card .module-card-top { display:none }
 .hr-body .module-card .module-data { margin:0; gap:6px; min-width:0 }
-.hr-body .module-card .module-data > div,.hr-body .hr-stat { border:1px solid #dbeaf7; background:linear-gradient(165deg,#fff,var(--wash)); border-radius:12px; gap:4px; padding:7px 3px }
+.hr-body .module-card .module-data > div,.hr-body .hr-stat { border:1px solid var(--border); background:linear-gradient(165deg,#fff,var(--wash)); border-radius:12px; gap:4px; padding:7px 3px }
 .hr-body .module-card .module-data .overview-metric-label,.hr-body .hr-stat { color:var(--text); font-size:14px; line-height:1.25; font-weight:650; margin:0; text-align:center }
 .hr-body .module-card .module-data strong,.hr-stat b { display:inline; color:var(--text-core); font-weight:750; font-size:28px; line-height:1.2 }
 .hr-body .module-card .module-data .overview-metric-label i,.hr-body .hr-stat i { display:inline; margin-right:7px; color:var(--tone); font-size:18px }
@@ -42,7 +42,7 @@
 .hr-list p,.hr-body .completed-activities-panel p { text-align:center; padding:26px 5px!important; margin:0; font-size:14px; color:var(--muted) }
 .hr-week .hr-learn [data-overview="seed-instructors"] .module-card-top { display:flex; padding:0; min-height:0; margin:0 0 6px; border:0; background:#f2f8ff; border-radius:10px }
 .hr-learn .module-card-top .kpi-icon { width:30px; height:30px; margin-left:5px }
-.hr-week .hr-learn [data-overview="seed-instructors"] .module-data { grid-template-columns:repeat(3,minmax(0,1fr)); flex:1; --wash:#edf6ff }
+.hr-week .hr-learn [data-overview="seed-instructors"] .module-data { grid-template-columns:repeat(3,minmax(0,1fr)); flex:1; --wash:#f1fbf5 }
 .hr-week .hr-learn [data-overview="seed-instructors"] .module-data .overview-metric-label { font-size:12px }
 .hr-week .hr-learn [data-overview="seed-instructors"] .module-data i { display:none }
 .hr-week .hr-learn [data-overview="seed-instructors"] .module-data strong { font-size:23px }
@@ -81,15 +81,15 @@
 .hr-hire .hr-body { grid-template-columns:1.16fr 1fr }
 .hr-hires > .module-card { grid-area:auto!important }
 .hr-hires { display:grid; grid-template-columns:minmax(0,1fr); gap:10px }
-.hr-week .hr-hires .module-card { display:grid; grid-template-columns:21% minmax(0,1fr); background:#f6faff; border:1px solid #e4f1ff; gap:5px }
-.hr-week .hr-hires .module-card-top { display:flex; justify-content:center; text-align:center; background:#dcedff; border:0; margin:0; padding:3px; border-radius:12px }
+.hr-week .hr-hires .module-card { display:grid; grid-template-columns:21% minmax(0,1fr); background:#f7faf8; border:1px solid var(--border); gap:5px }
+.hr-week .hr-hires .module-card-top { display:flex; justify-content:center; text-align:center; background:var(--secondary); border:0; margin:0; padding:3px; border-radius:12px }
 .hr-hires .module-card-top .kpi-icon { display:none }
 .hr-week .hr-hires .module-card-top h3 { color:var(--text); padding:0; background:none; font-size:19px; max-width:3.5em; word-break:keep-all; overflow-wrap:anywhere }
 .hr-week .hr-hires [data-overview="idl"] { background:#f4fcf9; border-color:#d4f2e8 }
 .hr-week .hr-hires [data-overview="idl"] .module-card-top { background:#d7f6ec }
 .hr-week .hr-hires .module-card .module-data { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto auto; gap:0 }
 .hr-week .hr-hires .module-card .module-data > div { background:none; box-shadow:none; padding:5px 1px; gap:2px; border:0; border-radius:0 }
-.hr-week .hr-hires .module-card .module-data > :nth-child(-n+3) { border-bottom:1px solid #dceaff }
+.hr-week .hr-hires .module-card .module-data > :nth-child(-n+3) { border-bottom:1px solid var(--border) }
 .hr-week .hr-hires .module-card .module-data > :nth-child(4) { grid-column:1/-1; flex-direction:row; gap:9px }
 .hr-week .hr-hires .module-data .staffing-amount { min-height:0; font-size:13px }
 .hr-week .hr-hires .module-data .overview-metric-label { font-size:13px }
@@ -102,7 +102,7 @@
 .hr-week .hr-hires .overview-channels > div > div { gap:0 }
 .hr-week .hr-hires .overview-channels b { font-size:14px }
 .hr-week .hr-hires .overview-channels span { font-size:12px }
-.hr-body .overview-comparison { display:flex; flex-direction:column; justify-content:center; border:1px solid #eaf2fb; border-radius:12px; padding:6px; box-shadow:0 3px 12px #145aad10 }
+.hr-body .overview-comparison { display:flex; flex-direction:column; justify-content:center; border:1px solid var(--border); border-radius:12px; padding:6px; box-shadow:0 3px 12px #16332110 }
 .hr-body .overview-comparison svg { flex:1; min-height:170px; font-size:18px; font-weight:600 }
 .hr-body .comparison-legend { font-size:12px; gap:8px; color:var(--text) }
 

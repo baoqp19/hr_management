@@ -4,7 +4,7 @@ import { kpi, number, percent, dateLabel, escapeHtml as e, icon, iconBadge } fro
 import { dlWeeklyReport, dlWeek } from './dl-weekly-data.js';
 import { t } from './i18n.js';
 import { groupSnapshots, timeSeries } from './recruitment-data.js';
-import { chart, barSet, lineSet, colors } from './charts.js';
+import { chart, barSet, lineSet, plotColors as colors } from './charts.js';
 import { valueLabels } from './chart-value-labels.js';
 
 const dlChartOptions = animation => ({
@@ -122,7 +122,7 @@ function comparisonChart(rows, available = 960) {
   const y = row => 224 - 196 * row.achievement * 100 / rateMax;
   const axes = Array.from({length:7},(_,i) => {
     const top = 224 - i*196/6;
-    return `<text x="46" y="${top+5}" text-anchor="end">${number(i*tick)}</text>
+    return `<line x1="54" x2="${width-54}" y1="${top}" y2="${top}" stroke="${colors.grid}" stroke-dasharray="8 6"/><text x="46" y="${top+5}" text-anchor="end">${number(i*tick)}</text>
       <text x="${width-46}" y="${top+5}">${number(i*rateMax/6)}%</text>`;
   }).join('');
   const bars = rows.map((row,i) => {
@@ -134,7 +134,9 @@ function comparisonChart(rows, available = 960) {
       ${['budget','active'].map((key,j) => {
         const height = 196*(row[key]??0)/(tick*6);
         const center = (j - .5) * slot;
-        return `<rect x="${center - barWidth / 2}" y="${224-height}" width="${barWidth}" height="${height}" rx="2" fill="${j ? colors.green : colors.blue}"/>
+        const fill = j ? colors.green : colors.blue;
+        return `<rect x="${center - barWidth / 2}" y="${224-height}" width="${barWidth}" height="${height}" rx="2" fill="${fill}" fill-opacity=".34"/>
+          <path d="M${center - barWidth / 2} ${224-height} h${barWidth} v${Math.min(4,height)} h-${barWidth}Z" fill="${fill}"/>
           <text data-dl-metric="${key}" x="${center}" y="${height>38?229-height/2:215-height}" class="dl-bar-label">${number(row[key])}</text>`;
       }).join('')}
       <text class="dl-pct" y="${row.achievement==null?14:y(row)-14}">${percent(row.achievement)}</text>
@@ -145,7 +147,7 @@ function comparisonChart(rows, available = 960) {
     <circle cx="${x(i)}" cy="${y(row)}" r="6" fill="${colors.target}"/>`).join('');
   return `<svg viewBox="0 0 ${width} 260" style="min-width:${pixels}px;--axis-size:${15/scale}px;--value-size:${(pixels < 600 ? 13 : 14)/scale}px" role="img" aria-label="${t('DL 满编情况')}">
 
-    <path d="M54 28 V224 H${width-54} V28" stroke="${colors.blue}" fill="none"/>
+    <path d="M54 28 V224 H${width-54} V28" stroke="${colors.grid}" fill="none"/>
     <text x="0" y="14">${t('人数')}</text>${axes}${bars}${line}
   </svg>`;
 }

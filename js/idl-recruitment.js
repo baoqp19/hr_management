@@ -3,7 +3,7 @@ import { pageChartAnimation } from './page-motion.js';
 import { recruitmentContext, recruitmentHeading, filterBar, mappingNotice, chartEmpty } from './recruitment-ui.js';
 import { number, percent, escapeHtml as e, empty } from './utils.js';
 import { groupSnapshots, sourceSummary } from './recruitment-data.js';
-import { chart, barSet, lineSet, colors } from './charts.js';
+import { chart, barSet, lineSet, plotColors as colors } from './charts.js';
 import { t, localize } from './i18n.js';
 import { valueLabels } from './chart-value-labels.js';
 import { renderStaffing } from './staffing-ui.js';
@@ -79,7 +79,7 @@ export function mountIDLCharts(sync, { enteredAt } = {}) {
 function drawRecruitment(id, groups, labels, enteredAt) {
   chart(id, 'bar', labels, [
     { ...barSet('招募需求', groups.map(row => row.demand)), maxBarThickness: 56, order: 1 },
-    { ...barSet('已入职', groups.map(row => row.hired), '#49bf7c'), maxBarThickness: 56, order: 1 },
+    { ...barSet('已入职', groups.map(row => row.hired), colors.green), maxBarThickness: 56, order: 1 },
     {
       ...lineSet('招募达成率', groups.map(row => row.achievement == null ? null : row.achievement * 100), colors.target),
       type: 'line', yAxisID: 'achievement', order: 0, fill: false,
@@ -92,7 +92,7 @@ function drawRecruitment(id, groups, labels, enteredAt) {
     animation: pageChartAnimation(enteredAt),
     interaction: { mode: 'index', intersect: false },
     scales: {
-      y: { beginAtZero:true, ticks:{ precision:0, font:{size:12} }, grid:{color:colors.grid}, border:{display:false} },
+      y: { beginAtZero:true, ticks:{ precision:0, font:{size:12} }, grid:{color:colors.grid}, border:{display:false,dash:[8,6]} },
       achievement: {
         type: 'linear', position: 'right', beginAtZero: true, suggestedMax: 100,
         ticks: { font:{size:12}, callback: value => `${number(value)}%` },
