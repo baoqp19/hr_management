@@ -94,8 +94,28 @@ test('session errors expose neither PIN nor upstream details and include retry t
   const limited = response();
   await throttled(request(env.ACCESS_PIN), limited);
   assert.equal(limited.statusCode, 429);
-  assert.equal(limited.headers['Retry-After'], '900');
+  assert.equal(limited.headers['Retry-After'], '120');
   assert.equal(JSON.stringify(limited.body).includes(env.ACCESS_PIN), false);
+});
+
+test('PIN cooldown lasts two minutes from the fifth attempt even across a global reset', async () => {
+  for (const offset of [40000, 890000]) {
+    const store = memoryStore();
+    let now = 1000;
+    const req = request(env.ACCESS_PIN);
+    const attempt = () => reservePinAttempt(req, env, { store, now: () => now });
+    for (let i=0; i<4; i++) await attempt();
+    now += offset;
+    await attempt();
+    await assert.rejects(attempt(), {code:'PIN_RATE_LIMITED', retryAfter:120});
+    now += 60000;
+    await reservePinAttempt({...req, socket:{remoteAddress:'127.0.0.2'}}, env, {store, now:()=>now});
+    await assert.rejects(attempt(), {code:'PIN_RATE_LIMITED', retryAfter:60});
+    now += 59999;
+    await assert.rejects(attempt(), {code:'PIN_RATE_LIMITED', retryAfter:1});
+    now++;
+    await attempt();
+  }
 });
 
 test('runtime config returns only password length and configured status, with no OAuth identity', () => {

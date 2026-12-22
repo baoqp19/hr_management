@@ -295,6 +295,7 @@ export const vi = {
   '输入访问密码后可读取数据；Google Sheets 无需公开共享。': 'Nhập mật khẩu để đọc dữ liệu; Google Sheets không cần chia sẻ công khai.',
   '密码不正确，请重新输入': 'Mật khẩu chưa đúng. Hãy nhập lại.',
   '尝试次数过多，请稍后再试': 'Đã thử quá nhiều lần. Vui lòng thử lại sau.',
+  '尝试次数过多，请在 {seconds} 秒后重试': 'Đã thử quá nhiều lần. Vui lòng thử lại sau {seconds} giây.',
   '暂时无法验证密码，请稍后重试': 'Tạm thời chưa xác thực được mật khẩu. Vui lòng thử lại sau.',
   '会话无效，请重新输入密码': 'Phiên truy cập không hợp lệ. Hãy nhập lại mật khẩu.',
   '部门': 'Bộ phận', '课别': 'Đơn vị', '岗位': 'Vị trí', '职级': 'Cấp bậc',

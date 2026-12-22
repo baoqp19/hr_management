@@ -100,6 +100,13 @@ test('wrong PIN, throttling and verification outages never become successful log
   }
 });
 
+test('PIN throttle notice shows remaining seconds from the server', async () => {
+  setup();
+  mockFetch(async () => ({...reply({code:'PIN_RATE_LIMITED'},429),headers:new Headers({'Retry-After':'73'})}));
+  await unlockWithPin('48261937');
+  assert.match(notifications.at(-1), /73 giây/);
+});
+
 test('canceling pending PIN login discards a late server success', async () => {
   setup();
   let resolve;

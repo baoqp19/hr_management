@@ -34,7 +34,12 @@ async function fetchJson(url, headers = {}, options = {}) {
     let body;
     try { body = await response.json(); }
     catch { throw new ApiError(response.ok ? 'INVALID_RESPONSE' : 'NETWORK', response.status); }
-    if (!response.ok) throw new ApiError(body.code || 'NETWORK', response.status);
+    if (!response.ok) {
+      const error = new ApiError(body.code || 'NETWORK', response.status);
+      const seconds = Number(response.headers?.get?.('Retry-After'));
+      if (error.code === 'PIN_RATE_LIMITED' && Number.isSafeInteger(seconds) && seconds > 0) error.retryAfter = seconds;
+      throw error;
+    }
     return body;
   } catch (error) {
     if (error instanceof ApiError) throw error;

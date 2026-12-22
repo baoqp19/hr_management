@@ -132,7 +132,10 @@ export async function unlockWithPin(pin) {
   } catch (error) {
     if (attempt !== generation) return;
     authenticating = false; signedIn = false; setSessionAuthenticated(false);
-    feedback = { tone: 'error', message: zh.errors[error?.code] || zh.errors.INVALID_PIN };
+    const message = error?.code === 'PIN_RATE_LIMITED' && error.retryAfter
+      ? `尝试次数过多，请在 ${error.retryAfter} 秒后重试`
+      : zh.errors[error?.code] || zh.errors.INVALID_PIN;
+    feedback = { tone: 'error', message };
     authChanged();
     toast(feedback.message, {tone:'error', title:'登录失败'});
   }
