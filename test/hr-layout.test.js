@@ -7,6 +7,9 @@ import { sourceSummary, groupSnapshots, filterRecords } from '../js/recruitment-
 import { validateResponse } from '../js/api.js';
 import { renderIDL, mountIDLCharts, renderIDLPositions, bindIDLRecruitment, closeIDLPositions } from '../js/idl-recruitment.js';
 import { bindRecruitmentFilters } from '../js/recruitment-ui.js';
+import { updateLeavers } from '../js/idl-overview.js';
+import { turnoverImportStore } from '../js/turnover-import-store.js';
+import { closeTurnoverDialogs } from '../js/turnover-import-ui.js';
 import { destroyCharts } from '../js/charts.js';
 import { setLocale, localize } from '../js/i18n.js';
 
@@ -151,7 +154,7 @@ test('IDL open positions use only named detail requests with explicit remaining 
   } finally { setLocale('zh-CN'); }
 });
 
-test('IDL month, group and reset share KPI/chart/drilldown data; dialog refreshes and clears on leaving', () => {
+test('IDL month, group and reset share KPI/chart/drilldown data; dialog refreshes and clears on leaving', async (ctx) => {
   const original = { document:globalThis.document, window:globalThis.window };
   const mapped = mapSheet(values, config);
   const sync = {mode:'live',interval:60000,get:()=>({status:'success',data:mapped})};
@@ -201,6 +204,18 @@ test('IDL month, group and reset share KPI/chart/drilldown data; dialog refreshe
     assert.equal(dialog.open,true);assert.equal(dialog.querySelectorAll('tbody tr').length,0);
     mapped.records[1].pending=1;
     change('month','2026-07');change('group','BU3');
+    ctx.mock.method(turnoverImportStore,'month',async month => ({
+      month,start:month+'-01',end:month+'-31',coveredDays:7,totalDays:31,
+      records:[{group:'BU3',resignations:1}],
+      leavers:[{group:'BU1',name:'Other'},{group:'BU3',name:'An',department:'R&D',supervisor:'Minh',grade:'G4',reason:'Private'}]
+    }));
+    await updateLeavers();
+    assert.equal(document.querySelector('.idl-summary-grid .kpi-red .kpi-value').textContent,'1');
+    document.querySelector('[data-idl-leavers]').click();
+    const details=document.querySelector('#turnover-details');
+    assert.equal(details.open,true);
+    assert.deepEqual([...details.querySelectorAll('tbody td')].map(cell=>cell.textContent),['An','R&D','Minh','G4']);
+    closeTurnoverDialogs();
     assert.deepEqual(charts.get('idl-headcount').data.datasets[0].data,[4]);
     assert.match(dialog.textContent,/Specialist/);assert.doesNotMatch(dialog.textContent,/Engineer/);
     document.querySelector('[data-idl-positions-close]').click();assert.equal(dialog.open,false);

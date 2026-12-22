@@ -1,6 +1,7 @@
 ﻿import { recruitmentFilters } from './recruitment-ui.js';
 import { idlTrend } from './idl-recruitment-data.js';
 import { turnoverImportStore } from './turnover-import-store.js';
+import { openTurnoverDetails } from './turnover-import-ui.js';
 import { t } from './i18n.js';
 import { today, number, percent, kpi, icon, escapeHtml as e } from './utils.js';
 
@@ -43,6 +44,9 @@ export function renderOverview({state,summary}) {
     let card = kpi({label:t(title),value:rate ? percent(value) : number(value),countValue:value,
       countFormat:rate ? 'percent' : 'number',icon:symbol,color,meta:null});
     if (rate) card = card.replace('</article>',change+'</article>');
+    if (color === 'red') {
+      card = card.replace('</article>', `<button type="button" hidden class="idl-pending-trigger" data-idl-leavers aria-haspopup="dialog" aria-label="${t('离职人员明细')}" title="${t('离职人员明细')}"></button></article>`);
+    }
     if (color === 'orange' && detailed) {
       const breakdown = `<span>${t('流程中')}</span> ${number(processing)} · <span>${t('待招募')}</span> ${number(pending)}`;
       card = card.replace('class="kpi-card ', 'class="kpi-card idl-pending-card ').replace('</article>',
@@ -68,6 +72,11 @@ export async function updateLeavers() {
   const target = globalThis.document?.querySelector('.idl-summary-grid .kpi-red .kpi-value');
   if (!target) return;
   const version = ++request;
+  const trigger = document.querySelector('[data-idl-leavers]');
+  if (trigger) {
+    trigger.hidden = true;
+    trigger.onclick = null;
+  }
   const {month, group} = recruitmentFilters('idl');
   target.textContent = '—';
   try {
@@ -75,6 +84,10 @@ export async function updateLeavers() {
     if (version !== request || !data) return;
     const row = data.records.find(item => group ? item.group === group : item.isTotal);
     target.textContent = number(row?.resignations);
+    if (trigger && Number.isFinite(row?.resignations)) {
+      trigger.onclick = () => openTurnoverDetails(data.start, group, data, { compact:true });
+      trigger.hidden = false;
+    }
     target.title = t('离职数据覆盖 {days} 天',{days:data.coveredDays});
   } catch { /* Unavailable reports must not appear as zero departures. */ }
 }

@@ -142,7 +142,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.match(pendingText('2026-12-31'),/2 人 \(停招\)/);
     assert.doesNotMatch(pendingText('2027-01-01'),/停招/);
     setLocale('vi-VN');render();
-    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['dl','idl','recruitment-comparison','training','seed-instructors','cases','dl-turnover','idl-turnover','relations','turnover-comparison']);
+    assert.deepEqual([...document.querySelectorAll('[data-overview]')].map(node=>node.dataset.overview),['idl','dl','recruitment-comparison','training','seed-instructors','cases','dl-turnover','idl-turnover','relations','turnover-comparison']);
     const dlCard=document.querySelector('[data-overview="dl"]');
     assert.equal(dlCard.querySelectorAll('.overview-channels > div > div').length,2);
     assert.deepEqual([...dlCard.querySelectorAll('.overview-channels i')].map(i=>i.className),

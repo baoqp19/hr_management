@@ -14,7 +14,7 @@ function getDialog(id,title) {
   modal=document.createElement('dialog');modal.id=id;modal.className=`staffing-modal turnover-modal ${id==='turnover-import'?'turnover-import-modal':'turnover-details-modal'}`;
   modal.setAttribute('aria-labelledby',title);
   modal.addEventListener('cancel',event=>{if(id==='turnover-import'&&turnoverImportStore.status==='saving')event.preventDefault();});
-  modal.addEventListener('close',()=>{if(modal.open)return;if(id==='turnover-import')draft=null;else details=null;modal.replaceChildren();document.querySelector(id==='turnover-import'?'[data-turnover-import]':'[data-turnover-week]')?.focus();});
+  modal.addEventListener('close',()=>{if(modal.open)return;if(id==='turnover-import')draft=null;else details=null;modal.replaceChildren();document.querySelector(id==='turnover-import'?'[data-turnover-import]':modal.classList.contains('compact')?'[data-idl-leavers]':'[data-turnover-week]')?.focus();});
   document.body.append(modal);return modal;
 }
 export function closeTurnoverDialogs() {
@@ -131,8 +131,8 @@ function bindImportForm(modal) {
     catch(error){if(draft===current&&epoch===turnoverImportStore.epoch){current.error=error;renderImport();}}
   });
 }
-export async function openTurnoverDetails(start,group='',monthlyRecord=null) {
-  const state={start,end:monthlyRecord?.end||dateOffset(6,start),group,status:monthlyRecord?'ready':'loading',record:monthlyRecord,error:null};details=state;renderDetails(true);const epoch=turnoverImportStore.epoch;
+export async function openTurnoverDetails(start,group='',monthlyRecord=null,{compact=false}={}) {
+  const state={compact,start,end:monthlyRecord?.end||dateOffset(6,start),group,status:monthlyRecord?'ready':'loading',record:monthlyRecord,error:null};details=state;renderDetails(true);const epoch=turnoverImportStore.epoch;
   if(monthlyRecord)return;
   try {const record=await turnoverImportStore.detail(start);if(details!==state||epoch!==turnoverImportStore.epoch||!record)return;state.record=record;state.status='ready';}
   catch(error){if(details!==state||epoch!==turnoverImportStore.epoch)return;state.error=error;state.status='error';}
@@ -143,8 +143,9 @@ function renderDetails(force=false) {
   const modal=getDialog('turnover-details','turnover-details-title');
   if(force||!modal.hasChildNodes()||detailsLocale!==getLocale()) {
     detailsLocale=getLocale();const rows=(details.record?.leavers||[]).filter(row=>!details.group||row.group===details.group);
-    const fields=['employeeId','name','group','department','supervisor','grade','reason','departureDate'];
-    modal.innerHTML=`<div class="staffing-editor-heading"><h2 id="turnover-details-title">${t('离职人员明细')}${details.group?` · <span data-source-content>${e(t(details.group))}</span>`:''}</h2><button type="button" class="btn-close" data-turnover-details-close aria-label="${t('关闭')}"></button></div><div class="turnover-details-body"><p>${dateLabel(details.start)} – ${dateLabel(details.end)}</p>${details.record?.month?`<p class="turnover-note">${t('已覆盖 {covered}/{total} 天',{covered:details.record.coveredDays,total:details.record.totalDays})}</p>`:''}${details.status==='loading'?`<p role="status">${t('正在加载…')}</p>`:details.error?`<p class="auth-feedback error" role="alert">${errorText(details.error)}</p>`:`<div class="table-responsive"><table class="table turnover-details-table"><thead><tr>${fields.map(field=>`<th scope="col">${t(fieldNames[field])}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr>${fields.map(field=>`<td data-user-content>${field==='departureDate'?dateLabel(row[field])+(row.estimatedDate?' · '+t('估算'):''):e(row[field]||'—')}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="8" class="text-center py-4">${t('暂无数据')}</td></tr>`}</tbody></table></div>`}</div>`;
+    modal.classList.toggle('compact', details.compact);
+    const fields=details.compact ? ['name','department','supervisor','grade'] : ['employeeId','name','group','department','supervisor','grade','reason','departureDate'];
+    modal.innerHTML=`<div class="staffing-editor-heading"><h2 id="turnover-details-title">${t('离职人员明细')}${details.group?` · <span data-source-content>${e(t(details.group))}</span>`:''}</h2><button type="button" class="btn-close" data-turnover-details-close aria-label="${t('关闭')}"></button></div><div class="turnover-details-body"><p>${dateLabel(details.start)} – ${dateLabel(details.end)}</p>${details.record?.month?`<p class="turnover-note">${t('已覆盖 {covered}/{total} 天',{covered:details.record.coveredDays,total:details.record.totalDays})}</p>`:''}${details.status==='loading'?`<p role="status">${t('正在加载…')}</p>`:details.error?`<p class="auth-feedback error" role="alert">${errorText(details.error)}</p>`:`<div class="table-responsive"><table class="table turnover-details-table"><thead><tr>${fields.map(field=>`<th scope="col">${t(fieldNames[field])}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr>${fields.map(field=>`<td data-user-content>${field==='departureDate'?dateLabel(row[field])+(row.estimatedDate?' · '+t('估算'):''):e(row[field]||'—')}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${fields.length}" class="text-center py-4">${t('暂无数据')}</td></tr>`}</tbody></table></div>`}</div>`;
     modal.querySelector('[data-turnover-details-close]').addEventListener('click',()=>modal.close());
   }
   localize(modal);if(!modal.open){modal.showModal();modal.querySelector('button').focus();}

@@ -157,7 +157,7 @@ function renderOverview(report,sync,asOf) {
     .map(row=>[row.title,shortDate(row.date),false]);
   const groups=[
     group('hire','people-fill','招聘管理','人员招聘 · 入职统计 · 达成分析',
-      `<div class="hr-hires">${overviewCard(card('dl'))}${overviewCard(card('idl'))}</div>${recruitment}`),
+      `<div class="hr-hires">${overviewCard(card('idl'))}${overviewCard(card('dl'))}</div>${recruitment}`),
     group('learn','mortarboard-fill','培训管理','培训计划 · 实施跟踪 · 种子教育',
       summary('training',training)+trainingPanel+overviewCard(card('seed-instructors'))),
     group('care','people-fill','员工关系','咨询与投诉 · 惩处与工伤 · 离职情况',
