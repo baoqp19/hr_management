@@ -1,4 +1,4 @@
-import { renderOverview, overviewPeriod, updateLeavers } from './idl-overview.js';
+import { renderOverview, updateLeavers } from './idl-overview.js';
 import { pageChartAnimation } from './page-motion.js';
 import { recruitmentContext, recruitmentHeading, filterBar, mappingNotice, chartEmpty } from './recruitment-ui.js';
 import { number, percent, escapeHtml as e, empty } from './utils.js';
@@ -71,20 +71,17 @@ export function renderIDLChannels(records = [], weeks = [], selectedWeek) {
   }).join('')}</tr>`).join('') : `<tr><td colspan="8">${t('暂无数据')}</td></tr>`}</tbody></table></div><p class="data-caption">${weeks.length ? t('周需求取当周最后一个有记录的值。') : ""} ${t('渠道占比 = 该渠道已招聘人数 ÷ 本项目已招聘总人数；合计按总人数计算。缺失数据或总人数为零时，占比显示为“—”。')}</p></section>`;
 }
 export function mountIDLCharts(sync, { enteredAt } = {}) {
-  const { records, state } = recruitmentContext('idl', sync);
-  const { trend } = overviewPeriod(state.data);
-  drawRecruitment('idl-trend', trend, trend.map(({month}) => t('{year}年{month}月',{year:month.slice(0,4),month:Number(month.slice(5))})), enteredAt);
+  const { records } = recruitmentContext('idl', sync);
   const groups = groupSnapshots(records);
   drawRecruitment('idl-headcount', groups, groups.map(row => t(row.group)), enteredAt);
   updateLeavers();
 }
 function drawRecruitment(id, groups, labels, enteredAt) {
-  const trend = id === 'idl-trend';
   chart(id, 'bar', labels, [
-    { ...barSet('招募需求', groups.map(row => row.demand)), maxBarThickness: trend ? 100 : 56, order: 1 },
-    { ...barSet('已入职', groups.map(row => row.hired), '#49bf7c'), maxBarThickness: trend ? 100 : 56, order: 1 },
+    { ...barSet('招募需求', groups.map(row => row.demand)), maxBarThickness: 56, order: 1 },
+    { ...barSet('已入职', groups.map(row => row.hired), '#49bf7c'), maxBarThickness: 56, order: 1 },
     {
-      ...lineSet('招募达成率', groups.map(row => row.achievement == null ? null : row.achievement * 100), trend ? '#0ea5ed' : colors.target),
+      ...lineSet('招募达成率', groups.map(row => row.achievement == null ? null : row.achievement * 100), colors.target),
       type: 'line', yAxisID: 'achievement', order: 0, fill: false,
       cubicInterpolationMode: 'monotone', pointRadius: 4, pointHoverRadius: 6,
       pointBackgroundColor: colors.surface, pointBorderWidth: 2, borderWidth: 3,

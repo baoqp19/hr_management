@@ -10,10 +10,10 @@ export function overviewPeriod(data) {
   return { end, group, trend:idlTrend(data, end, group) };
 }
 
-function plot(id, title, trend = false) {
+function plot(id, title) {
   const legend = [['blue','招聘需求'],['green','已入职'],['line','达成率']];
   return `<section class="panel idl-plot">
-    <header><h2>${icon(trend ? 'graph-up-arrow' : 'bar-chart-fill')}${t(title)}</h2>
+    <header><h2>${icon('bar-chart-fill')}${t(title)}</h2>
       <div class="idl-key">${legend.map(([key,label])=>`<span><i class="${key}"></i>${t(label)}</span>`).join('')}</div>
     </header>
     <div class="idl-canvas" data-chart-box="${id}"><canvas id="${id}" role="img" aria-label="${t(title)}"></canvas></div>
@@ -60,8 +60,6 @@ export function renderOverview({state,summary}) {
           <span><i class="light"></i><b>${t('待招聘')}</b> ${number(waiting)} (${percent(share === null ? null : Math.max(0,1-share))})</span></div>
         </div>
       </section>
-      ${plot('idl-trend','近3个月招聘趋势',true)}
-      ${detailed ? `<small class="idl-scope">${t('按需求开始日期累计；已入职、待招募为当前值。达成率 = 已入职 ÷ 招募需求。')}</small>` : ''}
     </div>`;
 }
 

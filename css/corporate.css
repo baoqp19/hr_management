@@ -201,7 +201,8 @@ a:focus-visible,button:focus-visible { outline-color:var(--blue); }
   .idl-turnover-section { padding:10px }
   .idl-turnover-section .turnover-summary-table tr > * { padding:9px 6px; font-size:14px; white-space:normal }
   .turnover-summary-table i { display:none }
-  .idl-turnover-section .turnover-summary-table tr > :first-child { width:36% }
+  .idl-turnover-section .turnover-summary-table tr > :first-child { width:34% }
+  .idl-turnover-section .turnover-summary-table tr > :not(:first-child) { width:22% }
 }
 [data-work-items] .work-items-owner { display:flex; align-items:center; gap:10px }
 [data-work-items] .work-items-owner select { flex:1; width:0; padding-left:10px; padding-right:26px }

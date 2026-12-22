@@ -24,8 +24,6 @@
 .idl-ring { display:grid; place-items:center; width:clamp(136px,13vw,192px); aspect-ratio:1; border-radius:50%; background:conic-gradient(#117bff var(--filled),#bbddff 0) }
 .idl-ring div { width:68%; aspect-ratio:1; border-radius:50%; background:white; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#153663; font-size:13px }
 .idl-ring strong { font-size:clamp(20px,1.7vw,28px) }
-.idl-overview .idl-plot:last-of-type,.idl-scope { grid-column:1/-1; --line:#0ea5ed }
-.idl-scope { margin:-6px 4px 0; color:#506685 }
 @media(max-width:1220px) {
   .idl-breakdown { margin-left:0 }
 }
