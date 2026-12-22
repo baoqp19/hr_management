@@ -118,14 +118,17 @@ function downloadImage(blob,filename,doc) {
 export async function reportCanvasBlob(canvas) {
   const context=canvas.getContext('2d');
   if (!context || !canvas.width || !canvas.height) throw new Error('REPORT_IMAGE_FAILED');
-  // The report heading always contains dark text. Inspect its top strip so a
-  // renderer regression cannot silently download a background-only image.
+  // A rendered heading has both a dark background and light lettering.
   const {data}=context.getImageData(0,0,canvas.width,Math.min(canvas.height,256));
-  let ink=0;
+  let dark=0,light=0;
   for (let i=0;i<data.length;i+=4) {
-    if (data[i+3]>128 && Math.min(data[i],data[i+1],data[i+2])<180 && ++ink>=16) break;
+    if (data[i+3]<=128) continue;
+    const brightness=(data[i]*3+data[i+1]*6+data[i+2])/10;
+    if (brightness<150) dark++;
+    if (brightness>210) light++;
+    if (dark>=16 && light>=16) break;
   }
-  if (ink<16) throw new Error('REPORT_IMAGE_FAILED');
+  if (dark<16 || light<16) throw new Error('REPORT_IMAGE_FAILED');
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?.size ? resolve(blob) : reject(new Error('REPORT_IMAGE_FAILED')),'image/png'));
 }
 
@@ -149,7 +152,7 @@ export async function downloadReportImage(source,{
     const width=1600;
     const height=Math.ceil(Math.max(job.stage.scrollHeight,job.stage.getBoundingClientRect().height));
     const blob=await renderImage(job.stage,{
-      ...reportImageSize(width,height),backgroundColor:'#EFF5FD',fontEmbedCSS,skipAutoScale:true,
+      ...reportImageSize(width,height),backgroundColor:'#092958',fontEmbedCSS,skipAutoScale:true,
       style:{position:'relative',left:'0',top:'0',margin:'0',transform:'none',zIndex:'0'},
     });
     if (!active()) return false;
