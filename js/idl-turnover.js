@@ -3,7 +3,7 @@ import {turnoverImportStore} from './turnover-import-store.js';
 import {turnoverMonths,monthSources} from './turnover-monthly-model.js';
 import {openTurnoverImport,openPreparedTurnover,openTurnoverDetails,syncTurnoverDialogs,closeTurnoverDialogs} from './turnover-import-ui.js';
 import {t,getLocale,localize} from './i18n.js';
-import {escapeHtml as e,number,dateLabel,icon} from './utils.js';
+import {escapeHtml as e,number,dateLabel,icon,iconBadge} from './utils.js';
 
 let selectedWeek='',selectedMode='week',selectedMonth='',monthState=null;
 const rateLabel=value=>`${new Intl.NumberFormat(getLocale(),{maximumFractionDigits:2}).format(value)}%`;
@@ -46,7 +46,7 @@ function renderToolbar(data,{busy,loading,months,month}) {
   const mode=`<select class="form-select" data-turnover-mode aria-label="${e(t('统计方式'))}"><option value="week" ${selectedMode==='week'?'selected':''}>${t('按周')}</option><option value="month" ${selectedMode==='month'?'selected':''}>${t('按月')}</option></select>`;
   const week=`<select class="form-select" data-turnover-week aria-label="${e(t('报告周'))}" ${weeks.length?'':'disabled'}>${weeks.length?weeks.map(row=>`<option value="${row.start}" ${row.id===data?.id?'selected':''}>${turnoverPeriodLabel(row)}</option>`).join(''):`<option>${t('暂无数据')}</option>`}</select>`;
   const monthSelect=`<select class="form-select" data-turnover-month aria-label="${e(t('报告月'))}" ${months.length?'':'disabled'}>${months.length?months.map(value=>`<option value="${value}" ${value===month?'selected':''}>${value}</option>`).join(''):`<option>${t('暂无数据')}</option>`}</select>`;
-  return `<div class="turnover-toolbar"><div class="turnover-period-controls">
+  return `<div class="turnover-toolbar"><h2>${iconBadge('bar-chart-fill')}${t('IDL离职情况')}</h2><div class="turnover-period-controls">
     ${toolbarFilter('sliders','统计方式',mode,t(selectedMode==='week'?'按周':'按月'))}
     ${selectedMode==='week'?toolbarFilter('calendar-week','报告周',week,data?turnoverPeriodLabel(data):'报告周'):toolbarFilter('calendar-month','报告月',monthSelect,month||'报告月')}
     </div><div class="turnover-actions">
@@ -55,6 +55,11 @@ function renderToolbar(data,{busy,loading,months,month}) {
     ${toolbarButton('file-earmark-arrow-up','导入已计算记录','data-turnover-prepared-trigger',{disabled:!ready})}
     <input type="file" accept=".json" data-turnover-prepared aria-label="${e(t('导入已计算记录'))}" ${ready?'':'disabled'} hidden>
     </div></div>`;
+}
+function turnoverRow(row) {
+  const group=row.isTotal?'':row.group;
+  return `<tr><th scope="row" data-source-content>${e(t(group||'合计'))}</th><td>${number(row.active)}</td>
+    <td>${leaverButton(row.resignations,group)}</td><td>${rateButton(row)}</td></tr>`;
 }
 export function renderIDLTurnover() {
   const {data,rows,loading,error}=context(),busy=['loading','saving'].includes(turnoverImportStore.status);
@@ -65,9 +70,12 @@ export function renderIDLTurnover() {
     ${turnoverImportStore.error?`<p class="auth-feedback error" role="alert">${t('离职周数据加载失败，请重试。')}</p>`:''}
     ${error?`<p class="auth-feedback error" role="alert">${t('月数据加载失败，请刷新重试。')}</p>`:''}
     ${data?.month?`<p class="turnover-note" data-turnover-coverage>${t(data.complete?'本月数据完整':'本月数据尚未完整')} · ${t('已覆盖 {covered}/{total} 天',{covered:data.coveredDays,total:data.totalDays})} · ${dateLabel(data.coverageStart)} – ${dateLabel(data.coverageEnd)}${!data.snapshotDate?` · ${t('本月没有在职快照，离职率暂不可计算')}`:''}</p>`:''}
-    <h2 class="h5 fw-bold">${t('IDL离职情况')}</h2>
-    <p class="turnover-note" role="status">${data?`${turnoverPeriodLabel(data)}${data.snapshotDate?` · ${t('在职截止日期')} ${dateLabel(data.snapshotDate)}`:''}`:t(busy||loading?'正在加载…':'暂无离职数据')}</p>
-    ${data?`<div class="table-responsive"><table class="table turnover-summary-table"><thead><tr>${['统计单位','在职','离职','离职率'].map(label=>`<th scope="col">${t(label)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr><th scope="row" data-source-content>${e(t(row.group))}</th><td>${number(row.active)}</td><td>${leaverButton(row.resignations,row.group)}</td><td>${rateButton(row)}</td></tr>`).join('')}</tbody></table></div><div class="idl-turnover-summary"><span>${t('合计')}</span><span>${t('在职')} <strong>${number(total.active)}</strong></span><span>${t('离职')} ${leaverButton(total.resignations,'')}</span><span>${t('离职率')} ${rateButton(total)}</span></div>`:''}
+    <p class="turnover-note turnover-period" role="status">${icon('calendar3')} ${data?`${turnoverPeriodLabel(data)}${data.snapshotDate?` · ${t('在职截止日期')} ${dateLabel(data.snapshotDate)}`:''}`:t(busy||loading?'正在加载…':'暂无离职数据')}</p>
+    ${data?`<div class="table-responsive"><table class="table turnover-summary-table">
+      <thead><tr>${[['统计单位',''],['在职','person'],['离职','person-dash'],['离职率','pie-chart']].map(([label,symbol])=>`<th scope="col">${symbol?icon(symbol):''}${t(label)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(turnoverRow).join('')}</tbody>
+      <tfoot class="idl-turnover-summary">${turnoverRow(total)}</tfoot>
+    </table></div>`:''}
   </section>`;
 }
 export function bindIDLTurnover(root=document,{load=true}={}) {

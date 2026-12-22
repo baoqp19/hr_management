@@ -79,7 +79,7 @@ test('IDL departure table keeps dates and totals without a chart or formula and 
     assert.ok(section.textContent.includes('2026/11/28 – 2026/12/04 · 在职截止日期 2026/12/04'));
     assert.deepEqual([...section.querySelectorAll('tbody tr')].map(row=>[...row.children].map(cell=>cell.textContent)),
       [[operationsGroup,'584','2','0.34%'],['周边','90','0','0%']]);
-    assert.match(document.querySelector('.idl-turnover-summary').textContent,/0.3%/);
+    assert.match(section.querySelector('tfoot').textContent,/0.3%/);
     assert.match(document.querySelector('.idl-turnover-section').textContent,/2026\/11\/28/);
     setLocale('vi-VN');localize(document);
     assert.match(document.querySelector('.idl-turnover-section').textContent,/Tình hình nghỉ việc IDL/);

@@ -75,6 +75,7 @@ export const vi = {
   '确认删除此签证记录？':'Xác nhận xóa hồ sơ visa này?', '签证记录已删除':'Đã xóa hồ sơ visa', '已逾期':'Đã quá hạn', '两天内到期':'Đến hạn trong 2 ngày',
   '下载会议记录图片':'Tải ảnh biên bản cuộc họp', '正在生成图片…':'Đang tạo ảnh…', '图片已下载':'Đã tải ảnh', '图片下载失败，请重试。':'Tải ảnh thất bại, vui lòng thử lại.',
   '中越人员及上月对比':'Nhân sự Trung–Việt và so sánh tháng trước', '较上月':'So với tháng trước', '上月':'Tháng trước', '暂无上月数据':'Chưa có dữ liệu tháng trước',
+  'VNLK本土化':'Bản địa hóa VNLK', '中方':'Trung Quốc', '越方':'Việt Nam',
   '本土化':'Bản địa hóa', '中越人员及上周对比':'Nhân sự Trung–Việt và so sánh tuần trước',
   '中干（派驻+出差）':'Cán bộ Trung Quốc (phái trú + công tác)', '中干在职':'Cán bộ Trung Quốc tại chức',
   '较上周':'So với tuần trước', '上周':'Tuần trước', '本期':'Kỳ này', '暂无上周数据':'Chưa có dữ liệu tuần trước', '周':'Tuần',

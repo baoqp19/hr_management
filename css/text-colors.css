@@ -22,7 +22,7 @@ body .weekly-report .table thead th, .table .tag[data-task-category] { color:var
 .progress-cell, .panel [data-relations-count], .kpi-grid .kpi-card .kpi-value, .dl-board .dl-stat b, .dl-hire-channels b,
 .seed-stat .seed-stat-content strong, .completion-center strong, .completion-legend strong,
 .visa-summary strong, .localization-kpi strong, .localization-ratio strong,
-.idl-turnover-summary strong, .staffing-rate strong, .staffing-table .staffing-ratio,
+.staffing-rate strong, .staffing-table .staffing-ratio,
 .seed-table .seed-number, .table .recruitment-metric, .table .recruitment-achievement strong, .table .recruitment-number-cell,
 .table.recruitment-detail-table tbody td.recruitment-number-cell, .table .summary-row td,
 .turnover-summary-table strong, .weekly-work-counts strong, .basic-stats .basic-stat strong,

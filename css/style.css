@@ -1577,10 +1577,6 @@ main {
   height:330px
 }
 
-.idl-turnover-section .idl-chart-grid .panel { border:1px solid var(--border); border-radius:20px; box-shadow:none; background:var(--blue-soft) }
-.idl-turnover-section .idl-chart-grid .chart-box { height:420px }
-.idl-turnover-section .chart-legend { padding:10px 16px; border:1px solid var(--border); border-radius:12px }
-@media(max-width:767px) { .idl-turnover-section .idl-chart-grid .chart-box { height:350px } }
 
 .idl-chart-grid .panel-head,
 .idl-chart-grid .chart-legend {
@@ -1633,6 +1629,10 @@ body:has(.idl-positions-dialog[open]) { overflow:hidden }
   vertical-align:middle
 }
 
+.data-caption {
+  font-size:14px;
+  color:var(--primary);
+  padding:12px 23px;
   border-top:1px solid var(--border);
   margin:0
 }
@@ -1696,8 +1696,6 @@ body:has(.idl-positions-dialog[open]) { overflow:hidden }
 .relations-manual-records > summary { cursor:pointer; padding:12px 4px }
 @media(max-width:1199px) { .relations-pie-grid { grid-template-columns:1fr } }
 @media(max-width:575px) { .relations-summary-metrics { grid-template-columns:1fr } .relations-summary-controls,.relations-summary-controls label,.relations-summary-controls .form-select { width:100% } }
-.idl-turnover-summary { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; padding:12px 18px; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--muted); font-size:16px }
-.idl-turnover-summary strong { color:var(--text); margin-left:6px; font-size:19px }
 .staffing-section-heading { align-items:flex-start; flex-wrap:wrap; gap:16px }
 .staffing-section-heading h2 { display:flex; align-items:center; gap:10px; margin:0 }
 .staffing-section-heading p { color:var(--muted); font-size:15px; margin:8px 0 0 }
