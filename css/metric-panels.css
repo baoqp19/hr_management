@@ -1,6 +1,9 @@
 /* Keep the dark palette local to figures and charts. */
 :root {
-  --metric-panel:linear-gradient(112deg,#103875,#155caa);
+  --metric-deep:#1a425b;
+  --metric-panel:linear-gradient(108deg,var(--metric-deep),#185d86);
+  --metric-mid:linear-gradient(108deg,#194f71,#196a94);
+  --metric-bright:linear-gradient(108deg,#195c83,#1976a7);
   --metric-grid:#ffffff2b;
   --metric-blue:#42baff;
   --metric-green:#12e587;
@@ -31,12 +34,12 @@ body :is(.kpi-card,.localization-kpi,.localization-card,.dl-comparison article,.
 
 /* Alternate the gradient across the row without changing the grid on mobile. */
 body :is(.summary-cards,.kpi-grid,.localization-summary) > :is(.kpi-card,.localization-kpi) {
-  background:linear-gradient(112deg,#113e82,#1557a7);
+  background:var(--metric-panel);
   border:0;
   border-radius:10px;
 }
-body :is(.summary-cards,.kpi-grid,.localization-summary) > :nth-child(2n) { background:linear-gradient(112deg,#13498f,#1864bc) }
-body :is(.summary-cards,.kpi-grid,.localization-summary) > :last-child { background:linear-gradient(112deg,#1556a6,#186ac2) }
+body :is(.summary-cards,.kpi-grid,.localization-summary) > :nth-child(2n) { background:var(--metric-mid) }
+body :is(.summary-cards,.kpi-grid,.localization-summary) > :last-child { background:var(--metric-bright) }
 body .kpi-card :is(.kpi-top,.kpi-value,.dl-stat,.dl-hire-channels b,.dl-hire-channels span),
 body .localization-kpi :is(b,strong) { color:white }
 body .summary-cards .kpi-card .kpi-value { font-weight:750; color:white }
@@ -59,6 +62,8 @@ body .kpi-card.kpi-red .kpi-icon { color:#ffb39f }
 body .dl-comparison article,body .staffing-section .localization-card,
 body .hr-week .hr-body .overview-comparison { background:var(--metric-panel); border-color:transparent }
 body .idl-overview .panel,body .panel.metric-plot { background:var(--metric-panel); border-color:transparent }
+body .idl-overview .idl-completion,body .staffing-rate-grid .localization-card:last-child,
+body .recruitment-chart-grid .metric-plot:nth-child(2) { background:var(--metric-bright) }
 body :is(.metric-plot,.idl-overview,.dl-comparison,.localization-card) :is(h2,h3,.empty-state,.idl-key,.localization-chart,.localization-ratio) { color:white }
 .relations-pie-panel .panel-head,.metric-plot .panel-head { background:transparent; border-color:var(--metric-grid) }
 .metric-plot .panel-head .panel-title-icon i { color:white }
@@ -66,7 +71,7 @@ body :is(.metric-plot,.idl-overview,.dl-comparison,.localization-card) :is(h2,h3
 body :is(.metric-plot,.localization-card,.localization-kpi) .panel-title-icon,
 .idl-overview h2 i,.dl-board .dl-title h2 i {
   display:inline-grid; place-items:center; width:28px; height:28px;
-  color:white; background:#2678d3; border-radius:50%; font-size:16px
+  color:white; background:#1385bf; border-radius:50%; font-size:16px
 }
 .idl-overview .idl-key .blue,.localization-card .localization-legend span::before { background:var(--metric-blue) }
 .idl-overview .idl-key .green,.localization-card .localization-legend span+span::before { background:var(--metric-green) }
@@ -74,9 +79,9 @@ body :is(.metric-plot,.localization-card,.localization-kpi) .panel-title-icon,
 .idl-overview .idl-key .line { --line:var(--metric-yellow) }
 .idl-overview .idl-key .light { background:#ffffff45 }
 .idl-completion .idl-ring { background:conic-gradient(var(--metric-green) var(--filled),#ffffff45 0) }
-.idl-completion .idl-ring div { color:white; background:#114785 }
+.idl-completion .idl-ring div { color:white; background:#19668f }
 .dl-board .dl-plot svg { fill:var(--muted) }
-.dl-board .dl-plot :is(.dl-bar-label,.dl-pct) { fill:white; stroke:#103875 }
+.dl-board .dl-plot :is(.dl-bar-label,.dl-pct) { fill:white; stroke:var(--metric-deep) }
 .localization-card .staffing-rate-heading,.localization-card .localization-ratio small { background:#ffffff12 }
 .localization-card .localization-bar.cnAssigned { background:linear-gradient(var(--metric-blue) 5px,#42baff55 5px) }
 .localization-card .localization-bar.vnActive { background:linear-gradient(var(--metric-green) 5px,#12e58755 5px) }
@@ -106,9 +111,9 @@ body .kpi-grid .kpi-card .kpi-meta { color:white }
 
 /* Dashboard and its standalone weekly report export share the same surfaces. */
 main:has(> .dashboard-view),.report-export-stage,.hr-week.report-board {
-  --report-base:#092958;
-  --report-raised:#103c78;
-  --report-header:linear-gradient(105deg,#165cb4,#124990);
+  --report-base:#164a6b;
+  --report-raised:#ffffff0d;
+  --report-header:linear-gradient(105deg,#ffffff12,#ffffff06);
   --report-rule:#ffffff30;
   --text-core:#fff;
   --text:#fff;
@@ -118,18 +123,20 @@ main:has(> .dashboard-view),.report-export-stage,.hr-week.report-board {
   --text-negative:#fff;
   --text-warning:#fff;
   --border:var(--report-rule);
-  background:var(--report-base);
+  background:linear-gradient(110deg,var(--report-base),#176998 60%,#1888c5);
   color:white;
 }
+.dashboard-view .hr-week.report-board,.report-export-stage .hr-week.report-board { background:transparent }
+.hr-week .hr-group:nth-child(even) { --metric-panel:var(--metric-bright) }
 .dashboard-view .page-heading h1::before { background:#62cfff }
 .dashboard-view .page-heading .icon-button,
 .dashboard-view .weekly-report-toolbar .btn,
 .hr-week.report-board .report-board-week,
 .hr-week .report-board-week option {
-  color:white; background:#15539c; border-color:var(--report-rule); box-shadow:none
+  color:white; background:#18597f; border-color:var(--report-rule); box-shadow:none
 }
 .dashboard-view .weekly-report-toolbar .btn:hover,
-.dashboard-view .page-heading .icon-button:hover,.hr-week .report-board-week:hover { background:#1965bf }
+.dashboard-view .page-heading .icon-button:hover,.hr-week .report-board-week:hover { background:#174b6b }
 .dashboard-view :focus-visible,.hr-week .report-board-week:focus-within { outline-color:white }
 .hr-week.report-board .report-board-heading :is(h2,i,span,select),
 .hr-week .hr-turnover summary,.dashboard-view .weekly-report-footer,
@@ -137,10 +144,10 @@ main:has(> .dashboard-view),.report-export-stage,.hr-week.report-board {
 .hr-week .hr-group {
   --tone:#9cdaff;
   --wash:var(--report-raised);
-  background:var(--report-header);
-  box-shadow:0 5px 14px #00163640
+  background:var(--report-header),var(--metric-panel);
+  box-shadow:0 5px 14px #0a30451a
 }
-.hr-week .hr-body { background:#0c3267 }
+.hr-week .hr-body { background:#0b2e4780 }
 .hr-week .hr-body :is(.panel-head,.hr-list,.completed-activity-card,.completed-activities-panel),
 .hr-week .hr-body .module-card .module-card-top,
 .hr-week .hr-learn [data-overview="seed-instructors"] .module-card-top {
@@ -159,6 +166,6 @@ main:has(> .dashboard-view),.report-export-stage,.hr-week.report-board {
 .hr-week .hr-body .rate-arc circle:first-child { stroke:#ffffff40 }
 .hr-week .hr-body .rate-arc circle + circle { stroke:var(--metric-yellow) }
 .hr-week .hr-body .overview-comparison .comparison-rate-label rect,
-.hr-week .hr-body .overview-comparison .comparison-change-label rect { fill:#0b3166 }
+.hr-week .hr-body .overview-comparison .comparison-change-label rect { fill:var(--metric-deep) }
 .hr-week .hr-body .overview-comparison text { fill:white }
-.hr-week .hr-body .overview-comparison .comparison-value { stroke:var(--report-base) }
+.hr-week .hr-body .overview-comparison .comparison-value { stroke:var(--metric-deep) }

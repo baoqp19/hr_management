@@ -45,7 +45,7 @@ test('PNG validation rejects background-only or transparent canvas without downl
   const pixels=new Uint8ClampedArray(32*32*4);
   const canvas={width:32,height:32,getContext:()=>({getImageData:()=>({data:pixels})}),toBlob:callback=>{encoded++;callback(new Blob(['PNG'],{type:'image/png'}));}};
   await assert.rejects(reportCanvasBlob(canvas),/REPORT_IMAGE_FAILED/);
-  for(let i=0;i<pixels.length;i+=4)pixels.set([9,41,88,255],i);
+  for(let i=0;i<pixels.length;i+=4)pixels.set([22,74,107,255],i);
   await assert.rejects(reportCanvasBlob(canvas),/REPORT_IMAGE_FAILED/);
   for(let i=0;i<16*4;i+=4)pixels.set([255,255,255,255],i);
   assert.equal((await reportCanvasBlob(canvas)).type,'image/png');
