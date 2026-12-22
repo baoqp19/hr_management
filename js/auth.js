@@ -45,7 +45,7 @@ export function refreshAuthUI() {
     element.hidden = !current;
     element.className = `auth-feedback ${current?.tone || ''}`;
     element.setAttribute('role', current?.tone === 'error' ? 'alert' : 'status');
-    element.innerHTML = current ? `${icon(current.tone === 'error' ? 'exclamation-circle' : 'hourglass-split')} <span>${e(current.message)}</span>` : '';
+    element.innerHTML = feedbackContent(current);
     localize(element);
   });
 }
@@ -117,9 +117,8 @@ export async function unlockWithPin(pin) {
   if (signedIn || authenticating || signingOut) return;
   const attempt = ++generation;
   authenticating = true;
-  feedback = { tone: 'pending', message: '正在验证登录，请稍候…' };
+  feedback = { tone: 'pending', verifyingPin: true, message: '确认中~' };
   authChanged();
-  toast(feedback.message, {tone:'pending'});
   authRequest = new AbortController();
   try {
     const length = runtime?.pinLength || 6;
@@ -159,9 +158,16 @@ export function loginWall(purpose = 'recruitment') {
   if (purpose === 'visas') return `<section class="login-wall">${icon('shield-lock')}<h2>输入密码以管理中干签证</h2><p>输入共享数字密码即可进入工作台。</p>${authFeedback()}<div id="pin-login"></div></section>`;
   return `<section class="login-wall">${icon('shield-lock')}<h2>${purpose === 'tasks' ? '输入密码以管理团队任务' : purpose === 'modules' ? '输入密码以管理培训及员工关系' : '输入密码以查看招聘数据'}</h2><p>${runtime?.accessConfigured ? '输入共享数字密码即可进入工作台。' : '暂时无法登录，请联系管理员。'}</p>${authFeedback()}<div id="pin-login"></div></section>`;
 }
+function feedbackContent(current) {
+  if (!current) return '';
+  if (current.verifyingPin) {
+    return `<div class="pin-verification" data-no-translate lang="zh-CN"><img src="assets/images/mascot-waving.png" alt=""><strong>${e(current.message)}</strong></div>`;
+  }
+  return `${icon(current.tone === 'error' ? 'exclamation-circle' : 'hourglass-split')} <span>${e(current.message)}</span>`;
+}
 function authFeedback() {
   const current = feedback?.tone === 'success' ? null : feedback;
-  return `<div data-auth-feedback class="auth-feedback ${current?.tone || ''}" role="${current?.tone === 'error' ? 'alert' : 'status'}"${current ? '' : ' hidden'}>${current ? e(current.message) : ''}</div>`;
+  return `<div data-auth-feedback class="auth-feedback ${current?.tone || ''}" role="${current?.tone === 'error' ? 'alert' : 'status'}"${current ? '' : ' hidden'}>${feedbackContent(current)}</div>`;
 }
 export function settingsContent() {
   const demo = runtime?.mode === 'demo';

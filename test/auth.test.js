@@ -49,25 +49,32 @@ test('PIN login waits for server authorization and logout notifies once', async 
     assert.equal(options.headers['Content-Type'], 'application/json');
     return new Promise(done => { resolve = done; });
   });
+  document.querySelector('#pin-login').outerHTML = loginWall();
   renderPinForm('pin-login');
   const pending = unlockWithPin('48261937');
   assert.equal(isSignedIn(), false); assert.equal(hasToken(), false);
   assert.equal(isSigningIn(), true); assert.equal(logins, 0);
   assert.match(document.querySelector('#profile-role').textContent, /Đang xác thực/);
-  assert.equal(notices.at(-1).tone,'pending'); assert.equal(notices.at(-1).autohide,false);
+  const status = document.querySelector('.login-wall [data-auth-feedback]');
+  assert.equal(status.getAttribute('role'),'status');
+  assert.equal(status.querySelector('img').getAttribute('src'),'assets/images/mascot-waving.png');
+  assert.equal(status.textContent,'确认中~');
+  assert.equal(status.querySelector('i'),null);
+  assert.deepEqual(notices,[]);
   assert.equal(notifications.includes('Đăng nhập thành công'),false);
   resolve(reply({ authenticated: true }));
   await pending;
   assert.equal(isSignedIn(), true); assert.equal(hasToken(), true); assert.equal(logins, 1);
   assert.equal(document.querySelector('#profile-name').textContent, 'Đội ngũ nhân sự');
-  assert.deepEqual(notifications, ['Đang xác thực đăng nhập, vui lòng chờ…', 'Đăng nhập thành công']);
+  assert.equal(status.querySelector('img'),null);
+  assert.deepEqual(notifications, ['Đăng nhập thành công']);
   assert.equal(notices.at(-1).tone,'success'); assert.equal(notices.at(-1).autohide,true);
   assert.equal(settingsContent({ interval: 60000 }).includes('Google 账号'), false);
   await signOut();
   assert.equal(isSignedIn(), false); assert.equal(hasToken(), false); assert.equal(logouts, 1);
   assert.equal(document.querySelector('#account-action').textContent.trim(), 'Đăng nhập');
   assert.equal(document.querySelector('#profile-role').textContent, 'Chưa đăng nhập');
-  assert.deepEqual(notifications, ['Đang xác thực đăng nhập, vui lòng chờ…', 'Đăng nhập thành công', 'Đang đăng xuất…', 'Đăng xuất thành công']);
+  assert.deepEqual(notifications, ['Đăng nhập thành công', 'Đang đăng xuất…', 'Đăng xuất thành công']);
   assert.equal(notices.at(-1).tone,'success'); assert.equal(notices.at(-1).autohide,true);
   assert.equal(settingsContent({ interval: 60000 }).includes('approved@example.com'), false);
   const wall = parseHTML(`<html><body>${loginWall()}</body></html>`).document;
@@ -75,7 +82,7 @@ test('PIN login waits for server authorization and logout notifies once', async 
   assert.equal(wall.querySelector('[data-auth-feedback]').hidden, true);
   assert.equal(wall.querySelector('[data-auth-feedback]').textContent, '');
   await signOut();
-  assert.equal(logouts, 1); assert.equal(notifications.length, 4);
+  assert.equal(logouts, 1); assert.equal(notifications.length, 3);
 });
 
 test('wrong PIN, throttling and verification outages never become successful login', async () => {
@@ -101,6 +108,9 @@ test('canceling pending PIN login discards a late server success', async () => {
   const pending = unlockWithPin('48261937');
   document.querySelector('#settings-modal').innerHTML = settingsContent();
   renderPinForm('pin-settings-login');
+  localize(document);
+  assert.equal(document.querySelector('#settings-modal .pin-verification').textContent,'确认中~');
+  assert.ok(document.querySelector('#settings-modal .pin-verification img'));
   assert.equal(document.querySelector('#pin-settings-login input').disabled, true);
   assert.equal(document.querySelector('#pin-settings-login [type="submit"]').disabled, true);
   assert.ok(document.querySelector('#settings-modal #sign-out'));
@@ -108,7 +118,8 @@ test('canceling pending PIN login discards a late server success', async () => {
   resolve(reply({ authenticated: true }));
   await pending;
   assert.equal(isSignedIn(), false); assert.equal(hasToken(), false); assert.equal(logins, 0);
-  assert.deepEqual(notifications, ['Đang xác thực đăng nhập, vui lòng chờ…', 'Đang hủy đăng nhập…', 'Đã hủy đăng nhập']);
+  assert.equal(document.querySelector('.pin-verification'),null);
+  assert.deepEqual(notifications, ['Đang hủy đăng nhập…', 'Đã hủy đăng nhập']);
 });
 
 test('expiry timer clears the session and displays expiry instead of manual logout success', async context => {

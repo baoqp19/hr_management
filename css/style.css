@@ -2159,6 +2159,12 @@ body:has(.staffing-modal[open]) { overflow:hidden }
 .account-panel > p { color:var(--primary); font-size:18px; line-height:1.6; margin:0 }
 .account-panel .pin-form { max-width:none; margin:24px 0 0 }
 .account-panel > .auth-feedback { text-align:left; margin:20px 0 0; justify-content:flex-start }
+:is(.login-wall,.account-panel):has(.pin-verification) > :is(i,h2,h3,p,.account-mark,#pin-login,#pin-settings-login) { display:none }
+:is(.login-wall,.account-panel) > .auth-feedback:has(.pin-verification) {
+  justify-content:center; background:transparent; margin:0; padding:0
+}
+.pin-verification { display:grid; justify-items:center; gap:12px; color:#004b91; font-size:22px }
+.pin-verification img { height:clamp(110px,28vh,190px); width:auto; max-width:100%; object-fit:contain }
 .account-panel-action { margin-top:24px }
 .account-cancel { margin-top:12px; min-height:44px; font-weight:600 }
 
