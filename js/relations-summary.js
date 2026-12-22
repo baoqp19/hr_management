@@ -2,13 +2,13 @@ import {relationsSummaryStore as store} from './relations-summary-store.js';
 import {relationsWeek} from './relations-summary-model.js';
 import {defaultReportWeek} from './report-period.js';
 import {renderCasesPanel,bindCasesPanel,resetCasesView} from './relations-cases-ui.js';
-import {chart,colors,fontFamily,chartPalette} from './charts.js';
+import {chart,plotColors as colors,fontFamily} from './charts.js';
 import {t,getLocale} from './i18n.js';
 import {icon,iconBadge,number,animatedNumber,dateLabel,today,escapeHtml as e} from './utils.js';
 
 let selectedWeek='';
 const fields=[['classification','分类'],['businessTypes','业务类型'],['issueTypes','问题类型']];
-const palette=chartPalette;
+const palette=[colors.green,colors.blue,colors.target,colors.red,'#c4adff'];
 const percentage=(count,total)=>`${new Intl.NumberFormat(getLocale(),{maximumFractionDigits:2}).format(total ? count/total*100 : 0)}%`;
 export function resetRelationsSummary(){selectedWeek='';resetCasesView();}
 export function currentRelationsSummary({week=selectedWeek,asOf=store.data?.asOf || today()}={}) {
@@ -66,13 +66,13 @@ const pieLabels={id:'relationsPieLabels',afterDatasetsDraw(chart){
   const total=counts.reduce((sum,value)=>sum+(value || 0),0);
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
   const centerX=(chartArea.left+chartArea.right)/2,centerY=(chartArea.top+chartArea.bottom)/2;
-  ctx.fillStyle=colors.text;ctx.font=`700 28px ${fontFamily}`;ctx.fillText(number(total),centerX,centerY-8);
-  ctx.fillStyle=colors.muted;ctx.font=`14px ${fontFamily}`;ctx.fillText(t('总数'),centerX,centerY+17);
+  ctx.fillStyle=colors.surface;ctx.font=`700 28px ${fontFamily}`;ctx.fillText(number(total),centerX,centerY-8);
+  ctx.fillStyle=colors.surface;ctx.font=`14px ${fontFamily}`;ctx.fillText(t('总数'),centerX,centerY+17);
   chart.getDatasetMeta(0).data.forEach((arc,index)=>{
     if(!counts[index] || counts[index]/total<(chart.width<200 ? .12 : .06))return;
     const angle=(arc.startAngle+arc.endAngle)/2,radius=(arc.innerRadius+arc.outerRadius)/2;
-    ctx.fillStyle=colors.text;ctx.font=`600 13px ${fontFamily}`;
-    ctx.strokeStyle=colors.surface;ctx.lineWidth=3;ctx.lineJoin='round';
+    ctx.fillStyle=colors.surface;ctx.font=`600 13px ${fontFamily}`;
+    ctx.strokeStyle=colors.labelOutline;ctx.lineWidth=3;ctx.lineJoin='round';
     const label=percentage(counts[index],total),x=arc.x+Math.cos(angle)*radius,y=arc.y+Math.sin(angle)*radius;
     ctx.strokeText(label,x,y);ctx.fillText(label,x,y);
   });ctx.restore();
