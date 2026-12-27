@@ -2,14 +2,17 @@ import { parseDate, parseNumber } from './data-mapper.js';
 import { dlGroups, dlMetrics, sumDL, dlRate } from '../js/dl-weekly-data.js';
 
 const clean = value => String(value ?? '').normalize('NFKC').trim();
-const groupLabel = value => clean(value).toUpperCase().replace(/\s/g, '');
+const groupLabel = value => {
+  const label = clean(value).toUpperCase().replace(/\s/g, '');
+  return { 'A项目': 'BU1', 'S项目': 'BU3' }[label] || label;
+};
 // Weekly hires use the source's actual arrivals: BU1 labels the row 实际入职,
 // while BU3 labels it 实际. Raw 入职 and 放弃 are not hiring totals.
 const metricFields = { '编制': 'budget', '在职': 'active', '需求': 'demand', '实际入职': 'newHires', '实际': 'newHires', '离职': 'resignations' };
 
 export function isDLCrosstab(values, config) {
   const header = values?.[(config.headerRow || 1) - 1];
-  return config.dlCrosstab && groupLabel(header?.[0]) === 'BU' && clean(header?.[1]) === '日期';
+  return config.dlCrosstab && ['BU', '部门'].includes(groupLabel(header?.[0])) && clean(header?.[1]) === '日期';
 }
 
 export function mapDLCrosstab(values, config) {
@@ -43,15 +46,21 @@ export function mapDLCrosstab(values, config) {
   }
   if (!columns.length) throw new Error('MISSING_DL_DATE_COLUMNS');
   const groups = new Map(dlGroups.map(group => [group, new Map()]));
+  const actualTotals = new Set();
   let group;
   for (const row of values.slice(headerRow + 3)) {
     if (!row?.some(cell => clean(cell))) { group = null; continue; }
     if (clean(row[0])) group = groupLabel(row[0]);
     if (!groups.has(group)) continue; // Source total formulas can turn blank inputs into misleading zeroes.
-    const field = metricFields[clean(row[1])];
+    const totalActual = clean(row[1]) === '总实际入职';
+    // Channel detail belongs to a merged metric cell; use the explicit total,
+    // never the first channel as the group's hiring count.
+    if (clean(row[2]) && ['直招', '派遣', '劳务'].includes(clean(row[2]))) continue;
+    const field = totalActual ? 'newHires' : metricFields[clean(row[1])];
     if (!field) continue;
     const fields = groups.get(group);
-    if (fields.has(field)) throw new Error('AMBIGUOUS_DL_METRIC');
+    if (fields.has(field) && !(totalActual && !actualTotals.has(group))) throw new Error('AMBIGUOUS_DL_METRIC');
+    if (totalActual) actualTotals.add(group);
     fields.set(field, columns.map(({ index }) => {
       let value = parseNumber(row[index], config);
       if (field === 'budget' && value !== null) value = config.dlBudgetCorrections?.[group]?.[String(value)] ?? value;

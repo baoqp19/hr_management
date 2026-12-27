@@ -37,6 +37,24 @@ const values = [
   ['','实际','',999,999,999,999,999,999,999],
 ];
 const mapped = () => mapSheet(values, config);
+test('DL accepts project departments and uses total actual arrivals instead of one channel', () => {
+  const source = structuredClone(values);
+  source[0][0] = '部门';
+  for (const row of source) {
+    if (row[0] === 'BU1') row[0] = 'A项目';
+    if (row[0] === 'BU3') row[0] = 'S项目';
+    if (['实际入职', '实际'].includes(row[1])) {
+      row[1] = '实际入职'; row[2] = '直招'; row[3] = 2;
+    }
+  }
+  source.push(['A项目', '总实际入职', '', 7]);
+  source.push(['S项目', '总实际入职', '', 11]);
+  const result = mapSheet(source, config);
+  assert.equal(result.layout, 'dl-weekly');
+  assert.deepEqual(result.records.slice(0, 3).map(row => row.newHires), [7, 11, 18]);
+  assert.deepEqual(result.records.slice(3, 6).map(row => row.newHires), [null, null, null]);
+  assert.deepEqual(result.records.slice(0, 3).map(row => row.active), [918, 2012, 2930]);
+});
 const response = () => ({setHeader(){},status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;}});
 
 test('DL cross-tab reads the actual layout, corrects the confirmed BU3 budget and recomputes totals without counting source totals twice', () => {
