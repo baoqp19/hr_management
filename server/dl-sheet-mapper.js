@@ -1,18 +1,17 @@
 import { parseDate, parseNumber } from './data-mapper.js';
-import { dlGroups, dlMetrics, sumDL, dlRate } from '../js/dl-weekly-data.js';
+import { legacyGroups, dlMetrics, sumDL, dlRate } from '../js/dl-weekly-data.js';
 
 const clean = value => String(value ?? '').normalize('NFKC').trim();
-const groupLabel = value => {
-  const label = clean(value).toUpperCase().replace(/\s/g, '');
-  return { 'A项目': 'BU1', 'S项目': 'BU3' }[label] || label;
-};
+const groupLabel = value => clean(value).toUpperCase().replace(/\s/g, '');
+const channels = ['直招', '派遣', '劳务'];
+const detailMetrics = new Set(['编制','在职','需求','入职','放弃','实际入职','实际','总实际入职','离职']);
 // Weekly hires use the source's actual arrivals: BU1 labels the row 实际入职,
 // while BU3 labels it 实际. Raw 入职 and 放弃 are not hiring totals.
 const metricFields = { '编制': 'budget', '在职': 'active', '需求': 'demand', '实际入职': 'newHires', '实际': 'newHires', '离职': 'resignations' };
 
 export function isDLCrosstab(values, config) {
   const header = values?.[(config.headerRow || 1) - 1];
-  return config.dlCrosstab && ['BU', '部门'].includes(groupLabel(header?.[0])) && clean(header?.[1]) === '日期';
+  return config.dlCrosstab && ['部门','BU'].includes(groupLabel(header?.[0])) && clean(header?.[1]) === '日期';
 }
 
 export function mapDLCrosstab(values, config) {
@@ -45,22 +44,41 @@ export function mapDLCrosstab(values, config) {
     columns.push({ index, date });
   }
   if (!columns.length) throw new Error('MISSING_DL_DATE_COLUMNS');
+  const body = values.slice(headerRow + 3);
+  const names = body.map(row => clean(row?.[0])).filter(name => name && !config.totalLabels.includes(name) && name !== '小计');
+  const legacy = groupLabel(headers[0]) === 'BU' && names.every(name => legacyGroups.includes(groupLabel(name)));
+  const dlGroups = legacy ? legacyGroups : [...new Set(names)];
   const groups = new Map(dlGroups.map(group => [group, new Map()]));
-  const actualTotals = new Set();
-  let group;
-  for (const row of values.slice(headerRow + 3)) {
-    if (!row?.some(cell => clean(cell))) { group = null; continue; }
-    if (clean(row[0])) group = groupLabel(row[0]);
-    if (!groups.has(group)) continue; // Source total formulas can turn blank inputs into misleading zeroes.
-    const totalActual = clean(row[1]) === '总实际入职';
-    // Channel detail belongs to a merged metric cell; use the explicit total,
-    // never the first channel as the group's hiring count.
-    if (clean(row[2]) && ['直招', '派遣', '劳务'].includes(clean(row[2]))) continue;
-    const field = totalActual ? 'newHires' : metricFields[clean(row[1])];
+  // Keep source totals, decimals and blanks separate from corrected weekly KPIs.
+  const detail = { columns: columns.map(({index,date}) => {
+    const week = clean(values[headerRow+1]?.[index]);
+    const day = clean(values[headerRow+2]?.[index]);
+    return {date, week:/^WK\d{1,2}$/i.test(week)?week:'', day:/^(Sat|Sun|Mon|Tue|Wed|Thu|Fri)$/i.test(day)?day:''};
+  }), blocks: [] };
+  let group, block;
+  for (const row of body) {
+    if (!row?.some(cell => clean(cell))) { group = null; block = null; continue; }
+    if (clean(row[0])) {
+      group = legacy ? groupLabel(row[0]) : clean(row[0]);
+      const total = config.totalLabels.includes(clean(row[0])) || group === '小计';
+      block = groups.has(group) || total ? {group, total, rows:[]} : null;
+    }
+    const metric = clean(row[1]);
+    const channel = clean(row[2]) === '派驻' ? '派遣' : clean(row[2]);
+    const hireChannel = channels.includes(channel) && (!metric || metric === '实际入职');
+    if (block && (detailMetrics.has(metric) || hireChannel)) {
+      if (!block.rows.length) detail.blocks.push(block);
+      block.rows.push({
+        metric:metric || '实际入职', channel:hireChannel ? clean(row[2]) : '',
+        values:columns.map(({index}) => parseNumber(row[index], config))
+      });
+    }
+    if (!groups.has(group)) continue;
+    const field = hireChannel
+      ? channel : metric === '总实际入职' ? 'actualTotal' : metricFields[metric];
     if (!field) continue;
     const fields = groups.get(group);
-    if (fields.has(field) && !(totalActual && !actualTotals.has(group))) throw new Error('AMBIGUOUS_DL_METRIC');
-    if (totalActual) actualTotals.add(group);
+    if (fields.has(field)) throw new Error('AMBIGUOUS_DL_METRIC');
     fields.set(field, columns.map(({ index }) => {
       let value = parseNumber(row[index], config);
       if (field === 'budget' && value !== null) value = config.dlBudgetCorrections?.[group]?.[String(value)] ?? value;
@@ -69,12 +87,23 @@ export function mapDLCrosstab(values, config) {
       return value;
     }));
   }
+  for (const fields of groups.values()) {
+    if (!fields.has('actualTotal') && !channels.some(key => fields.has(key))) continue;
+    fields.set('newHires', columns.map((_, i) => {
+      // Older dates have only channel entries. Never add them to the daily total.
+      const counts = channels.map(key => fields.get(key)?.[i]).filter(Number.isFinite);
+      return fields.get('actualTotal')?.[i] ?? fields.get('newHires')?.[i] ?? sumDL(counts);
+    }));
+  }
   const records = [];
   for (const [offset, { date }] of columns.entries()) {
     const rows = dlGroups.map(group => {
       const fields = groups.get(group);
       const row = { group, date, rowType: 'snapshot', isTotal: false };
       for (const field of dlMetrics) row[field] = fields.get(field)?.[offset] ?? null;
+      row.directHires = fields.get('直招')?.[offset] ?? null;
+      row.dispatchHires = fields.get('派遣')?.[offset] ?? null;
+      row.laborHires = fields.get('劳务')?.[offset] ?? null;
       row.achievement = dlRate(row.active, row.budget);
       return row;
     });
@@ -84,5 +113,5 @@ export function mapDLCrosstab(values, config) {
     records.push(...rows, total);
   }
   for (const fields of groups.values()) for (const field of dlMetrics) if (!fields.has(field)) warnings.add(`UNMAPPED_${field}`);
-  return { layout: 'dl-weekly', records, warnings: [...warnings] };
+  return { layout: 'dl-weekly', records, detail, warnings: [...warnings] };
 }

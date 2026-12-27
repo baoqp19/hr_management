@@ -1,10 +1,10 @@
 export const workItemOwnerColors={
-  '阿德':{color:'#93c5fd',background:'#172e54',border:'#3b70b5'},
-  '庆璃':{color:'#c4b5fd',background:'#302250',border:'#795bb5'},
-  '秋梅':{color:'#6ee7b7',background:'#123b32',border:'#278367'},
-  '英诗':{color:'#f9a8d4',background:'#48233e',border:'#ac5184'},
-  '茂丹':{color:'#fcd34d',background:'#42351b',border:'#99772c'},
-  ALL:{color:'#cbd5e1',background:'#283345',border:'#64748b'},
+  '阿德':{color:'#1855B9',background:'#F5F9FF',border:'#287EF5'},
+  '庆璃':{color:'#1855B9',background:'#E7F1FF',border:'#1855B9'},
+  '秋梅':{color:'#1855B9',background:'#E5F8F1',border:'#0CA875'},
+  '英诗':{color:'#1855B9',background:'#EFF5FD',border:'#0CA875'},
+  '茂丹':{color:'#1855B9',background:'#E5F8F1',border:'#287EF5'},
+  ALL:{color:'#1855B9',background:'#EFF5FD',border:'#E7F1FF'},
 };
 export const workItemOwnerPhotos={
   '阿德':{src:'assets/images/work-owners/a-de.png',position:'53% 44%'},

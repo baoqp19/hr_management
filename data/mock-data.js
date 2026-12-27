@@ -33,7 +33,7 @@ export function mockRecruitment(module) {
     ].map(row => ({ date, rowType: 'snapshot', isTotal: false, ...row }));
   } else {
     // Dated daily samples exercise the same Saturday–Friday reporting path as live DL.
-    records = Array.from({length:21}, (_,i) => ['BU1','BU3'].map((group,bu) => ({
+    records = Array.from({length:21}, (_,i) => ['A项目','S项目'].map((group,bu) => ({
       group, date:dateOffset(i-20,date), rowType:'snapshot', isTotal:false,
       budget:bu ? 2019 : 940, active:(bu ? 1960 : 910) + i,
       newHires:bu ? [9,0,12,20,9,2,0][i%7] : [0,2,0,3,1,0,0][i%7],

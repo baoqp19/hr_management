@@ -100,7 +100,7 @@ test('localization charts compare exact previous months and preserve unknown cou
   staffingStore.periods=[previous,current];
   try {
     const doc=parseHTML(`<html><body>${renderStaffing()}</body></html>`).document;
-    assert.equal(doc.querySelectorAll('.localization-kpi').length,4);
+    assert.equal(doc.querySelectorAll('.localization-kpi').length,5);
     assert.equal(doc.querySelectorAll('.localization-bar.current').length,6);
     assert.equal(doc.querySelectorAll('.localization-bar.previous').length,6);
     assert.equal(doc.querySelectorAll('.localization-missing').length,0);
@@ -114,7 +114,9 @@ test('staffing UI shows three department cards, source row groups and Vietnamese
   assert.equal(doc.querySelectorAll('.staffing-table tbody tr').length, 24);
   assert.equal(doc.querySelectorAll('.staffing-table tbody tr:first-child td').length, 12);
   assert.equal(doc.querySelector('.staffing-table tbody tr:first-child td:last-child').textContent, '—');
-  assert.match(doc.querySelector('.staffing-formula').textContent, /越干在职 ÷ 中干派驻/);
+  assert.equal(doc.querySelector('.localization-kpi b').textContent,'VNLK本土化');
+  assert.equal(doc.querySelector('.localization-kpi strong').textContent,'1:1.73');
+  assert.equal(doc.querySelectorAll('.localization-bar.earlier').length,6);
   setLocale('vi-VN');
   try {
     const vietnamese = parseHTML(`<html><body>${renderStaffing()}</body></html>`).document;

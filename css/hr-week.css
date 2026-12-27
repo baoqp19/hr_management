@@ -1,0 +1,172 @@
+﻿/* One layout for the interactive report and its fixed-width PNG clone. */
+.hr-week.report-board { background:var(--background); color:var(--text); padding:18px }
+.hr-week .report-board-heading h2 { color:var(--text-core); letter-spacing:-.035em }
+.hr-week .report-board-heading h2 i { color:var(--primary) }
+.hr-week .report-board-week { background:white; box-shadow:0 4px 10px #183c2814; font-weight:650 }
+.hr-quadrants { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 18px }
+.hr-group { --tone:var(--primary); --light:#009745; --wash:#f1fbf5; display:flex; flex-direction:column; min-width:0; border-radius:21px; background:linear-gradient(110deg,var(--light),var(--tone) 52%); box-shadow:0 6px 14px #13392214; padding:1px }
+.hr-learn { --tone:#06685e; --light:#108575; --wash:#ebfaf6 }
+.hr-care { --tone:#a93263; --light:#c84079; --wash:#fff0f6 }
+.hr-events { --tone:#17616f; --light:#13808b; --wash:#eafafa }
+.hr-group > header { display:flex; align-items:center; justify-content:space-between; padding:9px 22px 19px; color:var(--text-inverse); gap:12px; line-height:1.2 }
+.hr-group > header h3 { display:flex; align-items:center; gap:14px; color:var(--text-inverse); font-size:clamp(21px,1.65vw,29px); font-weight:800 }
+.hr-group > header span { text-align:right; font-size:clamp(12px,1vw,17px); font-weight:600 }
+.hr-body { flex:1; margin-top:-10px; border-radius:18px 18px 20px 20px; padding:14px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; background:#fff; min-height:274px }
+.hr-body > *,.hr-turnover > div > * { grid-area:auto!important; min-width:0 }
+.hr-week .hr-body .module-card,.hr-week .hr-body .completed-activities-panel { background:none; border:0; box-shadow:none; padding:0; margin:0; height:auto; min-height:0; border-radius:12px; color:var(--text); transform:none }
+.hr-body .module-card:hover { outline:2px solid var(--tone) }
+.hr-body .module-card .module-card-top { display:none }
+.hr-body .module-card .module-data { margin:0; gap:6px; min-width:0 }
+.hr-body .module-card .module-data > div,.hr-body .hr-stat { border:1px solid var(--border); background:linear-gradient(165deg,#fff,var(--wash)); border-radius:12px; gap:4px; padding:7px 3px }
+.hr-body .module-card .module-data .overview-metric-label,.hr-body .hr-stat { color:var(--text); font-size:14px; line-height:1.25; font-weight:650; margin:0; text-align:center }
+.hr-body .module-card .module-data strong,.hr-stat b { display:inline; color:var(--text-core); font-weight:750; font-size:28px; line-height:1.2 }
+.hr-body .module-card .module-data .overview-metric-label i,.hr-body .hr-stat i { display:inline; margin-right:7px; color:var(--tone); font-size:18px }
+.hr-week .hr-body .module-card-body { display:grid; grid-template-columns:1fr 1fr 1.2fr 1fr; gap:8px; align-items:stretch }
+.hr-week .hr-body .module-card:has(.module-card-body) { grid-column:1/-1!important }
+.hr-body .module-card-body .module-data { display:contents }
+.hr-week .module-card-body .module-data .overview-metric-label { order:-1; text-align:center }
+.hr-week .hr-body .module-card-body .module-data > div { flex-direction:column; justify-content:center; padding:8px 3px }
+.hr-stat { display:flex; align-items:center; justify-content:center }
+.hr-week .hr-stat b { display:block; font-size:26px; color:var(--text-core); margin-top:4px }
+.hr-stat b > span:not([data-count-value]) { font-size:14px; color:var(--muted) }
+.hr-stat .rate-arc { position:static; width:31%; height:auto; max-width:62px; transform:rotate(-90deg) }
+.hr-learn .hr-body,.hr-events .hr-body { grid-template-rows:auto 1fr }
+:is(.hr-learn,.hr-events) .hr-body:not(:has(> .hr-list, > .hr-lessons)) { grid-template-columns:minmax(0,1fr) }
+.hr-week .hr-body :is(.hr-list h3,.panel-head h2,.module-card-top h3,.overview-comparison h3) { display:flex; align-items:center; gap:9px; background:linear-gradient(100deg,var(--wash),#f5f9fc); padding:7px 10px; font-size:17px; font-weight:750; color:var(--text); border-radius:10px; border:0; margin:0 }
+.hr-body h3 i,.hr-body h2 i { color:var(--tone) }
+.hr-list { align-self:stretch; border:1px solid #edf3fc; border-radius:12px; overflow:hidden }
+.hr-list > div { display:flex; gap:10px; align-items:center; font-weight:600; padding:10px 11px; border-bottom:1px solid #edf2fa; font-size:15px }
+.hr-list > div i { color:var(--text-positive) }
+.hr-list > div span { overflow-wrap:anywhere }
+.hr-list > div b { margin-left:auto; white-space:nowrap }
+.hr-list p,.hr-body .completed-activities-panel p { text-align:center; padding:26px 5px!important; margin:0; font-size:14px; color:var(--muted) }
+.hr-week .hr-learn [data-overview="seed-instructors"] .module-card-top { display:flex; padding:0; min-height:0; margin:0 0 6px; border:0; background:#f2f8ff; border-radius:10px }
+.hr-learn .module-card-top .kpi-icon { width:30px; height:30px; margin-left:5px }
+.hr-week .hr-learn [data-overview="seed-instructors"] .module-data { grid-template-columns:repeat(3,minmax(0,1fr)); flex:1; --wash:#f1fbf5 }
+.hr-week .hr-learn [data-overview="seed-instructors"] .module-data .overview-metric-label { font-size:12px }
+.hr-week .hr-learn [data-overview="seed-instructors"] .module-data i { display:none }
+.hr-week .hr-learn [data-overview="seed-instructors"] .module-data strong { font-size:23px }
+.hr-week .hr-care [data-overview="cases"] .module-data { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; height:100% }
+.hr-care .module-data .staffing-amount { font-weight:600 }
+.hr-care [data-overview="cases"] .overview-week-change {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  font-size:13px; line-height:1.3; color:var(--muted); text-align:center;
+}
+.hr-care [data-overview="cases"] .overview-week-change > span { font-weight:600 }
+.hr-care [data-overview="cases"] .overview-week-change b { order:1; font-size:17px; white-space:nowrap }
+.hr-care .module-card .module-data .overview-metric-label { font-size:17px }
+.hr-week .hr-care .module-data > div { border-color:#ffd9e9; gap:10px }
+.hr-care .hr-body { grid-template-columns:minmax(0, 4fr) minmax(0, 5fr) }
+.hr-exits { display:grid; gap:10px; grid-template-rows:1fr 1fr }
+.hr-week .hr-exits .module-card { grid-area:auto; border:1px solid #ffd9e9; display:flex; flex-direction:column }
+.hr-week .hr-exits .module-card-top { display:flex; min-height:0; padding:7px 10px; margin:0; border:0; background:var(--wash) }
+.hr-week .hr-exits .module-card-top > div { display:flex; flex:1; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap }
+.hr-week .hr-exits .module-card-top h3 { background:none; padding:0 }
+.hr-week .hr-exits .module-card-top h3,
+.hr-week .hr-body .completed-activity-heading h3,
+.hr-week .hr-body .hr-list > div > span { font-size:16px; font-weight:750 }
+.hr-week .hr-exits .module-card-top small { display:block; font-size:12px; color:var(--muted); margin:0 }
+.hr-exits .kpi-icon { display:none }
+.hr-week .hr-exits .module-card .module-data { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:auto; gap:0; align-items:stretch }
+.hr-week .hr-exits .module-card .module-data > div { background:none; box-shadow:none; border:0; padding:6px 1px; gap:4px }
+.hr-week .hr-exits .module-data .overview-metric-label,.hr-week .hr-exits .overview-week-change > span { font-size:13px; font-weight:600; color:var(--text) }
+.hr-week .hr-exits .staffing-amount strong,.hr-week .hr-exits .overview-week-change b { font-size:20px; color:var(--text-core) }
+.hr-week .hr-exits .overview-week-change b { min-height:0; font-size:17px }
+.hr-week .hr-exits .overview-rate-ring { width:49px; height:49px }
+.hr-week .hr-exits .overview-rate-ring strong { font-size:12px; color:var(--text) }
+.hr-exits .rate-arc circle + circle { stroke:var(--tone) }
+@media(max-width:420px) {
+  main .hr-week .hr-exits .module-card .module-data { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+.hr-hire .hr-body { grid-template-columns:1.16fr 1fr }
+.hr-hires > .module-card { grid-area:auto!important }
+.hr-hires { display:grid; grid-template-columns:minmax(0,1fr); gap:10px }
+.hr-week .hr-hires .module-card { display:grid; grid-template-columns:21% minmax(0,1fr); background:#f7faf8; border:1px solid var(--border); gap:5px }
+.hr-week .hr-hires .module-card-top { display:flex; justify-content:center; text-align:center; background:var(--secondary); border:0; margin:0; padding:3px; border-radius:12px }
+.hr-hires .module-card-top .kpi-icon { display:none }
+.hr-week .hr-hires .module-card-top h3 { color:var(--text); padding:0; background:none; font-size:19px; max-width:3.5em; word-break:keep-all; overflow-wrap:anywhere }
+.hr-week .hr-hires [data-overview="idl"] { background:#f4fcf9; border-color:#d4f2e8 }
+.hr-week .hr-hires [data-overview="idl"] .module-card-top { background:#d7f6ec }
+.hr-week .hr-hires .module-card .module-data { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto auto; gap:0 }
+.hr-week .hr-hires .module-card .module-data > div { background:none; box-shadow:none; padding:5px 1px; gap:2px; border:0; border-radius:0 }
+.hr-week .hr-hires .module-card .module-data > :nth-child(-n+3) { border-bottom:1px solid var(--border) }
+.hr-week .hr-hires .module-card .module-data > :nth-child(4) { grid-column:1/-1; flex-direction:row; gap:9px }
+.hr-week .hr-hires .module-data .staffing-amount { min-height:0; font-size:13px }
+.hr-week .hr-hires .module-data .overview-metric-label { font-size:13px }
+.hr-week .hr-hires .module-data strong { font-size:22px }
+.hr-week .hr-hires .overview-rate-ring { display:inline; width:auto; height:auto }
+.hr-hires .overview-rate-ring svg { display:none }
+
+.hr-week .hr-hires .module-data .overview-channels { display:block; font-size:12px }
+.hr-week .hr-hires .overview-channels > div { margin:3px 0 0 }
+.hr-week .hr-hires .overview-channels > div > div { gap:0 }
+.hr-week .hr-hires .overview-channels b { font-size:14px }
+.hr-week .hr-hires .overview-channels span { font-size:12px }
+.hr-body .overview-comparison { display:flex; flex-direction:column; justify-content:center; border:1px solid var(--border); border-radius:12px; padding:6px; box-shadow:0 3px 12px #16332110 }
+.hr-body .overview-comparison svg { flex:1; min-height:170px; font-size:18px; font-weight:600 }
+.hr-body .comparison-legend { font-size:12px; gap:8px; color:var(--text) }
+
+/* Share the available row height with the adjacent report panel. */
+.hr-week :is(.hr-lessons,.hr-events .completed-activities-panel,.hr-learn .hr-list) {
+  display:flex; flex-direction:column; gap:6px; min-width:0; container-type:inline-size;
+}
+.hr-week .hr-learn .hr-list > div { flex:1; font-size:clamp(14px,4cqi,17px) }
+.hr-week .hr-learn .hr-list:has(> div:nth-of-type(3)) > div { padding:6px 9px; font-size:14px }
+.hr-week :is(.hr-events,.hr-lessons) .panel-head { padding:0; display:block }
+.hr-week .hr-body .completed-activity-grid {
+  --detail:15px; --photo:130px;
+  display:flex; flex:1 0 auto; flex-wrap:wrap; align-content:stretch; align-items:stretch;
+  padding:0; gap:7px; overflow:visible;
+}
+.hr-week .completed-activity-grid:has(> :nth-child(2)),
+.hr-week .hr-lessons:has(.hr-list) .completed-activity-grid {
+  --detail:13px; --photo:84px;
+}
+.hr-week .completed-activity-grid:has(> :nth-child(3)) {
+  --detail:12px; --photo:70px;
+}
+.hr-week .hr-body .completed-activity-card {
+  display:grid; flex:1 1 290px; grid-template-columns:44% minmax(0,1fr);
+  grid-template-rows:auto auto auto; gap:3px 9px; padding:6px; align-items:center;
+  background:white; overflow-wrap:anywhere; overflow:visible;
+}
+.hr-week .completed-activity-card:has(> .text-secondary) { grid-template-columns:minmax(0,1fr) }
+.hr-week .completed-activity-card > .text-secondary,
+.hr-week .completed-activity-heading .tag,
+.hr-week .completed-activity-meta > :is(:first-child,:last-child),
+.report-export-stage .hr-week .report-activity-more { display:none }
+.hr-week .hr-body .completed-activity-heading { margin:0; align-self:end }
+.hr-week .hr-body .completed-activity-heading h3 { display:block; line-height:1.3 }
+.hr-week .hr-body .completed-activity-heading h3 a,
+.hr-week .hr-learn .hr-list > div span { color:var(--text) }
+.hr-week .hr-body .completed-activity-meta { display:flex; margin:0; font-size:var(--detail); line-height:1.25; color:var(--muted) }
+.hr-week .hr-body .activity-participants { align-self:start; padding:0; font-size:var(--detail); line-height:1.2 }
+.hr-week .hr-body .activity-participants strong { font-size:1.25em }
+.hr-week .hr-body .completed-activity-photos {
+  grid-column:1; grid-row:1/4; align-self:stretch; display:grid; align-items:stretch;
+  grid-template-columns:1fr; grid-auto-rows:1fr; min-height:var(--photo); gap:3px; overflow:hidden;
+}
+.hr-week .completed-activity-photos:has(> :nth-child(2)) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.hr-week .completed-activity-photos > :nth-child(3):last-child { grid-column:1/-1 }
+.hr-week .completed-activity-photos button { position:relative; min-height:0 }
+.hr-week .hr-body .completed-activity-photos button img {
+  position:absolute; inset:0; height:100%!important; max-height:none; object-fit:cover;
+}
+.hr-week .report-activity-count { padding:0 }
+.hr-turnover { margin-top:18px }
+.hr-turnover summary { color:var(--accent); font-weight:650 }
+.hr-turnover > div { max-width:660px; margin:12px auto }
+.idl-report-pause { display:none }
+:is(.weekly-report-capture,.report-export-stage) .idl-report-pause { display:inline; white-space:nowrap }
+.weekly-report-capture .hr-turnover { display:none }
+@media(max-width:1280px) {
+  main .hr-quadrants { grid-template-columns:1fr }
+}
+@media(max-width:680px) {
+  main .hr-week .hr-body,main .hr-turnover > div { grid-template-columns:1fr }
+  main .hr-group > header span { display:none }
+  main .hr-week .hr-body .module-card-body { grid-template-columns:1fr 1fr }
+  main .hr-week .hr-hires .module-card { grid-template-columns:1fr }
+  main .hr-week .hr-hires .module-card-top { min-height:30px }
+  main .hr-week .hr-hires .module-data strong { font-size:18px }
+}

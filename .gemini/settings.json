@@ -1,0 +1,16 @@
+{
+  "tools": {
+    "allowed": [
+      "read_file",
+      "read_many_files",
+      "search_file_content",
+      "glob",
+      "replace",
+      "owlie-studio__validate_otio",
+      "owlie-studio__compile_ffmpeg_argv",
+      "owlie-studio__generate_srt",
+      "owlie-studio__detect_filler_words",
+      "owlie-studio__media_metadata"
+    ]
+  }
+}

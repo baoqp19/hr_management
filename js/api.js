@@ -34,13 +34,19 @@ async function fetchJson(url, headers = {}, options = {}) {
     let body;
     try { body = await response.json(); }
     catch { throw new ApiError(response.ok ? 'INVALID_RESPONSE' : 'NETWORK', response.status); }
-    if (!response.ok) throw new ApiError(body.code || 'NETWORK', response.status);
+    if (!response.ok) {
+      const error = new ApiError(body.code || 'NETWORK', response.status);
+      const seconds = Number(response.headers?.get?.('Retry-After'));
+      if (error.code === 'PIN_RATE_LIMITED' && Number.isSafeInteger(seconds) && seconds > 0) error.retryAfter = seconds;
+      throw error;
+    }
     return body;
   } catch (error) {
     if (error instanceof ApiError) throw error;
     throw new ApiError(error.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK');
   } finally { clearTimeout(timer); }
 }
+export const fetchIDLJobs = () => fetchJson('/api/idl?library=jd');
 export async function getRuntimeConfig() {
   try {
     const config = await fetchJson('/api/config');
@@ -64,6 +70,7 @@ export function validateResponse(data, module) {
   }
   return data;
 }
+export const fetchWeeklyIDL = () => fetchJson('/api/idl?weekly=1', authHeaders());
 export async function fetchRecruitment(module) {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
   return validateResponse(await fetchJson(`/api/${module}`, authHeaders()), module);
@@ -90,6 +97,11 @@ export async function saveStaffingPeriod(period) {
   try { return validateStaffingPeriod(result.period, { remote: true }); }
   catch { throw new ApiError('INVALID_RESPONSE'); }
 }
+export const readWorkBoard = () => fetchJson('/api/work-items');
+export const saveWorkBoard = (rows,revision) => fetchJson('/api/work-items',
+  {'Content-Type':'application/json','X-VNHR-Request':'1'},
+  {method:'PUT',body:JSON.stringify({rows,revision})});
+
 export async function fetchModuleEntries() {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
   const result = await fetchJson('/api/modules');
@@ -101,9 +113,12 @@ export async function fetchRelationsCases() {
   const result=await fetchJson('/api/relations-cases');
   return result.record;
 }
-export async function saveRelationsCases(record) {
+export async function saveRelationsCases(record,previous) {
   if(!hasToken())throw new ApiError('SIGN_IN_REQUIRED',401);
-  const result=await fetchJson('/api/relations-cases',{'Content-Type':'application/json','X-VNHR-Request':'1'},{method:'PUT',body:JSON.stringify(record)});
+  // Send only user edits. Unchanged sheet rows remain live on the next refresh.
+  const before=new Map(previous.entries.map(row=>[row.id,JSON.stringify(row)]));
+  const changes={...record,entries:record.entries.filter(row=>before.get(row.id)!==JSON.stringify(row))};
+  const result=await fetchJson('/api/relations-cases',{'Content-Type':'application/json','X-VNHR-Request':'1'},{method:'PUT',body:JSON.stringify(changes)});
   return result.record;
 }
 export async function fetchTurnoverWeeks() {
@@ -128,6 +143,18 @@ export async function fetchSeedInstructors() {
   try { return result.record === null ? null : validateSeedRecord(result.record, {remote:true}); }
   catch { throw new ApiError('INVALID_RESPONSE'); }
 }
+const activityPlanUrl = scope => '/api/training?section=relations-plan' + (scope === 'training' ? '&scope=training' : '');
+export const fetchActivityPhotos = (id, scope) => fetchJson(activityPlanUrl(scope) + '&field=photos&id=' + encodeURIComponent(id));
+export const saveActivityField = (id, field, value, scope) => fetchJson(
+  activityPlanUrl(scope) + '&' + new URLSearchParams({ id, field }),
+  { 'Content-Type':'application/json', 'X-VNHR-Request':'1' },
+  { method:'PUT', body: JSON.stringify({ [field]: value }) }
+);
+export const fetchActivityPlan = scope => fetchJson(activityPlanUrl(scope));
+export const saveActivityStatus = (id, done, scope) => fetchJson(
+  activityPlanUrl(scope) + '&' + new URLSearchParams({ id, done }),
+  { 'X-VNHR-Request': '1' }, { method: 'PUT' }
+);
 export async function fetchTrainingPlan() {
   if (!hasToken()) throw new ApiError('SIGN_IN_REQUIRED', 401);
   const result = await fetchJson('/api/training-plan');

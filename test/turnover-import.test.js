@@ -12,10 +12,35 @@ import {openTurnoverImport,openPreparedTurnover,openTurnoverDetails,closeTurnove
 import {monthlyTurnover,turnoverMonthRange} from '../js/turnover-monthly-model.js';
 import {setLocale,getLocale,localize} from '../js/i18n.js';
 
-const activeRows=[['Báo cáo IDL'],['Mã nhân viên','BU','Other'],['001','BU1','ignored'],['002','BU3','ignored'],['003','周边','ignored'],['001','BU1','duplicate']];
+const activeRows=[['Báo cáo IDL'],['Mã nhân viên','BU','Cấp bậc'],['001','BU1','L3'],['002','BU3','L3'],['003','周边','L3'],['001','BU1','L3']];
 const headers=['工号','姓名','BU','部门','主管','职级','离职原因','离职日期'];
-const leaverRows=[headers,['101','Start Name','BU1','Department A','Manager A','L3','Reason A','28/11/2026'],['102','End Name','BU3','Department B','Manager B','L4','Reason B\nLine 2','04/12/2026'],['103','Old','BU1','','','','','27/11/2026'],['104','Future','BU3','','','','','05/12/2026']];
+const leaverRows=[headers,['101','Start Name','BU1','Department A','Manager A','L3','Reason A','28/11/2026'],['102','End Name','BU3','Department B','Manager B','L4','Reason B\nLine 2','04/12/2026'],['103','Old','BU1','','','L3','','27/11/2026'],['104','Future','BU3','','','L4','','05/12/2026']];
 function mapped(rows,kind){return mapRoster({rows},{kind,...detectHeader(rows,kind)});}
+test('both rosters require a grade column and skip ungraded staff before validating their details',()=>{
+  assert.throws(()=>mapped([['工号','BU'],['1','BU1']],'active'),/TURNOVER_MAPPING/);
+  assert.throws(()=>mapped([headers.filter(field=>field!=='职级')],'leavers'),/TURNOVER_MAPPING/);
+  const active=mapped([...activeRows,['004','BU1','  '],['005','BU1','无职级']],'active');
+  const leavers=mapped([...leaverRows,['105','No grade','BU3','','',null,'','04/12/2026'],['106','No date','BU1','','','-']],'leavers');
+  assert.equal(active.skippedGrade,2);
+  assert.equal(leavers.skippedGrade,2);
+  const week=buildTurnoverWeek({date:'2026-12-04',active:active.records,leavers:leavers.records});
+  assert.deepEqual(turnoverSummary(remote(week)).records.at(-1),{group:'合计',isTotal:true,active:3,resignations:2});
+});
+test('estimate missing dates between graded neighbours in either order before the week filter',()=>{
+  const rows=[['1','A','BU1','','','L3','','26/11/2026'],['2','B','BU1','','','L3','',null],
+    ['3','C','BU1','','','L3','',' '],['4','D','BU1','','','L3','','02/12/2026']];
+  for(const order of [rows,[...rows].reverse()]){
+    const {records}=mapped([headers,...order],'leavers');
+    const week=buildTurnoverWeek({date:'2026-12-04',active:[],leavers:records});
+    const saved=validateTurnoverWeek(remote(week),{remote:true});
+    assert.deepEqual(saved.leavers.filter(row=>row.estimatedDate).map(row=>row.departureDate).sort(),['2026-11-28','2026-11-30']);
+    assert.equal(saved.leavers.length,3);
+  }
+  assert.equal(mapped([headers,rows[0],rows[1],rows[3]],'leavers').records[1].departureDate,'2026-11-29');
+  for(const order of [rows.slice(1),rows.slice(0,-1)]) {
+    assert.throws(()=>mapped([headers,...order],'leavers'),error=>error.code==='TURNOVER_DATE_BOUNDS'&&error.row>1);
+  }
+});
 function weekInput(date='2026-12-04') {
   return buildTurnoverWeek({date,snapshotDate:'2026-12-04',active:mapped(activeRows,'active').records,leavers:mapped(leaverRows,'leavers').records,source:{active:'active.xlsx',leavers:'leavers.xlsx'}});
 }
@@ -41,7 +66,7 @@ test('Excel, legacy XLS and CSV read real bytes; header detection recognizes Chi
     const result=mapRoster(table,{kind:'active',...config});
     assert.equal(result.records[0].employeeId,'001');assert.equal(result.records.length,3);assert.equal(result.duplicates,1);
   }
-  const book=XLSX.utils.book_new(),sheet=XLSX.utils.aoa_to_sheet([['工号','BU'],[123,'BU1']]);sheet.A2.z='000000';XLSX.utils.book_append_sheet(book,sheet,'Sheet');
+  const book=XLSX.utils.book_new(),sheet=XLSX.utils.aoa_to_sheet([['工号','BU','职级'],[123,'BU1','L3']]);sheet.A2.z='000000';XLSX.utils.book_append_sheet(book,sheet,'Sheet');
   const parsed=await readTurnoverFile(new File([XLSX.write(book,{type:'buffer',bookType:'xlsx'})],'formatted.xlsx'),XLSX);
   assert.equal(mapRoster(parsed.sheets[0],{kind:'active',...detectHeader(parsed.sheets[0].rows,'active')}).records[0].employeeId,'000123');
   await assert.rejects(readTurnoverFile(new File(['bad'],'file.txt'),XLSX),/TURNOVER_FILE/);
@@ -83,13 +108,13 @@ test('dates, unknown groups, missing IDs, ambiguous headers and conflicting dupl
   const serial=(Date.UTC(2026,11,4)-Date.UTC(1899,11,30))/86400000;
   assert.equal(parseDepartureDate(serial),'2026-12-04');
   assert.equal(parseDepartureDate(serial-1462,true),'2026-12-04');
-  assert.throws(()=>mapped([['工号','BU'],['','BU1']],'active'),/TURNOVER_EMPLOYEE_ID/);
-  assert.throws(()=>mapped([['工号','BU'],['1','Unknown']],'active'),/TURNOVER_GROUP/);
-  assert.throws(()=>mapped([['工号','BU'],['1','BU1'],['1','BU3']],'active'),/TURNOVER_DUPLICATE/);
+  assert.throws(()=>mapped([['工号','BU','职级'],['','BU1','L3']],'active'),/TURNOVER_EMPLOYEE_ID/);
+  assert.throws(()=>mapped([['工号','BU','职级'],['1','Unknown','L3']],'active'),/TURNOVER_GROUP/);
+  assert.throws(()=>mapped([['工号','BU','职级'],['1','BU1','L3'],['1','BU3','L3']],'active'),/TURNOVER_DUPLICATE/);
   assert.throws(()=>mapped([['工号','工号','BU'],['1','1','BU1']],'active'),/TURNOVER_MAPPING/);
-  const mappedGroup=mapRoster({rows:[['工号','BU'],['1','Department X']]},{kind:'active',headerRow:0,mapping:{employeeId:0,group:1},groups:{'Department X':'周边'}});
+  const mappedGroup=mapRoster({rows:[['工号','BU','职级'],['1','Department X','L3']]},{kind:'active',headerRow:0,mapping:{employeeId:0,group:1,grade:2},groups:{'Department X':'周边'}});
   assert.equal(mappedGroup.records[0].group,'周边');
-  assert.throws(()=>mapped([headers,['1','Name','BU1','','','','','invalid']],'leavers'),/TURNOVER_DATE/);
+  assert.throws(()=>mapped([headers,['1','Name','BU1','','','L3','','invalid']],'leavers'),/TURNOVER_DATE/);
   assert.throws(()=>validateTurnoverWeek({...weekInput(),active:{BU1:-1,BU3:0,'周边':0}}));
   assert.throws(()=>validateTurnoverWeek({...weekInput(),snapshotDate:'2026-12-05'}));
   const bad=turnoverSummary(remote(weekInput()));bad.records[3].active=999;assert.throws(()=>validateTurnoverSummary(bad));
@@ -208,7 +233,7 @@ test('import UI reads both files, previews a week, saves and reloads, opens requ
   const render=()=>{document.querySelector('#view').innerHTML=renderIDLTurnover();bindIDLTurnover(document);};
   const upload=async(kind,file)=>{const input=document.querySelector(`[data-turnover-file="${kind}"]`);Object.defineProperty(input,'files',{value:[file]});input.dispatchEvent(new DOMEvent('change',{bubbles:true}));await tick();};
   const organizations=rows=>rows.map(row=>row.map(value=>value==='BU'?'所属处级单位':value==='BU1'?'329971/运营管理处 VN':['BU3','周边'].includes(value)?'240753/管理处(VN)':value));
-  const prepare=async()=>{openTurnoverImport();await upload('active',fileFor(organizations(activeRows),'active.xlsx'));await upload('leavers',fileFor(organizations(leaverRows),'leavers.xlsx'));document.querySelector('[data-turnover-import-form]').reportValidity=()=>true;document.querySelector('[data-turnover-preview]').click();};
+  const prepare=async()=>{openTurnoverImport();await upload('active',fileFor(organizations([...activeRows,['004','BU1','']]),'active.xlsx'));await upload('leavers',fileFor(organizations(leaverRows),'leavers.xlsx'));document.querySelector('[data-turnover-import-form]').reportValidity=()=>true;document.querySelector('[data-turnover-preview]').click();};
   const submit=()=>document.querySelector('[data-turnover-import-form]').dispatchEvent(new DOMEvent('submit',{bubbles:true,cancelable:true}));
   try {
     setLocale('vi-VN');resetIDLTurnover();turnoverImportStore.configure({mode:'demo'});render();await turnoverImportStore.load();
@@ -216,6 +241,7 @@ test('import UI reads both files, previews a week, saves and reloads, opens requ
     assert.equal(document.querySelector('#turnover-import input[type="date"]').value,'2026-12-04');
     assert.equal(document.querySelector('[data-turnover-period]').textContent,'28/11/2026 – 04/12/2026');
     assert.match(document.querySelector('.turnover-preview').textContent,/40%/);
+    assert.match(document.querySelector('.turnover-preview').textContent,/không có cấp bậc đã bỏ qua trong hai file: 1/);
     fail=true;submit();await tick();assert.equal(document.querySelector('#turnover-import').open,true);assert.equal(document.querySelector('[data-turnover-import-error]').hidden,false);
     setLocale('zh-CN');syncTurnoverDialogs();assert.equal(document.querySelectorAll('.turnover-preview tbody tr').length,3);
     fail=false;submit();await tick();assert.equal(document.querySelector('#turnover-import').open,false);assert.equal(turnoverImportStore.weeks.length,1);

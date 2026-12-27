@@ -1,3 +1,4 @@
+import {bindEvents} from './relations-events.js';
 import { appConfig } from '../config/app.config.js';
 import { getRuntimeConfig } from './api.js';
 import { SyncController } from './sync.js';
@@ -12,6 +13,7 @@ import {bindRelationsSummary,resetRelationsSummary} from './relations-summary.js
 import { resetStaffingMotion } from './staffing-motion.js';
 import { initTaskActions, openTask, exportTasks } from './tasks.js';
 import { renderDL, mountDLCharts } from './dl-recruitment.js';
+import { clearJobLibrary } from './idl-jobs.js';
 import { renderIDL, mountIDLCharts, bindIDLRecruitment, closeIDLPositions } from './idl-recruitment.js';
 import { renderBasicModule, renderModules, configureBasicModules, clearBasicModules, bindBasicModule, closeBasicModuleEditor } from './modules.js';
 import { moduleStore } from './module-store.js';
@@ -19,7 +21,7 @@ import { seedInstructorStore } from './seed-instructors-store.js';
 import { trainingPlanStore } from './training-plan-store.js';
 import { visaStore } from './visa-store.js';
 import { renderVisas, bindVisas, enterVisas, resetVisas, closeVisaEditor } from './visas.js';
-import { renderWorkItems, bindWorkItems } from './work-items.js';
+import { renderWorkItems, bindWorkItems, resetWorkItems } from './work-items.js';
 import { turnoverImportStore } from './turnover-import-store.js';
 import { bindIDLTurnover, resetIDLTurnover } from './idl-turnover.js';
 import { closeTurnoverDialogs } from './turnover-import-ui.js';
@@ -47,12 +49,12 @@ function render({ enter = false } = {}) {
   view.classList.toggle('recruitment-view', ['dl', 'idl'].includes(page));
   view.classList.toggle('motion-view', ['dashboard', 'dl', 'idl', 'training', 'relations'].includes(page));
   if (enter) pageEnteredAt = performance.now();
-  if (['dl', 'idl', 'training', 'relations', 'visas'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
+  if (['dl', 'idl', 'training', 'relations', 'visas', 'work-items'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
     view.innerHTML = loginWall(page === 'visas' ? 'visas' : ['training', 'relations'].includes(page) ? 'modules' : 'recruitment'); localize(view); renderPinForm('pin-login'); return;
   }
   if (page === 'visas' && enter) enterVisas();
   const renders = { dashboard: () => renderDashboard(sync), dl: () => renderDL(sync), idl: () => renderIDL(sync), training: () => renderBasicModule('training'), relations: () => renderBasicModule('relations'), visas: renderVisas, modules: renderModules, analytics: renderAnalytics };
-  renders['work-items'] = renderWorkItems;
+  renders['work-items'] = () => renderWorkItems(runtime.mode === 'live',enter);
   view.innerHTML = renders[page]();
   if (page === 'dashboard') {
     bindDashboard(render, sync);
@@ -60,7 +62,7 @@ function render({ enter = false } = {}) {
   if (page === 'visas') bindVisas();
   if (page === 'work-items') bindWorkItems();
   if (['training', 'relations'].includes(page)) bindBasicModule(page);
-  if (page==='relations') bindRelationsSummary(render);
+  if (page==='relations') {bindEvents(render);bindRelationsSummary(render);}
   if (page === 'dl') { mountDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('dl', render); }
   if (page === 'idl') { mountIDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('idl', render); bindIDLRecruitment(sync); bindStaffing(); bindIDLTurnover(); }
   if (page === 'analytics') mountAnalyticsCharts();
@@ -119,8 +121,10 @@ async function start() {
   sync = new SyncController({ mode: runtime.mode });
   if (runtime.mode === 'unavailable') for (const module of ['dl', 'idl']) { sync.entries[module].status = 'error'; sync.entries[module].error = 'NETWORK'; }
   configureAuth(runtime, () => { render(); localize(document); sync.start(); startTaskSync(); moduleStore.load({refresh:true}); seedInstructorStore.load({refresh:true}); relationsSummaryStore.start(); turnoverImportStore.load({refresh:true}); }, () => {
+    clearJobLibrary(sync);
     stopTaskSync(); clearStaffing(); clearBasicModules(); resetVisas();visaStore.clear(); resetIDLTurnover();turnoverImportStore.clear(); sync.clear(); relationsSummaryStore.clear();resetRelationsSummary();
     for (const id of ['task-modal', 'confirm-modal']) window.bootstrap.Modal.getInstance(document.getElementById(id))?.hide();
+    resetWorkItems();
     document.querySelector('#task-form').reset();
     render(); localize(document);
   });

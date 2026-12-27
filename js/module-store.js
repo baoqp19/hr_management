@@ -57,10 +57,28 @@ export class ModuleStore extends EventTarget {
     } finally { if (epoch === this.epoch) { this.status = 'ready'; this.emit(); } }
   }
   async save(input) {
+    return this.saveBatch([input]);
+  }
+  async saveBatch(inputs) {
     if (this.status !== 'ready') throw new Error('MODULE_UNAVAILABLE');
-    const entry = validateModuleEntry(input); const epoch = this.epoch;
+    const entries = inputs.map(input=>validateModuleEntry(input));
+    const epoch = this.epoch;
     this.status = 'saving'; this.error = ''; this.emit();
     try {
+      let saved;
+      for (const entry of entries) {
+        if (epoch !== this.epoch) return;
+        saved = await this.#persistEntry(entry);
+        if (epoch !== this.epoch) return;
+        this.entries = validateModuleEntries([...this.entries.filter(row => row.id !== saved.id), saved]);
+      }
+      return saved;
+    } catch (error) {
+      if (epoch === this.epoch) this.error = error.code || error.message || 'MODULE_UNAVAILABLE';
+      throw error;
+    } finally { if (epoch === this.epoch) { this.status = 'ready'; this.emit(); } }
+  }
+  async #persistEntry(entry) {
       let saved;
       if (this.mode === 'demo') {
         const rows = this.readDemo(); const previous = rows.find(row => row.id === entry.id);
@@ -73,13 +91,7 @@ export class ModuleStore extends EventTarget {
         saved = validateModuleEntry(await this.saveEntry(entry), {remote:true});
         if (saved.id !== entry.id || saved.module !== entry.module) throw new Error('INVALID_RESPONSE');
       }
-      if (epoch !== this.epoch) return;
-      this.entries = validateModuleEntries([...this.entries.filter(row => row.id !== saved.id), saved]);
       return saved;
-    } catch (error) {
-      if (epoch === this.epoch) this.error = error.code || error.message || 'MODULE_UNAVAILABLE';
-      throw error;
-    } finally { if (epoch === this.epoch) { this.status = 'ready'; this.emit(); } }
   }
 }
 export const moduleStore = new ModuleStore();

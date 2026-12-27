@@ -40,3 +40,15 @@ export function idlMonthContext(data, { month = '', group = '' } = {}) {
     undated: details.filter(row => !validDate(row.startDate)).length,
   };
 }
+
+export function idlTrend(data, month, group = '') {
+  const [year, index] = month.split('-').map(Number);
+  return [-2, -1, 0].map(offset => {
+    const key = new Date(Date.UTC(year, index - 1 + offset, 1)).toISOString().slice(0, 7);
+    const context = idlMonthContext(data, { month:key, group });
+    const summary = context?.summary;
+    const available = context?.cumulative ? context.records.some(row => row.isDetail) : summary?.date?.startsWith(key);
+    return { month:key, demand:available ? summary.demand : null, hired:available ? summary.hired : null,
+      achievement:available ? summary.achievement : null };
+  });
+}

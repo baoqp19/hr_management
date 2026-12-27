@@ -2,7 +2,28 @@
 import { relationsCasesSeed } from './relations-cases-seed.js';
 import { requireUser, HttpError } from './auth.js';
 import { taskDatabaseUrl, databaseAccessToken } from './task-database.js';
-import { validateCasesRecord } from '../js/relations-cases-model.js';
+import { mapCasesTable, validateCasesRecord } from '../js/relations-cases-model.js';
+import { readRelationsSheet, relationsSheetConfig } from './relations-summary-handler.js';
+
+const originalRows=new Map(validateCasesRecord(relationsCasesSeed).entries.map(row=>[row.id,JSON.stringify(row)]));
+
+// Previous versions saved the entire sample workbook on the first edit.
+// Keep those rows in storage, but only show user changes and the live sheet.
+function combinedCases(sheet,stored) {
+  const entries=new Map(sheet.entries.map(row=>[row.id,row]));
+  for(const row of stored?.entries || []) {
+    if(originalRows.get(row.id)===JSON.stringify(row))continue;
+    entries.set(row.id,row);
+  }
+  return validateCasesRecord({...stored,source:sheet.source,entries:[...entries.values()]},{remote:!!stored});
+}
+
+async function sheetCases(env,dependencies) {
+  if(dependencies.seed)return validateCasesRecord(dependencies.seed);
+  const config=relationsSheetConfig(env);
+  const rows=await (dependencies.readSheet || readRelationsSheet)(config,env);
+  return {source:`Google Sheets · ${config.sheetName}`,entries:mapCasesTable(rows)};
+}
 
 export function createRelationsCasesDatabase(env = process.env, dependencies = {}) {
   const origin = taskDatabaseUrl(env);
@@ -62,12 +83,15 @@ export function createRelationsCasesHandler(dependencies = {}) {
       await (dependencies.requireUser || requireUser)(req, env);
       const input = req.method === 'PUT' ? await jsonBody(req) : null;
       const database = dependencies.database || createRelationsCasesDatabase(env);
-      const previous = await database.get();
-      if (req.method === 'GET') return res.status(200).json({record:previous.record === null ? validateCasesRecord(dependencies.seed || relationsCasesSeed) : validateCasesRecord(previous.record, {remote:true})});
+      const [previous,sheet] = await Promise.all([database.get(),sheetCases(env,dependencies)]);
+      if (req.method === 'GET') return res.status(200).json({record:combinedCases(sheet,previous.record)});
       if ((previous.record?.revision || null) !== input.revision) throw new HttpError(409, 'RELATIONS_CONFLICT');
-      const record = validateCasesRecord({...input, revision:randomUUID(), updatedAt:new Date((dependencies.now || Date.now)()).toISOString()}, {remote:true});
+      const edits=new Map((previous.record?.entries || []).map(row=>[row.id,row]));
+      for(const row of input.entries)edits.set(row.id,row);
+      const record = validateCasesRecord({...input, entries:[...edits.values()], revision:randomUUID(), updatedAt:new Date((dependencies.now || Date.now)()).toISOString()}, {remote:true});
+      const combined=combinedCases(sheet,record);
       await database.put(record, previous.etag);
-      return res.status(previous.record ? 200 : 201).json({record});
+      return res.status(previous.record ? 200 : 201).json({record:combined});
     } catch (error) {
       const failure = error instanceof HttpError ? error : new HttpError(503,'RELATIONS_UNAVAILABLE');
       return res.status(failure.status).json({code:failure.code});

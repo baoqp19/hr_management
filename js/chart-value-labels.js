@@ -1,5 +1,5 @@
 import { number } from './utils.js';
-import { colors, fontFamily } from './charts.js';
+import { plotColors as colors, fontFamily } from './charts.js';
 
 export const valueLabels = {
   id: 'valueLabels',
@@ -13,7 +13,7 @@ export const valueLabels = {
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 4;
-    ctx.strokeStyle = colors.surface;
+    ctx.strokeStyle = colors.labelOutline;
     // Place percentage labels first so bar labels can move clear of them.
     const datasets = chart.data.datasets.map((dataset, index) => ({ dataset, index }))
       .sort((a, b) => Number(b.dataset.yAxisID === 'achievement') - Number(a.dataset.yAxisID === 'achievement'));
@@ -39,7 +39,7 @@ export const valueLabels = {
           }
         }
         occupied.push({ x, y, halfWidth });
-        ctx.fillStyle = percentage ? (dataset.borderColor === colors.coral ? colors.coralText : dataset.borderColor) : colors.text;
+        ctx.fillStyle = colors.text;
         ctx.strokeText(text, x, y);
         ctx.fillText(text, x, y);
       });

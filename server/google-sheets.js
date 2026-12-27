@@ -1,8 +1,16 @@
 import { GoogleAuth } from 'google-auth-library';
 import { HttpError } from './auth.js';
+import { manpowerSheetId } from '../config/sheets.config.js';
 let clientPromise;
 let clientIdentity;
 export async function readSheet(config, env = process.env) {
+  // Only the shared manpower tab supports anonymous, read-only export.
+  if (config.dlCrosstab && config.spreadsheetId === manpowerSheetId &&
+      config.sheetName === '人力' && config.range === 'A1:ZZ2000' &&
+      !env.GOOGLE_SERVICE_ACCOUNT_EMAIL && !env.GOOGLE_PRIVATE_KEY) {
+    const { readManpowerSheet } = await import('./manpower-sheet.js');
+    return readManpowerSheet();
+  }
   if (!env.GOOGLE_SERVICE_ACCOUNT_EMAIL || !env.GOOGLE_PRIVATE_KEY || !config.spreadsheetId) throw new HttpError(503, 'SHEETS_NOT_CONFIGURED');
   const identity = `${env.GOOGLE_SERVICE_ACCOUNT_EMAIL}:${env.GOOGLE_PRIVATE_KEY}`;
   if (!clientPromise || clientIdentity !== identity) {

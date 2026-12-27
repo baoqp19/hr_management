@@ -1,7 +1,8 @@
 import { validateModulePhotos } from './module-photos.js';
 export const moduleTypes = ['training', 'relations'];
 export const moduleStatuses = ['待开展', '筹备中', '进行中', '已完成'];
-export const relationSections = ['cases', 'activities'];
+export const eventSections = ['injury', 'penalty'];
+export const relationSections = ['cases', 'activities', ...eventSections];
 export const relationCaseTypes = ['咨询', '异常'];
 // Legacy relation records keep their original fields; explicit consultation types enter the case list.
 export const relationSection = entry => entry.relationSection ?? (relationCaseTypes.includes(entry.type) ? 'cases' : 'activities');
@@ -22,8 +23,10 @@ export function validateModuleEntry(input, { remote = false } = {}) {
   };
   const validDate = value => typeof value === 'string' && /^20\d{2}-\d{2}-\d{2}$/.test(value)
     && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
-  const date = input.module === 'training' && (input.date === '' || input.date === undefined) ? null : input.date;
-  if (!(input.module === 'training' && date === null) && !validDate(date)) throw new Error('INVALID_MODULE_ENTRY');
+  const event = input.module === 'relations' && eventSections.includes(input.relationSection);
+  const optionalDate = event || input.module === 'training';
+  const date = optionalDate && (input.date === '' || input.date === undefined) ? null : input.date;
+  if (!(optionalDate && date === null) && !validDate(date)) throw new Error('INVALID_MODULE_ENTRY');
   const completionDate = input.completionDate === '' ? null : (input.completionDate ?? null);
   if (completionDate !== null && !validDate(completionDate)) throw new Error('INVALID_MODULE_ENTRY');
   const count = (input.module === 'training' || relationSection(input) === 'activities') ? (input.count ?? null) : null;
@@ -31,6 +34,12 @@ export function validateModuleEntry(input, { remote = false } = {}) {
   const revision = input.revision ?? null;
   if (revision !== null && !validModuleId(revision)) throw new Error('INVALID_MODULE_ENTRY');
   if (remote && (!revision || typeof input.updatedAt !== 'string' || !Number.isFinite(Date.parse(input.updatedAt)))) throw new Error('INVALID_MODULE_ENTRY');
+  if (event) return {
+    id:input.id, module:'relations', relationSection:input.relationSection, date,
+    employeeId:text(input.employeeId,80), name:input.name ? text(input.name,120) : '',
+    detail:input.detail ? text(input.detail,2000) : '', status:input.status, revision,
+    ...(remote ? {updatedAt:input.updatedAt} : {})
+  };
   const photos = validateModulePhotos(input.photos);
   const relations = input.module === 'relations';
   const section = relations ? relationSection(input) : null;

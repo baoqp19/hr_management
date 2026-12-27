@@ -6,6 +6,8 @@ import {createRelationsSummaryHandler,relationsSheetConfig} from '../server/rela
 import {HttpError} from '../server/auth.js';
 import {relationsWeek,validateRelationsSummary} from '../js/relations-summary-model.js';
 import {RelationsSummaryStore,relationsSummaryStore} from '../js/relations-summary-store.js';
+import {setSessionAuthenticated,hasToken} from '../js/api.js';
+import {renderDashboard} from '../js/dashboard.js';
 import {renderRelationsSummary,bindRelationsSummary,resetRelationsSummary} from '../js/relations-summary.js';
 import {destroyCharts} from '../js/charts.js';
 import {setLocale,localize} from '../js/i18n.js';
@@ -22,6 +24,7 @@ test('weekly summaries use dates Saturday–Friday rather than WK labels and kee
   const data=source();
   const week=relationsWeek(data,{asOf:'2026-12-05'});
   assert.equal(week.start,'2026-11-28');assert.equal(week.end,'2026-12-04');
+  assert.deepEqual(week.handlingStatuses,[{label:'已完成',count:3}]);
   assert.equal(week.total,3);assert.equal(week.complaints,1);assert.equal(week.consultations,2);
   assert.deepEqual(week.classification,[{label:'咨询',count:2},{label:'投诉',count:1}]);
   assert.ok(week.businessTypes.some(item=>item.label==='未分类' && item.count===1));
@@ -78,7 +81,7 @@ test('source store coalesces reads, retains last success on failure, never subst
   signedOut.configure({mode:'live'});await signedOut.load();assert.equal(signedOut.loaded,false);
 });
 
-test('three charts share the selected week, show counts and percentages, retain safe source labels, and show an honest empty week',()=>{
+test('four charts share the selected week, show counts and percentages, retain safe source labels, and show an honest empty week',()=>{
   const original={document:globalThis.document,window:globalThis.window};
   const saved={data:relationsSummaryStore.data,loaded:relationsSummaryStore.loaded,status:relationsSummaryStore.status,error:relationsSummaryStore.error};
   const {document,Event:DOMEvent}=parseHTML('<html><body><main></main></body></html>').window;
@@ -89,7 +92,7 @@ test('three charts share the selected week, show counts and percentages, retain 
   const choose=week=>{document.querySelector(`[data-relations-week] [value="${week}"]`).selected=true;document.querySelector('[data-relations-week]').dispatchEvent(new DOMEvent('change'));};
   try {
     resetRelationsSummary();render();choose('2026-11-28');
-    assert.equal(document.querySelectorAll('canvas').length,3);
+    assert.equal(document.querySelectorAll('canvas').length,4);
     assert.equal(document.querySelector('[data-relations-count="投诉"]').textContent,'1');
     assert.equal(document.querySelector('[data-relations-count="咨询"]').textContent,'2');
     assert.equal(charts.get('relations-pie-classification').type,'doughnut');
