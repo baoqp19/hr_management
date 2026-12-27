@@ -1,5 +1,6 @@
 import {bindEvents} from './relations-events.js';
 import { appConfig } from '../config/app.config.js';
+import {renderProjects, bindProjects} from './projects.js';
 import { getRuntimeConfig } from './api.js';
 import { SyncController } from './sync.js';
 import { configureTasks, startTaskSync, stopTaskSync, getTasks, getStorageError, taskWriteError, importLegacyTasks, legacyTasks } from './task-store.js';
@@ -49,18 +50,20 @@ function render({ enter = false } = {}) {
   view.classList.toggle('recruitment-view', ['dl', 'idl'].includes(page));
   view.classList.toggle('motion-view', ['dashboard', 'dl', 'idl', 'training', 'relations'].includes(page));
   if (enter) pageEnteredAt = performance.now();
-  if (['dl', 'idl', 'training', 'relations', 'visas', 'work-items'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
+  if (['dl', 'idl', 'training', 'relations', 'visas', 'work-items', 'projects'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
     view.innerHTML = loginWall(page === 'visas' ? 'visas' : ['training', 'relations'].includes(page) ? 'modules' : 'recruitment'); localize(view); renderPinForm('pin-login'); return;
   }
   if (page === 'visas' && enter) enterVisas();
   const renders = { dashboard: () => renderDashboard(sync), dl: () => renderDL(sync), idl: () => renderIDL(sync), training: () => renderBasicModule('training'), relations: () => renderBasicModule('relations'), visas: renderVisas, modules: renderModules, analytics: renderAnalytics };
   renders['work-items'] = () => renderWorkItems(runtime.mode === 'live',enter);
+  renders.projects = renderProjects;
   view.innerHTML = renders[page]();
   if (page === 'dashboard') {
     bindDashboard(render, sync);
   }
   if (page === 'visas') bindVisas();
   if (page === 'work-items') bindWorkItems();
+  if (page === 'projects') bindProjects(render);
   if (['training', 'relations'].includes(page)) bindBasicModule(page);
   if (page==='relations') {bindEvents(render);bindRelationsSummary(render);}
   if (page === 'dl') { mountDLCharts(sync, { enteredAt: pageEnteredAt }); bindRecruitmentFilters('dl', render); }

@@ -1,4 +1,5 @@
 import { moduleStore } from './module-store.js';
+import {projectCards} from './projects.js';
 import { relationSection } from './module-model.js';
 import { dlWeek } from './dl-weekly-data.js';
 import { today, dateOffset, dateLabel, number, icon, iconBadge, escapeHtml as e } from './utils.js';
@@ -49,6 +50,9 @@ export function renderCompletedActivities({week = selectedWeek, asOf = today(), 
   const busy = ['loading','saving'].includes(moduleStore.status);
   const failed = moduleStore.status === 'error';
   const emptyLabel = failed && !moduleStore.loaded ? '无法加载活动，请刷新重试。' : !moduleStore.loaded ? '正在加载…' : '本周暂无符合条件的活动。';
+  if (reportMode && moduleStore.loaded && !report.rows.length && moduleStore.rows('projects').length) {
+    return `<section class="panel completed-activities-panel project-report-panel"><div class="panel-head"><h2>${iconBadge('kanban','purple')}${t('专案')}</h2></div>${projectCards()}</section>`;
+  }
   return `<section class="panel completed-activities-panel" aria-labelledby="completed-activities-title"><div class="panel-head"><div><h2 id="completed-activities-title">${iconBadge('calendar-check','purple')}${t('本周活动')}</h2></div>${reportMode ? '' : `<div class="completed-activities-controls"><label>${t('报告周')}<select class="form-select" data-completed-week aria-label="${t('活动报告周')}">${report.weeks.map(start=>`<option value="${start}" ${start === report.start ? 'selected' : ''}>${dateLabel(start)} – ${dateLabel(dlWeek(start).end)}</option>`).join('')}</select></label><button class="btn btn-light" data-completed-refresh ${busy ? 'disabled' : ''}>${icon('arrow-repeat')}${t('刷新数据')}</button></div>`}</div>
     ${reportMode ? '' : `<div class="tabs-bar completed-activities-tabs" role="group" aria-label="${t('活动领域筛选')}">${[['','全部活动',report.counts.all],['training','培训',report.counts.training],['relations','劳动关系',report.counts.relations]].map(([key,label,count])=>`<button type="button" class="tab-button ${selectedArea === key ? 'active' : ''}" data-completed-area="${key}" aria-pressed="${selectedArea === key}">${t(label)}<span>${moduleStore.loaded ? number(count) : '—'}</span></button>`).join('')}</div>`}
     ${failed && moduleStore.loaded ? `<p class="info-note completed-activities-notice" role="status">${t('活动同步失败，当前保留上次成功数据。')}</p>` : ''}

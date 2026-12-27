@@ -1,5 +1,9 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '专案':'Chuyên án', '专案管理':'Quản lý chuyên án', '专案名称':'Tên chuyên án',
+  '专案列表':'Danh sách chuyên án', '预计完成日期':'Ngày dự kiến hoàn thành',
+  '专案保存失败，请刷新后重试。':'Chưa lưu được chuyên án. Hãy tải lại và thử lại.',
+
   '点击培训名称可编辑培训安排':'Nhấn vào tên khóa học để chỉnh sửa lịch đào tạo',
   '入职占比':'Tỷ lệ nhận việc',
   '待入职':'Chờ nhận việc', '本月离职':'Nghỉ việc trong tháng', '招聘达成率':'Tỷ lệ đạt tuyển dụng',
