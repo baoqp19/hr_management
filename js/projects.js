@@ -3,7 +3,7 @@ import {escapeHtml as e, heading, icon, dateLabel} from './utils.js';
 import {t} from './i18n.js';
 
 export function projectCards(rows = moduleStore.rows('projects')) {
-  return `<div class="completed-activity-grid project-report-grid">${rows.map(row=>`<article class="completed-activity-card" data-project="${e(row.id)}"><h3 data-user-content>${e(row.title)}</h3><p>${t('进度')} <strong>${row.progress}%</strong></p><div class="staffing-meter" aria-hidden="true"><span style="width:${row.progress}%"></span></div>${row.progress < 100 ? `<p>${t('预计完成日期')} <strong>${dateLabel(row.deadline)}</strong></p>` : `<p class="tag green">${t('已完成')}</p>`}</article>`).join('')}</div>`;
+  return `<div class="completed-activity-grid project-report-grid">${rows.map(row=>`<article class="completed-activity-card" data-project="${e(row.id)}"><h3 data-user-content>${e(row.title)}</h3><p>${t('进度')} <strong>${row.progress}%</strong></p><div class="staffing-meter" aria-hidden="true"><span style="width:${row.progress}%"></span></div></article>`).join('')}</div>`;
 }
 
 export function renderProjects() {

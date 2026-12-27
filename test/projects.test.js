@@ -42,9 +42,15 @@ test('empty activity reports show projects in the dashboard and PNG snapshot; ac
     const {document}=parseHTML(`<html><body><section id="overview">${html}</section><section id="report"></section></body></html>`);
     assert.equal(document.querySelectorAll('[data-project]').length,3);
     assert.equal(document.querySelector('[data-project="project-1"] h3').textContent,'<Project>');
+    assert.equal(document.querySelector('[data-project="project-1"]').textContent.includes('45%'),true);
+    assert.equal(document.querySelector('.project-report-grid').textContent.includes('预计完成日期'),false);
+    assert.equal(document.querySelector('.project-report-grid').textContent.includes('已完成'),false);
+    assert.equal(document.querySelector('.project-report-grid').textContent.includes('2026'),false);
     assert.equal(document.querySelector('[data-project="project-2"]').textContent.includes('2026'),false);
     const snapshot=createReportSnapshot({overview:document.querySelector('#overview'),report:document.querySelector('#report'),week:{start:'2026-12-19',end:'2026-12-25'}},document);
     assert.equal(snapshot.querySelectorAll('[data-project]').length,3);
+    assert.equal(snapshot.querySelector('.project-report-grid').textContent.includes('预计完成日期'),false);
+    assert.equal(snapshot.querySelector('.project-report-grid').textContent.includes('已完成'),false);
     moduleStore.entries.push({id:'activity',module:'relations',relationSection:'activities',title:'Activity',status:'已完成',date:'2026-12-24',owner:'Owner'});
     assert.equal(renderCompletedActivities({week:'2026-12-19',asOf:'2026-12-25',reportMode:true,reportArea:'relations'}).includes('data-project='),false);
   } finally {Object.assign(moduleStore,previous);}
