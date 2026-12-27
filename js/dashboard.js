@@ -137,11 +137,16 @@ function renderOverview(report,sync,asOf) {
   const summary=(key,rows)=>{
     const done=rows.filter(row=>row.status==='已完成').length;
     const ratio=moduleStore.loaded && rows.length ? done/rows.length : null;
-    const completed=report.activities.rows.filter(row=>row.module===key && row.status==='已完成');
+    // The report's ending date selects its calendar month, even across months/years.
+    const month=report.end.slice(0,7);
+    const completed=rows.filter(row=>{
+      const date=row.completionDate || (key==='relations' ? row.date : null);
+      return row.status==='已完成' && date?.slice(0,7)===month && date<=asOf;
+    });
     const people=moduleStore.loaded && completed.every(row=>Number.isSafeInteger(row.count))
       ? completed.reduce((sum,row)=>sum+row.count,0) : null;
     return overviewCard({...card(key),content:`<div class="hr-stat">${rateArc(ratio)}<div>${t('完成率')}<b data-overview-metric="completion"${ratio!==null ? ' data-text-tone="positive"' : ''}>${animatedNumber(ratio,{format:'percent'})}</b></div></div>
-      <div class="hr-stat"><div>${icon('people-fill')}${t('参加人数')}<b data-overview-metric="participants">${animatedNumber(people)} <span>${t('人')}</span></b></div></div>`});
+      <div class="hr-stat" data-participants-month="${month}"><div>${icon('people-fill')}${t('本月参加人数')}<b data-overview-metric="participants">${animatedNumber(people)} <span>${t('人')}</span></b></div></div>`});
   };
   const list=(symbol,title,items)=>!items.length ? '' : `<section class="hr-list"><h3>${icon(symbol)}${t(title)}</h3>
     ${items.map(([text,value,done])=>`<div>${icon(done?'check-circle-fill':'circle')}<span data-user-content>${e(text)}</span><b>${e(value)}</b></div>`).join('')}</section>`;

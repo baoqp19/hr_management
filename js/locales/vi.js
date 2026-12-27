@@ -1,5 +1,6 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '本月参加人数':'Số người tham gia trong tháng',
   '专案':'Chuyên án', '专案管理':'Quản lý chuyên án', '专案名称':'Tên chuyên án',
   '专案列表':'Danh sách chuyên án', '预计完成日期':'Ngày dự kiến hoàn thành',
   '专案保存失败，请刷新后重试。':'Chưa lưu được chuyên án. Hãy tải lại và thử lại.',

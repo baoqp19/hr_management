@@ -77,7 +77,7 @@ test('one selected period controls DL and activities without falling back; IDL s
   ],'2026-12-05').rows.map(row=>row.hired),[2]);
 });
 
-test('participant totals count completed activities only in the selected week and module',()=>{
+test('participant totals count completed activities in the report end month, excluding future dates and other modules',()=>{
   const {entries,loaded}=moduleStore;
   const sync={get:()=>({status:'success',data:null})};
   try {
@@ -85,6 +85,8 @@ test('participant totals count completed activities only in the selected week an
     moduleStore.entries=[
       activity({id:'old',completionDate:'2026-11-27',count:87}),
       activity({id:'lesson',count:17}),
+      activity({id:'earlier-month',completionDate:'2026-12-01',count:10}),
+      activity({id:'same-month-outside-week',completionDate:'2026-12-05',count:3}),
       activity({id:'ongoing',status:'进行中',completionDate:null,count:25}),
       activity({id:'event',module:'relations',relationSection:'activities',count:18}),
       activity({id:'other',module:'relations',relationSection:'activities',completionDate:null,date:'2026-11-28',count:4}),
@@ -94,7 +96,9 @@ test('participant totals count completed activities only in the selected week an
       const doc=parseHTML(renderDashboard(sync,{asOf:'2026-12-05'})).document;
       return ['training','relations'].map(key=>doc.querySelector(`[data-overview="${key}"] [data-overview-metric="participants"]`).textContent.trim().split(' ')[0]);
     };
-    assert.deepEqual(totals(),['17','22']);
+    assert.deepEqual(totals(),['30','18']);
+    moduleStore.entries.push(activity({id:'missing-count',completionDate:'2026-12-02',count:null}));
+    assert.deepEqual(totals(),['—','18']);
     moduleStore.entries=[];
     assert.deepEqual(totals(),['0','0']);
     moduleStore.loaded=false;
@@ -222,7 +226,7 @@ test('dashboard week control, capture/escape/navigation, refresh and failure lab
     assert.deepEqual(overviewValues('idl-turnover'),['680','2','0,29%']);
     assert.equal(document.querySelector('[data-overview="idl-turnover"] small').textContent,'01/12/2026 – 07/12/2026');
     assert.deepEqual(overviewValues('cases'),['0','0','0','0']);
-    assert.match(trainingPeople(),/^0 /);
+    assert.match(trainingPeople(),/^125 /);
     assert.deepEqual(changes(),['-1 lần','-2 vụ','-2 lần','-1 vụ']);
     assert.deepEqual(tones('.overview-week-change b'),['emphasis','positive','positive','positive']);
     assert.deepEqual(tones('[data-overview-metric]'),['','positive','positive','positive']);
