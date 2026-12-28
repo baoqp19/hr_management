@@ -1,5 +1,5 @@
 import { validateModulePhotos } from './module-photos.js';
-export const moduleTypes = ['training', 'relations'];
+export const moduleTypes = ['training', 'relations', 'projects'];
 export const moduleStatuses = ['待开展', '筹备中', '进行中', '已完成'];
 export const eventSections = ['injury', 'penalty'];
 export const relationSections = ['cases', 'activities', ...eventSections];
@@ -23,6 +23,18 @@ export function validateModuleEntry(input, { remote = false } = {}) {
   };
   const validDate = value => typeof value === 'string' && /^20\d{2}-\d{2}-\d{2}$/.test(value)
     && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+  if (input.module === 'projects') {
+    const {progress} = input;
+    const deadline = input.deadline || null;
+    const revision = input.revision ?? null;
+    if (!Number.isInteger(progress) || progress < 0 || progress > 100
+      || (deadline !== null && !validDate(deadline)) || (progress < 100 && !deadline)
+      || (revision !== null && !validModuleId(revision))
+      || (remote && (!revision || typeof input.updatedAt !== 'string' || !Number.isFinite(Date.parse(input.updatedAt))))) throw new Error('INVALID_MODULE_ENTRY');
+    return {id:input.id, module:'projects', title:text(input.title,200), owner:text(input.owner,100),
+      progress, deadline, status:progress === 100 ? '已完成' : '进行中', revision,
+      ...(remote ? {updatedAt:input.updatedAt} : {})};
+  }
   const event = input.module === 'relations' && eventSections.includes(input.relationSection);
   const optionalDate = event || input.module === 'training';
   const date = optionalDate && (input.date === '' || input.date === undefined) ? null : input.date;
