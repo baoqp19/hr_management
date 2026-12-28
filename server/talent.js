@@ -1,4 +1,5 @@
 import { HttpError } from './auth.js';
+import { choices,columns } from '../js/talent-stats.js';
 
 // Initial records are served only through the authenticated board endpoint.
 export const talentBoard = {
@@ -14,8 +15,10 @@ export const talentBoard = {
   ],
   validate(rows) {
     if (!Array.isArray(rows) || rows.length > 2000 || rows.some(row =>
-      !Array.isArray(row) || row.length !== 9 || !row.some(value=>typeof value==='string' && value.trim()) ||
-      row.some((value,i)=>typeof value!=='string' || value.length > (i===7 ? 3000 : i===8 ? 1500 : 300)))) {
+      !Array.isArray(row) || ![9,columns.length].includes(row.length) ||
+      !row.slice(0,9).some(value=>typeof value==='string' && value.trim()) ||
+      row.some((value,i)=>typeof value!=='string' || value.length > (i===7 ? 3000 : i===8 ? 1500 : 300) ||
+        (choices[i] && value && !choices[i].includes(value))))) {
       throw new HttpError(400,'INVALID_TALENT');
     }
     return rows;
