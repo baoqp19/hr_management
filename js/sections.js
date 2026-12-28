@@ -5,15 +5,11 @@ const sections = {
   dl: [['charts','招聘趋势','.dl-flows, .recruitment-chart-grid'],['details','招聘数据明细','.recruitment-data-panel']],
   training: [['teachers','种子教官','.seed-instructors'],['list','培训计划清单','.basic-module-table'],['plan','2027年培训规划','[data-training-plan]']],
   relations: [['cases','员工关爱','[data-event-panel]'],['activities','员关活动','[data-relation-section="activities"]'],['plan','27年活动规划','.activity-plan']],
-  visas: [['list','签证登记表','.visa-toolbar'],['source','Excel文件数据','.visa-source-panel']],
-  'work-items': [['list','工作事项','.work-items-panel'],['add','新增任务','[data-work-add]'],['filter','筛选','[data-work-filter-toggle]'],['image','下载会议记录图片','[data-work-export]']],
-  projects: [['manage','专案管理','[data-project-form]'],['list','专案列表','.panel.mt-4']],
 };
 
 let pending;
-export function showSection(page, key, action=false) {
+export function showSection(page, key) {
   pending?.disconnect();
-  if (!action && page==='work-items' && key!=='list') key=undefined;
   const selector = Object.hasOwn(sections,page) && sections[page].find(([id]) => id === key)?.[2];
   if (!selector) { window.scrollTo(0,0); return; }
   const view = document.querySelector('#app-view');
@@ -21,14 +17,9 @@ export function showSection(page, key, action=false) {
     const target = view.querySelector(selector);
     if (!target) return false;
     pending?.disconnect();
-    if (target.matches('button')) {
-      if (target.getAttribute('aria-expanded') !== 'true') target.click();
-      if (key === 'filter') view.querySelector('[data-work-filter]')?.focus();
-    } else {
-      const block = target.closest('section.panel') || target;
-      block.style.scrollMarginTop = (document.querySelector('#sidebar').offsetHeight + 16) + 'px';
-      block.scrollIntoView({block:'start'});
-    }
+    const block = target.closest('section.panel') || target;
+    block.style.scrollMarginTop = (document.querySelector('#sidebar').offsetHeight + 16) + 'px';
+    block.scrollIntoView({block:'start'});
     return true;
   }
   if (!jump() && view.querySelector('[data-loading]')) {
@@ -64,21 +55,14 @@ export function initSections(navigate) {
       panel.replaceChildren();
       for (const [id,title] of [['','概览'],...sections[page]]) {
         const item = document.createElement('a');
-        const action = page === 'work-items' && ['add','filter','image'].includes(id);
-        const route = id && !action ? page+'/'+id : page;
+        const route = id ? page+'/'+id : page;
         item.href = '#'+route;
         item.textContent = t(title);
         item.onclick = e=>{
           if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
           e.preventDefault();
           close();
-          if (action) {
-            if (location.hash.split('/')[0] === '#'+page) showSection(page,id,true);
-            else {
-              window.addEventListener('hashchange',()=>showSection(page,id,true),{once:true});
-              navigate(page);
-            }
-          } else if (location.hash === '#'+route) showSection(page,id);
+          if (location.hash === '#'+route) showSection(page,id);
           else navigate(route);
         };
         panel.append(item);
