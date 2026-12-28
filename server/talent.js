@@ -15,7 +15,7 @@ export const talentBoard = {
   validate(rows) {
     if (!Array.isArray(rows) || rows.length > 2000 || rows.some(row =>
       !Array.isArray(row) || row.length !== 9 || !row.some(value=>typeof value==='string' && value.trim()) ||
-      row.some((value,i)=>typeof value!=='string' || value.length > (i===7 ? 3000 : 300)))) {
+      row.some((value,i)=>typeof value!=='string' || value.length > (i===7 ? 3000 : i===8 ? 1500 : 300)))) {
       throw new HttpError(400,'INVALID_TALENT');
     }
     return rows;

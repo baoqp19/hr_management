@@ -1,9 +1,9 @@
 import { escapeHtml as e, icon } from './utils.js';
-import { t } from './i18n.js';
+import { t, localize } from './i18n.js';
 import { readTalent, saveTalent } from './api.js';
-import { parseCV, readCV } from './cv.js';
+import { extractCV, readCV } from './cv.js';
 
-const columns = ['姓名','联系电话','所在地区','应聘岗位','学历','专业','工作年限','核心技能/专业特长','中文水平'];
+const columns = ['姓名','联系电话','所在地区','应聘岗位','学历','专业','工作年限','核心技能/专业特长','外语能力及证书'];
 const localKey = 'vnhr.demo.talent.v1';
 
 export function renderTalent(mode) {
@@ -18,9 +18,13 @@ export function renderTalent(mode) {
       <small>PDF · DOCX · TXT · ≤ 10 MB</small></button>
     <input type="file" hidden accept=".pdf,.docx,.txt">
     <small>${mode==='demo'?'示例模式：仅保存在此浏览器。':'仅保存确认后的信息，不上传简历原件。'}</small>
-    <p role="status" data-no-translate></p>
-    <form hidden><fieldset>
-      ${columns.map((name,i)=>`<label>${name}${i===7?'<textarea rows="3" maxlength="3000" class="form-control"></textarea>':`<input class="form-control" maxlength="300" type="${i===1?'tel':'text'}">`}</label>`).join('')}
+    <p role="status"></p>
+    <form hidden>
+      <p data-name-note hidden>请核对姓名的汉越读音。原名：<strong data-no-translate></strong></p>
+      <p data-duration-note hidden>工作年限按简历中注明的起止月份估算。</p>
+      <details hidden><summary>核对简历原文</summary><pre data-no-translate></pre></details>
+      <fieldset>
+      ${columns.map((name,i)=>`<label>${name}${[4,5,7,8].includes(i)?`<textarea rows="3" maxlength="${i===7?3000:i===8?1500:300}" class="form-control"></textarea>`:`<input class="form-control" maxlength="300" type="${i===1?'tel':'text'}">`}</label>`).join('')}
       <div><button type="button" class="btn btn-light" data-cancel>取消</button>
         <button type="submit" class="btn btn-primary">保存</button></div>
     </fieldset></form>
@@ -36,7 +40,11 @@ export async function bindTalent(view,mode) {
   const form = find('form'), inputs = [...form.querySelectorAll('input,textarea')];
   const search = find('[type=search]'), file = find('[type=file]'), drop = find('.cv-drop');
   const body = find('tbody'), add = find('[data-new]');
-  const status = message=>{ find('[role=status]').textContent = t(message); };
+  const status = message=>{
+    const node=find('[role=status]');
+    node.textContent=message;
+    localize(node);
+  };
   let rows, revision, editing, busy = false;
   function draw() {
     const term = search.value.trim().toLowerCase();
@@ -67,6 +75,12 @@ export async function bindTalent(view,mode) {
   }
   function close() {
     form.hidden=true;
+    find('details').hidden=true;
+    find('details').open=false;
+    find('pre').textContent='';
+    find('[data-name-note]').hidden=true;
+    find('[data-name-note] strong').textContent='';
+    find('[data-duration-note]').hidden=true;
     form.reset();
     lock(false);
     status('');
@@ -95,8 +109,14 @@ export async function bindTalent(view,mode) {
     lock(true);
     status('正在读取简历…');
     try {
-      const values = parseCV(await readCV(cv));
+      const text=await readCV(cv);
+      const {values,original,calculated}=extractCV(text);
       edit(-1,values);
+      find('details').hidden=!text.trim();
+      find('pre').textContent=text;
+      find('[data-name-note]').hidden=!original;
+      find('[data-name-note] strong').textContent=original || '';
+      find('[data-duration-note]').hidden=!calculated;
       if (!values.some(Boolean)) status('未识别到文字信息，请手动填写或使用文字版简历。');
     } catch {
       lock(false);

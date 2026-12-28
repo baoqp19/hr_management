@@ -32,14 +32,17 @@ body [data-work-items] .work-items-table thead th :is(span,i),
 [data-talent] label {font-weight:600;font-size:15px}
 [data-talent] label .form-control {margin-top:6px}
 [data-talent] .table-responsive {border-radius:12px;border:1px solid var(--border);margin-top:18px;max-height:65vh}
-[data-talent] table {width:100%;min-width:1390px;font-size:16px;text-align:center}
+[data-talent] details {margin-bottom:14px;color:var(--accent)}
+[data-talent] pre {max-height:32vh;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;color:var(--text);background:var(--blue-soft)}
+[data-talent] table {width:100%;min-width:1580px;font-size:16px;text-align:center}
 [data-talent] th {position:sticky;top:0;z-index:1}
 [data-talent] :is(th,td) {padding:15px 10px;border-right:1px solid var(--border);border-bottom:1px dotted var(--border);overflow-wrap:anywhere}
 [data-talent] td {white-space:pre-wrap}
 [data-talent] th:first-child {width:14%}
 [data-talent] th:nth-child(2) {width:12%}
 [data-talent] th:nth-child(8) {width:19%}
-[data-talent] td:nth-child(8) {text-align:left}
+[data-talent] th:nth-child(9) {width:16%}
+[data-talent] td:is(:nth-child(8),:nth-child(9)) {text-align:left}
 [data-talent] th:last-child {width:108px}
 [data-talent] tr:nth-child(even) {background:var(--blue-soft)}
 [data-talent] tbody tr:hover {background:var(--secondary)}

@@ -1,5 +1,8 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '外语能力及证书':'Ngoại ngữ và chứng chỉ','核对简历原文':'Đối chiếu văn bản trích từ CV',
+  '请核对姓名的汉越读音。原名：':'Hãy kiểm tra cách đọc Hán Việt của tên gốc ',
+  '工作年限按简历中注明的起止月份估算。':'Kinh nghiệm được ước tính từ các khoảng tháng ghi trong CV.',
   '概览':'Tổng quan','招聘趋势':'Xu hướng tuyển dụng','员工关爱':'Chăm sóc nhân viên',
   '人才库':'Kho ứng viên','联系电话':'Số điện thoại','所在地区':'Khu vực','应聘岗位':'Vị trí ứng tuyển',
   '学历':'Học vấn','专业':'Chuyên ngành','工作年限':'Kinh nghiệm','核心技能/专业特长':'Kỹ năng chính / chuyên môn','中文水平':'Trình độ tiếng Trung',
