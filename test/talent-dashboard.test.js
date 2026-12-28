@@ -43,6 +43,13 @@ test('count each skill once per applicant, classify highest degrees and respect 
   assert.throws(()=>importTalent([['姓名','当前进度'],['A','unknown']]));
 });
 
+test('talent overview shows four charts without the insights, progress or skill panels',()=>{
+  const html=talentDashboard(talentBoard.initial,7);
+  assert.doesNotMatch(html,/人才概览|当前进度分布|能力标签热度/);
+  assert.deepEqual([...html.matchAll(/<h3>(.*?)<\/h3>/g)].map(match=>match[1]),
+    ['学历分布','应聘岗位分布','工作年限分布','地区分布']);
+});
+
 test('dashboard escapes source labels and renders empty filters without invalid widths',()=>{
   const rows=[padRow(['A','','<b>City</b>','<img onerror=1>'])];
   assert.doesNotMatch(talentDashboard(rows,1),/<img|<b>City/);
