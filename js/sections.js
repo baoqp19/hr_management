@@ -1,7 +1,6 @@
 import { t } from './i18n.js';
 
 const sections = {
-  dashboard: [['hire','招聘管理','.hr-hire'],['learn','培训管理','.hr-learn'],['care','员工关系','.hr-care'],['events','活动管理','.hr-events']],
   idl: [['turnover','IDL离职情况','.idl-turnover-section'],['staffing','本土化','#staffing-section'],['jobs','LD库（JD库）','.jd-library'],['talent','人才库','[data-talent]']],
   dl: [['charts','招聘趋势','.dl-flows, .recruitment-chart-grid'],['details','招聘数据明细','.recruitment-data-panel']],
   training: [['teachers','种子教官','.seed-instructors'],['list','培训计划清单','.basic-module-table'],['plan','2027年培训规划','[data-training-plan]']],

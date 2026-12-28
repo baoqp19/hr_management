@@ -109,9 +109,20 @@ body .relations-summary-metrics .panel .kpi-icon { background:#ffffff18 }
 body .kpi-grid .kpi-card .kpi-icon { color:white; background:transparent }
 body .kpi-grid .kpi-card .kpi-meta { color:white }
 
-/* Dashboard and its standalone weekly report export share the same surfaces. */
-main:has(> .dashboard-view),.report-export-stage,.hr-week.report-board {
+/* Share the page background while keeping light panels and forms readable. */
+main,.report-export-stage,.hr-week.report-board {
   --report-base:#155044;
+  background:linear-gradient(110deg,var(--report-base),#187449 60%,#19a756);
+}
+main [data-work-items] { background:transparent }
+#app-view .page-heading :is(h1,p),
+main .case-list-filters label,main .case-list-pagination > span,
+main [data-work-items] :is(.work-items-footer,.work-items-filter label),
+main [data-work-items][data-loading],main .staffing-section :is(#staffing-title,.section-heading p),
+main .dl-board > :is(.dl-info,.data-caption) { color:white }
+main [data-work-items] .page-heading h1::before { background:var(--brand) }
+
+main:has(> .dashboard-view),.report-export-stage,.hr-week.report-board {
   --report-raised:#ffffff0d;
   --report-header:linear-gradient(105deg,#ffffff12,#ffffff06);
   --report-rule:#ffffff30;
@@ -123,7 +134,6 @@ main:has(> .dashboard-view),.report-export-stage,.hr-week.report-board {
   --text-negative:#fff;
   --text-warning:#fff;
   --border:var(--report-rule);
-  background:linear-gradient(110deg,var(--report-base),#187449 60%,#19a756);
   color:white;
 }
 .dashboard-view .hr-week.report-board,.report-export-stage .hr-week.report-board { background:transparent }
