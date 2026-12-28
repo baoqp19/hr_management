@@ -1,4 +1,5 @@
 import { members, database } from './work-items.js';
+import { assignedTo } from '../js/work-items-owners.js';
 import { workItemDeadline } from '../js/work-items-deadline.js';
 import { today } from '../js/utils.js';
 
@@ -29,7 +30,7 @@ export async function dispatch(db,day,makeMailer) {
   if (!due.length) return {accepted:0,failed:0};
   const send = await makeMailer();
   const results = await Promise.allSettled([...members].map(async ([owner,address],index)=>{
-    const tasks = due.filter(row=>row.owner === owner || row.owner === 'ALL');
+    const tasks = due.filter(row=>assignedTo(row.owner,owner));
     if (!tasks.length) return false;
     const lines = tasks.map(row=>[
       row.date < day ? '已逾期 / Quá hạn' : row.date === day ? '今天到期 / Đến hạn hôm nay' : '即将到期 / Sắp đến hạn',

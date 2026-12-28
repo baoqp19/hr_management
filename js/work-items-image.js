@@ -1,6 +1,6 @@
 import { reportImageSize } from './report-image.js';
 import { today } from './utils.js';
-import { workItemOwnerStyle } from './work-items-owners.js';
+import { workItemOwnerStyle, ownerNames } from './work-items-owners.js';
 
 export const workItemsCaption='以下为本周人资早会会议记录，请大家知悉并执行，谢谢!';
 
@@ -32,15 +32,22 @@ export function createWorkItemsSnapshot(root,doc=document) {
       cell.textContent=name==='date'&&/^\d{4}-\d{2}-\d{2}$/.test(value)?value.split('-').reverse().join('/'):value;
       cell.style.cssText='background:#FFFFFF;border:1px solid #DFEBFA;padding:22px 18px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;';
       if(name==='owner') {
-        const badge=doc.createElement('span');badge.textContent=value;
-        badge.style.cssText=`display:inline-block;border:1px solid;border-radius:10px;padding:6px 14px;${workItemOwnerStyle(value)}`;
-        cell.replaceChildren(badge);
-        const source=row.querySelector('.work-items-avatar img');
-        if(source?.complete&&source.naturalWidth){
-          const photo=doc.createElement('img');photo.src=source.src;photo.alt=value;
-          photo.style.cssText=`width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:${source.style.objectPosition};vertical-align:middle;margin-left:10px;border:2px solid #1855B9;`;
-          cell.append(photo);
-        }
+        cell.replaceChildren();
+        const avatars=row.querySelectorAll('.work-items-avatar');
+        ownerNames(value).forEach((name,index)=>{
+          const line=doc.createElement('div');
+          line.style.cssText='white-space:nowrap;margin-bottom:4px;';
+          const badge=doc.createElement('span');badge.textContent=name;
+          badge.style.cssText=`display:inline-block;border:1px solid;border-radius:10px;padding:6px 14px;${workItemOwnerStyle(name)}`;
+          line.append(badge);
+          const source=avatars[index]?.querySelector('img');
+          if(source?.complete&&source.naturalWidth){
+            const photo=doc.createElement('img');photo.src=source.src;photo.alt=name;
+            photo.style.cssText=`width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:${source.style.objectPosition};vertical-align:middle;margin-left:10px;border:2px solid #1855B9;`;
+            line.append(photo);
+          }
+          cell.append(line);
+        });
       }
       tr.append(cell);
     });body.append(tr);

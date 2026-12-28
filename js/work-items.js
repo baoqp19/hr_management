@@ -1,18 +1,32 @@
 import { heading, icon, escapeHtml as e } from './utils.js';
 import { t } from './i18n.js';
 import { downloadWorkItemsImage } from './work-items-image.js';
-import { workItemOwnerStyle, workItemOwnerPhotos, normalizeWorkItemOwner } from './work-items-owners.js';
+import { workItemOwnerStyle, workItemOwnerPhotos, normalizeWorkItemOwner, ownerNames, validWorkOwners, assignedTo } from './work-items-owners.js';
 import { workItemDeadline } from './work-items-deadline.js';
 import { readWorkBoard, saveWorkBoard } from './api.js';
 
-const owners=['阿德','庆璃','秋梅','茂丹','英诗','ALL'];
+const members=new Set(['阿德','庆璃','秋梅','茂丹','英诗']);
+const owners=[...members,'ALL'];
 const key='vnhr.work-items.v1';
 let rows=[];
-try { const saved=JSON.parse(globalThis.localStorage?.getItem(key)||'[]');if(Array.isArray(saved))rows=saved.map(r=>r&&({...r,owner:normalizeWorkItemOwner(r.owner)})).filter(r=>r&&typeof r.project==='string'&&typeof r.content==='string'&&owners.includes(r.owner)&&typeof r.date==='string'&&Number.isInteger(r.progress)&&r.progress>=0&&r.progress<=100); } catch {}
+try { const saved=JSON.parse(globalThis.localStorage?.getItem(key)||'[]');if(Array.isArray(saved))rows=saved.map(r=>r&&({...r,owner:normalizeWorkItemOwner(r.owner)})).filter(r=>r&&typeof r.project==='string'&&typeof r.content==='string'&&validWorkOwners(r.owner,members)&&typeof r.date==='string'&&Number.isInteger(r.progress)&&r.progress>=0&&r.progress<=100); } catch {}
+function ownerSummary(value) {
+  return ownerNames(value).map(name=> {
+    const photo=workItemOwnerPhotos[name];
+    const image=photo ? `<img src="${photo.src}" alt="" style="object-position:${photo.position}">` : '';
+    return `<span class="work-owner-chip" style="${workItemOwnerStyle(name)}">
+      ${photo?`<span class="work-items-avatar" aria-hidden="true">${e(name.slice(-1))}${image}</span>`:''}${e(name)}</span>`;
+  }).join('');
+}
 function rowMarkup(row,index) {
+  const selected=ownerNames(row.owner);
   return `<tr><td><input class="form-control" name="project" aria-label="${t('项目')}" required maxlength="160" value="${e(row.project)}"></td>
     <td><textarea class="form-control" name="content" aria-label="${t('工作内容')}" required maxlength="2000">${e(row.content)}</textarea></td>
-    <td><select class="form-select" name="owner" aria-label="${t('负责人')}" data-no-translate>${owners.map(owner=>`<option ${owner===row.owner?'selected':''}>${owner}</option>`).join('')}</select></td>
+    <td><details class="work-items-owner" data-no-translate>
+      <summary aria-label="${t('负责人')} ${e(row.owner)}">${ownerSummary(row.owner)}</summary>
+      <input type="hidden" name="owner" value="${e(row.owner)}">
+      ${owners.map(name=>`<label><input type="checkbox" value="${name}" ${selected.includes(name)?'checked':''}> ${name}</label>`).join('')}
+    </details></td>
     <td><input class="form-control" name="date" type="date" aria-label="${t('完成时间')}" value="${e(row.date)}"></td>
     <td><div class="work-items-progress"><div class="work-items-track" role="progressbar" aria-label="${t('完成进度')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${row.progress}"><span style="width:${row.progress}%"></span></div><label class="work-items-number"><input name="progress" aria-label="${t('完成进度')}" type="number" min="0" max="100" step="1" required value="${row.progress}"><span>%</span></label></div></td><td class="work-items-actions"><button type="button" class="work-items-icon" data-work-edit aria-label="${t('编辑')}" title="${t('编辑')}">${icon('pencil-square')}</button><button type="button" class="work-items-delete" data-remove="${index}" aria-label="${t('删除')}" title="${t('删除')}">${icon('trash')}</button></td></tr>`;
 }
@@ -29,7 +43,7 @@ export function renderWorkItems(live=shared,enter=false) {
   if(shared && enter && !dirty && !saving) revision=undefined;
   if(shared && revision===undefined) return `<section data-work-items data-loading role="status">${t('正在加载…')}</section>`;
   return `<section data-work-items>${heading(t('工作事项'),t('对工作事项进行跟踪与管理，明确责任人、完成时间及进度。'),`<button class="work-items-icon" type="button" data-work-filter-toggle aria-expanded="false" aria-controls="work-items-filter" aria-label="${t('筛选')}" title="${t('筛选')}">${icon('funnel')}</button><button class="work-items-icon" type="button" data-work-add aria-label="${t('新增任务')}" title="${t('新增任务')}">${icon('plus-lg')}</button><button class="work-items-icon work-items-save" type="submit" form="work-items-form" aria-label="${t('保存')}" title="${t('保存')}">${icon('pencil')}</button>`)}
-    <div id="work-items-filter" class="work-items-filter" hidden><label>${t('负责人')} <select class="form-select" data-work-filter data-no-translate><option value="">ALL</option>${owners.map(owner=>`<option>${owner}</option>`).join('')}</select></label></div><form id="work-items-form" data-work-form>
+    <div id="work-items-filter" class="work-items-filter" hidden><label>${t('负责人')} <select class="form-select" data-work-filter data-no-translate><option value="">${t('全部')}</option>${owners.map(owner=>`<option value="${owner}">${owner}</option>`).join('')}</select></label></div><form id="work-items-form" data-work-form>
     <div class="work-items-panel"><div class="table-responsive" role="region" tabindex="0" aria-label="${t('工作事项')}">
       <table class="table work-items-table"><thead><tr>${[['项目','clipboard'],['工作内容','layers'],['负责人','person'],['完成时间','calendar4'],['完成进度','bar-chart']].map(([label,symbol])=>`<th scope="col">${icon(symbol)}<span>${t(label)}</span></th>`).join('')}<th scope="col" aria-label="${t('编辑')}">${icon('pencil-square')}</th></tr></thead>
       <tbody>${rows.map(rowMarkup).join('')||`<tr><td colspan="6" class="text-center p-5">${t('暂无数据')}</td></tr>`}</tbody></table>
@@ -70,21 +84,27 @@ export function bindWorkItems() {
   updateDeadlines();
   root.querySelector('form').addEventListener('input',updateDeadlines);
   root.querySelector('form').addEventListener('change',updateDeadlines);
-  root.querySelectorAll('select[name="owner"]').forEach(select=>{
-    const wrapper=document.createElement('div');wrapper.className='work-items-owner';
-    select.replaceWith(wrapper);wrapper.append(select);
-    const avatar=document.createElement('span');avatar.className='work-items-avatar';wrapper.append(avatar);
-    const paint=()=>{
-      select.style.cssText=workItemOwnerStyle(select.value);
-      avatar.style.cssText=workItemOwnerStyle(select.value);avatar.replaceChildren();
-      const owner=select.value,photo=workItemOwnerPhotos[owner];
-      avatar.textContent=owner==='ALL'?'ALL':owner.slice(-1);
-      avatar.setAttribute('aria-label',owner);
-      if(photo){const img=document.createElement('img');img.alt=owner;img.style.objectPosition=photo.position;
-        img.addEventListener('error',()=>img.remove(),{once:true});img.src=photo.src;avatar.append(img);}
-    };
-    select.querySelectorAll('option').forEach(option=>{option.style.cssText=workItemOwnerStyle(option.value);});
-    paint();select.addEventListener('change',paint);
+  root.querySelectorAll('.work-items-owner').forEach(picker=>{
+    const field=picker.querySelector('[name="owner"]');
+    const summary=picker.querySelector('summary');
+    const boxes=[...picker.querySelectorAll('input[type="checkbox"]')];
+    const watchPhotos=()=>summary.querySelectorAll('img').forEach(img=>{
+      img.onerror=()=>img.remove();
+      if(img.complete&&!img.naturalWidth)img.remove();
+    });
+    watchPhotos();
+    picker.addEventListener('input',({target})=>{
+      if(target.checked){
+        for(const box of boxes){
+          if(box!==target && (target.value==='ALL'||box.value==='ALL'))box.checked=false;
+        }
+      }
+      if(!boxes.some(box=>box.checked))target.checked=true;
+      field.value=boxes.filter(box=>box.checked).map(box=>box.value).join('、');
+      summary.innerHTML=ownerSummary(field.value);
+      summary.setAttribute('aria-label',t('负责人')+' '+field.value);
+      watchPhotos();
+    });
   });
   root.querySelector('[data-work-export]')?.remove();
   const exportButton=document.createElement('button');
@@ -99,7 +119,13 @@ export function bindWorkItems() {
     finally {exportButton.disabled=false;exportButton.removeAttribute('aria-busy');}
   });
   root.querySelector('[data-work-filter-toggle]').addEventListener('click',event=>{const panel=root.querySelector('#work-items-filter');panel.hidden=!panel.hidden;event.currentTarget.setAttribute('aria-expanded',String(!panel.hidden));});
-  root.querySelector('[data-work-filter]').addEventListener('change',event=>{root.querySelectorAll('tbody tr').forEach(row=>{row.hidden=Boolean(event.target.value&&row.querySelector('[name="owner"]')?.value!==event.target.value);});});
+  root.querySelector('[data-work-filter]').addEventListener('change',event=>{
+    const filter=event.target.value;
+    root.querySelectorAll('tbody tr').forEach(row=>{
+      const value=row.querySelector('[name="owner"]')?.value;
+      row.hidden=Boolean(filter&&!assignedTo(value,filter));
+    });
+  });
   root.querySelectorAll('[data-work-edit]').forEach(button=>button.addEventListener('click',()=>{const input=button.closest('tr').querySelector('[name="progress"]');input.focus();input.select();}));
   root.querySelector('[data-work-add]').addEventListener('click',()=>{rows=read();rows.push({project:'',content:'',owner:owners[0],date:'',progress:0});redraw();document.querySelector('[data-work-items] tbody tr:last-child input')?.focus();});
   root.querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',()=>{rows=read();rows.splice(Number(button.dataset.remove),1);redraw();}));

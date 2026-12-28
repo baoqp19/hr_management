@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { validWorkOwners } from '../js/work-items-owners.js';
 import { HttpError, requireUser } from './auth.js';
 import { taskDatabaseUrl, databaseAccessToken } from './task-database.js';
 
@@ -18,7 +19,7 @@ export function validateRows(rows) {
     const { project, content, owner, date, progress } = row;
     if (typeof project !== 'string' || !project.trim() || project.length > 160 ||
         typeof content !== 'string' || !content.trim() || content.length > 2000 ||
-        (!members.has(owner) && owner !== 'ALL') ||
+        !validWorkOwners(owner,members) ||
         !Number.isInteger(progress) || progress < 0 || progress > 100 ||
         typeof date !== 'string' || (date && (!/^\d{4}-\d\d-\d\d$/.test(date) ||
           !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date))) invalid();

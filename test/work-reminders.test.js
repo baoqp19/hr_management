@@ -4,6 +4,17 @@ import {dispatch,reminderHandler,outlook} from '../server/work-reminders.js';
 import {workHandler,validateRows,members} from '../server/work-items.js';
 
 const task={project:'Meeting',content:'Private item',owner:'庆璃',date:'2026-12-21',progress:80};
+test('multiple owners receive one reminder each and invalid selections are rejected',async()=>{
+  for(const owner of ['','阿德、ALL','庆璃、庆璃','庆璃、unknown','阿德、',null]){
+    assert.throws(()=>validateRows([{...task,owner}]),{status:400});
+  }
+  const rows=validateRows([{...task,owner:'庆璃、秋梅'}]);
+  const messages=[];
+  await dispatch({read:async()=>({rows}),claim:async()=>true},'2026-12-19',
+    async()=>async message=>messages.push(message));
+  assert.deepEqual(messages.map(m=>m.toRecipients[0].emailAddress.address),[members.get('庆璃'),members.get('秋梅')]);
+  for(const message of messages)assert.match(message.body.content,/庆璃、秋梅/);
+});
 test('Graph request uses the selected sender and plain text, without network access',async()=>{
   const calls=[];
   const mock=async(url,options)=>{

@@ -14,6 +14,15 @@ export const workItemOwnerPhotos={
   '英诗':{src:'assets/images/work-owners/ying-shi.png',position:'50% 40%'},
 };
 export const normalizeWorkItemOwner=owner=>owner==='茂但'?'茂丹':owner;
+// Keep the existing string field for single owners and ALL.
+export const ownerNames=value=>typeof value==='string'?value.split('、'):[];
+export function validWorkOwners(value,members) {
+  if(value==='ALL')return true;
+  const names=ownerNames(value);
+  return names.length>0 && names.length<=members.size && new Set(names).size===names.length &&
+    names.every(name=>members.has(name));
+}
+export const assignedTo=(value,name)=>value==='ALL'||ownerNames(value).includes(name);
 export function workItemOwnerStyle(owner) {
   const palette=workItemOwnerColors[normalizeWorkItemOwner(owner)]??workItemOwnerColors.ALL;
   return `color:${palette.color};background-color:${palette.background};border-color:${palette.border};`;

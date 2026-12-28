@@ -10,7 +10,9 @@ function fixture() {
 }
 test('meeting snapshot captures current values, caption and four columns without progress or controls',()=>{
   const {document,root}=fixture();root.querySelector('[name="project"]').value='Unsaved change';
+  root.querySelector('[name="owner"]').value='阿德、秋梅';
   const {host,stage}=createWorkItemsSnapshot(root,document);
+  assert.deepEqual([...stage.querySelectorAll('td span')].map(node=>node.textContent),['阿德','秋梅']);
   assert.equal(stage.querySelectorAll('th').length,4);
   assert.match(stage.textContent,/Unsaved change/);
   assert.ok(stage.textContent.includes(workItemsCaption));
