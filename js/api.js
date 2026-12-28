@@ -98,6 +98,11 @@ export async function saveStaffingPeriod(period) {
   catch { throw new ApiError('INVALID_RESPONSE'); }
 }
 export const readWorkBoard = () => fetchJson('/api/work-items');
+const talentUrl = '/api/work-items?section=talent';
+export const readTalent = () => fetchJson(talentUrl);
+export const saveTalent = (rows,revision) => fetchJson(talentUrl,
+  {'Content-Type':'application/json','X-VNHR-Request':'1'},
+  {method:'PUT',body:JSON.stringify({rows,revision})});
 export const saveWorkBoard = (rows,revision) => fetchJson('/api/work-items',
   {'Content-Type':'application/json','X-VNHR-Request':'1'},
   {method:'PUT',body:JSON.stringify({rows,revision})});

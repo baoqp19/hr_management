@@ -1,0 +1,45 @@
+#navigation [aria-expanded]::after {
+  content:""; width:7px; height:7px; border:solid currentColor; border-width:0 1.5px 1.5px 0;
+  transform:rotate(45deg); margin:0 3px 4px;
+}
+#navigation [aria-expanded=true]::after {transform:rotate(225deg);margin-bottom:-3px}
+#section-links {
+  position:fixed; z-index:1040; min-width:min(218px,95vw); max-width:calc(100vw - 16px);
+  max-height:65vh; overflow:auto; padding:6px; background:var(--surface);
+  border:1px solid var(--border); border-radius:14px; box-shadow:0 12px 32px #17382a24;
+}
+#section-links a {display:block;padding:11px 16px;text-decoration:none;color:var(--text-core);font-size:16px;border-radius:9px}
+#section-links a:is(:hover,:focus-visible) {background:var(--secondary);color:var(--accent)}
+body [data-work-items] .work-items-table thead th,
+body [data-work-items] .work-items-table thead th :is(span,i),
+[data-talent] th {background:var(--primary); color:var(--text-inverse)}
+[data-work-items] .work-owner-chip {border:1px solid}
+[data-talent] {padding:clamp(12px,2vw,28px);color:var(--text)}
+[data-talent] header {display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+[data-talent] header div {margin-right:auto}
+[data-talent] header a {color:var(--primary);font-size:14px;text-decoration:none}
+[data-talent] h1 {font-size:28px;margin:6px 0 0;font-weight:700}
+[data-talent] .badge {background:var(--secondary);color:var(--accent);font-size:16px;vertical-align:middle}
+[data-talent] [type=search] {width:min(100%,300px)}
+.cv-drop {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:20px 10px;width:100%;margin:22px 0 8px;
+  background:var(--blue-soft);border:1px dashed var(--primary);border-radius:12px;color:var(--accent);font-weight:600}
+.cv-drop:is(:hover,.over) {background:var(--secondary)}
+.cv-drop i {font-size:24px}
+[data-talent] small {font-size:14px;font-weight:400;color:var(--muted)}
+[data-talent] [role=status] {margin:8px 0;font-size:16px}
+[data-talent] fieldset {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));padding:20px;background:var(--blue-soft);border-radius:14px}
+[data-talent] fieldset div {grid-column:1/-1;text-align:right}
+[data-talent] label {font-weight:600;font-size:15px}
+[data-talent] label .form-control {margin-top:6px}
+[data-talent] .table-responsive {border-radius:12px;border:1px solid var(--border);margin-top:18px;max-height:65vh}
+[data-talent] table {width:100%;min-width:1390px;font-size:16px;text-align:center}
+[data-talent] th {position:sticky;top:0;z-index:1}
+[data-talent] :is(th,td) {padding:15px 10px;border-right:1px solid var(--border);border-bottom:1px dotted var(--border);overflow-wrap:anywhere}
+[data-talent] td {white-space:pre-wrap}
+[data-talent] th:first-child {width:14%}
+[data-talent] th:nth-child(2) {width:12%}
+[data-talent] th:nth-child(8) {width:19%}
+[data-talent] td:nth-child(8) {text-align:left}
+[data-talent] th:last-child {width:108px}
+[data-talent] tr:nth-child(even) {background:var(--blue-soft)}
+[data-talent] tbody tr:hover {background:var(--secondary)}

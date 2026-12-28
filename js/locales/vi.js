@@ -1,5 +1,16 @@
 // UI text only. Task content, people and source-sheet values are never translated.
 export const vi = {
+  '概览':'Tổng quan','招聘趋势':'Xu hướng tuyển dụng','员工关爱':'Chăm sóc nhân viên',
+  '人才库':'Kho ứng viên','联系电话':'Số điện thoại','所在地区':'Khu vực','应聘岗位':'Vị trí ứng tuyển',
+  '学历':'Học vấn','专业':'Chuyên ngành','工作年限':'Kinh nghiệm','核心技能/专业特长':'Kỹ năng chính / chuyên môn','中文水平':'Trình độ tiếng Trung',
+  '搜索候选人':'Tìm ứng viên','新增候选人':'Thêm ứng viên','点击或拖入简历':'Chọn hoặc kéo thả CV vào đây',
+  '示例模式：仅保存在此浏览器。':'Bản demo chỉ lưu dữ liệu trên trình duyệt này.',
+  '仅保存确认后的信息，不上传简历原件。':'Chỉ lưu thông tin đã xác nhận. File CV gốc ở lại trên máy.',
+  '请核对后保存，未识别的信息留空。':'Kiểm tra trước khi lưu. Các ô chưa nhận diện được sẽ để trống.',
+  '数据已更新，请刷新后重试。':'Dữ liệu đã thay đổi. Hãy tải lại trang rồi thử lại.',
+  '正在读取简历…':'Đang đọc CV…','未识别到文字信息，请手动填写或使用文字版简历。':'Chưa đọc được thông tin. Hãy nhập tay hoặc dùng CV có văn bản.',
+  '无法读取简历，请检查格式、大小或文件密码。':'Không đọc được CV. Hãy kiểm tra định dạng, dung lượng hoặc mật khẩu file.',
+  '删除此候选人？':'Xóa ứng viên này?','请至少填写一项。':'Hãy điền ít nhất một ô.','内容过长，请缩短。':'Nội dung quá dài, vui lòng rút gọn.',
   '本月参加人数':'Số người tham gia trong tháng',
   '专案':'Chuyên án', '专案管理':'Quản lý chuyên án', '专案名称':'Tên chuyên án',
   '专案列表':'Danh sách chuyên án', '预计完成日期':'Ngày dự kiến hoàn thành',

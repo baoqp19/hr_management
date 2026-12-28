@@ -10,7 +10,8 @@ import { renderStaffing } from './staffing-ui.js';
 import {renderIDLTurnover} from './idl-turnover.js';
 import { renderJobLibrary, bindJobLibrary } from './idl-jobs.js';
 export function renderIDL(sync) {
-  return renderRecruitment(sync) + renderJobLibrary();
+  return renderRecruitment(sync) + renderJobLibrary()
+    + `<a class="btn btn-primary mt-3" href="#idl/talent"><i class="bi bi-person-lines-fill"></i> ${t('人才库')}</a>`;
 }
 function renderRecruitment(sync) {
   const context = recruitmentContext('idl', sync);

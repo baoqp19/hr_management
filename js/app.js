@@ -6,6 +6,7 @@ import { SyncController } from './sync.js';
 import { configureTasks, startTaskSync, stopTaskSync, getTasks, getStorageError, taskWriteError, importLegacyTasks, legacyTasks } from './task-store.js';
 import { taskConnectionStrip } from './task-connection.js';
 import { initNavigation, getPage } from './navigation.js';
+import { bindTalent, renderTalent } from './talent.js';
 import { renderDashboard, bindDashboard, updateReportCapture } from './dashboard.js';
 import { mountPageMotion, stopPageMotion } from './page-motion.js';
 import { configureStaffing, clearStaffing, bindStaffing, closeStaffingEditor } from './staffing-ui.js';
@@ -40,11 +41,12 @@ function render({ enter = false } = {}) {
   stopPageMotion();
   destroyCharts();
   const page = getPage();
+  const talent = page === 'idl' && location.hash === '#idl/talent';
   if (page !== 'idl' || (runtime.mode === 'live' && !isSignedIn())) closeIDLPositions();
   updateReportCapture(page === 'dashboard');
   closeBasicModuleEditor(page);
   closeVisaEditor(page);
-  if (page !== 'idl') { closeStaffingEditor(); resetStaffingMotion(); closeTurnoverDialogs(); }
+  if (page !== 'idl' || talent) { closeStaffingEditor(); resetStaffingMotion(); closeTurnoverDialogs(); }
   const view = document.querySelector('#app-view');
   view.classList.toggle('dashboard-view', page === 'dashboard');
   view.classList.toggle('recruitment-view', ['dl', 'idl'].includes(page));
@@ -52,6 +54,15 @@ function render({ enter = false } = {}) {
   if (enter) pageEnteredAt = performance.now();
   if (['dl', 'idl', 'training', 'relations', 'visas', 'work-items', 'projects'].includes(page) && runtime.mode === 'live' && !isSignedIn()) {
     view.innerHTML = loginWall(page === 'visas' ? 'visas' : ['training', 'relations'].includes(page) ? 'modules' : 'recruitment'); localize(view); renderPinForm('pin-login'); return;
+  }
+  if (talent) {
+    closeIDLPositions();
+    if (!view.querySelector('[data-talent]') || enter) {
+      view.innerHTML = renderTalent(runtime.mode);
+      localize(view);
+      bindTalent(view, runtime.mode);
+    }
+    return;
   }
   if (page === 'visas' && enter) enterVisas();
   const renders = { dashboard: () => renderDashboard(sync), dl: () => renderDL(sync), idl: () => renderIDL(sync), training: () => renderBasicModule('training'), relations: () => renderBasicModule('relations'), visas: renderVisas, modules: renderModules, analytics: renderAnalytics };

@@ -27,11 +27,11 @@ export function validateRows(rows) {
   });
 }
 
-export async function database(env) {
+export async function database(env, {collection='workItems',validate=validateRows,initial=[]}={}) {
   const origin = taskDatabaseUrl(env);
   const token = await databaseAccessToken(env);
   async function call(path, value, etag) {
-    const response = await fetch(origin + '/vnhr/workItems/' + path + '.json', {
+    const response = await fetch(origin + '/vnhr/' + collection + '/' + path + '.json', {
       method: value === undefined ? 'GET' : 'PUT',
       headers: {Authorization:'Bearer '+token, 'Content-Type':'application/json',
         ...(etag ? {'If-Match':etag} : {'X-Firebase-ETag':'true'})},
@@ -48,7 +48,7 @@ export async function database(env) {
       const etag = response.headers.get('etag');
       if (!etag || (value !== null && typeof value?.revision !== 'string')) throw new Error('DATABASE');
       // Firebase omits empty arrays.
-      return {rows:validateRows(value?.rows ?? []),revision:value?.revision ?? null,etag};
+      return {rows:validate(value === null ? initial : value.rows ?? []),revision:value?.revision ?? null,etag};
     },
     async save(rows,revision,etag) { await call('board',{rows,revision},etag); },
     async claim(day,index) {
@@ -58,14 +58,14 @@ export async function database(env) {
   };
 }
 
-export function workHandler({env=process.env,authorize=requireUser,connect=database}={}) {
+export function workHandler({env=process.env,authorize=requireUser,connect=database,boardConfig}={}) {
   return async (req,res) => {
     res.setHeader('Cache-Control','private, no-store');
     try {
       if (!['GET','PUT'].includes(req.method)) throw new HttpError(405,'METHOD');
       if (env.DATA_MODE !== 'live') throw new HttpError(503,'LIVE_MODE_DISABLED');
       await authorize(req,env);
-      const db = await connect(env);
+      const db = await connect(env,boardConfig);
       const board = await db.read();
       if (req.method === 'GET') return res.status(200).json({rows:board.rows,revision:board.revision});
       if (req.headers['x-vnhr-request'] !== '1') throw new HttpError(403,'FORBIDDEN');
@@ -83,7 +83,7 @@ export function workHandler({env=process.env,authorize=requireUser,connect=datab
       if (typeof body === 'string' || Buffer.isBuffer(body)) body = JSON.parse(String(body));
       if (body?.revision !== board.revision) throw new HttpError(409,'WORK_CONFLICT');
       const revision = randomUUID();
-      await db.save(validateRows(body.rows),revision,board.etag);
+      await db.save((boardConfig?.validate ?? validateRows)(body.rows),revision,board.etag);
       return res.status(200).json({revision});
     } catch (error) {
       if (error instanceof HttpError) return res.status(error.status).json({code:error.code});

@@ -18,8 +18,10 @@
     "bootstrap": "5.3.3",
     "bootstrap-icons": "1.11.3",
     "chart.js": "4.4.7",
+    "fflate": "^0.8.2",
     "google-auth-library": "9.15.1",
     "html-to-image": "1.11.13",
+    "pdfjs-dist": "^5.4.624",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "engines": {
