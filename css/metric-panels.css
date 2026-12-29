@@ -1,4 +1,4 @@
-/* Keep the dark palette local to figures and charts. */
+/* Shared chart and panel palette. */
 :root {
   --metric-deep:#19463f;
   --metric-panel:linear-gradient(108deg,var(--metric-deep),#175f48);
@@ -109,8 +109,7 @@ body .relations-summary-metrics .panel .kpi-icon { background:#ffffff18 }
 body .kpi-grid .kpi-card .kpi-icon { color:white; background:transparent }
 body .kpi-grid .kpi-card .kpi-meta { color:white }
 
-/* Share the page background while keeping light panels and forms readable. */
-main,.report-export-stage,.hr-week.report-board {
+.report-export-stage,.hr-week.report-board {
   --report-base:#155044;
   background:linear-gradient(110deg,var(--report-base),#187449 60%,#19a756);
 }
@@ -175,7 +174,6 @@ main:has(> .dashboard-view),.report-export-stage,.hr-week.report-board {
 }
 .hr-week .hr-body .rate-arc circle:first-child { stroke:#ffffff40 }
 .hr-week .hr-body .rate-arc circle + circle { stroke:var(--metric-yellow) }
-.hr-week .hr-body .overview-comparison .comparison-rate-label rect,
-.hr-week .hr-body .overview-comparison .comparison-change-label rect { fill:var(--metric-deep) }
-.hr-week .hr-body .overview-comparison text { fill:white }
-.hr-week .hr-body .overview-comparison .comparison-value { stroke:var(--metric-deep) }
+.overview-comparison :is(.comparison-rate-label,.comparison-change-label) rect { fill:var(--metric-deep) }
+.overview-comparison text { fill:white }
+.report-board .overview-comparison .comparison-value { stroke:var(--metric-deep) }

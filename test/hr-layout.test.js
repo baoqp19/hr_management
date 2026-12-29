@@ -246,14 +246,16 @@ test('detail API data and bilingual IDL summary remain available without the det
   assert.ok(doc.querySelector('.idl-summary-grid'));
   assert.equal(doc.querySelectorAll('img').length, 0);
   assert.match(doc.body.textContent, /流程中/);
+  assert.equal(doc.querySelector('#jd-title').textContent, 'IDL岗位职责库');
   setLocale('vi-VN');
   try {
     localize(doc);
     assert.match(doc.body.textContent, /Đã nhận việc/);
+    assert.equal(doc.querySelector('#jd-title[data-no-translate]').textContent, 'IDL岗位职责库');
     const walker = doc.createTreeWalker(doc, 4);
     let node;
     while ((node = walker.nextNode())) {
-      if (!node.parentElement?.closest('[data-source-content]')) assert.equal(/\p{Script=Han}/u.test(node.nodeValue), false, node.nodeValue);
+      if (!node.parentElement?.closest('[data-source-content], #jd-title')) assert.equal(/\p{Script=Han}/u.test(node.nodeValue), false, node.nodeValue);
     }
   } finally { setLocale('zh-CN'); }
 });

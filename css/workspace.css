@@ -1,0 +1,89 @@
+/* The navigation, toolbar and its section menu keep the light palette. */
+.app-shell { background:linear-gradient(110deg,#155044,#176646 60%,#17784b) }
+main, .app-footer, dialog, .modal, .app-toast-container {
+  color-scheme:dark;
+  --background:#134838;
+  --surface:#164f40;
+  --blue-soft:#1a5b47;
+  --secondary:#216e51;
+  --purple-soft:var(--secondary);
+  --coral-soft:var(--blue-soft);
+  --success-soft:#146849;
+  --amber-soft:#345c3d;
+  --danger-soft:#284e40;
+  --border:#ffffff40;
+  --text-core:#fff;
+  --text:#fff;
+  --muted:#fff;
+  --text-emphasis:#fff;
+  --text-positive:#fff;
+  --text-negative:#fff;
+  --text-warning:#fff;
+  --bs-body-color:var(--text);
+  --bs-body-color-rgb:255,255,255;
+  --bs-body-bg:var(--surface);
+  --bs-emphasis-color:var(--text);
+  --bs-secondary-color:var(--text);
+  --bs-secondary-bg:var(--blue-soft);
+  --bs-tertiary-bg:var(--background);
+  --bs-border-color:var(--border);
+  --bs-link-color-rgb:255,255,255;
+  --bs-link-hover-color-rgb:255,255,255;
+  --bs-code-color:var(--text);
+  color:var(--text);
+}
+
+:is(#main-content,dialog,.modal,.app-toast-container) :is(
+  a,button,input,select,textarea,summary,p,.bi,.badge,.tag,.recruitment-source-badge,
+  .pin-verification,.recruitment-metric,.dl-department,.dl-arrivals > *
+),
+.app-footer .footer-separator {
+  color:var(--text);
+}
+:where(main,dialog,.modal) :is(.form-control,.form-select,textarea,option) {
+  background-color:var(--background);
+  border-color:#ffffff66;
+}
+:is(#main-content,dialog,.modal) .form-select {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+}
+#main-content input[type=date] { color-scheme:dark }
+#main-content .work-items-urgent input[name=date] { border-color:#ffab9d }
+:is(#main-content,dialog,.modal) .form-control::file-selector-button {
+  background:var(--secondary);
+  color:var(--text);
+}
+:is(#main-content,dialog,.modal) ::placeholder { color:white; opacity:.8 }
+:is(#main-content,dialog,.modal) :focus-visible { outline:2px solid white; outline-offset:2px }
+:is(#main-content,dialog,.modal) :is(.btn-light,.btn-outline-secondary,.icon-button):hover {
+  background-color:var(--secondary);
+}
+:is(#main-content,dialog,.modal) .btn-primary {
+  background:var(--primary);
+  border-color:#ffffff66;
+}
+:is(#main-content,dialog,.modal) .btn-primary:hover { background:var(--accent) }
+:is(#main-content,dialog,.modal) :is(.btn-danger,.btn-outline-danger) {
+  background:var(--danger-soft);
+  border-color:#ffab9d;
+}
+:is(#main-content,dialog,.modal) :is(.btn-danger,.btn-outline-danger):hover { background:var(--background) }
+:is(dialog,.modal,.app-toast-container) .btn-close { filter:brightness(0) invert(1) }
+dialog,.modal-content { background:var(--surface); color:var(--text) }
+
+/* Keep progress indicators distinct from the surrounding green surfaces. */
+#main-content :is(.progress,.staffing-meter,.work-items-track) { background:#ffffff30 }
+#main-content :is(.progress-bar,.staffing-meter > span,.work-items-track > span) { background:var(--metric-green) }
+#main-content :is(.recruitment-metric.metric-pending,.recruitment-column-pending .bi) {
+  background:var(--amber-soft);
+  border-bottom:2px solid var(--metric-yellow);
+}
+#main-content .training-gantt-bar {
+  background:var(--secondary);
+  border-top:4px solid var(--gantt-color);
+}
+/* The owner palette is also used inline in the light exported image. */
+#main-content .work-owner-chip {
+  color:white !important;
+  background-color:var(--secondary) !important;
+}

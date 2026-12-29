@@ -1,4 +1,4 @@
-﻿.activity-plan.panel { padding:0; overflow:hidden; margin-bottom:24px; background:#fff; }
+﻿.activity-plan.panel { padding:0; overflow:hidden; margin-bottom:24px; }
 .activity-plan header, .activity-filters { display:flex; align-items:center; flex-wrap:wrap; gap:14px; padding:14px 18px; }
 .activity-plan header { background:linear-gradient(145deg,var(--blue-soft) 55%,var(--secondary)); }
 .activity-plan header > i { display:grid; place-items:center; width:42px; height:42px; border-radius:12px; background:var(--primary); color:white; font-size:23px; }
@@ -13,7 +13,7 @@
 .training-schedule summary i { margin:0 8px; }
 .activity-plan h2 { font-size:21px; font-weight:750; margin:0 0 4px; }
 .activity-filters { background:var(--blue-soft); gap:12px 24px; }
-.activity-filters strong { display:inline-block; padding:6px 18px; border:1px solid var(--border); border-radius:7px; background:white; }
+.activity-filters strong { display:inline-block; padding:6px 18px; border:1px solid var(--border); border-radius:7px; background:var(--surface); }
 .activity-filters label { display:flex; align-items:center; gap:8px; white-space:nowrap; }
 .activity-filters form { margin-left:auto; max-width:390px; flex:1 1 255px; }
 .activity-plan output { display:block; padding:6px 18px; font-size:14px; color:var(--text); }
@@ -29,10 +29,10 @@
 .activity-plan tbody th { text-align:left; font-weight:600; overflow-wrap:anywhere; }
 .activity-plan tbody tr:nth-child(even) { background:var(--blue-soft); }
 .activity-plan tbody tr:hover { background:var(--secondary); }
-.activity-plan td span { display:inline-block; padding:3px 10px; border-radius:7px; background:var(--secondary); color:var(--primary); font-weight:700; }
+.activity-plan td span { display:inline-block; padding:3px 10px; border-radius:7px; background:var(--secondary); font-weight:700; }
 .activity-plan td select { border:0; border-radius:20px; padding-block:4px; width:auto; margin:auto; font-size:14px; font-weight:650; cursor:pointer; }
-.activity-plan select.implemented { background-color:#d8f6dd; color:#13632a; }
-.activity-plan select.pending { background-color:#ffebcb; color:#a44400; }
+.activity-plan select.implemented { background-color:var(--success-soft); border:1px solid var(--metric-green); }
+.activity-plan select.pending { background-color:var(--amber-soft); border:1px solid var(--metric-yellow); }
 @media(max-width:650px) {
   .activity-filters form { max-width:none; }
   .activity-plan :is(th,td) { padding:7px 4px; font-size:13px; }

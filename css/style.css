@@ -1568,8 +1568,8 @@ main {
 .dl-daily-table time,.dl-daily-table small { display:block }
 .dl-daily-table small { color:var(--muted); font-weight:500 }
 .table.dl-daily-table th[scope="row"] { text-align:left; font-weight:500 }
-.table.dl-daily-table tbody { --dl-group-bg:var(--white) }
-.table.dl-daily-table tbody.dl-project-s { --dl-group-bg:#e7f1ff }
+.table.dl-daily-table tbody { --dl-group-bg:var(--surface) }
+.table.dl-daily-table tbody.dl-project-s { --dl-group-bg:var(--blue-soft) }
 .table.dl-daily-table tbody tr > * { background:var(--dl-group-bg); --bs-table-bg-state:var(--dl-group-bg) }
 .table.dl-daily-table tbody tr:hover > * { --bs-table-bg-state:var(--dl-group-bg) }
 .table.dl-daily-table .dl-department { color:var(--primary) }

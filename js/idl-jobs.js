@@ -2,6 +2,7 @@
 import { escapeHtml as e } from './utils.js';
 import { t } from './i18n.js';
 
+export const jobLibraryTitle = 'IDL岗位职责库';
 const states = new WeakMap();
 export const clearJobLibrary = sync => states.delete(sync);
 const examples = [
@@ -12,7 +13,7 @@ const examples = [
 export function renderJobLibrary() {
   return `<section class="panel jd-library" aria-labelledby="jd-title">
     <header><i class="bi bi-folder-fill" aria-hidden="true"></i>
-      <div><h2 id="jd-title">${t('LD库（JD库）')}</h2><small>${t('岗位JD资料库，供团队成员参考使用')}</small></div>
+      <div><h2 id="jd-title" data-no-translate>${jobLibraryTitle}</h2><small>${t('岗位JD资料库，供团队成员参考使用')}</small></div>
       <form role="search" class="input-group">
         <input class="form-control" type="search" aria-label="${t('岗位名称')}" placeholder="${t('请输入岗位名称关键词')}">
         <button class="btn btn-primary">${t('搜索')}</button>

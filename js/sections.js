@@ -1,7 +1,8 @@
 import { t } from './i18n.js';
+import { jobLibraryTitle } from './idl-jobs.js';
 
 const sections = {
-  idl: [['turnover','IDL离职情况','.idl-turnover-section'],['staffing','本土化','#staffing-section'],['jobs','LD库（JD库）','.jd-library'],['talent','人才库','[data-talent]']],
+  idl: [['turnover','IDL离职情况','.idl-turnover-section'],['staffing','本土化','#staffing-section'],['jobs',jobLibraryTitle,'.jd-library'],['talent','人才库','[data-talent]']],
   dl: [['charts','招聘趋势','.dl-flows, .recruitment-chart-grid'],['details','招聘数据明细','.recruitment-data-panel']],
   training: [['teachers','种子教官','.seed-instructors'],['list','培训计划清单','.basic-module-table'],['plan','2027年培训规划','[data-training-plan]']],
   relations: [['cases','员工关爱','[data-event-panel]'],['activities','员关活动','[data-relation-section="activities"]'],['plan','27年活动规划','.activity-plan']],
